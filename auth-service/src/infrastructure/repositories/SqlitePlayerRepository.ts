@@ -49,6 +49,25 @@ export class SqlitePlayerRepository implements PlayerRepository {
     return new Player(props);
   }
 
+  async findAll(): Promise<Player[]> {
+    const db = await DatabaseConnection.getInstance();
+
+    const rows = await db.all(
+      'SELECT id, alias, is_two_factor_enabled, two_factor_secret FROM players'
+    );
+
+    return rows.map(row => {
+      const props: PlayerProps = {
+        id: row.id,
+        alias: new Alias(row.alias),
+        isTwoFactorEnabled: !!row.is_two_factor_enabled,
+        twoFactorSecret: row.two_factor_secret || undefined
+      };
+
+      return new Player(props);
+    });
+  }
+
   async save(player: Player): Promise<void> {
     const db = await DatabaseConnection.getInstance();
 
@@ -77,5 +96,10 @@ export class SqlitePlayerRepository implements PlayerRepository {
         (player as any).props.id = result.lastID;
       }
     }
+  }
+
+  async delete(id: number): Promise<void> {
+    const db = await DatabaseConnection.getInstance();
+    await db.run('DELETE FROM players WHERE id = ?', id);
   }
 }

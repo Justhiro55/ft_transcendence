@@ -6,14 +6,12 @@ import { Database } from 'sqlite';
 export async function seedDatabase(db: Database): Promise<void> {
   console.log('Seeding database with initial data...');
 
-  // Check if players table is empty
   const count = await db.get('SELECT COUNT(*) as count FROM players');
   if (count && count.count > 0) {
     console.log('Database already has data, skipping seed');
     return;
   }
 
-  // Create dummy players
   const players: PlayerProps[] = [
     {
       alias: new Alias('player1'),
@@ -60,7 +58,6 @@ export async function seedDatabase(db: Database): Promise<void> {
     }
   ];
 
-  // Insert players into database
   for (const playerProps of players) {
     const player = new Player(playerProps);
 

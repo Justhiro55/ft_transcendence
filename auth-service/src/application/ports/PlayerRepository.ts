@@ -4,6 +4,8 @@ import { Alias } from '../../domain/value-objects/Alias.js';
 export interface PlayerRepository {
 	findById(id: number): Promise<Player | null>;
 	findByAlias(alias: Alias): Promise<Player | null>;
+	findAll(): Promise<Player[]>;
 	save(player: Player): Promise<void>;
+	delete(id: number): Promise<void>;
 }
 

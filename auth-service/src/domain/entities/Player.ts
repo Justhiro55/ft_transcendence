@@ -22,8 +22,16 @@ export class Player {
 		return this.props.alias;
 	}
 
+	public set alias(alias: Alias) {
+		this.props.alias = alias;
+	}
+
 	public get isTwoFactorEnabled(): boolean {
 		return this.props.isTwoFactorEnabled;
+	}
+
+	public set isTwoFactorEnabled(enabled: boolean) {
+		this.props.isTwoFactorEnabled = enabled;
 	}
 
 	public get twoFactorSecret(): string | undefined {

@@ -6,26 +6,22 @@ import { seedDatabase } from './seed-data.js';
 
 export class DatabaseConnection {
   private static instance: Database | null = null;
-  private static dbPath: string = process.env.DATABASE_PATH || './database/user-service.sqlite';
+  private static dbPath: string = process.env.DATABASE_PATH || './database/auth-service.sqlite';
 
   public static async getInstance(): Promise<Database> {
     if (!DatabaseConnection.instance) {
-      // Make sure the directory exists
       const dbDir = dirname(DatabaseConnection.dbPath);
       if (!fs.existsSync(dbDir)) {
         fs.mkdirSync(dbDir, { recursive: true });
       }
 
-      // Open database connection
       DatabaseConnection.instance = await open({
         filename: DatabaseConnection.dbPath,
         driver: sqlite3.Database
       });
 
-      // Initialize tables if they don't exist
       await DatabaseConnection.initTables();
 
-      // Seed database with initial data
       await seedDatabase(DatabaseConnection.instance);
     }
 
@@ -36,7 +32,6 @@ export class DatabaseConnection {
     const db = DatabaseConnection.instance;
     if (!db) return;
 
-    // Create players table
     await db.exec(`
       CREATE TABLE IF NOT EXISTS players (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -5,8 +5,6 @@ import autoload from "@fastify/autoload";
 import path from "path";
 import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas";
-import swagger from '@fastify/swagger'
-import swaggerUi from '@fastify/swagger-ui'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,41 +37,6 @@ const start = async () => {
     await app.register(configPlugins);
     await app.register(dbPlugin);
     addSchemas(app);
-
-    await app.register(swagger, {
-      openapi: {
-        info: {
-          title: 'Auth Service API',
-          description: 'API documentation for the Authentication Service',
-          version: '1.0.0'
-        },
-        servers: [
-          {
-            url: `http://localhost:${process.env.AUTH_SERVICE_PORT || '3000'}`,
-            description: 'Development Server'
-          }
-        ],
-        components: {
-          securitySchemes: {
-            bearerAuth: {
-              type: 'http',
-              scheme: 'bearer',
-              bearerFormat: 'JWT'
-            }
-          }
-        }
-      }
-    });
-
-    await app.register(swaggerUi, {
-      routePrefix: '/documentation',
-      uiConfig: {
-        docExpansion: 'list',
-        deepLinking: true
-      },
-      staticCSP: true,
-      transformStaticCSP: (header) => header
-    });
 
     const routesPath = path.join(__dirname, 'interface', 'routes');
 
