@@ -5,6 +5,7 @@ import autoload from "@fastify/autoload";
 import path from "path";
 import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas";
+import cors from "@fastify/cors";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,6 +36,13 @@ const app = fastify({
 const start = async () => {
   try {
     await app.register(configPlugins);
+
+    await app.register(cors, {
+      origin: true,
+      methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS'],
+      credentials: true
+    });
+
     await app.register(dbPlugin);
     addSchemas(app);
 
