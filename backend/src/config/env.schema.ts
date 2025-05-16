@@ -12,7 +12,7 @@ export const schema = {
     },
     DATABASE_PATH: {
       type: 'string',
-      default: './database/auth-service.sqlite'
+      default: './database/backend.sqlite'
     },
     NODE_ENV: {
       type: 'string',

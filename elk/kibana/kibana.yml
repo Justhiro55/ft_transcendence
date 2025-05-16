@@ -1,0 +1,22 @@
+# Kibana Basic Configuration File
+# This file provides minimal settings for basic operation.
+# Modify according to your actual environment.
+
+# Server Settings
+server.name: "pong-kibana"
+server.host: "0.0.0.0"
+server.port: 5601
+
+# Elasticsearch Connection Settings
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+elasticsearch.username: ""
+elasticsearch.password: ""
+
+# Default Index Pattern
+kibana.index_pattern.default: "pong-logs-*"
+
+# Security Settings
+xpack.security.enabled: false
+
+# Logging Settings
+logging.root.level: "info"

@@ -1,0 +1,65 @@
+requirement/
+node_modules/
+dist/
+
+# Added by Claude Task Master
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dev-debug.log
+# Dependency directories
+# Environment variables
+.env
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# OS specific
+.DS_Store
+# Task files
+tasks.json
+tasks/
+
+# Docker related
+Dockerfile*
+.dockerignore
+*.tar
+*.img
+*.container
+
+# Build cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# SSL certificates (for dev HTTPS)
+*.pem
+*.crt
+*.key
+
+# Vite/Next/React build artifacts
+frontend/dist/
+
+# SQLite database (if not needed in repo)
+backend/database/*.sqlite
+
+# VSCode settings
+.vscode/
+
+.cursor/
+.idea/
+.vscode/
+scripts/
+
+.env.example
+.roo/
+.roomodes
+.taskmasterconfig
+.windsurfrules
