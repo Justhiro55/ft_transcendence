@@ -16,6 +16,11 @@ services:
     networks:
       - backend_network
       - elk_network
+    depends_on:
+      database:
+        condition: service_healthy
+      vault:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health/liveness"]
       interval: 30s
@@ -98,6 +103,7 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
       - elasticsearch_config:/usr/share/elasticsearch/config
