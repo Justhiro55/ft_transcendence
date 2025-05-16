@@ -4,24 +4,29 @@ services:
   backend:
     build: ./backend
     ports:
-      - ${AUTH_SERVICE_PORT}:3000
+      - ${AUTH_SERVICE_PORT:-3000}:3000
     env_file:
       - .env
     volumes:
       - ./backend:/app
     working_dir: /app
     restart: unless-stopped
+    networks:
+      - backend_network
+      - elk_network
 
   frontend:
     build: ./frontend
     ports:
-      - ${FRONTEND_PORT}:3000
+      - ${FRONTEND_PORT:-8080}:3000
     volumes:
       - ./frontend:/app
       - /app/node_modules
     depends_on:
       - backend
     restart: unless-stopped
+    networks:
+      - frontend_network
 
   waf:
     build: ./waf
@@ -32,6 +37,9 @@ services:
       - backend
       - frontend
     restart: unless-stopped
+    networks:
+      - frontend_network
+      - backend_network
 
   vault:
     build: ./vault
@@ -45,6 +53,8 @@ services:
       - VAULT_ADDR=http://0.0.0.0:8200
       - VAULT_DEV_ROOT_TOKEN_ID=${VAULT_DEV_ROOT_TOKEN_ID:-root}
     restart: unless-stopped
+    networks:
+      - backend_network
 
   elasticsearch:
     build: ./elk/elasticsearch
@@ -56,6 +66,8 @@ services:
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
     restart: unless-stopped
+    networks:
+      - elk_network
 
   kibana:
     build: ./elk/kibana
@@ -64,6 +76,8 @@ services:
     depends_on:
       - elasticsearch
     restart: unless-stopped
+    networks:
+      - elk_network
 
   logstash:
     build: ./elk/logstash
@@ -72,6 +86,9 @@ services:
     depends_on:
       - elasticsearch
     restart: unless-stopped
+    networks:
+      - elk_network
+      - backend_network
 
   prometheus:
     build: ./prometheus
@@ -80,6 +97,9 @@ services:
     volumes:
       - prometheus_data:/prometheus
     restart: unless-stopped
+    networks:
+      - monitoring_network
+      - backend_network
 
   grafana:
     build: ./grafana
@@ -90,9 +110,22 @@ services:
     depends_on:
       - prometheus
     restart: unless-stopped
+    networks:
+      - monitoring_network
+      - frontend_network
 
 volumes:
   elasticsearch_data:
   prometheus_data:
   grafana_data:
   vault_data:
+
+networks:
+  frontend_network:
+    driver: bridge
+  backend_network:
+    driver: bridge
+  elk_network:
+    driver: bridge
+  monitoring_network:
+    driver: bridge
