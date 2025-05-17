@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   backend:
     build: ./backend
@@ -7,9 +5,16 @@ services:
       - ${AUTH_SERVICE_PORT:-3000}:3000
     env_file:
       - .env
+    environment:
+      - JWT_SECRET=your_jwt_secret_key
+      - NODE_ENV=production
+      - DATABASE_PATH=/app/database/db.sqlite
+      - VAULT_ADDR=http://vault:8200
+      - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
     volumes:
-      - ./backend:/app
-      - backend_data:/app/data
+      - ./backend/src:/app/src
+      - ./backend/tsconfig.json:/app/tsconfig.json
+      - ./backend/database:/app/database
       - backend_logs:/app/logs
     working_dir: /app
     restart: unless-stopped
@@ -17,80 +22,92 @@ services:
       - backend_network
       - elk_network
     depends_on:
-      database:
-        condition: service_healthy
       vault:
         condition: service_started
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health/liveness"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health/liveness"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: development
     ports:
       - ${FRONTEND_PORT:-8080}:3000
     volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/tsconfig.json:/app/tsconfig.json
+      - ./frontend/vite.config.ts:/app/vite.config.ts
       - frontend_assets:/app/public/assets
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
     depends_on:
       backend:
-        condition: service_healthy
-    restart: unless-stopped
+        condition: service_started
+      vault:
+        condition: service_started
     networks:
       - frontend_network
+      - backend_network
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 40s
+      retries: 5
+      start_period: 60s
 
   waf:
     build: ./waf
     ports:
-      - "80:80"
-      - "443:443"
+      - ${WAF_PORT:-80}:8080
+      - ${WAF_SSL_PORT:-443}:8443
     volumes:
-      - waf_config:/etc/modsecurity
-      - waf_logs:/var/log/waf
-    depends_on:
-      backend:
-        condition: service_healthy
-      frontend:
-        condition: service_healthy
+      - ./waf:/waf
+    environment:
+      - PORT=8080
+      - SSL_PORT=8443
+      - VAULT_ADDR=http://vault:8200
+      - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
     restart: unless-stopped
     networks:
       - frontend_network
       - backend_network
+    depends_on:
+      - frontend
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
-
   vault:
-    build: ./vault
+    image: hashicorp/vault:1.15.2
     ports:
       - "8200:8200"
-    cap_add:
-      - IPC_LOCK
     volumes:
       - vault_data:/vault/data
-      - vault_logs:/vault/logs
-      - vault_config:/vault/config
+      - ./vault/vault-init.sh:/vault/vault-init.sh
     environment:
-      - VAULT_ADDR=http://0.0.0.0:8200
       - VAULT_DEV_ROOT_TOKEN_ID=${VAULT_DEV_ROOT_TOKEN_ID:-root}
-    restart: unless-stopped
+      - VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200
+      - VAULT_ADDR=http://0.0.0.0:8200
+    command: ["/bin/sh", "-c", "apk add --no-cache curl && /vault/vault-init.sh"]
+    cap_add:
+      - IPC_LOCK
     networks:
       - backend_network
+      - frontend_network
+    restart: unless-stopped
+    container_name: vault
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8200/v1/sys/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8200/v1/sys/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -98,63 +115,60 @@ services:
 
   elasticsearch:
     build: ./elk/elasticsearch
-    ports:
-      - "9200:9200"
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
-      - elasticsearch_config:/usr/share/elasticsearch/config
-      - elasticsearch_logs:/usr/share/elasticsearch/logs
-    restart: unless-stopped
+    environment:
+      - "discovery.type=single-node"
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - "xpack.security.enabled=false"
     networks:
       - elk_network
     healthcheck:
-      test: ["CMD", "curl", "-s", "http://localhost:9200/_cluster/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:9200"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 60s
+      start_period: 40s
 
   kibana:
-    build: ./elk/kibana
+    image: kibana:8.12.2
     ports:
       - "5601:5601"
+    environment:
+      - "ELASTICSEARCH_HOSTS=http://elasticsearch:9200"
+      - "XPACK_SECURITY_ENABLED=false"
+      - "ELASTICSEARCH_USERNAME="
+      - "ELASTICSEARCH_PASSWORD="
     volumes:
-      - kibana_data:/usr/share/kibana/data
-      - kibana_config:/usr/share/kibana/config
+      - ./elk/kibana/kibana.yml:/usr/share/kibana/config/kibana.yml
     depends_on:
       elasticsearch:
-        condition: service_healthy
-    restart: unless-stopped
+        condition: service_started
     networks:
       - elk_network
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5601/api/status"]
+      test: ["CMD", "curl", "-f", "http://localhost:5601"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 60s
+      start_period: 40s
 
   logstash:
     build: ./elk/logstash
     ports:
       - "5044:5044"
-    volumes:
-      - logstash_data:/usr/share/logstash/data
-      - logstash_config:/usr/share/logstash/config
-      - logstash_pipeline:/usr/share/logstash/pipeline
+      - "9600:9600"
+    environment:
+      - "xpack.monitoring.elasticsearch.hosts=http://elasticsearch:9200"
+      - "http.host=0.0.0.0"
+      - "http.port=9600"
     depends_on:
       elasticsearch:
-        condition: service_healthy
-    restart: unless-stopped
+        condition: service_started
     networks:
       - elk_network
-      - backend_network
     healthcheck:
-      test: ["CMD", "curl", "--fail", "localhost:9600"]
+      test: ["CMD", "curl", "-f", "http://localhost:9600/_node/stats"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -165,93 +179,48 @@ services:
     ports:
       - "9090:9090"
     volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
-      - prometheus_config:/etc/prometheus
-    restart: unless-stopped
     networks:
       - monitoring_network
-      - backend_network
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9090/-/healthy"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
+      start_period: 40s
 
   grafana:
     build: ./grafana
     ports:
       - "3001:3000"
     volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
       - grafana_data:/var/lib/grafana
-      - grafana_config:/etc/grafana
-      - grafana_logs:/var/log/grafana
+    environment:
+      - "GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}"
     depends_on:
       prometheus:
-        condition: service_healthy
-    restart: unless-stopped
+        condition: service_started
     networks:
       - monitoring_network
-      - frontend_network
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
-
-  # Database service for the application
-  database:
-    image: postgres:14-alpine
-    environment:
-      - POSTGRES_USER=${DB_USER:-postgres}
-      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}
-      - POSTGRES_DB=${DB_NAME:-pong}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./backend/database/init:/docker-entrypoint-initdb.d
-    ports:
-      - "${DB_PORT:-5432}:5432"
-    networks:
-      - backend_network
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-pong}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+      start_period: 40s
 
 volumes:
-  elasticsearch_data:
-  elasticsearch_config:
-  elasticsearch_logs:
-  prometheus_data:
-  prometheus_config:
-  grafana_data:
-  grafana_config:
-  grafana_logs:
-  vault_data:
-  vault_logs:
-  vault_config:
-  backend_data:
   backend_logs:
   frontend_assets:
-  kibana_data:
-  kibana_config:
-  logstash_data:
-  logstash_config:
-  logstash_pipeline:
-  postgres_data:
-  waf_config:
-  waf_logs:
+  vault_data:
+  elasticsearch_data:
+  prometheus_data:
+  grafana_data:
 
 networks:
   frontend_network:
-    driver: bridge
   backend_network:
-    driver: bridge
   elk_network:
-    driver: bridge
   monitoring_network:
-    driver: bridge

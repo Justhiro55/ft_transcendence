@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { Player, PlayerProps } from '../../domain/entities/Player';
-import { getPlayerRepository } from '../repositories';
-import { Alias } from '../../domain/value-objects/Alias';
+import { Player, PlayerProps } from '../../domain/entities/Player.js';
+import { getPlayerRepository } from '../repositories/index.js';
+import { Alias } from '../../domain/value-objects/Alias.js';
 
 export class PlayerController {
   async registerPlayer(request: FastifyRequest, reply: FastifyReply) {

@@ -1,5 +1,5 @@
-import { PlayerRepository } from '../../application/ports/PlayerRepository';
-import { SqlitePlayerRepository } from '../../infrastructure/repositories/SqlitePlayerRepository';
+import { PlayerRepository } from '../../application/ports/PlayerRepository.js';
+import { SqlitePlayerRepository } from '../../infrastructure/repositories/SqlitePlayerRepository.js';
 
 let playerRepository: PlayerRepository;
 

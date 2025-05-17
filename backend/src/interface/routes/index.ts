@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyPluginOptions } from 'fastify';
-import playerRoutes from './playerRoutes';
-import healthRoutes from './healthRoutes';
+import playerRoutes from './playerRoutes.js';
+import healthRoutes from './healthRoutes.js';
 
 export default async function (fastify: FastifyInstance, options: FastifyPluginOptions) {
   fastify.log.info('Routes index loaded via autoload');

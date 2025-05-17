@@ -8,7 +8,7 @@ export class VaultService {
   private vaultAddr: string;
   private vaultToken: string;
   private fastify: FastifyInstance;
-  private isInitialized: boolean = false;
+  private initialized: boolean = false;
 
   constructor(fastify: FastifyInstance) {
     this.fastify = fastify;
@@ -16,6 +16,13 @@ export class VaultService {
     this.vaultAddr = fastify.config.VAULT_ADDR || 'http://vault:8200';
     // @ts-ignore: Type definition issue with fastify-env plugin
     this.vaultToken = fastify.config.VAULT_DEV_ROOT_TOKEN_ID || 'root';
+  }
+
+  /**
+   * Get vault initialization status
+   */
+  isInitialized(): boolean {
+    return this.initialized;
   }
 
   /**
@@ -29,7 +36,7 @@ export class VaultService {
       });
 
       if (health.status === 200 || health.status === 429) {
-        this.isInitialized = true;
+        this.initialized = true;
         this.fastify.log.info('Connected to Vault service.');
         return true;
       } else {
@@ -46,7 +53,7 @@ export class VaultService {
    * Store a secret value
    */
   async setSecret(path: string, key: string, value: string): Promise<boolean> {
-    if (!this.isInitialized) {
+    if (!this.initialized) {
       this.fastify.log.warn('Vault is not initialized. Using local environment variables.');
       return false;
     }
@@ -70,7 +77,7 @@ export class VaultService {
    * Retrieve a secret value
    */
   async getSecret(path: string, key: string): Promise<string | null> {
-    if (!this.isInitialized) {
+    if (!this.initialized) {
       this.fastify.log.warn('Vault is not initialized. Using local environment variables.');
       // @ts-ignore: Type definition issue with fastify-env plugin
       return this.fastify.config[key] || null;
@@ -95,7 +102,7 @@ export class VaultService {
    * Store multiple secret values
    */
   async setSecrets(path: string, secrets: Record<string, string>): Promise<boolean> {
-    if (!this.isInitialized) {
+    if (!this.initialized) {
       this.fastify.log.warn('Vault is not initialized. Using local environment variables.');
       return false;
     }
@@ -119,7 +126,7 @@ export class VaultService {
    * Retrieve multiple secret values
    */
   async getSecrets(path: string): Promise<Record<string, string> | null> {
-    if (!this.isInitialized) {
+    if (!this.initialized) {
       this.fastify.log.warn('Vault is not initialized. Using local environment variables.');
       return null;
     }
@@ -141,7 +148,7 @@ export class VaultService {
    * Useful when moving from development to production environment
    */
   async migrateEnvToVault(sensitiveKeys: string[]): Promise<boolean> {
-    if (!this.isInitialized) {
+    if (!this.initialized) {
       this.fastify.log.warn('Vault is not initialized. Skipping migration.');
       return false;
     }

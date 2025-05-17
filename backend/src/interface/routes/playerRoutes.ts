@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { PlayerController } from '../controllers/PlayerController';
+import { PlayerController } from '../controllers/PlayerController.js';
 
 export const autoPrefix = '/players';
 

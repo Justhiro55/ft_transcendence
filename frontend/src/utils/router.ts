@@ -4,6 +4,7 @@ import { PlayersPage } from '../pages/PlayersPage';
 import { PlayerDetailPage } from '../pages/PlayerDetailPage';
 import { PlayerEditPage } from '../pages/PlayerEditPage';
 import { TournamentPage } from '../pages/TournamentPage';
+import { NotFoundPage } from '../pages/NotFoundPage';
 
 type Route = {
   path: string;
@@ -133,19 +134,12 @@ export class Router {
     }
 
     if (!matchedRoute) {
-      matchedRoute = { ...this.routes[0] };
-    }
-
-    if (!matchedRoute) {
       matchedRoute = {
-        path: '/',
-        component: this.routes[0]?.component || (() => {
-          const div = document.createElement('div');
-          div.innerHTML = '<h1>Error: No routes defined</h1>';
-          return div;
-        })
+        path,
+        component: NotFoundPage
       };
     }
+
     await this.renderPage(matchedRoute);
   }
 

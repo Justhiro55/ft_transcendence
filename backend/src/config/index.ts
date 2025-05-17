@@ -14,4 +14,3 @@ const configPlugins: FastifyPluginAsync = async (fastify) => {
 };
 
 export default fp(configPlugins, { name: 'config-plugin' });
-

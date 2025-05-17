@@ -10,7 +10,14 @@ export default defineConfig({
     strictPort: true,
     watch: {
       usePolling: true
-    }
+    },
+    proxy: {
+      '/v1': {
+        target: 'http://vault:8200',
+        changeOrigin: true,
+        rewrite: path => path,
+      },
+    },
   },
   build: {
     outDir: 'dist',

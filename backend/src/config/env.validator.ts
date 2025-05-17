@@ -1,5 +1,17 @@
 import { FastifyInstance } from 'fastify';
 
+interface ConfigSchema {
+  AUTH_SERVICE_PORT: string;
+  JWT_SECRET: string;
+  DATABASE_PATH: string;
+  NODE_ENV: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  VAULT_ADDR?: string;
+  VAULT_DEV_ROOT_TOKEN_ID?: string;
+  [key: string]: string | undefined;
+}
+
 /**
  * Utility function to safely extract environment variable values
  */
@@ -9,6 +21,7 @@ export function getEnv(fastify: FastifyInstance, key: string): string {
 
   if (value === undefined) {
     fastify.log.warn(`Environment variable ${key} is not set.`);
+    return '';
   }
 
   return value;
@@ -52,7 +65,7 @@ export function logEnvironment(fastify: FastifyInstance): void {
   ];
 
   // @ts-ignore: Type definition issue with fastify-env plugin
-  const envVars = { ...fastify.config };
+  const envVars = { ...fastify.config } as ConfigSchema;
 
   // Mask sensitive information
   sensitiveKeys.forEach(key => {
