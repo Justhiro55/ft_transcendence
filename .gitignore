@@ -29,7 +29,6 @@ tasks/
 docs/
 
 # Docker related
-Dockerfile*
 .dockerignore
 *.tar
 *.img
