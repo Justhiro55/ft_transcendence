@@ -4,7 +4,7 @@ node.name: "pong-elasticsearch-node"
 network.host: 0.0.0.0
 http.port: 9200
 
-bootstrap.memory_lock: true
+bootstrap.memory_lock: false
 
 xpack.security.enabled: false
 
@@ -12,3 +12,7 @@ discovery.type: single-node
 
 path.data: /usr/share/elasticsearch/data
 path.logs: /usr/share/elasticsearch/logs
+
+# Performance optimizations
+node.store.allow_mmap: false
+indices.memory.index_buffer_size: 10%
