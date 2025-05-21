@@ -13,7 +13,7 @@ const swaggerPlugin: FastifyPluginAsync = async (fastify: FastifyInstance) => {
       },
       servers: [
         {
-          url: `http://localhost:${process.env.AUTH_SERVICE_PORT || '3000'}`,
+          url: `http://localhost:${process.env.BACKEND_PORT || '3000'}`,
           description: 'Development Server'
         }
       ],

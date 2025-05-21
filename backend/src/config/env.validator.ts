@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 
 interface ConfigSchema {
-  AUTH_SERVICE_PORT: string;
+  BACKEND_PORT: string;
   JWT_SECRET: string;
   DATABASE_PATH: string;
   NODE_ENV: string;

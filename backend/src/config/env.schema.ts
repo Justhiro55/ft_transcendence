@@ -1,9 +1,9 @@
 export const schema = {
   type: 'object',
-  required: ['AUTH_SERVICE_PORT', 'JWT_SECRET'],
+  required: ['BACKEND_PORT', 'JWT_SECRET'],
   properties: {
     // Server Configuration
-    AUTH_SERVICE_PORT: {
+    BACKEND_PORT: {
       type: 'string',
       default: '3000'
     },
@@ -31,7 +31,7 @@ export const schema = {
     },
     DATABASE_PATH: {
       type: 'string',
-      default: './database/backend.sqlite'
+      default: './database/db.sqlite'
     },
 
     // JWT Configuration

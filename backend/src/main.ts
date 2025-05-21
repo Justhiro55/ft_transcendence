@@ -7,6 +7,8 @@ import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
 import cors from "@fastify/cors";
 import { VaultService } from "./infrastructure/services/vault.service.js";
+import { registerVaultPlugin } from "./infrastructure/services/vault.plugin.js";
+import { registerHelmetPlugin } from "./infrastructure/services/helmet.plugin.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,7 +16,7 @@ const __dirname = path.dirname(__filename);
 declare module 'fastify' {
   interface FastifyInstance {
     config: {
-      AUTH_SERVICE_PORT: string;
+      BACKEND_PORT: string;
       JWT_SECRET: string;
       DATABASE_PATH: string;
       NODE_ENV: string;
@@ -28,39 +30,13 @@ const app = fastify({
   logger: true,
   ajv: {
     customOptions: {
-      removeAdditional: false,
-      useDefaults: true,
-      coerceTypes: true,
+      removeAdditional: 'all',
+      useDefaults: false,
+      coerceTypes: false,
       allErrors: true
     }
   }
 });
-
-const registerVaultPlugin = async (fastifyInstance: typeof app) => {
-  if (fastifyInstance.hasDecorator('vault')) {
-    return;
-  }
-
-  try {
-    const vault = new VaultService(fastifyInstance);
-    const initialized = await vault.initialize();
-
-    fastifyInstance.decorate('vault', vault);
-
-    if (initialized) {
-      fastifyInstance.log.info('Vault service initialized successfully');
-    } else {
-      fastifyInstance.log.warn('Vault service is not available, using environment variables instead');
-    }
-  } catch (err) {
-    fastifyInstance.log.error(`Vault initialization error: ${err}`);
-    if (!fastifyInstance.hasDecorator('vault')) {
-      const dummyVault = new VaultService(fastifyInstance);
-      fastifyInstance.decorate('vault', dummyVault);
-      fastifyInstance.log.warn('Using dummy Vault service, falling back to environment variables');
-    }
-  }
-};
 
 const start = async () => {
   try {
@@ -71,6 +47,12 @@ const start = async () => {
       methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS'],
       credentials: true
     });
+
+    try {
+      await registerHelmetPlugin(app);
+    } catch (helmetErr) {
+      app.log.error(`Failed to register Helmet plugin, continuing with reduced security: ${helmetErr}`);
+    }
 
     await app.register(dbPlugin);
 
@@ -94,7 +76,7 @@ const start = async () => {
 
     await app.ready();
 
-    const port = parseInt(process.env.AUTH_SERVICE_PORT || '3000', 10);
+    const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
     await app.listen({ port, host: '0.0.0.0' });
     console.log(`🚀 Auth Service is running on http://localhost:${port}`);
     console.log(`📚 API Documentation available at http://localhost:${port}/documentation`);

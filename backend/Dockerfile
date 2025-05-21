@@ -31,8 +31,5 @@ EXPOSE 3000
 
 USER node
 
-ENV NODE_ENV=production
-ENV DATABASE_PATH=/app/database/db.sqlite
-
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["node", "dist/main.js"]

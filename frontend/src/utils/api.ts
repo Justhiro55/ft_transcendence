@@ -15,7 +15,7 @@ const MOCK_PLAYERS: Player[] = [
 class Api {
   private baseUrl: string;
   constructor() {
-    this.baseUrl = `http://localhost:${import.meta.env.VITE_AUTH_SERVICE_PORT}/api/players`;
+    this.baseUrl = `http://localhost:${import.meta.env.VITE_BACKEND_PORT}/api/players`;
   }
 
   async getAllPlayers(): Promise<Player[]> {

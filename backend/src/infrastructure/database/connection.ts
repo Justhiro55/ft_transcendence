@@ -6,7 +6,7 @@ import { seedDatabase } from './seed-data.js';
 
 export class DatabaseConnection {
   private static instance: Database | null = null;
-  private static dbPath: string = process.env.DATABASE_PATH || './database/backend.sqlite';
+  private static dbPath: string = process.env.DATABASE_PATH || './database/db.sqlite';
 
   public static async getInstance(): Promise<Database> {
     if (!DatabaseConnection.instance) {

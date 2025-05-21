@@ -10,7 +10,6 @@ const rootEnvPath = resolve(__dirname, '../../..', '.env');
 
 const envPlugin: FastifyPluginAsync = async (fastify) => {
   try {
-    // 1. Load environment variables
     await fastify.register(fastifyEnv, {
       schema: schema,
       dotenv: {
@@ -22,13 +21,8 @@ const envPlugin: FastifyPluginAsync = async (fastify) => {
 
     fastify.log.info(`Environment variables loaded from: ${rootEnvPath}`);
 
-    // 2. Validate required environment variables
     envValidator.validateRequiredEnv(fastify);
-
-    // 3. Log environment variables (with sensitive info masked)
     envValidator.logEnvironment(fastify);
-
-    // 4. Register environment helper function
     fastify.decorate('getEnv', (key: string) => envValidator.getEnv(fastify, key));
 
   } catch (error: any) {
