@@ -5,10 +5,21 @@ interface ConfigSchema {
   JWT_SECRET: string;
   DATABASE_PATH: string;
   NODE_ENV: string;
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
   VAULT_ADDR?: string;
   VAULT_DEV_ROOT_TOKEN_ID?: string;
+  JWT_EXPIRES_IN?: string;
+  ELASTICSEARCH_URL?: string;
+  KIBANA_URL?: string;
+  LOGSTASH_PORT?: string;
+  PROMETHEUS_URL?: string;
+  GRAFANA_URL?: string;
+  WAF_ENABLED?: string;
+  PONG_MAX_SCORE?: string;
+  PONG_MATCH_DURATION?: string;
+  LOG_LEVEL?: string;
+  LOG_FORMAT?: string;
+  TFA_ENABLED?: string;
+  DEBUG?: string;
   [key: string]: string | undefined;
 }
 
@@ -32,14 +43,10 @@ export function getEnv(fastify: FastifyInstance, key: string): string {
  */
 export function validateRequiredEnv(fastify: FastifyInstance): void {
   const requiredEnvVars = [
-    'JWT_SECRET'
+    'BACKEND_PORT',
+    'JWT_SECRET',
+    'DATABASE_PATH'
   ];
-
-  // Only check OAuth related env vars if OAuth is enabled
-  // @ts-ignore: Type definition issue with fastify-env plugin
-  if (fastify.config.GOOGLE_CLIENT_ID || fastify.config.GOOGLE_CLIENT_SECRET) {
-    requiredEnvVars.push('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET');
-  }
 
   const missingVars = requiredEnvVars.filter(varName => {
     // @ts-ignore: Type definition issue with fastify-env plugin
@@ -59,8 +66,6 @@ export function validateRequiredEnv(fastify: FastifyInstance): void {
 export function logEnvironment(fastify: FastifyInstance): void {
   const sensitiveKeys = [
     'JWT_SECRET',
-    'DB_PASSWORD',
-    'GOOGLE_CLIENT_SECRET',
     'VAULT_DEV_ROOT_TOKEN_ID'
   ];
 

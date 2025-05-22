@@ -2,7 +2,7 @@ FROM node:20-slim
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY backend/package.json ./
 
 RUN apt-get update && \
     apt-get install -y sqlite3 python3 make g++ curl tini && \
@@ -10,8 +10,8 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-COPY tsconfig.json ./
-COPY src ./src
+COPY backend/tsconfig.json ./
+COPY backend/src ./src
 
 ENV NODE_OPTIONS="--experimental-specifier-resolution=node"
 

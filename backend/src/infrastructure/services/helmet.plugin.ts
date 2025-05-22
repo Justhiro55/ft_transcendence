@@ -1,10 +1,16 @@
-import { FastifyInstance } from 'fastify';
+import { FastifyInstance, FastifyPluginAsync } from 'fastify';
+import fp from 'fastify-plugin';
 import helmet from '@fastify/helmet';
 
-export async function registerHelmetPlugin(app: FastifyInstance): Promise<void> {
+const helmetPlugin: FastifyPluginAsync<{ contentSecurityPolicy?: boolean }> = async (
+  fastify: FastifyInstance,
+  opts,
+): Promise<void> => {
   try {
-    await app.register(helmet, {
-      contentSecurityPolicy: {
+    const isDev = fastify.config?.NODE_ENV === 'development';
+
+    await fastify.register(helmet, {
+      contentSecurityPolicy: opts.contentSecurityPolicy === false ? false : {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
@@ -16,19 +22,25 @@ export async function registerHelmetPlugin(app: FastifyInstance): Promise<void> 
         }
       },
       crossOriginEmbedderPolicy: false,
-      hsts: {
-        maxAge: 15552000,
-        includeSubDomains: true,
-        preload: true
-      },
+      hsts: isDev
+        ? false
+        : {
+            maxAge: 15552000,
+            includeSubDomains: true,
+            preload: true
+          },
       frameguard: {
         action: 'deny'
       }
     });
 
-    app.log.info('Helmet security headers registered successfully');
-  } catch (error) {
-    app.log.error(`Failed to register Helmet plugin: ${error}`);
+    fastify.log.info('Helmet security headers registered successfully');
+  } catch (error: any) {
+    fastify.log.error(`Helmet plugin failed: ${error.message || error}`);
     throw error;
   }
-}
+};
+
+export default fp(helmetPlugin, {
+  name: 'helmet-plugin'
+});

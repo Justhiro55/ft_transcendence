@@ -1,115 +1,59 @@
 export const schema = {
   type: 'object',
-  required: ['BACKEND_PORT', 'JWT_SECRET'],
+  required: ['BACKEND_PORT', 'JWT_SECRET', 'DATABASE_PATH'],
   properties: {
-    // Server Configuration
     BACKEND_PORT: {
       type: 'string',
-      default: '3000'
-    },
-
-    // Database Configuration
-    DB_USER: {
-      type: 'string',
-      default: 'postgres'
-    },
-    DB_PASSWORD: {
-      type: 'string',
-      default: 'postgres'
-    },
-    DB_NAME: {
-      type: 'string',
-      default: 'pong'
-    },
-    DB_PORT: {
-      type: 'string',
-      default: '5432'
-    },
-    DB_HOST: {
-      type: 'string',
-      default: 'database'
+      description: 'Do not use default value. Must be explicitly set.'
     },
     DATABASE_PATH: {
-      type: 'string',
-      default: './database/db.sqlite'
-    },
-
-    // JWT Configuration
-    JWT_SECRET: {
       type: 'string'
+    },
+    JWT_SECRET: {
+      type: 'string',
+      description: 'Required for signing JWT tokens.'
     },
     JWT_EXPIRES_IN: {
       type: 'string',
-      default: '7d'
+      default: '1h'
     },
-
-    // OAuth Configuration (Google)
-    GOOGLE_CLIENT_ID: {
-      type: 'string'
-    },
-    GOOGLE_CLIENT_SECRET: {
-      type: 'string'
-    },
-    GOOGLE_CALLBACK_URL: {
-      type: 'string',
-      default: 'http://localhost:3000/api/auth/google/callback'
-    },
-
-    // Vault Configuration
     VAULT_DEV_ROOT_TOKEN_ID: {
-      type: 'string',
-      default: 'root'
+      type: 'string'
     },
     VAULT_ADDR: {
-      type: 'string',
-      default: 'http://vault:8200'
+      type: 'string'
     },
-
-    // ELK Stack Configuration
     ELASTICSEARCH_URL: {
-      type: 'string',
-      default: 'http://elasticsearch:9200'
+      type: 'string'
     },
     KIBANA_URL: {
-      type: 'string',
-      default: 'http://kibana:5601'
+      type: 'string'
     },
     LOGSTASH_PORT: {
-      type: 'string',
-      default: '5044'
+      type: 'string'
     },
-
-    // Monitoring Configuration
     PROMETHEUS_URL: {
-      type: 'string',
-      default: 'http://prometheus:9090'
+      type: 'string'
     },
     GRAFANA_URL: {
-      type: 'string',
-      default: 'http://grafana:3001'
+      type: 'string'
     },
-
-    // Security Configuration
     WAF_ENABLED: {
       type: 'string',
-      default: 'true'
+      default: 'false'
     },
     NODE_ENV: {
       type: 'string',
       default: 'development'
     },
-
-    // Game Configuration
     PONG_MAX_SCORE: {
       type: 'string',
-      default: '11'
+      default: '10'
     },
     PONG_MATCH_DURATION: {
       type: 'string',
-      default: '300'
+      default: '120'
     },
-
-    // Logging Configuration
     LOG_LEVEL: {
       type: 'string',
       default: 'info'
@@ -118,14 +62,10 @@ export const schema = {
       type: 'string',
       default: 'json'
     },
-
-    // Two-Factor Authentication Configuration
     TFA_ENABLED: {
       type: 'string',
-      default: 'true'
+      default: 'false'
     },
-
-    // Development Tools
     DEBUG: {
       type: 'string',
       default: 'false'

@@ -7,8 +7,7 @@ import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
 import cors from "@fastify/cors";
 import { VaultService } from "./infrastructure/services/vault.service.js";
-import { registerVaultPlugin } from "./infrastructure/services/vault.plugin.js";
-import { registerHelmetPlugin } from "./infrastructure/services/helmet.plugin.js";
+import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,7 +30,7 @@ const app = fastify({
   ajv: {
     customOptions: {
       removeAdditional: 'all',
-      useDefaults: false,
+      useDefaults: true,
       coerceTypes: false,
       allErrors: true
     }
@@ -49,18 +48,14 @@ const start = async () => {
     });
 
     try {
-      await registerHelmetPlugin(app);
+      await app.register(helmetPlugin, {
+        contentSecurityPolicy: process.env.NODE_ENV === 'development' ? false : undefined
+      });
     } catch (helmetErr) {
       app.log.error(`Failed to register Helmet plugin, continuing with reduced security: ${helmetErr}`);
     }
 
     await app.register(dbPlugin);
-
-    try {
-      await registerVaultPlugin(app);
-    } catch (vaultErr) {
-      app.log.error(`Failed to register Vault plugin, continuing without Vault: ${vaultErr}`);
-    }
 
     addSchemas(app);
 
