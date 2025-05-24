@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
 import cors from "@fastify/cors";
+import jwt, { FastifyJWTOptions, JWT } from '@fastify/jwt';
 import { VaultService } from "./infrastructure/services/vault.service.js";
 import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
 
@@ -22,6 +23,7 @@ declare module 'fastify' {
       [key: string]: string | undefined;
     },
     vault: VaultService;
+    jwt: JWT;
   }
 }
 
@@ -40,6 +42,10 @@ const app = fastify({
 const start = async () => {
   try {
     await app.register(configPlugins);
+
+    await app.register(jwt, {
+      secret: app.config.JWT_SECRET || 'supersecret'
+    } as FastifyJWTOptions);
 
     await app.register(cors, {
       origin: true,

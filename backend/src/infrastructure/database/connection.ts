@@ -36,6 +36,7 @@ export class DatabaseConnection {
       CREATE TABLE IF NOT EXISTS players (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         alias TEXT UNIQUE NOT NULL,
+        password_hash TEXT,
         is_two_factor_enabled INTEGER DEFAULT 0,
         two_factor_secret TEXT
       );

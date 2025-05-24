@@ -5,9 +5,6 @@ import { PlayerRepository } from "../ports/PlayerRepository.js";
 import { RequestTokenInput } from "../dto/RequestTokenInput.js";
 import { RequestTokenOutput } from "../dto/RequestTokenOutput.js";
 
-
-
-
 export class RequestToken {
 	constructor(
 		private readonly playerRepository: PlayerRepository,

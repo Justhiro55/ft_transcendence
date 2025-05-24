@@ -9,7 +9,7 @@ export class SqlitePlayerRepository implements PlayerRepository {
     const db = await DatabaseConnection.getInstance();
 
     const row = await db.get(
-      'SELECT id, alias, is_two_factor_enabled, two_factor_secret FROM players WHERE id = ?',
+      'SELECT id, alias, password_hash, is_two_factor_enabled, two_factor_secret FROM players WHERE id = ?',
       id
     );
 
@@ -20,6 +20,7 @@ export class SqlitePlayerRepository implements PlayerRepository {
     const props: PlayerProps = {
       id: row.id,
       alias: new Alias(row.alias),
+      passwordHash: row.password_hash || undefined,
       isTwoFactorEnabled: !!row.is_two_factor_enabled,
       twoFactorSecret: row.two_factor_secret || undefined
     };
@@ -31,7 +32,7 @@ export class SqlitePlayerRepository implements PlayerRepository {
     const db = await DatabaseConnection.getInstance();
 
     const row = await db.get(
-      'SELECT id, alias, is_two_factor_enabled, two_factor_secret FROM players WHERE alias = ?',
+      'SELECT id, alias, password_hash, is_two_factor_enabled, two_factor_secret FROM players WHERE alias = ?',
       alias.getValue()
     );
 
@@ -42,6 +43,7 @@ export class SqlitePlayerRepository implements PlayerRepository {
     const props: PlayerProps = {
       id: row.id,
       alias: new Alias(row.alias),
+      passwordHash: row.password_hash || undefined,
       isTwoFactorEnabled: !!row.is_two_factor_enabled,
       twoFactorSecret: row.two_factor_secret || undefined
     };
@@ -53,13 +55,14 @@ export class SqlitePlayerRepository implements PlayerRepository {
     const db = await DatabaseConnection.getInstance();
 
     const rows = await db.all(
-      'SELECT id, alias, is_two_factor_enabled, two_factor_secret FROM players'
+      'SELECT id, alias, password_hash, is_two_factor_enabled, two_factor_secret FROM players'
     );
 
     return rows.map(row => {
       const props: PlayerProps = {
         id: row.id,
         alias: new Alias(row.alias),
+        passwordHash: row.password_hash || undefined,
         isTwoFactorEnabled: !!row.is_two_factor_enabled,
         twoFactorSecret: row.two_factor_secret || undefined
       };
@@ -75,19 +78,22 @@ export class SqlitePlayerRepository implements PlayerRepository {
       await db.run(
         `UPDATE players SET
           alias = ?,
+          password_hash = ?,
           is_two_factor_enabled = ?,
           two_factor_secret = ?
          WHERE id = ?`,
         player.alias.getValue(),
+        player.passwordHash,
         player.isTwoFactorEnabled ? 1 : 0,
         player.twoFactorSecret,
         player.id
       );
     } else {
       const result = await db.run(
-        `INSERT INTO players (alias, is_two_factor_enabled, two_factor_secret)
-         VALUES (?, ?, ?)`,
+        `INSERT INTO players (alias, password_hash, is_two_factor_enabled, two_factor_secret)
+         VALUES (?, ?, ?, ?)`,
         player.alias.getValue(),
+        player.passwordHash,
         player.isTwoFactorEnabled ? 1 : 0,
         player.twoFactorSecret
       );

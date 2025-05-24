@@ -8,18 +8,18 @@ import envValidator from './env.validator.js';
 const __dirname = import.meta.dirname;
 const rootEnvPath = resolve(__dirname, '../../..', '.env');
 
-const envPlugin: FastifyPluginAsync = async (fastify) => {
+const envConfigPlugin: FastifyPluginAsync = async (fastify) => {
   try {
     await fastify.register(fastifyEnv, {
+      confKey: 'config',
       schema: schema,
       dotenv: {
         path: rootEnvPath,
-        debug: true
-      },
-      data: process.env
+        debug: process.env.NODE_ENV === 'development'
+      }
     });
 
-    fastify.log.info(`Environment variables loaded from: ${rootEnvPath}`);
+    fastify.log.info(`Environment variables loaded from: ${rootEnvPath} into fastify.config`);
 
     envValidator.validateRequiredEnv(fastify);
     envValidator.logEnvironment(fastify);
@@ -31,4 +31,4 @@ const envPlugin: FastifyPluginAsync = async (fastify) => {
   }
 };
 
-export default fastifyPlugin(envPlugin, { name: 'env-config' });
+export default fastifyPlugin(envConfigPlugin, { name: 'env-config' });

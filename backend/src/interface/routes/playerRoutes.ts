@@ -1,16 +1,16 @@
 import { FastifyInstance } from 'fastify';
 import { PlayerController } from '../controllers/PlayerController.js';
 
-export const autoPrefix = '/players';
+export const autoPrefix = '/auth';
 
-
-const postPlayerSchema = {
+const registerSchema = {
   schema: {
     body: {
       type: 'object',
-      required: ['alias'],
+      required: ['alias', 'password'],
       properties: {
-        alias: { type: 'string' }
+        alias: { type: 'string', minLength: 3, maxLength: 20 },
+        password: { type: 'string', minLength: 8 }
       }
     },
     response: {
@@ -20,6 +20,51 @@ const postPlayerSchema = {
           message: { type: 'string' },
           alias: { type: 'string' },
           id: { type: 'number' }
+        }
+      },
+      400: {
+        type: 'object',
+        properties: {
+          error: { type: 'string' }
+        }
+      },
+      409: {
+        type: 'object',
+        properties: {
+          error: { type: 'string' }
+        }
+      }
+    }
+  }
+};
+
+const loginSchema = {
+  schema: {
+    body: {
+      type: 'object',
+      required: ['alias', 'password'],
+      properties: {
+        alias: { type: 'string' },
+        password: { type: 'string' }
+      }
+    },
+    response: {
+      200: {
+        type: 'object',
+        properties: {
+          token: { type: 'string' }
+        }
+      },
+      400: {
+        type: 'object',
+        properties: {
+          error: { type: 'string' }
+        }
+      },
+      401: {
+        type: 'object',
+        properties: {
+          error: { type: 'string' }
         }
       }
     }
@@ -60,7 +105,7 @@ const updatePlayerSchema = {
     body: {
       type: 'object',
       properties: {
-        alias: { type: 'string' },
+        alias: { type: 'string', minLength: 3, maxLength: 20 },
         isTwoFactorEnabled: { type: 'boolean' }
       }
     },
@@ -118,19 +163,33 @@ const getAllPlayersSchema = {
 };
 
 export default async function (fastify: FastifyInstance, options: any) {
-  const playerController = new PlayerController();
+  const playerController = new PlayerController(fastify);
 
-  fastify.log.info('Registering player routes...');
+  fastify.log.info('Registering auth routes...');
 
-  fastify.post('/', postPlayerSchema, playerController.registerPlayer.bind(playerController));
+  fastify.post('/register', registerSchema, playerController.register.bind(playerController));
+  fastify.post('/login', loginSchema, playerController.login.bind(playerController));
 
-  fastify.get('/:id', getPlayerSchema, playerController.getPlayerById.bind(playerController));
+  // Protected routes
+  fastify.get('/players/:id', {
+    onRequest: [fastify.authenticate],
+    ...getPlayerSchema
+  }, playerController.getPlayerById.bind(playerController));
 
-  fastify.get('/', getAllPlayersSchema, playerController.getAllPlayers.bind(playerController));
+  fastify.get('/players', {
+    onRequest: [fastify.authenticate],
+    ...getAllPlayersSchema
+  }, playerController.getAllPlayers.bind(playerController));
 
-  fastify.put('/:id', updatePlayerSchema, playerController.updatePlayer.bind(playerController));
+  fastify.put('/players/:id', {
+    onRequest: [fastify.authenticate],
+    ...updatePlayerSchema
+  }, playerController.updatePlayer.bind(playerController));
 
-  fastify.delete('/:id', deletePlayerSchema, playerController.deletePlayer.bind(playerController));
+  fastify.delete('/players/:id', {
+    onRequest: [fastify.authenticate],
+    ...deletePlayerSchema
+  }, playerController.deletePlayer.bind(playerController));
 
-  fastify.log.info('Player routes registered successfully!');
+  fastify.log.info('Auth (and player) routes registered successfully!');
 }

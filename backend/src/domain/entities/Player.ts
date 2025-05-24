@@ -3,6 +3,7 @@ import { Alias } from "../value-objects/Alias.js";
 export interface PlayerProps {
 	id?: number;
 	alias: Alias;
+	passwordHash?: string;
 	isTwoFactorEnabled: boolean;
 	twoFactorSecret?: string;
 }
@@ -24,6 +25,14 @@ export class Player {
 
 	public set alias(alias: Alias) {
 		this.props.alias = alias;
+	}
+
+	public get passwordHash(): string | undefined {
+		return this.props.passwordHash;
+	}
+
+	public set passwordHash(hash: string | undefined) {
+		this.props.passwordHash = hash;
 	}
 
 	public get isTwoFactorEnabled(): boolean {
