@@ -12,6 +12,10 @@ RUN apt-get update && \
 
 COPY backend/tsconfig.json ./
 COPY backend/src ./src
+COPY certs ./certs
+RUN chmod 644 ./certs/server.key ./certs/server.crt && \
+    chown node:node ./certs/server.key ./certs/server.crt
+
 
 ENV NODE_OPTIONS="--experimental-specifier-resolution=node"
 

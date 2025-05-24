@@ -9,9 +9,17 @@ import cors from "@fastify/cors";
 import jwt, { FastifyJWTOptions, JWT } from '@fastify/jwt';
 import { VaultService } from "./infrastructure/services/vault.service.js";
 import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
+import fs from "fs";
+import fastifyCompress from "@fastify/compress";
+import fastifyRateLimit from "@fastify/rate-limit";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const httpsOptions = {
+  key: fs.readFileSync('/app/certs/server.key'),
+  cert: fs.readFileSync('/app/certs/server.crt')
+};
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -30,6 +38,7 @@ declare module 'fastify' {
 
 const app = fastify({
   logger: true,
+  https: httpsOptions,
   ajv: {
     customOptions: {
       removeAdditional: 'all',
@@ -62,6 +71,13 @@ const start = async () => {
       credentials: true
     });
 
+    await app.register(fastifyCompress);
+
+    await app.register(fastifyRateLimit, {
+      max: 100,
+      timeWindow: '1 minute'
+    });
+
     try {
       await app.register(helmetPlugin, {
         contentSecurityPolicy: process.env.NODE_ENV === 'development' ? false : undefined
@@ -80,8 +96,8 @@ const start = async () => {
 
     const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
     await app.listen({ port, host: '0.0.0.0' });
-    console.log(`🚀 Auth Service is running on http://localhost:${port}`);
-    console.log(`📚 API Documentation available at http://localhost:${port}/documentation`);
+    console.log(`🚀 Auth Service is running on https://localhost:${port}`);
+    console.log(`📚 API Documentation available at https://localhost:${port}/documentation`);
   } catch (err) {
     app.log.error(err);
     process.exit(1);
