@@ -7,8 +7,8 @@ const swaggerPlugin: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   await fastify.register(swagger, {
     openapi: {
       info: {
-        title: 'Auth Service API',
-        description: 'API documentation for the Authentication Service',
+        title: 'Pong Game API',
+        description: 'API documentation for the Pong Game including authentication, game, tournament services',
         version: '1.0.0'
       },
       servers: [

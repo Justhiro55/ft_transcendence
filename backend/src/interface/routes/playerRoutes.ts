@@ -1,13 +1,15 @@
 import { FastifyInstance } from 'fastify';
 import { PlayerController } from '../controllers/PlayerController.js';
 
-export const autoPrefix = '/auth';
+export const autoPrefix = '/players';
 
 const idPattern = '^[1-9][0-9]*$'; // Positive integer
 const aliasPattern = '^[a-zA-Z0-9_]+$'; // Alphanumeric and underscore
 
 const registerSchema = {
   schema: {
+    description: 'Register a new player',
+    tags: ['players'],
     body: {
       type: 'object',
       required: ['alias', 'password'],
@@ -43,6 +45,8 @@ const registerSchema = {
 
 const loginSchema = {
   schema: {
+    description: 'Login with player credentials',
+    tags: ['players'],
     body: {
       type: 'object',
       required: ['alias', 'password'],
@@ -76,6 +80,8 @@ const loginSchema = {
 
 const getPlayerSchema = {
   schema: {
+    description: 'Get player by ID',
+    tags: ['players'],
     params: {
       type: 'object',
       required: ['id'],
@@ -98,6 +104,8 @@ const getPlayerSchema = {
 
 const updatePlayerSchema = {
   schema: {
+    description: 'Update player information',
+    tags: ['players'],
     params: {
       type: 'object',
       required: ['id'],
@@ -129,6 +137,8 @@ const updatePlayerSchema = {
 
 const deletePlayerSchema = {
   schema: {
+    description: 'Delete player',
+    tags: ['players'],
     params: {
       type: 'object',
       required: ['id'],
@@ -150,6 +160,8 @@ const deletePlayerSchema = {
 
 const getAllPlayersSchema = {
   schema: {
+    description: 'Get all players',
+    tags: ['players'],
     response: {
       200: {
         type: 'array',
@@ -169,31 +181,30 @@ const getAllPlayersSchema = {
 export default async function (fastify: FastifyInstance, options: any) {
   const playerController = new PlayerController(fastify);
 
-  fastify.log.info('Registering auth routes...');
+  fastify.log.info('Registering player routes...');
 
   fastify.post('/register', registerSchema, playerController.register.bind(playerController));
   fastify.post('/login', loginSchema, playerController.login.bind(playerController));
 
-  // Protected routes
-  fastify.get('/players/:id', {
+  fastify.get('/:id', {
     onRequest: [fastify.authenticate],
     ...getPlayerSchema
   }, playerController.getPlayerById.bind(playerController));
 
-  fastify.get('/players', {
+  fastify.get('/', {
     onRequest: [fastify.authenticate],
     ...getAllPlayersSchema
   }, playerController.getAllPlayers.bind(playerController));
 
-  fastify.put('/players/:id', {
+  fastify.put('/:id', {
     onRequest: [fastify.authenticate],
     ...updatePlayerSchema
   }, playerController.updatePlayer.bind(playerController));
 
-  fastify.delete('/players/:id', {
+  fastify.delete('/:id', {
     onRequest: [fastify.authenticate],
     ...deletePlayerSchema
   }, playerController.deletePlayer.bind(playerController));
 
-  fastify.log.info('Auth (and player) routes registered successfully!');
+  fastify.log.info('Player routes registered successfully!');
 }
