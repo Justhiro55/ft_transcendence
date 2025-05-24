@@ -4,6 +4,8 @@ export const autoPrefix = '/health';
 
 const healthCheckSchema = {
   schema: {
+    description: 'Perform a comprehensive health check of the service and its dependencies.',
+    tags: ['health'],
     response: {
       200: {
         type: 'object',
@@ -65,6 +67,8 @@ export default async function (fastify: FastifyInstance, options: any) {
   // Simple endpoint for basic liveness check
   fastify.get('/liveness', {
     schema: {
+      description: 'Check if the service is running (liveness probe).',
+      tags: ['health'],
       response: {
         200: {
           type: 'object',
@@ -81,6 +85,8 @@ export default async function (fastify: FastifyInstance, options: any) {
   // Simple endpoint for basic readiness check
   fastify.get('/readiness', {
     schema: {
+      description: 'Check if the service is ready to accept traffic (readiness probe).',
+      tags: ['health'],
       response: {
         200: {
           type: 'object',

@@ -1,0 +1,404 @@
+import { FastifyInstance } from 'fastify';
+import { GameController } from '../controllers/GameController.js';
+import { GameService } from '../../application/services/GameService.js';
+import { InMemoryGameRepository } from '../../infrastructure/repositories/GameRepository.js';
+
+// Create instances for DI
+const gameRepository = new InMemoryGameRepository();
+const gameService = new GameService(gameRepository);
+const gameController = new GameController(gameService);
+
+// Define validation schemas
+const createGameSchema = {
+  description: 'Create a new game with specified players',
+  tags: ['games'],
+  body: {
+    type: 'object',
+    required: ['playerIds'],
+    properties: {
+      playerIds: {
+        type: 'array',
+        items: { type: 'string' },
+        minItems: 2
+      }
+    }
+  },
+  response: {
+    201: {
+      description: 'Game created successfully',
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        createdAt: { type: 'string', format: 'date-time' },
+        updatedAt: { type: 'string', format: 'date-time' },
+        status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
+        players: {
+          type: 'array',
+          items: { type: 'string' }
+        },
+        winner: { type: 'string', nullable: true },
+        state: {
+          type: 'object',
+          properties: {
+            players: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  score: { type: 'number' },
+                  paddlePosition: { type: 'number' }
+                }
+              }
+            },
+            ball: {
+              type: 'object',
+              properties: {
+                x: { type: 'number' },
+                y: { type: 'number' },
+                velocityX: { type: 'number' },
+                velocityY: { type: 'number' }
+              }
+            },
+            lastUpdate: { type: 'string', format: 'date-time' }
+          }
+        }
+      }
+    }
+  }
+};
+
+const updatePaddleSchema = {
+  description: 'Update paddle position for a player in a game',
+  tags: ['games'],
+  body: {
+    type: 'object',
+    required: ['playerId', 'position'],
+    properties: {
+      playerId: { type: 'string' },
+      position: { type: 'number', minimum: 0, maximum: 100 }
+    }
+  },
+  response: {
+    200: {
+      description: 'Paddle position updated successfully',
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        status: { type: 'string' }
+      }
+    }
+  }
+};
+
+const updateScoreSchema = {
+  description: 'Update score for a player in a game',
+  tags: ['games'],
+  body: {
+    type: 'object',
+    required: ['playerId'],
+    properties: {
+      playerId: { type: 'string' },
+      increment: { type: 'number', default: 1 }
+    }
+  },
+  response: {
+    200: {
+      description: 'Score updated successfully',
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        status: { type: 'string' }
+      }
+    }
+  }
+};
+
+const endGameSchema = {
+  description: 'End a game and set the winner',
+  tags: ['games'],
+  body: {
+    type: 'object',
+    required: ['winnerId'],
+    properties: {
+      winnerId: { type: 'string' }
+    }
+  },
+  response: {
+    200: {
+      description: 'Game ended successfully',
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        status: { type: 'string', enum: ['finished'] },
+        winner: { type: 'string' }
+      }
+    }
+  }
+};
+
+const idParamSchema = {
+  description: 'Get game by ID',
+  tags: ['games'],
+  params: {
+    type: 'object',
+    required: ['id'],
+    properties: {
+      id: { type: 'string' }
+    }
+  },
+  response: {
+    200: {
+      description: 'Game details',
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        createdAt: { type: 'string', format: 'date-time' },
+        updatedAt: { type: 'string', format: 'date-time' },
+        status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
+        players: {
+          type: 'array',
+          items: { type: 'string' }
+        },
+        winner: { type: 'string', nullable: true }
+      }
+    }
+  }
+};
+
+const playerIdParamSchema = {
+  description: 'Get games by player ID',
+  tags: ['games'],
+  params: {
+    type: 'object',
+    required: ['playerId'],
+    properties: {
+      playerId: { type: 'string' }
+    }
+  },
+  response: {
+    200: {
+      description: 'List of games for the player',
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          status: { type: 'string', enum: ['waiting', 'playing', 'finished'] }
+        }
+      }
+    }
+  }
+};
+
+export default async function gameRoutes(fastify: FastifyInstance): Promise<void> {
+  // Create game
+  fastify.post('/', { schema: createGameSchema }, gameController.createGame.bind(gameController));
+
+  // Get all games
+  fastify.get('/', {
+    schema: {
+      description: 'Get all games',
+      tags: ['games'],
+      response: {
+        200: {
+          description: 'List of all games',
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              status: { type: 'string' }
+            }
+          }
+        }
+      }
+    }
+  }, gameController.getAllGames.bind(gameController));
+
+  // Get game by ID
+  fastify.get('/:id', { schema: idParamSchema }, gameController.getGame.bind(gameController));
+
+  // Get games by player ID
+  fastify.get('/players/:playerId', {
+    schema: {
+      description: 'Get games by player ID',
+      tags: ['games'],
+      params: {
+        type: 'object',
+        required: ['playerId'],
+        properties: {
+          playerId: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'List of games for the player',
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              status: { type: 'string' }
+            }
+          }
+        }
+      }
+    }
+  }, gameController.getGamesByPlayerId.bind(gameController));
+
+  // Get active game for player
+  fastify.get('/players/:playerId/active', {
+    schema: {
+      description: 'Get active game for player',
+      tags: ['games'],
+      params: {
+        type: 'object',
+        required: ['playerId'],
+        properties: {
+          playerId: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Active game for the player',
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            status: { type: 'string' },
+            players: {
+              type: 'array',
+              items: { type: 'string' }
+            }
+          }
+        },
+        404: {
+          description: 'No active game found',
+          type: 'object',
+          properties: {
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, gameController.getActiveGamesByPlayerId.bind(gameController));
+
+  // Delete game by ID
+  fastify.delete('/:id', { schema: idParamSchema }, gameController.deleteGame.bind(gameController));
+
+  // Start a game
+  fastify.post('/:id/start', {
+    schema: {
+      description: 'Start a game',
+      tags: ['games'],
+      params: idParamSchema.params,
+      response: {
+        200: {
+          description: 'Game started successfully',
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            gameId: { type: 'string' }
+          }
+        },
+        400: {
+          description: 'Bad request',
+          type: 'object',
+          properties: {
+            message: { type: 'string' }
+          }
+        },
+        404: {
+          description: 'Game not found',
+          type: 'object',
+          properties: {
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, gameController.startGame.bind(gameController));
+
+  // Update paddle position
+  fastify.put('/:id/paddle', {
+    schema: {
+      description: 'Update paddle position',
+      tags: ['games'],
+      params: idParamSchema.params,
+      body: {
+        type: 'object',
+        required: ['playerId', 'position'],
+        properties: {
+          playerId: { type: 'string' },
+          position: { type: 'number' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Paddle position updated',
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            gameId: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, gameController.updatePaddlePosition.bind(gameController));
+
+  // Update game score
+  fastify.put('/:id/score', {
+    schema: {
+      description: 'Update game score',
+      tags: ['games'],
+      params: idParamSchema.params,
+      body: {
+        type: 'object',
+        required: ['playerId'],
+        properties: {
+          playerId: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Score updated',
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            gameId: { type: 'string' },
+            scores: {
+              type: 'object',
+              additionalProperties: { type: 'number' }
+            }
+          }
+        }
+      }
+    }
+  }, gameController.updateScore.bind(gameController));
+
+  fastify.post('/:id/finish', {
+    schema: {
+      description: 'Finish a game',
+      tags: ['games'],
+      params: idParamSchema.params,
+      body: {
+        type: 'object',
+        required: ['winnerId'],
+        properties: {
+          winnerId: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Game finished',
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            gameId: { type: 'string' },
+            winnerId: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, gameController.endGame.bind(gameController));
+}

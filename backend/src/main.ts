@@ -1,7 +1,7 @@
 import fastify, { FastifyRequest, FastifyReply } from "fastify";
 import configPlugins from "./config/index.js";
 import dbPlugin from "./infrastructure/database/index.js";
-import autoload from "@fastify/autoload";
+import routes from "./interface/routes/index.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
@@ -74,15 +74,7 @@ const start = async () => {
 
     addSchemas(app);
 
-    const routesPath = path.join(__dirname, 'interface', 'routes');
-
-    await app.register(autoload, {
-      dir: routesPath,
-      dirNameRoutePrefix: true,
-      options: { prefix: '/api' },
-      maxDepth: 1,
-      ignorePattern: /.*\.(?:spec|test|d)\.ts/
-    });
+    await app.register(routes, { prefix: '/api' });
 
     await app.ready();
 
