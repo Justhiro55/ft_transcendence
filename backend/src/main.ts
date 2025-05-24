@@ -1,4 +1,4 @@
-import fastify from "fastify";
+import fastify, { FastifyRequest, FastifyReply } from "fastify";
 import configPlugins from "./config/index.js";
 import dbPlugin from "./infrastructure/database/index.js";
 import autoload from "@fastify/autoload";
@@ -24,6 +24,7 @@ declare module 'fastify' {
     },
     vault: VaultService;
     jwt: JWT;
+    authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
 
@@ -46,6 +47,14 @@ const start = async () => {
     await app.register(jwt, {
       secret: app.config.JWT_SECRET || 'supersecret'
     } as FastifyJWTOptions);
+
+    app.decorate("authenticate", async function (request: FastifyRequest, reply: FastifyReply) {
+      try {
+        await request.jwtVerify();
+      } catch (err) {
+        reply.send(err);
+      }
+    });
 
     await app.register(cors, {
       origin: true,

@@ -3,13 +3,16 @@ import { PlayerController } from '../controllers/PlayerController.js';
 
 export const autoPrefix = '/auth';
 
+const idPattern = '^[1-9][0-9]*$'; // Positive integer
+const aliasPattern = '^[a-zA-Z0-9_]+$'; // Alphanumeric and underscore
+
 const registerSchema = {
   schema: {
     body: {
       type: 'object',
       required: ['alias', 'password'],
       properties: {
-        alias: { type: 'string', minLength: 3, maxLength: 20 },
+        alias: { type: 'string', minLength: 3, maxLength: 20, pattern: aliasPattern },
         password: { type: 'string', minLength: 8 }
       }
     },
@@ -77,7 +80,7 @@ const getPlayerSchema = {
       type: 'object',
       required: ['id'],
       properties: {
-        id: { type: 'string' }
+        id: { type: 'string', pattern: idPattern }
       }
     },
     response: {
@@ -99,13 +102,14 @@ const updatePlayerSchema = {
       type: 'object',
       required: ['id'],
       properties: {
-        id: { type: 'string' }
+        id: { type: 'string', pattern: idPattern }
       }
     },
     body: {
       type: 'object',
+      minProperties: 1,
       properties: {
-        alias: { type: 'string', minLength: 3, maxLength: 20 },
+        alias: { type: 'string', minLength: 3, maxLength: 20, pattern: aliasPattern },
         isTwoFactorEnabled: { type: 'boolean' }
       }
     },
@@ -129,7 +133,7 @@ const deletePlayerSchema = {
       type: 'object',
       required: ['id'],
       properties: {
-        id: { type: 'string' }
+        id: { type: 'string', pattern: idPattern }
       }
     },
     response: {
