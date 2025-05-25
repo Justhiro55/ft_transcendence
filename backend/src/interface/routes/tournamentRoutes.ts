@@ -1,13 +1,15 @@
 import { FastifyInstance } from 'fastify';
 import { TournamentController } from '../controllers/TournamentController.js';
 import { TournamentService } from '../../application/services/TournamentService.js';
-import { InMemoryTournamentRepository } from '../../infrastructure/repositories/TournamentRepository.js';
+import { SqliteTournamentRepository } from '../../infrastructure/repositories/SqliteTournamentRepository.js';
+import { SqlitePlayerRepository } from '../../infrastructure/repositories/SqlitePlayerRepository.js';
 import { GameService } from '../../application/services/GameService.js';
-import { InMemoryGameRepository } from '../../infrastructure/repositories/GameRepository.js';
+import { SqliteGameRepository } from '../../infrastructure/repositories/SqliteGameRepository.js';
 
 // Create instances for DI
-const tournamentRepository = new InMemoryTournamentRepository();
-const gameRepository = new InMemoryGameRepository();
+const tournamentRepository = new SqliteTournamentRepository();
+const playerRepository = new SqlitePlayerRepository();
+const gameRepository = new SqliteGameRepository();
 const gameService = new GameService(gameRepository);
 const tournamentService = new TournamentService(tournamentRepository, gameService);
 const tournamentController = new TournamentController(tournamentService);

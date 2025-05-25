@@ -5,7 +5,7 @@ import { MatchmakingController } from '../interface/controllers/MatchmakingContr
 import { MatchmakingRepositoryImpl } from '../infrastructure/repositories/MatchmakingRepository.js';
 import { GameService } from '../application/services/GameService.js';
 import { createContainer, asClass, asFunction, Lifetime, AwilixContainer } from 'awilix';
-import { InMemoryGameRepository } from '../infrastructure/repositories/GameRepository.js';
+import { SqliteGameRepository } from '../infrastructure/repositories/SqliteGameRepository.js';
 import { SqlitePlayerRepository } from '../infrastructure/repositories/SqlitePlayerRepository.js';
 
 declare module 'fastify' {
@@ -22,7 +22,7 @@ export default fp(async (fastify: FastifyInstance) => {
     matchmakingRepository: asClass(MatchmakingRepositoryImpl, {
       lifetime: Lifetime.SINGLETON
     }),
-    gameRepository: asClass(InMemoryGameRepository, {
+    gameRepository: asClass(SqliteGameRepository, {
       lifetime: Lifetime.SINGLETON
     }),
     playerRepository: asClass(SqlitePlayerRepository, {

@@ -6,18 +6,13 @@ import { DatabaseConnection } from '../database/connection.js';
 import { Alias } from '../../domain/value-objects/Alias.js';
 
 export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
-  private queues: Map<QueueType, MatchmakingQueue> = new Map();
-  private matches: Match[] = [];
-
   constructor() {
-    // 데이터베이스 초기화 확인
     this.initDatabase();
   }
 
   private async initDatabase(): Promise<void> {
     const db = await DatabaseConnection.getInstance();
 
-    // 매치메이킹 관련 테이블 생성
     await db.exec(`
       CREATE TABLE IF NOT EXISTS matches (
         id TEXT PRIMARY KEY,
@@ -43,55 +38,18 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
         FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
       );
     `);
-
-    // 저장된 매치 데이터 로드
-    await this.loadStoredMatches();
-  }
-
-  private async loadStoredMatches(): Promise<void> {
-    try {
-      const db = await DatabaseConnection.getInstance();
-      const matchRows = await db.all('SELECT * FROM matches ORDER BY created_at DESC LIMIT 100');
-
-      for (const matchRow of matchRows) {
-        const playerRows = await db.all(
-          'SELECT p.* FROM players p JOIN match_players mp ON p.id = mp.player_id WHERE mp.match_id = ?',
-          matchRow.id
-        );
-
-        const players = playerRows.map(p => new Player({
-          id: p.id,
-          alias: new Alias(p.alias),
-          isTwoFactorEnabled: !!p.is_two_factor_enabled,
-          passwordHash: p.password_hash,
-          twoFactorSecret: p.two_factor_secret
-        }));
-
-        const match = new Match(
-          matchRow.id,
-          players,
-          matchRow.queue_type as QueueType
-        );
-        match.createdAt = new Date(matchRow.created_at);
-
-        this.matches.push(match);
-      }
-
-      console.log(`Loaded ${this.matches.length} matches from database`);
-    } catch (error) {
-      console.error('Error loading stored matches:', error);
-    }
   }
 
   async createQueue(type: QueueType): Promise<MatchmakingQueue> {
-    const queue = new MatchmakingQueue(type);
-    this.queues.set(type, queue);
+    return new MatchmakingQueue(type);
+  }
 
-    // 저장된 큐 엔트리 불러오기
+  async getQueue(type: QueueType): Promise<MatchmakingQueue | null> {
+    const queue = new MatchmakingQueue(type);
     try {
       const db = await DatabaseConnection.getInstance();
       const entries = await db.all(
-        'SELECT * FROM queue_entries WHERE queue_type = ?',
+        'SELECT * FROM queue_entries WHERE queue_type = ? ORDER BY joined_at ASC',
         type
       );
 
@@ -114,29 +72,17 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
             type: type,
             preferences: entry.preferences ? JSON.parse(entry.preferences) : undefined
           };
-
           queue.addToQueue(queueEntry);
         }
       }
-
-      console.log(`Loaded ${queue.getEntryCount()} entries for queue ${type}`);
+      return queue;
     } catch (error) {
       console.error(`Error loading queue entries for ${type}:`, error);
+      return null;
     }
-
-    return queue;
-  }
-
-  async getQueue(type: QueueType): Promise<MatchmakingQueue | null> {
-    return this.queues.get(type) || null;
   }
 
   async addToQueue(queueType: QueueType, player: Player, skill: number, preferences?: Record<string, unknown>): Promise<QueueEntry> {
-    const queue = await this.getQueue(queueType);
-    if (!queue) {
-      throw new Error(`Queue ${queueType} not found`);
-    }
-
     const entry: QueueEntry = {
       id: player.id!.toString(),
       player,
@@ -146,12 +92,12 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
       preferences
     };
 
-    // 데이터베이스에 큐 엔트리 저장
     try {
       const db = await DatabaseConnection.getInstance();
       await db.run(
         `INSERT INTO queue_entries (id, player_id, queue_type, skill, joined_at, preferences)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET
+         skill=excluded.skill, joined_at=excluded.joined_at, preferences=excluded.preferences`,
         entry.id,
         player.id,
         queueType,
@@ -160,67 +106,113 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
         preferences ? JSON.stringify(preferences) : null
       );
     } catch (error) {
-      console.error('Error adding to queue:', error);
+      console.error('Error adding to queue in DB:', error);
+      throw error;
     }
 
-    queue.addToQueue(entry);
     return entry;
   }
 
   async removeFromQueue(queueType: QueueType, playerId: string): Promise<QueueEntry | undefined> {
-    const queue = await this.getQueue(queueType);
-    if (!queue) {
-      throw new Error(`Queue ${queueType} not found`);
-    }
-
-    const entry = queue.removeFromQueue(playerId);
-
-    // 데이터베이스에서 엔트리 삭제
-    if (entry) {
-      try {
+    let entryToReturn: QueueEntry | undefined;
+    try {
         const db = await DatabaseConnection.getInstance();
-        await db.run(
-          'DELETE FROM queue_entries WHERE id = ? AND queue_type = ?',
-          playerId,
-          queueType
+        const entryRow = await db.get(
+            'SELECT * FROM queue_entries WHERE id = ? AND queue_type = ?',
+            playerId,
+            queueType
         );
-      } catch (error) {
-        console.error('Error removing from queue:', error);
-      }
+
+        if (entryRow) {
+            const playerRow = await db.get('SELECT * FROM players WHERE id = ?', entryRow.player_id);
+            if (playerRow) {
+                const player = new Player({
+                    id: playerRow.id,
+                    alias: new Alias(playerRow.alias),
+                    isTwoFactorEnabled: !!playerRow.is_two_factor_enabled,
+                    passwordHash: playerRow.password_hash,
+                    twoFactorSecret: playerRow.two_factor_secret
+                });
+                entryToReturn = {
+                    id: entryRow.id,
+                    player,
+                    skill: entryRow.skill,
+                    joinedAt: new Date(entryRow.joined_at),
+                    type: entryRow.queue_type as QueueType,
+                    preferences: entryRow.preferences ? JSON.parse(entryRow.preferences) : undefined
+                };
+            }
+        }
+
+        if (entryToReturn) {
+            await db.run(
+              'DELETE FROM queue_entries WHERE id = ? AND queue_type = ?',
+              playerId,
+              queueType
+            );
+        }
+    } catch (error) {
+        console.error('Error removing from queue in DB:', error);
     }
 
-    return entry;
+    return entryToReturn;
   }
 
   async getPlayersInQueue(queueType: QueueType): Promise<QueueEntry[]> {
-    const queue = await this.getQueue(queueType);
-    if (!queue) {
-      return [];
-    }
+    const loadedEntries: QueueEntry[] = [];
+    try {
+      const db = await DatabaseConnection.getInstance();
+      const entryRows = await db.all(
+        'SELECT * FROM queue_entries WHERE queue_type = ? ORDER BY joined_at ASC',
+        queueType
+      );
 
-    return queue.getEntries();
+      for (const entryRow of entryRows) {
+        const playerRow = await db.get('SELECT * FROM players WHERE id = ?', entryRow.player_id);
+        if (playerRow) {
+          const player = new Player({
+            id: playerRow.id,
+            alias: new Alias(playerRow.alias),
+            isTwoFactorEnabled: !!playerRow.is_two_factor_enabled,
+            passwordHash: playerRow.password_hash,
+            twoFactorSecret: playerRow.two_factor_secret
+          });
+          loadedEntries.push({
+            id: entryRow.id,
+            player,
+            skill: entryRow.skill,
+            joinedAt: new Date(entryRow.joined_at),
+            type: entryRow.queue_type as QueueType,
+            preferences: entryRow.preferences ? JSON.parse(entryRow.preferences) : undefined
+          });
+        }
+      }
+    } catch (error) {
+      console.error(`Error loading players in queue ${queueType}:`, error);
+    }
+    return loadedEntries;
   }
 
   async isPlayerInAnyQueue(playerId: string): Promise<boolean> {
-    for (const queue of this.queues.values()) {
-      if (queue.isPlayerInQueue(playerId)) {
-        return true;
-      }
+    try {
+      const db = await DatabaseConnection.getInstance();
+      const row = await db.get(
+        'SELECT COUNT(*) as count FROM queue_entries WHERE player_id = ?',
+        playerId
+      );
+      return row && row.count > 0;
+    } catch (error) {
+      console.error('Error checking if player is in any queue:', error);
+      return false;
     }
-
-    return false;
   }
 
   async createMatch(players: Player[], queueType: QueueType): Promise<Match> {
     const matchId = uuidv4();
     const match = new Match(matchId, players, queueType);
-    this.matches.push(match);
 
-    // 데이터베이스에 매치 저장
     try {
       const db = await DatabaseConnection.getInstance();
-
-      // 매치 정보 저장
       await db.run(
         'INSERT INTO matches (id, queue_type, created_at) VALUES (?, ?, ?)',
         match.id,
@@ -228,7 +220,6 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
         match.createdAt.toISOString()
       );
 
-      // 매치-플레이어 관계 저장
       for (const player of players) {
         await db.run(
           'INSERT INTO match_players (match_id, player_id) VALUES (?, ?)',
@@ -237,22 +228,92 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
         );
       }
     } catch (error) {
-      console.error('Error creating match in database:', error);
+      console.error('Error saving match to database:', error);
+      throw error;
     }
 
     return match;
   }
 
   async getRecentMatches(limit: number): Promise<Match[]> {
-    return this.matches
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, limit);
+    const matches: Match[] = [];
+    try {
+      const db = await DatabaseConnection.getInstance();
+      const matchRows = await db.all(
+        'SELECT * FROM matches ORDER BY created_at DESC LIMIT ?',
+        limit
+      );
+
+      for (const matchRow of matchRows) {
+        const playerRows = await db.all(
+          `SELECT p.* FROM players p
+           JOIN match_players mp ON p.id = mp.player_id
+           WHERE mp.match_id = ?`,
+          matchRow.id
+        );
+
+        const players = playerRows.map(playerRow => new Player({
+          id: playerRow.id,
+          alias: new Alias(playerRow.alias),
+          isTwoFactorEnabled: !!playerRow.is_two_factor_enabled,
+          passwordHash: playerRow.password_hash,
+          twoFactorSecret: playerRow.two_factor_secret
+        }));
+
+        const match = new Match(
+          matchRow.id,
+          players,
+          matchRow.queue_type as QueueType
+        );
+        match.createdAt = new Date(matchRow.created_at);
+        matches.push(match);
+      }
+    } catch (error) {
+      console.error('Error loading recent matches:', error);
+    }
+    return matches;
   }
 
   async getPlayerMatches(playerId: string, limit: number): Promise<Match[]> {
-    return this.matches
-      .filter(match => match.players.some(player => player.id?.toString() === playerId))
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, limit);
+    const matches: Match[] = [];
+    try {
+      const db = await DatabaseConnection.getInstance();
+      const matchRows = await db.all(
+        `SELECT m.* FROM matches m
+         JOIN match_players mp ON m.id = mp.match_id
+         WHERE mp.player_id = ?
+         ORDER BY m.created_at DESC LIMIT ?`,
+        playerId,
+        limit
+      );
+
+      for (const matchRow of matchRows) {
+        const playerRows = await db.all(
+          `SELECT p.* FROM players p
+           JOIN match_players mp ON p.id = mp.player_id
+           WHERE mp.match_id = ?`,
+          matchRow.id
+        );
+
+        const players = playerRows.map(playerRow => new Player({
+          id: playerRow.id,
+          alias: new Alias(playerRow.alias),
+          isTwoFactorEnabled: !!playerRow.is_two_factor_enabled,
+          passwordHash: playerRow.password_hash,
+          twoFactorSecret: playerRow.two_factor_secret
+        }));
+
+        const match = new Match(
+          matchRow.id,
+          players,
+          matchRow.queue_type as QueueType
+        );
+        match.createdAt = new Date(matchRow.created_at);
+        matches.push(match);
+      }
+    } catch (error) {
+      console.error(`Error loading matches for player ${playerId}:`, error);
+    }
+    return matches;
   }
 }

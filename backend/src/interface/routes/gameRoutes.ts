@@ -1,10 +1,10 @@
 import { FastifyInstance } from 'fastify';
 import { GameController } from '../controllers/GameController.js';
 import { GameService } from '../../application/services/GameService.js';
-import { InMemoryGameRepository } from '../../infrastructure/repositories/GameRepository.js';
+import { SqliteGameRepository } from '../../infrastructure/repositories/SqliteGameRepository.js';
 
 // Create instances for DI
-const gameRepository = new InMemoryGameRepository();
+const gameRepository = new SqliteGameRepository();
 const gameService = new GameService(gameRepository);
 const gameController = new GameController(gameService);
 

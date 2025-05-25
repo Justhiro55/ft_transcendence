@@ -17,7 +17,7 @@ export interface QueueEntry {
 }
 
 export class MatchmakingQueue {
-  private entries: Map<string, QueueEntry> = new Map();
+  private entries: QueueEntry[] = [];
   private type: QueueType;
 
   constructor(type: QueueType) {
@@ -25,19 +25,28 @@ export class MatchmakingQueue {
   }
 
   public addToQueue(entry: QueueEntry): void {
-    this.entries.set(entry.id, entry);
+    // Add entry to the entries array
+    // Note: Actual persistence should be handled by the repository
+    const existingIndex = this.entries.findIndex(e => e.id === entry.id);
+    if (existingIndex >= 0) {
+      this.entries[existingIndex] = entry;
+    } else {
+      this.entries.push(entry);
+    }
   }
 
   public removeFromQueue(playerId: string): QueueEntry | undefined {
-    const entry = this.entries.get(playerId);
-    if (entry) {
-      this.entries.delete(playerId);
+    const entryIndex = this.entries.findIndex(e => e.id === playerId);
+    if (entryIndex >= 0) {
+      const entry = this.entries[entryIndex];
+      this.entries.splice(entryIndex, 1);
+      return entry;
     }
-    return entry;
+    return undefined;
   }
 
   public getEntries(): QueueEntry[] {
-    return Array.from(this.entries.values());
+    return [...this.entries];
   }
 
   public getType(): QueueType {
@@ -45,19 +54,19 @@ export class MatchmakingQueue {
   }
 
   public getEntryCount(): number {
-    return this.entries.size;
+    return this.entries.length;
   }
 
   public getPlayerEntry(playerId: string): QueueEntry | undefined {
-    return this.entries.get(playerId);
+    return this.entries.find(e => e.id === playerId);
   }
 
   public isPlayerInQueue(playerId: string): boolean {
-    return this.entries.has(playerId);
+    return this.entries.some(e => e.id === playerId);
   }
 
   public clearQueue(): void {
-    this.entries.clear();
+    this.entries = [];
   }
 }
 
