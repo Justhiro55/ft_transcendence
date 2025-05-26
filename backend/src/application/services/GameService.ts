@@ -103,30 +103,6 @@ export class GameService {
     return this.gameRepository.update(game);
   }
 
-  async updatePaddlePosition(id: string, playerId: string, position: number): Promise<Game> {
-    const game = await this.gameRepository.findById(id);
-    if (!game) {
-      throw new Error(`Game with id ${id} not found`);
-    }
-
-    if (game.status !== GameStatus.PLAYING) {
-      throw new Error(`Game with id ${id} is not in playing status`);
-    }
-
-    const playerIndex = game.state.players.findIndex(p => p.id === playerId);
-    if (playerIndex === -1) {
-      throw new Error(`Player with id ${playerId} is not part of this game`);
-    }
-
-    const normalizedPosition = Math.max(0, Math.min(100, position));
-
-    game.state.players[playerIndex].paddlePosition = normalizedPosition;
-    game.state.lastUpdate = new Date();
-    game.updatedAt = new Date();
-
-    return this.gameRepository.update(game);
-  }
-
   async updateScore(id: string, playerId: string, increment: number = 1): Promise<Game> {
     const game = await this.gameRepository.findById(id);
     if (!game) {

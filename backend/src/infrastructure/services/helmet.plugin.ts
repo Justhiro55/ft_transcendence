@@ -16,7 +16,7 @@ const helmetPlugin: FastifyPluginAsync<{ contentSecurityPolicy?: boolean }> = as
           scriptSrc: ["'self'"],
           styleSrc: ["'self'"],
           imgSrc: ["'self'", "data:"],
-          connectSrc: ["'self'", "wss:"],
+          connectSrc: ["'self'"],
           objectSrc: ["'none'"],
           upgradeInsecureRequests: []
         }

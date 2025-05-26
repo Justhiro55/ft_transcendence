@@ -1,5 +1,5 @@
 import { TournamentRepository } from "../../application/ports/TournamentRepository.js";
-import { Tournament, TournamentStatus, TournamentMatch } from "../../domain/entities/Tournament.js";
+import { Tournament, TournamentStatus, TournamentMatch, TournamentEntity } from "../../domain/entities/Tournament.js";
 import { DatabaseConnection } from "../database/connection.js";
 import { Database } from "sqlite";
 
@@ -36,19 +36,20 @@ export class SqliteTournamentRepository implements TournamentRepository {
         });
     }
 
-    return {
-      id: row.id,
-      name: row.name,
-      createdAt: new Date(row.created_at),
-      updatedAt: new Date(row.updated_at),
-      status: row.status as TournamentStatus,
-      players: playerIds,
-      matches: matches,
-      currentRound: row.current_round,
-      winnerId: row.winner_id ? row.winner_id.toString() : undefined,
-      startTournament: () => { throw new Error('Behavioral method not implemented on repository-retrieved object'); return false; },
-      setMatchResult: () => { throw new Error('Behavioral method not implemented on repository-retrieved object'); return false; },
-    };
+    // 임시 Tournament 객체 생성
+    const tempTournamentEntity = new TournamentEntity({ name: row.name });
+
+    // 기본 속성 설정
+    tempTournamentEntity.id = row.id;
+    tempTournamentEntity.createdAt = new Date(row.created_at);
+    tempTournamentEntity.updatedAt = new Date(row.updated_at);
+    tempTournamentEntity.status = row.status as TournamentStatus;
+    tempTournamentEntity.players = playerIds;
+    tempTournamentEntity.matches = matches;
+    tempTournamentEntity.currentRound = row.current_round;
+    tempTournamentEntity.winnerId = row.winner_id ? row.winner_id.toString() : undefined;
+
+    return tempTournamentEntity;
   }
 
   async create(tournament: Tournament): Promise<Tournament> {

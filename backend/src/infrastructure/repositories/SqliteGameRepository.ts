@@ -20,15 +20,26 @@ export class SqliteGameRepository implements GameRepository {
 
     let gameState: GameState | undefined;
     if (stateRow) {
-        gameState = {
-            players: JSON.parse(stateRow.players) as GamePlayer[],
-            ball: JSON.parse(stateRow.ball) as Ball,
-            lastUpdate: new Date(stateRow.last_update),
-        };
+        try {
+            const players = JSON.parse(stateRow.players) as GamePlayer[];
+            const ball = JSON.parse(stateRow.ball) as Ball;
+            gameState = {
+                players,
+                ball,
+                lastUpdate: new Date(stateRow.last_update),
+            };
+        } catch (error) {
+            console.error(`Error parsing game state for game ${row.id}:`, error);
+            gameState = {
+                players: playerIds.map(id => ({ id, score: 0 })),
+                ball: { x: 50, y: 50, velocityX: 1, velocityY: 1 },
+                lastUpdate: new Date(row.updated_at),
+            };
+        }
     } else {
         console.warn(`Game state not found for game ${row.id}, creating default.`);
         gameState = {
-            players: playerIds.map(id => ({ id, score: 0, paddlePosition: 50 })),
+            players: playerIds.map(id => ({ id, score: 0 })),
             ball: { x: 50, y: 50, velocityX: 1, velocityY: 1 },
             lastUpdate: new Date(row.updated_at),
         };
@@ -77,12 +88,17 @@ export class SqliteGameRepository implements GameRepository {
       );
 
       await db.run("COMMIT;");
+
+      const savedGame = await this.findById(game.id);
+      if (!savedGame) {
+        throw new Error(`Failed to retrieve game after creation: ${game.id}`);
+      }
+      return savedGame;
     } catch (error) {
       await db.run("ROLLBACK;");
       console.error("Error creating game:", error);
       throw error;
     }
-    return game;
   }
 
   async findById(id: string): Promise<Game | null> {
@@ -141,25 +157,57 @@ export class SqliteGameRepository implements GameRepository {
             );
         }
 
-        await db.run(
-            "UPDATE game_states SET players = ?, ball = ?, last_update = ? WHERE game_id = ?",
-            JSON.stringify(game.state.players),
-            JSON.stringify(game.state.ball),
-            game.state.lastUpdate.toISOString(),
+        const stateExists = await db.get(
+            "SELECT 1 FROM game_states WHERE game_id = ?",
             game.id
         );
+
+        if (stateExists) {
+            await db.run(
+                "UPDATE game_states SET players = ?, ball = ?, last_update = ? WHERE game_id = ?",
+                JSON.stringify(game.state.players),
+                JSON.stringify(game.state.ball),
+                game.state.lastUpdate.toISOString(),
+                game.id
+            );
+        } else {
+            await db.run(
+                "INSERT INTO game_states (game_id, players, ball, last_update) VALUES (?, ?, ?, ?)",
+                game.id,
+                JSON.stringify(game.state.players),
+                JSON.stringify(game.state.ball),
+                game.state.lastUpdate.toISOString()
+            );
+        }
+
         await db.run("COMMIT;");
+
+        const updatedGame = await this.findById(game.id);
+        if (!updatedGame) {
+            throw new Error(`Failed to retrieve game after update: ${game.id}`);
+        }
+        return updatedGame;
     } catch (error) {
         await db.run("ROLLBACK;");
         console.error("Error updating game:", error);
         throw error;
     }
-    return game;
   }
 
   async delete(id: string): Promise<boolean> {
     const db = await DatabaseConnection.getInstance();
-    const result = await db.run("DELETE FROM games WHERE id = ?", id);
-    return result.changes !== undefined && result.changes > 0;
+    await db.run("BEGIN TRANSACTION;");
+    try {
+      await db.run("DELETE FROM game_states WHERE game_id = ?", id);
+      await db.run("DELETE FROM game_players WHERE game_id = ?", id);
+
+      const result = await db.run("DELETE FROM games WHERE id = ?", id);
+      await db.run("COMMIT;");
+      return result.changes !== undefined && result.changes > 0;
+    } catch (error) {
+      await db.run("ROLLBACK;");
+      console.error("Error deleting game:", error);
+      throw error;
+    }
   }
 }

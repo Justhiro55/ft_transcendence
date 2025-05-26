@@ -95,23 +95,6 @@ export class GameController {
     }
   }
 
-  async updatePaddlePosition(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    try {
-      const { id } = request.params as { id: string };
-      const { playerId, position } = request.body as { playerId: string, position: number };
-
-      if (typeof position !== 'number') {
-        reply.code(400).send({ error: 'Position must be a number' });
-        return;
-      }
-
-      const game = await this.gameService.updatePaddlePosition(id, playerId, position);
-      reply.code(200).send(game);
-    } catch (error) {
-      reply.code(400).send({ error: (error as Error).message });
-    }
-  }
-
   async updateScore(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { id } = request.params as { id: string };

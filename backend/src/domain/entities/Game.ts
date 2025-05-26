@@ -7,7 +7,6 @@ export enum GameStatus {
 export interface GamePlayer {
   id: string;
   score: number;
-  paddlePosition: number;
 }
 
 export interface Ball {
@@ -68,7 +67,6 @@ export class GameEntity implements Game {
       players: options.players.map(id => ({
         id,
         score: 0,
-        paddlePosition: 50, // center position (percentage)
       })),
       ball: {
         x: 50, // center X position (percentage)

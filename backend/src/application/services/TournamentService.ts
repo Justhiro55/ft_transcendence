@@ -157,7 +157,12 @@ export class TournamentService {
     return this.tournamentRepository.update(tournament);
   }
 
-  async getCurrentRoundMatches(tournamentId: string): Promise<{ matches: any[], round: number } | null> {
+  async getCurrentRoundMatches(tournamentId: string): Promise<{
+    matches: any[];
+    round: number;
+    totalRounds?: number;
+    tournamentStatus?: TournamentStatus;
+  } | null> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
@@ -171,9 +176,33 @@ export class TournamentService {
       match => match.round === tournament.currentRound
     );
 
+    // 매치당 플레이어 정보를 가져옴
+    const enrichedMatches = await Promise.all(currentRoundMatches.map(async (match) => {
+      let gameDetails = null;
+      if (match.gameId) {
+        try {
+          // 게임 정보가 있으면 가져오기
+          gameDetails = await this.gameService.getGame(match.gameId);
+        } catch (error) {
+          console.error(`Error fetching game details for match ${match.id}:`, error);
+        }
+      }
+
+      return {
+        ...match,
+        gameDetails: gameDetails ? {
+          id: gameDetails.id,
+          status: gameDetails.status,
+          state: gameDetails.state
+        } : null
+      };
+    }));
+
     return {
-      matches: currentRoundMatches,
-      round: tournament.currentRound
+      matches: enrichedMatches,
+      round: tournament.currentRound,
+      totalRounds: Math.max(...tournament.matches.map(m => m.round)),
+      tournamentStatus: tournament.status
     };
   }
 

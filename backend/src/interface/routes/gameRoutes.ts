@@ -44,8 +44,7 @@ const createGameSchema = {
                 type: 'object',
                 properties: {
                   id: { type: 'string' },
-                  score: { type: 'number' },
-                  paddlePosition: { type: 'number' }
+                  score: { type: 'number' }
                 }
               }
             },
@@ -61,29 +60,6 @@ const createGameSchema = {
             lastUpdate: { type: 'string', format: 'date-time' }
           }
         }
-      }
-    }
-  }
-};
-
-const updatePaddleSchema = {
-  description: 'Update paddle position for a player in a game',
-  tags: ['games'],
-  body: {
-    type: 'object',
-    required: ['playerId', 'position'],
-    properties: {
-      playerId: { type: 'string' },
-      position: { type: 'number', minimum: 0, maximum: 100 }
-    }
-  },
-  response: {
-    200: {
-      description: 'Paddle position updated successfully',
-      type: 'object',
-      properties: {
-        id: { type: 'string' },
-        status: { type: 'string' }
       }
     }
   }
@@ -288,53 +264,64 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
           description: 'Game started successfully',
           type: 'object',
           properties: {
-            message: { type: 'string' },
-            gameId: { type: 'string' }
+            id: { type: 'string' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+            status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
+            players: {
+              type: 'array',
+              items: { type: 'string' }
+            },
+            winner: { type: 'string', nullable: true },
+            metadata: {
+              type: 'object',
+              additionalProperties: true,
+              nullable: true
+            },
+            state: {
+              type: 'object',
+              properties: {
+                players: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      id: { type: 'string' },
+                      score: { type: 'number' }
+                    }
+                  }
+                },
+                ball: {
+                  type: 'object',
+                  properties: {
+                    x: { type: 'number' },
+                    y: { type: 'number' },
+                    velocityX: { type: 'number' },
+                    velocityY: { type: 'number' }
+                  }
+                },
+                lastUpdate: { type: 'string', format: 'date-time' }
+              }
+            }
           }
         },
         400: {
           description: 'Bad request',
           type: 'object',
           properties: {
-            message: { type: 'string' }
+            error: { type: 'string' }
           }
         },
         404: {
           description: 'Game not found',
           type: 'object',
           properties: {
-            message: { type: 'string' }
+            error: { type: 'string' }
           }
         }
       }
     }
   }, gameController.startGame.bind(gameController));
-
-  fastify.put('/:id/paddle', {
-    schema: {
-      description: 'Update paddle position',
-      tags: ['games'],
-      params: idParamSchema.params,
-      body: {
-        type: 'object',
-        required: ['playerId', 'position'],
-        properties: {
-          playerId: { type: 'string' },
-          position: { type: 'number' }
-        }
-      },
-      response: {
-        200: {
-          description: 'Paddle position updated',
-          type: 'object',
-          properties: {
-            message: { type: 'string' },
-            gameId: { type: 'string' }
-          }
-        }
-      }
-    }
-  }, gameController.updatePaddlePosition.bind(gameController));
 
   fastify.put('/:id/score', {
     schema: {
@@ -345,7 +332,8 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
         type: 'object',
         required: ['playerId'],
         properties: {
-          playerId: { type: 'string' }
+          playerId: { type: 'string' },
+          increment: { type: 'number', default: 1 }
         }
       },
       response: {
@@ -353,12 +341,59 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
           description: 'Score updated',
           type: 'object',
           properties: {
-            message: { type: 'string' },
-            gameId: { type: 'string' },
-            scores: {
+            id: { type: 'string' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+            status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
+            players: {
+              type: 'array',
+              items: { type: 'string' }
+            },
+            winner: { type: 'string', nullable: true },
+            metadata: {
               type: 'object',
-              additionalProperties: { type: 'number' }
+              additionalProperties: true,
+              nullable: true
+            },
+            state: {
+              type: 'object',
+              properties: {
+                players: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      id: { type: 'string' },
+                      score: { type: 'number' }
+                    }
+                  }
+                },
+                ball: {
+                  type: 'object',
+                  properties: {
+                    x: { type: 'number' },
+                    y: { type: 'number' },
+                    velocityX: { type: 'number' },
+                    velocityY: { type: 'number' }
+                  }
+                },
+                lastUpdate: { type: 'string', format: 'date-time' }
+              }
             }
+          }
+        },
+        400: {
+          description: 'Bad request',
+          type: 'object',
+          properties: {
+            error: { type: 'string' }
+          }
+        },
+        404: {
+          description: 'Game not found',
+          type: 'object',
+          properties: {
+            error: { type: 'string' }
           }
         }
       }
@@ -382,9 +417,59 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
           description: 'Game finished',
           type: 'object',
           properties: {
-            message: { type: 'string' },
-            gameId: { type: 'string' },
-            winnerId: { type: 'string' }
+            id: { type: 'string' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+            status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
+            players: {
+              type: 'array',
+              items: { type: 'string' }
+            },
+            winner: { type: 'string' },
+            metadata: {
+              type: 'object',
+              additionalProperties: true,
+              nullable: true
+            },
+            state: {
+              type: 'object',
+              properties: {
+                players: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      id: { type: 'string' },
+                      score: { type: 'number' }
+                    }
+                  }
+                },
+                ball: {
+                  type: 'object',
+                  properties: {
+                    x: { type: 'number' },
+                    y: { type: 'number' },
+                    velocityX: { type: 'number' },
+                    velocityY: { type: 'number' }
+                  }
+                },
+                lastUpdate: { type: 'string', format: 'date-time' }
+              }
+            }
+          }
+        },
+        400: {
+          description: 'Bad request',
+          type: 'object',
+          properties: {
+            error: { type: 'string' }
+          }
+        },
+        404: {
+          description: 'Game not found',
+          type: 'object',
+          properties: {
+            error: { type: 'string' }
           }
         }
       }
