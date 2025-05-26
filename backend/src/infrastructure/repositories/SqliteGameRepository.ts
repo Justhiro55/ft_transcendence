@@ -26,16 +26,13 @@ export class SqliteGameRepository implements GameRepository {
             lastUpdate: new Date(stateRow.last_update),
         };
     } else {
-        // This case should ideally not happen if data is consistent
-        // For now, let's create a default state or handle error
         console.warn(`Game state not found for game ${row.id}, creating default.`);
         gameState = {
             players: playerIds.map(id => ({ id, score: 0, paddlePosition: 50 })),
             ball: { x: 50, y: 50, velocityX: 1, velocityY: 1 },
-            lastUpdate: new Date(row.updated_at), // Use game's updatedAt as a fallback
+            lastUpdate: new Date(row.updated_at),
         };
     }
-
 
     return {
       id: row.id,
@@ -135,8 +132,6 @@ export class SqliteGameRepository implements GameRepository {
             game.id
         );
 
-        // Update game_players table (remove old, insert new if changed)
-        // This is a simple approach; more sophisticated logic might be needed for complex player updates.
         await db.run("DELETE FROM game_players WHERE game_id = ?", game.id);
         for (const playerId of game.players) {
             await db.run(
@@ -146,7 +141,6 @@ export class SqliteGameRepository implements GameRepository {
             );
         }
 
-        // Update game_states table
         await db.run(
             "UPDATE game_states SET players = ?, ball = ?, last_update = ? WHERE game_id = ?",
             JSON.stringify(game.state.players),
@@ -165,7 +159,6 @@ export class SqliteGameRepository implements GameRepository {
 
   async delete(id: string): Promise<boolean> {
     const db = await DatabaseConnection.getInstance();
-    // Cascading deletes should handle game_players and game_states
     const result = await db.run("DELETE FROM games WHERE id = ?", id);
     return result.changes !== undefined && result.changes > 0;
   }

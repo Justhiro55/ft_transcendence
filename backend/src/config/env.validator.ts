@@ -23,11 +23,7 @@ interface ConfigSchema {
   [key: string]: string | undefined;
 }
 
-/**
- * Utility function to safely extract environment variable values
- */
 export function getEnv(fastify: FastifyInstance, key: string): string {
-  // @ts-ignore: Type definition issue with fastify-env plugin
   const value = fastify.config[key];
 
   if (value === undefined) {
@@ -38,9 +34,6 @@ export function getEnv(fastify: FastifyInstance, key: string): string {
   return value;
 }
 
-/**
- * Validate required environment variables
- */
 export function validateRequiredEnv(fastify: FastifyInstance): void {
   const requiredEnvVars = [
     'BACKEND_PORT',
@@ -49,7 +42,6 @@ export function validateRequiredEnv(fastify: FastifyInstance): void {
   ];
 
   const missingVars = requiredEnvVars.filter(varName => {
-    // @ts-ignore: Type definition issue with fastify-env plugin
     return !fastify.config[varName];
   });
 
@@ -60,19 +52,14 @@ export function validateRequiredEnv(fastify: FastifyInstance): void {
   }
 }
 
-/**
- * Log environment variables with sensitive information masked
- */
 export function logEnvironment(fastify: FastifyInstance): void {
   const sensitiveKeys = [
     'JWT_SECRET',
     'VAULT_DEV_ROOT_TOKEN_ID'
   ];
 
-  // @ts-ignore: Type definition issue with fastify-env plugin
   const envVars = { ...fastify.config } as ConfigSchema;
 
-  // Mask sensitive information
   sensitiveKeys.forEach(key => {
     if (envVars[key]) {
       envVars[key] = '******';

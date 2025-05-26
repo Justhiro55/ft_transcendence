@@ -64,7 +64,6 @@ export class GameEntity implements Game {
     this.players = options.players;
     this.metadata = {};
 
-    // Initialize game state with default values
     this.state = {
       players: options.players.map(id => ({
         id,

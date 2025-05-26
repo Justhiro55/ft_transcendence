@@ -19,16 +19,13 @@ export class GameService {
       players: game.players
     });
 
-    // id를 별도로 설정
     gameEntity.id = game.id || uuidv4();
 
-    // 메타데이터 추가
     gameEntity.metadata = {
       type: game.type,
       matchId: game.matchId
     };
 
-    // 생성 시간 설정
     gameEntity.createdAt = game.startTime || new Date();
     gameEntity.updatedAt = new Date();
 
@@ -121,7 +118,6 @@ export class GameService {
       throw new Error(`Player with id ${playerId} is not part of this game`);
     }
 
-    // Ensure position is between 0 and 100
     const normalizedPosition = Math.max(0, Math.min(100, position));
 
     game.state.players[playerIndex].paddlePosition = normalizedPosition;

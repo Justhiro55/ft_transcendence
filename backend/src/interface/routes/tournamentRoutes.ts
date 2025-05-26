@@ -6,7 +6,6 @@ import { SqlitePlayerRepository } from '../../infrastructure/repositories/Sqlite
 import { GameService } from '../../application/services/GameService.js';
 import { SqliteGameRepository } from '../../infrastructure/repositories/SqliteGameRepository.js';
 
-// Create instances for DI
 const tournamentRepository = new SqliteTournamentRepository();
 const playerRepository = new SqlitePlayerRepository();
 const gameRepository = new SqliteGameRepository();
@@ -14,7 +13,6 @@ const gameService = new GameService(gameRepository);
 const tournamentService = new TournamentService(tournamentRepository, gameService);
 const tournamentController = new TournamentController(tournamentService);
 
-// Define validation schemas
 const createTournamentSchema = {
   description: 'Create a new tournament',
   tags: ['tournaments'],
@@ -232,10 +230,8 @@ const winnerSchema = {
 };
 
 export default async function tournamentRoutes(fastify: FastifyInstance): Promise<void> {
-  // Create tournament
   fastify.post('/', { schema: createTournamentSchema }, tournamentController.createTournament.bind(tournamentController));
 
-  // Get all tournaments
   fastify.get('/', {
     schema: {
       description: 'Get all tournaments',
@@ -257,33 +253,23 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
     }
   }, tournamentController.getAllTournaments.bind(tournamentController));
 
-  // Get tournament by ID
   fastify.get('/:id', { schema: idParamSchema }, tournamentController.getTournament.bind(tournamentController));
 
-  // Get tournaments by status
   fastify.get('/status/:status', { schema: statusParamSchema }, tournamentController.getTournamentsByStatus.bind(tournamentController));
 
-  // Get tournaments by player ID (keeping the route to match the URL structure)
   fastify.get('/players/:playerId', { schema: playerIdParamSchema }, tournamentController.getTournamentsByPlayerId.bind(tournamentController));
 
-  // Add player to tournament
   fastify.post('/:id/players', { schema: { ...idParamSchema, ...playerSchema } }, tournamentController.addPlayerToTournament.bind(tournamentController));
 
-  // Remove player from tournament
   fastify.delete('/:id/players', { schema: { ...idParamSchema, ...playerSchema } }, tournamentController.removePlayerFromTournament.bind(tournamentController));
 
-  // Start tournament
   fastify.post('/:id/start', { schema: idParamSchema }, tournamentController.startTournament.bind(tournamentController));
 
-  // Create game for match
   fastify.post('/:id/matches/:matchId/game', { schema: matchIdParamSchema }, tournamentController.createGameForMatch.bind(tournamentController));
 
-  // Set match result
   fastify.post('/:id/matches/:matchId/result', { schema: { ...matchIdParamSchema, ...winnerSchema } }, tournamentController.setMatchResult.bind(tournamentController));
 
-  // Get current round matches
   fastify.get('/:id/current-round', { schema: idParamSchema }, tournamentController.getCurrentRoundMatches.bind(tournamentController));
 
-  // Delete tournament
   fastify.delete('/:id', { schema: idParamSchema }, tournamentController.deleteTournament.bind(tournamentController));
 }

@@ -301,19 +301,14 @@ export default function matchmakingRoutes(
 ) {
   const matchmakingController = fastify.diContainer.resolve<MatchmakingController>('matchmakingController');
 
-  // 매치메이킹 큐 참가
   fastify.post('/join', { schema: { ...joinQueueSchema, tags: ['matchmaking'] } }, matchmakingController.joinQueue.bind(matchmakingController));
 
-  // 매치메이킹 큐 나가기
   fastify.post('/leave', { schema: { ...leaveQueueSchema, tags: ['matchmaking'] } }, matchmakingController.leaveQueue.bind(matchmakingController));
 
-  // 큐에 있는 플레이어 목록 조회
   fastify.get('/queue/:queueType', { schema: { ...getPlayersInQueueSchema, tags: ['matchmaking'] } }, matchmakingController.getPlayersInQueue.bind(matchmakingController));
 
-  // 최근 매치 목록 조회
   fastify.get('/matches', { schema: { ...getRecentMatchesSchema, tags: ['matchmaking'] } }, matchmakingController.getRecentMatches.bind(matchmakingController));
 
-  // 특정 플레이어의 매치 목록 조회
   fastify.get('/matches/player/:playerId', { schema: { ...getPlayerMatchesSchema, tags: ['matchmaking'] } }, matchmakingController.getPlayerMatches.bind(matchmakingController));
 
   done();

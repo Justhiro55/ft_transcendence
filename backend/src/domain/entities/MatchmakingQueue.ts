@@ -25,8 +25,6 @@ export class MatchmakingQueue {
   }
 
   public addToQueue(entry: QueueEntry): void {
-    // Add entry to the entries array
-    // Note: Actual persistence should be handled by the repository
     const existingIndex = this.entries.findIndex(e => e.id === entry.id);
     if (existingIndex >= 0) {
       this.entries[existingIndex] = entry;

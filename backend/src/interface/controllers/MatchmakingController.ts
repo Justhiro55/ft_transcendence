@@ -43,7 +43,6 @@ export class MatchmakingController {
     try {
       const { playerId, queueType, skill, preferences } = request.body as JoinQueueBody;
 
-      // 데이터베이스에서 실제 플레이어 정보 가져오기
       const player = await this.playerRepository.findById(parseInt(playerId));
 
       if (!player) {

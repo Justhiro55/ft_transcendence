@@ -109,7 +109,6 @@ export class TournamentEntity implements Tournament {
     match.winnerId = winnerId;
     this.updatedAt = new Date();
 
-    // If this match has a next match defined, add the winner to that match
     if (match.nextMatchId) {
       const nextMatch = this.matches.find(m => m.id === match.nextMatchId);
       if (nextMatch) {
@@ -117,17 +116,14 @@ export class TournamentEntity implements Tournament {
       }
     }
 
-    // Check if all matches in the current round are finished
     const currentRoundMatches = this.matches.filter(m => m.round === this.currentRound);
     const allMatchesFinished = currentRoundMatches.every(m => m.winnerId !== undefined);
 
     if (allMatchesFinished) {
-      // If there's only one match in this round, the tournament is finished
       if (currentRoundMatches.length === 1) {
         this.status = TournamentStatus.FINISHED;
         this.winnerId = winnerId;
       } else {
-        // Otherwise, move to the next round
         this.currentRound += 1;
       }
     }
@@ -136,18 +132,14 @@ export class TournamentEntity implements Tournament {
   }
 
   private generateMatches(): void {
-    // Shuffle players for random matchmaking
     this.shufflePlayers();
 
-    // Calculate rounds needed based on number of players
     const numPlayers = this.players.length;
     const totalRounds = Math.ceil(Math.log2(numPlayers));
 
-    // Create tournament brackets
     let matchId = 0;
     let matchesByRound: TournamentMatch[][] = Array(totalRounds).fill(0).map(() => []);
 
-    // Create final match (round = totalRounds)
     matchesByRound[totalRounds - 1].push({
       id: String(matchId++),
       round: totalRounds,
@@ -155,7 +147,6 @@ export class TournamentEntity implements Tournament {
       nextMatchId: undefined
     });
 
-    // Create matches for each round, working backwards
     for (let round = totalRounds - 1; round > 0; round--) {
       const nextRoundMatches = matchesByRound[round];
 
@@ -172,7 +163,6 @@ export class TournamentEntity implements Tournament {
       }
     }
 
-    // Assign players to the first-round matches
     const firstRoundMatches = matchesByRound[0];
     for (let i = 0; i < numPlayers; i++) {
       const matchIndex = Math.floor(i / 2);
@@ -181,12 +171,10 @@ export class TournamentEntity implements Tournament {
       }
     }
 
-    // Flatten matches array
     this.matches = matchesByRound.flat();
   }
 
   private shufflePlayers(): void {
-    // Fisher-Yates shuffle algorithm
     for (let i = this.players.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [this.players[i], this.players[j]] = [this.players[j], this.players[i]];

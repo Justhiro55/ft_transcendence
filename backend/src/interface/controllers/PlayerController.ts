@@ -13,7 +13,7 @@ export class PlayerController {
 
   constructor(fastify: FastifyInstance) {
     this.authService = new AuthService();
-    this.jwtService = new FastifyJwtService(fastify); // Pass fastify instance
+    this.jwtService = new FastifyJwtService(fastify);
     this.playerRepository = getPlayerRepository();
   }
 
@@ -27,7 +27,6 @@ export class PlayerController {
       if (!password) {
         return reply.status(400).send({ error: 'Password is required.' });
       }
-      // Add password strength validation if needed
 
       const existingPlayer = await this.playerRepository.findByAlias(new Alias(alias));
       if (existingPlayer) {
@@ -35,29 +34,29 @@ export class PlayerController {
       }
 
       const passwordHash = await this.authService.hashPassword(password);
-        const aliasObject = new Alias(alias);
+      const aliasObject = new Alias(alias);
 
-        const playerProps: PlayerProps = {
-          alias: aliasObject,
+      const playerProps: PlayerProps = {
+        alias: aliasObject,
         passwordHash: passwordHash,
-          isTwoFactorEnabled: false
-        };
+        isTwoFactorEnabled: false
+      };
 
-        const player = new Player(playerProps);
+      const player = new Player(playerProps);
       await this.playerRepository.save(player);
 
-        return reply.status(201).send({
-          message: 'Player registered successfully',
-          alias: player.alias.getValue(),
-          id: player.id
-        });
-      } catch (error: any) {
-        if (error.message.includes('Invalid alias format')) {
-          return reply.status(400).send({ error: error.message });
-        }
+      return reply.status(201).send({
+        message: 'Player registered successfully',
+        alias: player.alias.getValue(),
+        id: player.id
+      });
+    } catch (error: any) {
+      if (error.message.includes('Invalid alias format')) {
+        return reply.status(400).send({ error: error.message });
+      }
       console.error('Error in register:', error);
       return reply.status(500).send({ error: 'Internal server error' });
-      }
+    }
   }
 
   async login(request: FastifyRequest, reply: FastifyReply) {
@@ -117,7 +116,6 @@ export class PlayerController {
         id: player.id,
         alias: player.alias.getValue(),
         isTwoFactorEnabled: player.isTwoFactorEnabled
-        // Do not send passwordHash
       });
     } catch (error) {
       console.error('Error in getPlayerById:', error);
@@ -134,7 +132,6 @@ export class PlayerController {
           id: player.id,
           alias: player.alias.getValue(),
           isTwoFactorEnabled: player.isTwoFactorEnabled
-          // Do not send passwordHash
         }))
       );
     } catch (error) {
@@ -147,7 +144,6 @@ export class PlayerController {
     try {
       const { id } = request.params as { id: string };
       const playerId = parseInt(id, 10);
-      // For password updates, a separate endpoint/logic would be better
       const { alias, isTwoFactorEnabled } = request.body as { alias?: string; isTwoFactorEnabled?: boolean };
 
       if (isNaN(playerId)) {
@@ -172,9 +168,6 @@ export class PlayerController {
         player.isTwoFactorEnabled = isTwoFactorEnabled;
       }
 
-      // Note: Password updates should be handled via a specific method, e.g., changePassword
-      // that requires current password for security.
-
       await this.playerRepository.save(player);
 
       return reply.status(200).send({
@@ -182,7 +175,6 @@ export class PlayerController {
         alias: player.alias.getValue(),
         isTwoFactorEnabled: player.isTwoFactorEnabled,
         message: 'Player updated successfully'
-        // Do not send passwordHash
       });
     } catch (error) {
       console.error('Error in updatePlayer:', error);

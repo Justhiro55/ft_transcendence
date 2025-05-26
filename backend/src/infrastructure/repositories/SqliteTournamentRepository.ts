@@ -46,9 +46,6 @@ export class SqliteTournamentRepository implements TournamentRepository {
       matches: matches,
       currentRound: row.current_round,
       winnerId: row.winner_id ? row.winner_id.toString() : undefined,
-      // Entity methods like startTournament, setMatchResult are not part of the stored data
-      // but part of the entity's behavior. They won't be directly mapped here.
-      // If these methods need to be callable on retrieved objects, the full entity class should be instantiated.
       startTournament: () => { throw new Error('Behavioral method not implemented on repository-retrieved object'); return false; },
       setMatchResult: () => { throw new Error('Behavioral method not implemented on repository-retrieved object'); return false; },
     };
@@ -148,7 +145,6 @@ export class SqliteTournamentRepository implements TournamentRepository {
         tournament.id
       );
 
-      // Update players (simple version: delete all and re-insert)
       await db.run("DELETE FROM tournament_players WHERE tournament_id = ?", tournament.id);
       for (const playerId of tournament.players) {
         await db.run(
@@ -158,8 +154,6 @@ export class SqliteTournamentRepository implements TournamentRepository {
         );
       }
 
-      // Update matches (simple version: delete all and re-insert)
-      // This is complex due to relations, a more granular update would be better for performance
       const existingMatchIds = (await db.all("SELECT id FROM tournament_matches WHERE tournament_id = ?", tournament.id)).map(m => m.id);
       for(const matchId of existingMatchIds){
         await db.run("DELETE FROM tournament_match_players WHERE match_id = ?", matchId);
@@ -194,7 +188,6 @@ export class SqliteTournamentRepository implements TournamentRepository {
 
   async delete(id: string): Promise<boolean> {
     const db = await DatabaseConnection.getInstance();
-    // Cascading deletes should handle related tables
     const result = await db.run("DELETE FROM tournaments WHERE id = ?", id);
     return result.changes !== undefined && result.changes > 0;
   }

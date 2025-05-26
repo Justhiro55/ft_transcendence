@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { HealthService } from '../../application/services/HealthService.js';
 
 export const autoPrefix = '/health';
 
@@ -28,22 +29,22 @@ const healthCheckSchema = {
 export default async function (fastify: FastifyInstance, options: any) {
   fastify.log.info('Registering health check routes...');
 
+  const healthService = new HealthService(fastify.log);
+
   fastify.get('/', healthCheckSchema, async (request, reply) => {
     const services = {
       database: 'unknown',
       vault: 'unknown'
     };
 
-    // Check database connection
     try {
-      await fastify.db.query('SELECT 1');
-      services.database = 'up';
+      const dbStatus = await healthService.checkDatabaseHealth();
+      services.database = dbStatus ? 'up' : 'down';
     } catch (error) {
       fastify.log.error(`Database health check error: ${error}`);
       services.database = 'down';
     }
 
-    // Check vault connection if available
     if (fastify.vault) {
       try {
         const isVaultInitialized = await fastify.vault.isInitialized();
@@ -54,7 +55,6 @@ export default async function (fastify: FastifyInstance, options: any) {
       }
     }
 
-    // Overall status is 'up' if all critical services are up
     const status = services.database === 'up' ? 'up' : 'down';
 
     return {
@@ -64,7 +64,6 @@ export default async function (fastify: FastifyInstance, options: any) {
     };
   });
 
-  // Simple endpoint for basic liveness check
   fastify.get('/liveness', {
     schema: {
       description: 'Check if the service is running (liveness probe).',
@@ -82,7 +81,6 @@ export default async function (fastify: FastifyInstance, options: any) {
     return { status: 'ok' };
   });
 
-  // Simple endpoint for basic readiness check
   fastify.get('/readiness', {
     schema: {
       description: 'Check if the service is ready to accept traffic (readiness probe).',
@@ -97,10 +95,14 @@ export default async function (fastify: FastifyInstance, options: any) {
       }
     }
   }, async (request, reply) => {
-    // Check database connection
     try {
-      await fastify.db.query('SELECT 1');
-      return { status: 'ok' };
+      const dbReady = await healthService.checkDatabaseReadiness();
+      if (dbReady) {
+        return { status: 'ok' };
+      } else {
+        reply.code(503);
+        return { status: 'not ready' };
+      }
     } catch (error) {
       fastify.log.error(`Database readiness check error: ${error}`);
       reply.code(503);

@@ -3,12 +3,10 @@ import { GameController } from '../controllers/GameController.js';
 import { GameService } from '../../application/services/GameService.js';
 import { SqliteGameRepository } from '../../infrastructure/repositories/SqliteGameRepository.js';
 
-// Create instances for DI
 const gameRepository = new SqliteGameRepository();
 const gameService = new GameService(gameRepository);
 const gameController = new GameController(gameService);
 
-// Define validation schemas
 const createGameSchema = {
   description: 'Create a new game with specified players',
   tags: ['games'],
@@ -192,10 +190,8 @@ const playerIdParamSchema = {
 };
 
 export default async function gameRoutes(fastify: FastifyInstance): Promise<void> {
-  // Create game
   fastify.post('/', { schema: createGameSchema }, gameController.createGame.bind(gameController));
 
-  // Get all games
   fastify.get('/', {
     schema: {
       description: 'Get all games',
@@ -216,10 +212,8 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
     }
   }, gameController.getAllGames.bind(gameController));
 
-  // Get game by ID
   fastify.get('/:id', { schema: idParamSchema }, gameController.getGame.bind(gameController));
 
-  // Get games by player ID
   fastify.get('/players/:playerId', {
     schema: {
       description: 'Get games by player ID',
@@ -247,7 +241,6 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
     }
   }, gameController.getGamesByPlayerId.bind(gameController));
 
-  // Get active game for player
   fastify.get('/players/:playerId/active', {
     schema: {
       description: 'Get active game for player',
@@ -283,10 +276,8 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
     }
   }, gameController.getActiveGamesByPlayerId.bind(gameController));
 
-  // Delete game by ID
   fastify.delete('/:id', { schema: idParamSchema }, gameController.deleteGame.bind(gameController));
 
-  // Start a game
   fastify.post('/:id/start', {
     schema: {
       description: 'Start a game',
@@ -319,7 +310,6 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
     }
   }, gameController.startGame.bind(gameController));
 
-  // Update paddle position
   fastify.put('/:id/paddle', {
     schema: {
       description: 'Update paddle position',
@@ -346,7 +336,6 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
     }
   }, gameController.updatePaddlePosition.bind(gameController));
 
-  // Update game score
   fastify.put('/:id/score', {
     schema: {
       description: 'Update game score',

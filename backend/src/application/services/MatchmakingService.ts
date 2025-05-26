@@ -23,9 +23,9 @@ export class MatchmakingService {
   private readonly matchmakingRepository: MatchmakingRepository;
   private readonly gameService: GameService;
   private matchmakingIntervals: Map<QueueType, NodeJS.Timeout> = new Map();
-  private skillRangeIncreaseRate = 50; // 매치를 찾을 때마다 스킬 범위 증가
-  private initialSkillRange = 100; // 초기 스킬 범위
-  private maxWaitTime = 60 * 1000; // 최대 대기 시간 (밀리초)
+  private skillRangeIncreaseRate = 50;
+  private initialSkillRange = 100;
+  private maxWaitTime = 60 * 1000;
 
   constructor(matchmakingRepository: MatchmakingRepository, gameService: GameService) {
     this.matchmakingRepository = matchmakingRepository;
@@ -34,7 +34,6 @@ export class MatchmakingService {
   }
 
   private async initializeQueues(): Promise<void> {
-    // 각 큐 타입에 대해 큐 초기화
     for (const type of Object.values(QueueType)) {
       await this.matchmakingRepository.createQueue(type as QueueType);
       this.startMatchmaking(type as QueueType);
@@ -47,13 +46,11 @@ export class MatchmakingService {
     skill: number = 1000,
     preferences?: MatchPreferences
   ): Promise<QueueEntry> {
-    // 플레이어가 이미 다른 큐에 있는지 확인
     const isInQueue = await this.matchmakingRepository.isPlayerInAnyQueue(player.id!);
     if (isInQueue) {
       throw new Error('Player is already in a queue');
     }
 
-    // 큐에 플레이어 추가
     return this.matchmakingRepository.addToQueue(queueType, player, skill, preferences);
   }
 
@@ -74,12 +71,10 @@ export class MatchmakingService {
   }
 
   private startMatchmaking(queueType: QueueType): void {
-    // 이미 해당 큐에 대한 인터벌이 있으면 제거
     if (this.matchmakingIntervals.has(queueType)) {
       clearInterval(this.matchmakingIntervals.get(queueType)!);
     }
 
-    // 5초마다 매치메이킹 실행
     const interval = setInterval(async () => {
       try {
         await this.processMatchmaking(queueType);
@@ -94,14 +89,13 @@ export class MatchmakingService {
   private async processMatchmaking(queueType: QueueType): Promise<void> {
     const queue = await this.matchmakingRepository.getQueue(queueType);
     if (!queue || queue.getEntryCount() < 2) {
-      return; // 큐에 충분한 플레이어가 없음
+      return;
     }
 
     const entries = queue.getEntries();
     const matches: QueueEntry[][] = [];
     const matchedPlayers = new Set<string>();
 
-    // 각 플레이어에 대해 매치 시도
     for (const entry of entries) {
       if (matchedPlayers.has(entry.id)) continue;
 
@@ -115,11 +109,9 @@ export class MatchmakingService {
         Math.abs(candidate.skill - entry.skill) <= skillRange
       );
 
-      // 토너먼트 매치는 더 많은 플레이어가 필요
       const requiredPlayers = queueType === QueueType.TOURNAMENT ? 4 : 2;
 
       if (matchCandidates.length >= requiredPlayers - 1) {
-        // 가장 스킬이 가까운 플레이어들 선택
         matchCandidates.sort((a: QueueEntry, b: QueueEntry) =>
           Math.abs(a.skill - entry.skill) - Math.abs(b.skill - entry.skill)
         );
@@ -127,10 +119,8 @@ export class MatchmakingService {
         const selectedPlayers = [entry, ...matchCandidates.slice(0, requiredPlayers - 1)];
         matches.push(selectedPlayers);
 
-        // 매치된 플레이어들 표시
         selectedPlayers.forEach((p: QueueEntry) => matchedPlayers.add(p.id));
       }
-      // 대기 시간이 너무 길면 스킬 범위 무시하고 매치
       else if (waitTime > this.maxWaitTime) {
         const availablePlayers = entries.filter(p =>
           !matchedPlayers.has(p.id) && p.id !== entry.id
@@ -144,19 +134,15 @@ export class MatchmakingService {
       }
     }
 
-    // 매치 생성 및 게임 시작
     for (const matchEntries of matches) {
       const players = matchEntries.map(entry => entry.player);
 
-      // 큐에서 플레이어들 제거
       for (const entry of matchEntries) {
         await this.matchmakingRepository.removeFromQueue(queueType, entry.id);
       }
 
-      // 매치 생성
       const match = await this.matchmakingRepository.createMatch(players, queueType);
 
-      // 게임 시작 (GameService 연동)
       try {
         await this.gameService.createGame({
           id: uuidv4(),

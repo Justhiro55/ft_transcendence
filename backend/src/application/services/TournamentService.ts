@@ -83,7 +83,6 @@ export class TournamentService {
       throw new Error(`Tournament needs at least 2 players to start`);
     }
 
-    // Start the tournament - this will generate the match structure
     if (!tournament.startTournament()) {
       throw new Error(`Failed to start tournament`);
     }
@@ -114,7 +113,6 @@ export class TournamentService {
       throw new Error(`Match does not have enough players to create a game`);
     }
 
-    // Create a new game for this match
     const game = await this.gameService.createGame({
       id: uuidv4(),
       players: match.playerIds,
@@ -123,7 +121,6 @@ export class TournamentService {
       matchId: matchId
     });
 
-    // Assign the game to the match
     match.gameId = game.id;
     tournament.updatedAt = new Date();
 
@@ -149,12 +146,10 @@ export class TournamentService {
       throw new Error(`Player with id ${winnerId} is not part of this match`);
     }
 
-    // If there's a game associated with this match, end it
     if (match.gameId) {
       await this.gameService.endGame(match.gameId, winnerId);
     }
 
-    // Set the winner in the tournament match
     if (!tournament.setMatchResult(matchId, winnerId)) {
       throw new Error(`Failed to set match result`);
     }

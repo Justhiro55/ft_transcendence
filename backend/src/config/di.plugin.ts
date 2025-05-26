@@ -17,7 +17,6 @@ declare module 'fastify' {
 export default fp(async (fastify: FastifyInstance) => {
   const container = createContainer();
 
-  // 저장소
   container.register({
     matchmakingRepository: asClass(MatchmakingRepositoryImpl, {
       lifetime: Lifetime.SINGLETON
@@ -30,7 +29,6 @@ export default fp(async (fastify: FastifyInstance) => {
     })
   });
 
-  // 서비스
   container.register({
     gameService: asClass(GameService, {
       lifetime: Lifetime.SINGLETON,
@@ -42,7 +40,6 @@ export default fp(async (fastify: FastifyInstance) => {
     })
   });
 
-  // 컨트롤러
   container.register({
     matchmakingController: asClass(MatchmakingController, {
       lifetime: Lifetime.SINGLETON,
