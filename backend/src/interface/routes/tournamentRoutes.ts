@@ -28,73 +28,22 @@ const createTournamentSchema = {
       description: 'Tournament created successfully',
       type: 'object',
       properties: {
-        id: { type: 'string' },
+        id: { type: 'number' },
         name: { type: 'string' },
-        createdAt: { type: 'string', format: 'date-time' },
-        updatedAt: { type: 'string', format: 'date-time' },
-        status: { type: 'string', enum: ['registration', 'ongoing', 'finished'] },
-        players: {
-          type: 'array',
-          items: { type: 'string' }
-        },
-        matches: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              id: { type: 'string' },
-              gameId: { type: 'string', nullable: true },
-              round: { type: 'number' },
-              playerIds: {
-                type: 'array',
-                items: { type: 'string' }
-              },
-              winnerId: { type: 'string', nullable: true },
-              nextMatchId: { type: 'string', nullable: true },
-              gameDetails: {
-                type: 'object',
-                nullable: true,
-                properties: {
-                  id: { type: 'string' },
-                  status: { type: 'string' },
-                  state: {
-                    type: 'object',
-                    properties: {
-                      players: {
-                        type: 'array',
-                        items: {
-                          type: 'object',
-                          properties: {
-                            id: { type: 'string' },
-                            score: { type: 'number' }
-                          }
-                        }
-                      },
-                      ball: {
-                        type: 'object',
-                        properties: {
-                          x: { type: 'number' },
-                          y: { type: 'number' },
-                          velocityX: { type: 'number' },
-                          velocityY: { type: 'number' }
-                        }
-                      },
-                      lastUpdate: { type: 'string', format: 'date-time' }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        currentRound: { type: 'number' },
-        winnerId: { type: 'string', nullable: true }
+        status: { type: 'string' }
+      }
+    },
+    400: {
+      description: 'Invalid request',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
       }
     }
   }
 };
 
-const idParamSchema = {
+const idParam = {
   description: 'Get tournament by ID',
   tags: ['tournaments'],
   params: {
@@ -109,14 +58,37 @@ const idParamSchema = {
       description: 'Tournament details',
       type: 'object',
       properties: {
-        id: { type: 'string' },
+        id: { type: 'number' },
         name: { type: 'string' },
-        status: { type: 'string', enum: ['registration', 'ongoing', 'finished'] },
+        status: { type: 'string' },
         players: {
           type: 'array',
-          items: { type: 'string' }
+          items: { type: 'number' }
+        },
+        matches: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              round: { type: 'number' },
+              playerIds: {
+                type: 'array',
+                items: { type: 'number' }
+              },
+              winnerId: { type: 'number' },
+              status: { type: 'string' }
+            }
+          }
         },
         currentRound: { type: 'number' }
+      }
+    },
+    404: {
+      description: 'Tournament not found',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
       }
     }
   }
@@ -139,7 +111,7 @@ const playerIdParamSchema = {
       items: {
         type: 'object',
         properties: {
-          id: { type: 'string' },
+          id: { type: 'number' },
           name: { type: 'string' },
           status: { type: 'string' }
         }
@@ -165,7 +137,7 @@ const statusParamSchema = {
       items: {
         type: 'object',
         properties: {
-          id: { type: 'string' },
+          id: { type: 'number' },
           name: { type: 'string' },
           status: { type: 'string' }
         }
@@ -189,10 +161,10 @@ const playerSchema = {
       description: 'Tournament details after player operation',
       type: 'object',
       properties: {
-        id: { type: 'string' },
+        id: { type: 'number' },
         players: {
           type: 'array',
-          items: { type: 'string' }
+          items: { type: 'number' }
         }
       }
     }
@@ -206,7 +178,7 @@ const matchIdParamSchema = {
     type: 'object',
     required: ['id', 'matchId'],
     properties: {
-      id: { type: 'string' },
+      id: { type: 'number' },
       matchId: { type: 'string' }
     }
   },
@@ -215,7 +187,7 @@ const matchIdParamSchema = {
       description: 'Tournament details after match operation',
       type: 'object',
       properties: {
-        id: { type: 'string' },
+        id: { type: 'number' },
         matches: {
           type: 'array',
           items: {
@@ -226,9 +198,9 @@ const matchIdParamSchema = {
               round: { type: 'number' },
               playerIds: {
                 type: 'array',
-                items: { type: 'string' }
+                items: { type: 'number' }
               },
-              winnerId: { type: 'string', nullable: true },
+              winnerId: { type: 'number', nullable: true },
               nextMatchId: { type: 'string', nullable: true },
               gameDetails: {
                 type: 'object',
@@ -244,7 +216,7 @@ const matchIdParamSchema = {
                         items: {
                           type: 'object',
                           properties: {
-                            id: { type: 'string' },
+                            id: { type: 'number' },
                             score: { type: 'number' }
                           }
                         }
@@ -278,7 +250,7 @@ const winnerSchema = {
     type: 'object',
     required: ['winnerId'],
     properties: {
-      winnerId: { type: 'string' }
+      winnerId: { type: 'number' }
     }
   },
   response: {
@@ -286,23 +258,17 @@ const winnerSchema = {
       description: 'Tournament details after setting match result',
       type: 'object',
       properties: {
-        id: { type: 'string' },
-        matches: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              id: { type: 'string' },
-              winnerId: { type: 'string' }
-            }
-          }
-        }
+        message: { type: 'string' },
+        tournamentId: { type: 'number' },
+        matchId: { type: 'string' },
+        winnerId: { type: 'number' }
       }
     }
   }
 };
 
 export default async function tournamentRoutes(fastify: FastifyInstance): Promise<void> {
+  // Tournament management
   fastify.post('/', { schema: createTournamentSchema }, tournamentController.createTournament.bind(tournamentController));
 
   fastify.get('/', {
@@ -316,7 +282,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
           items: {
             type: 'object',
             properties: {
-              id: { type: 'string' },
+              id: { type: 'number' },
               name: { type: 'string' },
               status: { type: 'string' }
             }
@@ -326,94 +292,26 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
     }
   }, tournamentController.getAllTournaments.bind(tournamentController));
 
-  fastify.get('/:id', { schema: idParamSchema }, tournamentController.getTournament.bind(tournamentController));
+  fastify.get('/:id', { schema: idParam }, tournamentController.getTournament.bind(tournamentController));
 
-  fastify.get('/status/:status', { schema: statusParamSchema }, tournamentController.getTournamentsByStatus.bind(tournamentController));
-
-  fastify.get('/players/:playerId', { schema: playerIdParamSchema }, tournamentController.getTournamentsByPlayerId.bind(tournamentController));
-
-  fastify.post('/:id/players', { schema: { ...idParamSchema, ...playerSchema } }, tournamentController.addPlayerToTournament.bind(tournamentController));
-
-  fastify.delete('/:id/players', { schema: { ...idParamSchema, ...playerSchema } }, tournamentController.removePlayerFromTournament.bind(tournamentController));
-
-  fastify.post('/:id/start', {
+  fastify.delete('/:id', {
     schema: {
-      description: 'Start a tournament',
+      description: 'Delete a tournament',
       tags: ['tournaments'],
-      params: idParamSchema.params,
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' }
+        }
+      },
       response: {
         200: {
-          description: 'Tournament started successfully',
+          description: 'Tournament deleted successfully',
           type: 'object',
           properties: {
-            id: { type: 'string' },
-            name: { type: 'string' },
-            createdAt: { type: 'string', format: 'date-time' },
-            updatedAt: { type: 'string', format: 'date-time' },
-            status: { type: 'string', enum: ['registration', 'ongoing', 'finished'] },
-            players: {
-              type: 'array',
-              items: { type: 'string' }
-            },
-            matches: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: { type: 'string' },
-                  gameId: { type: 'string', nullable: true },
-                  round: { type: 'number' },
-                  playerIds: {
-                    type: 'array',
-                    items: { type: 'string' }
-                  },
-                  winnerId: { type: 'string', nullable: true },
-                  nextMatchId: { type: 'string', nullable: true },
-                  gameDetails: {
-                    type: 'object',
-                    nullable: true,
-                    properties: {
-                      id: { type: 'string' },
-                      status: { type: 'string' },
-                      state: {
-                        type: 'object',
-                        properties: {
-                          players: {
-                            type: 'array',
-                            items: {
-                              type: 'object',
-                              properties: {
-                                id: { type: 'string' },
-                                score: { type: 'number' }
-                              }
-                            }
-                          },
-                          ball: {
-                            type: 'object',
-                            properties: {
-                              x: { type: 'number' },
-                              y: { type: 'number' },
-                              velocityX: { type: 'number' },
-                              velocityY: { type: 'number' }
-                            }
-                          },
-                          lastUpdate: { type: 'string', format: 'date-time' }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            currentRound: { type: 'number' },
-            winnerId: { type: 'string', nullable: true }
-          }
-        },
-        400: {
-          description: 'Bad request',
-          type: 'object',
-          properties: {
-            error: { type: 'string' }
+            success: { type: 'boolean' },
+            message: { type: 'string' }
           }
         },
         404: {
@@ -425,87 +323,247 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
         }
       }
     }
+  }, tournamentController.deleteTournament.bind(tournamentController));
+
+  // Filter tournaments
+  fastify.get('/status/:status', {
+    schema: {
+      description: 'Get tournaments by status',
+      tags: ['tournaments'],
+      params: {
+        type: 'object',
+        required: ['status'],
+        properties: {
+          status: { type: 'string', enum: ['registration', 'ongoing', 'finished'] }
+        }
+      }
+    }
+  }, tournamentController.getTournamentsByStatus.bind(tournamentController));
+
+  fastify.get('/players/:playerId', {
+    schema: {
+      description: 'Get tournaments by player ID',
+      tags: ['tournaments'],
+      params: {
+        type: 'object',
+        required: ['playerId'],
+        properties: {
+          playerId: { type: 'string' }
+        }
+      }
+    }
+  }, tournamentController.getTournamentsByPlayerId.bind(tournamentController));
+
+  // Player management in tournaments
+  fastify.post('/:id/players', {
+    schema: {
+      description: 'Add a player to a tournament',
+      tags: ['tournaments'],
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' }
+        }
+      },
+      body: {
+        type: 'object',
+        required: ['playerId'],
+        properties: {
+          playerId: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Player added successfully',
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            tournamentId: { type: 'number' },
+            playerId: { type: 'number' }
+          }
+        }
+      }
+    }
+  }, tournamentController.addPlayerToTournament.bind(tournamentController));
+
+  fastify.delete('/:id/players', {
+    schema: {
+      description: 'Remove a player from a tournament',
+      tags: ['tournaments'],
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' }
+        }
+      },
+      body: {
+        type: 'object',
+        required: ['playerId'],
+        properties: {
+          playerId: { type: 'string' }
+        }
+      }
+    }
+  }, tournamentController.removePlayerFromTournament.bind(tournamentController));
+
+  // Tournament flow control
+  fastify.post('/:id/start', {
+    schema: {
+      description: 'Start a tournament',
+      tags: ['tournaments'],
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Tournament started successfully',
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            tournamentId: { type: 'number' },
+            status: { type: 'string' }
+          }
+        }
+      }
+    }
   }, tournamentController.startTournament.bind(tournamentController));
 
-  fastify.post('/:id/matches/:matchId/game', { schema: matchIdParamSchema }, tournamentController.createGameForMatch.bind(tournamentController));
-
-  fastify.post('/:id/matches/:matchId/result', { schema: { ...matchIdParamSchema, ...winnerSchema } }, tournamentController.setMatchResult.bind(tournamentController));
+  // Integrated matchmaking endpoints
+  fastify.get('/:id/matches/next', {
+    schema: {
+      description: 'Get the next match to be played',
+      tags: ['tournaments', 'matchmaking'],
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Next match information',
+          type: 'object',
+          properties: {
+            match: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                round: { type: 'number' },
+                playerIds: { type: 'array', items: { type: 'number' } },
+                status: { type: 'string' }
+              }
+            },
+            players: { type: 'array', items: { type: 'number' } }
+          }
+        }
+      }
+    }
+  }, tournamentController.getNextMatch.bind(tournamentController));
 
   fastify.get('/:id/current-round', {
     schema: {
-      description: 'Get current round matches for a tournament',
-      tags: ['tournaments'],
-      params: idParamSchema.params,
-      response: {
-        200: {
-          description: 'Current round matches',
-          type: 'object',
-          properties: {
-            matches: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: { type: 'string' },
-                  gameId: { type: 'string', nullable: true },
-                  round: { type: 'number' },
-                  playerIds: {
-                    type: 'array',
-                    items: { type: 'string' }
-                  },
-                  winnerId: { type: 'string', nullable: true },
-                  nextMatchId: { type: 'string', nullable: true },
-                  gameDetails: {
-                    type: 'object',
-                    nullable: true,
-                    properties: {
-                      id: { type: 'string' },
-                      status: { type: 'string' },
-                      state: {
-                        type: 'object',
-                        properties: {
-                          players: {
-                            type: 'array',
-                            items: {
-                              type: 'object',
-                              properties: {
-                                id: { type: 'string' },
-                                score: { type: 'number' }
-                              }
-                            }
-                          },
-                          ball: {
-                            type: 'object',
-                            properties: {
-                              x: { type: 'number' },
-                              y: { type: 'number' },
-                              velocityX: { type: 'number' },
-                              velocityY: { type: 'number' }
-                            }
-                          },
-                          lastUpdate: { type: 'string', format: 'date-time' }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            round: { type: 'number' },
-            totalRounds: { type: 'number' },
-            tournamentStatus: { type: 'string' }
-          }
-        },
-        404: {
-          description: 'No current round matches found or tournament not found',
-          type: 'object',
-          properties: {
-            error: { type: 'string' }
-          }
+      description: 'Get all matches for the current round',
+      tags: ['tournaments', 'matchmaking'],
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' }
         }
       }
     }
   }, tournamentController.getCurrentRoundMatches.bind(tournamentController));
 
-  fastify.delete('/:id', { schema: idParamSchema }, tournamentController.deleteTournament.bind(tournamentController));
+  fastify.get('/:id/matchmaking/announce', {
+    schema: {
+      description: 'Get tournament matchmaking announcement',
+      tags: ['tournaments', 'matchmaking'],
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' }
+        }
+      },
+      response: {
+        200: {
+          description: 'Tournament matchmaking announcement',
+          type: 'object',
+          properties: {
+            currentMatches: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  round: { type: 'number' },
+                  playerIds: { type: 'array', items: { type: 'number' } },
+                  status: { type: 'string' }
+                }
+              }
+            },
+            nextMatches: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  round: { type: 'number' },
+                  playerIds: { type: 'array', items: { type: 'number' } },
+                  status: { type: 'string' }
+                }
+              }
+            },
+            round: { type: 'number' },
+            totalRounds: { type: 'number' }
+          }
+        }
+      }
+    }
+  }, tournamentController.announceTournamentMatches.bind(tournamentController));
+
+  // Match management
+  fastify.post('/:id/matches/:matchId/game', {
+    schema: {
+      description: 'Create a game for a match',
+      tags: ['tournaments', 'matches'],
+      params: {
+        type: 'object',
+        required: ['id', 'matchId'],
+        properties: {
+          id: { type: 'string' },
+          matchId: { type: 'string' }
+        }
+      }
+    }
+  }, tournamentController.createGameForMatch.bind(tournamentController));
+
+  fastify.post('/:id/matches/:matchId/result', {
+    schema: {
+      description: 'Record match result',
+      tags: ['tournaments', 'matches'],
+      params: {
+        type: 'object',
+        required: ['id', 'matchId'],
+        properties: {
+          id: { type: 'string' },
+          matchId: { type: 'string' }
+        }
+      },
+      body: {
+        type: 'object',
+        required: ['winnerId'],
+        properties: {
+          winnerId: { type: 'string' }
+        }
+      }
+    }
+  }, tournamentController.setMatchResult.bind(tournamentController));
 }

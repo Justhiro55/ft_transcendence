@@ -86,7 +86,7 @@ const getPlayerSchema = {
       type: 'object',
       required: ['id'],
       properties: {
-        id: { type: 'string', pattern: idPattern }
+        id: { type: 'string' }
       }
     },
     response: {
@@ -110,7 +110,7 @@ const updatePlayerSchema = {
       type: 'object',
       required: ['id'],
       properties: {
-        id: { type: 'string', pattern: idPattern }
+        id: { type: 'string' }
       }
     },
     body: {
@@ -143,7 +143,7 @@ const deletePlayerSchema = {
       type: 'object',
       required: ['id'],
       properties: {
-        id: { type: 'string', pattern: idPattern }
+        id: { type: 'string' }
       }
     },
     response: {

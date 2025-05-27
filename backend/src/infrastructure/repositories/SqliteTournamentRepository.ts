@@ -1,5 +1,5 @@
 import { TournamentRepository } from "../../application/ports/TournamentRepository.js";
-import { Tournament, TournamentStatus, TournamentMatch, TournamentEntity } from "../../domain/entities/Tournament.js";
+import { Tournament, TournamentStatus, TournamentMatch, TournamentEntity, MatchStatus } from "../../domain/entities/Tournament.js";
 import { DatabaseConnection } from "../database/connection.js";
 import { Database } from "sqlite";
 
@@ -12,7 +12,7 @@ export class SqliteTournamentRepository implements TournamentRepository {
       "SELECT player_id FROM tournament_players WHERE tournament_id = ?",
       row.id
     );
-    const playerIds = playerRows.map((p: any) => p.player_id.toString());
+    const playerIds = playerRows.map((p: any) => p.player_id);
 
     const matchRows = await db.all(
       "SELECT * FROM tournament_matches WHERE tournament_id = ? ORDER BY round ASC",
@@ -21,33 +21,31 @@ export class SqliteTournamentRepository implements TournamentRepository {
 
     const matches: TournamentMatch[] = [];
     for (const matchRow of matchRows) {
-        const matchPlayerRows = await db.all(
-            "SELECT player_id FROM tournament_match_players WHERE match_id = ?",
-            matchRow.id
-        );
-        const matchPlayerIds = matchPlayerRows.map((p: any) => p.player_id.toString());
+        const playerIds: number[] = [];
+        if (matchRow.player1_id) playerIds.push(matchRow.player1_id);
+        if (matchRow.player2_id) playerIds.push(matchRow.player2_id);
+
         matches.push({
             id: matchRow.id,
             gameId: matchRow.game_id,
             round: matchRow.round,
-            playerIds: matchPlayerIds,
-            winnerId: matchRow.winner_id ? matchRow.winner_id.toString() : undefined,
+            playerIds: playerIds,
+            winnerId: matchRow.winner_id ? Number(matchRow.winner_id) : undefined,
             nextMatchId: matchRow.next_match_id,
+            status: matchRow.status as MatchStatus
         });
     }
 
-    // 임시 Tournament 객체 생성
     const tempTournamentEntity = new TournamentEntity({ name: row.name });
 
-    // 기본 속성 설정
-    tempTournamentEntity.id = row.id;
+    tempTournamentEntity.id = Number(row.id);
     tempTournamentEntity.createdAt = new Date(row.created_at);
     tempTournamentEntity.updatedAt = new Date(row.updated_at);
     tempTournamentEntity.status = row.status as TournamentStatus;
-    tempTournamentEntity.players = playerIds;
+    tempTournamentEntity.players = playerIds.map(id => Number(id));
     tempTournamentEntity.matches = matches;
     tempTournamentEntity.currentRound = row.current_round;
-    tempTournamentEntity.winnerId = row.winner_id ? row.winner_id.toString() : undefined;
+    tempTournamentEntity.winnerId = row.winner_id ? Number(row.winner_id) : undefined;
 
     return tempTournamentEntity;
   }
@@ -56,9 +54,8 @@ export class SqliteTournamentRepository implements TournamentRepository {
     const db = await DatabaseConnection.getInstance();
     await db.run("BEGIN TRANSACTION;");
     try {
-      await db.run(
-        "INSERT INTO tournaments (id, name, created_at, updated_at, status, current_round, winner_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        tournament.id,
+      const result = await db.run(
+        "INSERT INTO tournaments (name, created_at, updated_at, status, current_round, winner_id) VALUES (?, ?, ?, ?, ?, ?)",
         tournament.name,
         tournament.createdAt.toISOString(),
         tournament.updatedAt.toISOString(),
@@ -66,32 +63,31 @@ export class SqliteTournamentRepository implements TournamentRepository {
         tournament.currentRound,
         tournament.winnerId
       );
+      const tournamentId = result.lastID;
+      if (tournamentId === undefined) throw new Error("Failed to create tournament, no ID returned");
+      tournament.id = tournamentId;
 
       for (const playerId of tournament.players) {
         await db.run(
           "INSERT INTO tournament_players (tournament_id, player_id) VALUES (?, ?)",
-          tournament.id,
+          tournamentId,
           playerId
         );
       }
 
       for (const match of tournament.matches) {
         await db.run(
-          "INSERT INTO tournament_matches (id, tournament_id, game_id, round, winner_id, next_match_id) VALUES (?, ?, ?, ?, ?, ?)",
+          "INSERT INTO tournament_matches (id, tournament_id, game_id, round, player1_id, player2_id, winner_id, next_match_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
           match.id,
-          tournament.id,
+          tournamentId,
           match.gameId,
           match.round,
+          match.playerIds[0] || null,
+          match.playerIds[1] || null,
           match.winnerId,
-          match.nextMatchId
+          match.nextMatchId,
+          match.status
         );
-        for (const playerId of match.playerIds) {
-            await db.run(
-                "INSERT INTO tournament_match_players (match_id, player_id) VALUES (?, ?)",
-                match.id,
-                playerId
-            );
-        }
       }
       await db.run("COMMIT;");
     } catch (error) {
@@ -102,7 +98,7 @@ export class SqliteTournamentRepository implements TournamentRepository {
     return tournament;
   }
 
-  async findById(id: string): Promise<Tournament | null> {
+  async findById(id: number): Promise<Tournament | null> {
     const db = await DatabaseConnection.getInstance();
     const row = await db.get("SELECT * FROM tournaments WHERE id = ?", id);
     return this.toDomain(row, db);
@@ -122,7 +118,7 @@ export class SqliteTournamentRepository implements TournamentRepository {
     return tournaments.filter(t => t !== null) as Tournament[];
   }
 
-  async findByPlayerId(playerId: string): Promise<Tournament[]> {
+  async findByPlayerId(playerId: number): Promise<Tournament[]> {
     const db = await DatabaseConnection.getInstance();
     const rows = await db.all(
       "SELECT t.* FROM tournaments t JOIN tournament_players tp ON t.id = tp.tournament_id WHERE tp.player_id = ?",
@@ -156,27 +152,20 @@ export class SqliteTournamentRepository implements TournamentRepository {
       }
 
       const existingMatchIds = (await db.all("SELECT id FROM tournament_matches WHERE tournament_id = ?", tournament.id)).map(m => m.id);
-      for(const matchId of existingMatchIds){
-        await db.run("DELETE FROM tournament_match_players WHERE match_id = ?", matchId);
-      }
       await db.run("DELETE FROM tournament_matches WHERE tournament_id = ?", tournament.id);
       for (const match of tournament.matches) {
         await db.run(
-          "INSERT INTO tournament_matches (id, tournament_id, game_id, round, winner_id, next_match_id) VALUES (?, ?, ?, ?, ?, ?)",
+          "INSERT INTO tournament_matches (id, tournament_id, game_id, round, player1_id, player2_id, winner_id, next_match_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
           match.id,
           tournament.id,
           match.gameId,
           match.round,
+          match.playerIds[0] || null,
+          match.playerIds[1] || null,
           match.winnerId,
-          match.nextMatchId
+          match.nextMatchId,
+          match.status
         );
-        for (const playerId of match.playerIds) {
-            await db.run(
-                "INSERT INTO tournament_match_players (match_id, player_id) VALUES (?, ?)",
-                match.id,
-                playerId
-            );
-        }
       }
       await db.run("COMMIT;");
     } catch (error) {
@@ -187,9 +176,26 @@ export class SqliteTournamentRepository implements TournamentRepository {
     return tournament;
   }
 
-  async delete(id: string): Promise<boolean> {
+  async delete(id: number): Promise<boolean> {
     const db = await DatabaseConnection.getInstance();
-    const result = await db.run("DELETE FROM tournaments WHERE id = ?", id);
-    return result.changes !== undefined && result.changes > 0;
+    try {
+      await db.run("BEGIN TRANSACTION;");
+
+      // 1. 토너먼트 매치를 삭제합니다
+      await db.run("DELETE FROM tournament_matches WHERE tournament_id = ?", id);
+
+      // 2. 토너먼트 플레이어를 삭제합니다
+      await db.run("DELETE FROM tournament_players WHERE tournament_id = ?", id);
+
+      // 3. 마지막으로 토너먼트 자체를 삭제합니다
+      const result = await db.run("DELETE FROM tournaments WHERE id = ?", id);
+
+      await db.run("COMMIT;");
+      return result.changes !== undefined && result.changes > 0;
+    } catch (error) {
+      await db.run("ROLLBACK;");
+      console.error("Error deleting tournament:", error);
+      throw error;
+    }
   }
 }

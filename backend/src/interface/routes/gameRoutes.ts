@@ -16,7 +16,7 @@ const createGameSchema = {
     properties: {
       playerIds: {
         type: 'array',
-        items: { type: 'string' },
+        items: { type: 'number' },
         minItems: 2
       }
     }
@@ -32,9 +32,9 @@ const createGameSchema = {
         status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
         players: {
           type: 'array',
-          items: { type: 'string' }
+          items: { type: 'number' }
         },
-        winner: { type: 'string', nullable: true },
+        winner: { type: 'number', nullable: true },
         state: {
           type: 'object',
           properties: {
@@ -43,7 +43,7 @@ const createGameSchema = {
               items: {
                 type: 'object',
                 properties: {
-                  id: { type: 'string' },
+                  id: { type: 'number' },
                   score: { type: 'number' }
                 }
               }
@@ -95,7 +95,7 @@ const endGameSchema = {
     type: 'object',
     required: ['winnerId'],
     properties: {
-      winnerId: { type: 'string' }
+      winnerId: { type: 'number' }
     }
   },
   response: {
@@ -105,7 +105,7 @@ const endGameSchema = {
       properties: {
         id: { type: 'string' },
         status: { type: 'string', enum: ['finished'] },
-        winner: { type: 'string' }
+        winner: { type: 'number' }
       }
     }
   }
@@ -237,7 +237,7 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
             status: { type: 'string' },
             players: {
               type: 'array',
-              items: { type: 'string' }
+              items: { type: 'number' }
             }
           }
         },
@@ -245,7 +245,13 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
           description: 'No active game found',
           type: 'object',
           properties: {
-            message: { type: 'string' }
+            message: { type: 'string' },
+            playerId: { type: 'number' },
+            games: {
+              type: 'array',
+              items: {},
+              default: []
+            }
           }
         }
       }
@@ -270,9 +276,9 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
             status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
             players: {
               type: 'array',
-              items: { type: 'string' }
+              items: { type: 'number' }
             },
-            winner: { type: 'string', nullable: true },
+            winner: { type: 'number', nullable: true },
             metadata: {
               type: 'object',
               additionalProperties: true,
@@ -286,7 +292,7 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
                   items: {
                     type: 'object',
                     properties: {
-                      id: { type: 'string' },
+                      id: { type: 'number' },
                       score: { type: 'number' }
                     }
                   }
@@ -347,9 +353,9 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
             status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
             players: {
               type: 'array',
-              items: { type: 'string' }
+              items: { type: 'number' }
             },
-            winner: { type: 'string', nullable: true },
+            winner: { type: 'number', nullable: true },
             metadata: {
               type: 'object',
               additionalProperties: true,
@@ -363,7 +369,7 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
                   items: {
                     type: 'object',
                     properties: {
-                      id: { type: 'string' },
+                      id: { type: 'number' },
                       score: { type: 'number' }
                     }
                   }
@@ -409,7 +415,7 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
         type: 'object',
         required: ['winnerId'],
         properties: {
-          winnerId: { type: 'string' }
+          winnerId: { type: 'number' }
         }
       },
       response: {
@@ -423,9 +429,9 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
             status: { type: 'string', enum: ['waiting', 'playing', 'finished'] },
             players: {
               type: 'array',
-              items: { type: 'string' }
+              items: { type: 'number' }
             },
-            winner: { type: 'string' },
+            winner: { type: 'number' },
             metadata: {
               type: 'object',
               additionalProperties: true,
@@ -439,7 +445,7 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
                   items: {
                     type: 'object',
                     properties: {
-                      id: { type: 'string' },
+                      id: { type: 'number' },
                       score: { type: 'number' }
                     }
                   }

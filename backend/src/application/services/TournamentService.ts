@@ -1,4 +1,4 @@
-import { Tournament, TournamentEntity, TournamentStatus } from "../../domain/entities/Tournament.js";
+import { Tournament, TournamentEntity, TournamentStatus, MatchStatus } from "../../domain/entities/Tournament.js";
 import { TournamentRepository } from "../ports/TournamentRepository.js";
 import { GameService } from "./GameService.js";
 import { v4 as uuidv4 } from 'uuid';
@@ -14,7 +14,7 @@ export class TournamentService {
     return this.tournamentRepository.create(tournament);
   }
 
-  async getTournament(id: string): Promise<Tournament | null> {
+  async getTournament(id: number): Promise<Tournament | null> {
     return this.tournamentRepository.findById(id);
   }
 
@@ -26,11 +26,11 @@ export class TournamentService {
     return this.tournamentRepository.findByStatus(status);
   }
 
-  async getTournamentsByPlayerId(playerId: string): Promise<Tournament[]> {
+  async getTournamentsByPlayerId(playerId: number): Promise<Tournament[]> {
     return this.tournamentRepository.findByPlayerId(playerId);
   }
 
-  async addPlayerToTournament(tournamentId: string, playerId: string): Promise<Tournament> {
+  async addPlayerToTournament(tournamentId: number, playerId: number): Promise<Tournament> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
@@ -49,7 +49,7 @@ export class TournamentService {
     return this.tournamentRepository.update(tournament);
   }
 
-  async removePlayerFromTournament(tournamentId: string, playerId: string): Promise<Tournament> {
+  async removePlayerFromTournament(tournamentId: number, playerId: number): Promise<Tournament> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
@@ -61,7 +61,7 @@ export class TournamentService {
 
     const playerIndex = tournament.players.indexOf(playerId);
     if (playerIndex === -1) {
-      throw new Error(`Player not registered for this tournament`);
+      throw new Error(`Player with id ${playerId} is not registered for this tournament`);
     }
 
     tournament.players.splice(playerIndex, 1);
@@ -69,7 +69,7 @@ export class TournamentService {
     return this.tournamentRepository.update(tournament);
   }
 
-  async startTournament(tournamentId: string): Promise<Tournament> {
+  async startTournament(tournamentId: number): Promise<Tournament> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
@@ -90,7 +90,45 @@ export class TournamentService {
     return this.tournamentRepository.update(tournament);
   }
 
-  async createGameForMatch(tournamentId: string, matchId: string): Promise<Tournament> {
+  async getNextMatch(tournamentId: number): Promise<{ match: any, players: number[] } | null> {
+    const tournament = await this.tournamentRepository.findById(tournamentId);
+    if (!tournament) {
+      throw new Error(`Tournament with id ${tournamentId} not found`);
+    }
+
+    if (tournament.status !== TournamentStatus.ONGOING) {
+      return null;
+    }
+
+    const nextMatch = tournament.getNextMatch();
+    if (!nextMatch) {
+      return null;
+    }
+
+    return {
+      match: nextMatch,
+      players: nextMatch.playerIds
+    };
+  }
+
+  async getCurrentRoundMatches(tournamentId: number): Promise<{ matches: any[], round: number, totalRounds: number, tournamentStatus: string }> {
+    const tournament = await this.tournamentRepository.findById(tournamentId);
+    if (!tournament) {
+      throw new Error(`Tournament with id ${tournamentId} not found`);
+    }
+
+    const currentRoundMatches = tournament.getCurrentRoundMatches();
+    const totalRounds = Math.max(...tournament.matches.map(m => m.round));
+
+    return {
+      matches: currentRoundMatches,
+      round: tournament.currentRound,
+      totalRounds,
+      tournamentStatus: tournament.status
+    };
+  }
+
+  async createGameForMatch(tournamentId: number, matchId: string): Promise<Tournament> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
@@ -113,6 +151,10 @@ export class TournamentService {
       throw new Error(`Match does not have enough players to create a game`);
     }
 
+    if (match.status !== MatchStatus.READY) {
+      throw new Error(`Match is not ready to start`);
+    }
+
     const game = await this.gameService.createGame({
       id: uuidv4(),
       players: match.playerIds,
@@ -122,12 +164,13 @@ export class TournamentService {
     });
 
     match.gameId = game.id;
+    match.status = MatchStatus.IN_PROGRESS;
     tournament.updatedAt = new Date();
 
     return this.tournamentRepository.update(tournament);
   }
 
-  async setMatchResult(tournamentId: string, matchId: string, winnerId: string): Promise<Tournament> {
+  async setMatchResult(tournamentId: number, matchId: string, winnerId: number): Promise<Tournament> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
@@ -154,59 +197,30 @@ export class TournamentService {
       throw new Error(`Failed to set match result`);
     }
 
-    return this.tournamentRepository.update(tournament);
+    const updatedTournament = await this.tournamentRepository.update(tournament);
+
+    return updatedTournament;
   }
 
-  async getCurrentRoundMatches(tournamentId: string): Promise<{
-    matches: any[];
-    round: number;
-    totalRounds?: number;
-    tournamentStatus?: TournamentStatus;
-  } | null> {
+  async announceTournamentMatches(tournamentId: number): Promise<{
+    currentMatches: any[],
+    nextMatches: any[],
+    round: number,
+    totalRounds: number
+  }> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
     }
 
     if (tournament.status !== TournamentStatus.ONGOING) {
-      return null;
+      throw new Error(`Tournament is not ongoing`);
     }
 
-    const currentRoundMatches = tournament.matches.filter(
-      match => match.round === tournament.currentRound
-    );
-
-    // 매치당 플레이어 정보를 가져옴
-    const enrichedMatches = await Promise.all(currentRoundMatches.map(async (match) => {
-      let gameDetails = null;
-      if (match.gameId) {
-        try {
-          // 게임 정보가 있으면 가져오기
-          gameDetails = await this.gameService.getGame(match.gameId);
-        } catch (error) {
-          console.error(`Error fetching game details for match ${match.id}:`, error);
-        }
-      }
-
-      return {
-        ...match,
-        gameDetails: gameDetails ? {
-          id: gameDetails.id,
-          status: gameDetails.status,
-          state: gameDetails.state
-        } : null
-      };
-    }));
-
-    return {
-      matches: enrichedMatches,
-      round: tournament.currentRound,
-      totalRounds: Math.max(...tournament.matches.map(m => m.round)),
-      tournamentStatus: tournament.status
-    };
+    return tournament.getMatchmakingAnnouncement();
   }
 
-  async deleteTournament(id: string): Promise<boolean> {
+  async deleteTournament(id: number): Promise<boolean> {
     return this.tournamentRepository.delete(id);
   }
 }

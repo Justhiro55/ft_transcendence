@@ -1,31 +1,46 @@
+import { v4 as uuidv4 } from 'uuid';
+
 export enum TournamentStatus {
   REGISTRATION = 'registration',
   ONGOING = 'ongoing',
-  FINISHED = 'finished',
+  COMPLETED = 'completed'
 }
 
 export interface TournamentMatch {
   id: string;
   gameId?: string;
   round: number;
-  playerIds: string[];
-  winnerId?: string;
+  playerIds: number[];
+  winnerId?: number;
   nextMatchId?: string;
+  status: MatchStatus;
+  scheduledTime?: Date;
+}
+
+export enum MatchStatus {
+  PENDING = 'pending',
+  READY = 'ready',
+  IN_PROGRESS = 'in_progress',
+  COMPLETED = 'completed'
 }
 
 export interface Tournament {
-  id: string;
+  id: number;
   name: string;
   createdAt: Date;
   updatedAt: Date;
   status: TournamentStatus;
-  players: string[];
+  players: number[];
   matches: TournamentMatch[];
   currentRound: number;
-  winnerId?: string;
+  winnerId?: number;
 
   startTournament(): boolean;
-  setMatchResult(matchId: string, winnerId: string): boolean;
+  setMatchResult(matchId: string, winnerId: number): boolean;
+  getNextMatch(): TournamentMatch | null;
+  getCurrentRoundMatches(): TournamentMatch[];
+  getPendingMatches(): TournamentMatch[];
+  getMatchmakingAnnouncement(): { currentMatches: TournamentMatch[], nextMatches: TournamentMatch[], round: number, totalRounds: number };
 }
 
 export interface TournamentCreateOptions {
@@ -33,28 +48,39 @@ export interface TournamentCreateOptions {
 }
 
 export class TournamentEntity implements Tournament {
-  public id: string;
+  public id: number;
   public name: string;
   public createdAt: Date;
   public updatedAt: Date;
   public status: TournamentStatus;
-  public players: string[];
+  public players: number[];
   public matches: TournamentMatch[];
   public currentRound: number;
-  public winnerId?: string;
+  public winnerId?: number;
 
-  constructor(options: TournamentCreateOptions) {
-    this.id = crypto.randomUUID();
-    this.name = options.name;
-    this.createdAt = new Date();
-    this.updatedAt = new Date();
-    this.status = TournamentStatus.REGISTRATION;
-    this.players = [];
-    this.matches = [];
-    this.currentRound = 0;
+  constructor(data: {
+    id?: number;
+    name: string;
+    createdAt?: Date;
+    updatedAt?: Date;
+    status?: TournamentStatus;
+    players?: number[];
+    matches?: TournamentMatch[];
+    currentRound?: number;
+    winnerId?: number;
+  }) {
+    this.id = data.id || 0; // Will be set by database when inserted
+    this.name = data.name;
+    this.createdAt = data.createdAt || new Date();
+    this.updatedAt = data.updatedAt || new Date();
+    this.status = data.status || TournamentStatus.REGISTRATION;
+    this.players = data.players || [];
+    this.matches = data.matches || [];
+    this.currentRound = data.currentRound || 0;
+    this.winnerId = data.winnerId;
   }
 
-  public addPlayer(playerId: string): boolean {
+  public addPlayer(playerId: number): boolean {
     if (this.status !== TournamentStatus.REGISTRATION) {
       return false;
     }
@@ -68,7 +94,7 @@ export class TournamentEntity implements Tournament {
     return true;
   }
 
-  public removePlayer(playerId: string): boolean {
+  public removePlayer(playerId: number): boolean {
     if (this.status !== TournamentStatus.REGISTRATION) {
       return false;
     }
@@ -95,7 +121,7 @@ export class TournamentEntity implements Tournament {
     return true;
   }
 
-  public setMatchResult(matchId: string, winnerId: string): boolean {
+  public setMatchResult(matchId: string, winnerId: number): boolean {
     const matchIndex = this.matches.findIndex(match => match.id === matchId);
     if (matchIndex === -1) {
       return false;
@@ -107,12 +133,16 @@ export class TournamentEntity implements Tournament {
     }
 
     match.winnerId = winnerId;
+    match.status = MatchStatus.COMPLETED;
     this.updatedAt = new Date();
 
     if (match.nextMatchId) {
       const nextMatch = this.matches.find(m => m.id === match.nextMatchId);
       if (nextMatch) {
         nextMatch.playerIds.push(winnerId);
+        if (nextMatch.playerIds.length === 2) {
+          nextMatch.status = MatchStatus.READY;
+        }
       }
     }
 
@@ -121,14 +151,79 @@ export class TournamentEntity implements Tournament {
 
     if (allMatchesFinished) {
       if (currentRoundMatches.length === 1) {
-        this.status = TournamentStatus.FINISHED;
+        this.status = TournamentStatus.COMPLETED;
         this.winnerId = winnerId;
       } else {
         this.currentRound += 1;
+        this.prepareNextRoundMatches();
       }
     }
 
     return true;
+  }
+
+  public getNextMatch(): TournamentMatch | null {
+    if (this.status !== TournamentStatus.ONGOING) {
+      return null;
+    }
+
+    const readyMatches = this.matches.filter(
+      match => match.round === this.currentRound &&
+      match.status === MatchStatus.READY &&
+      match.playerIds.length === 2 &&
+      !match.winnerId
+    );
+
+    if (readyMatches.length === 0) {
+      return null;
+    }
+
+    return readyMatches[0];
+  }
+
+  public getCurrentRoundMatches(): TournamentMatch[] {
+    return this.matches.filter(match => match.round === this.currentRound);
+  }
+
+  public getPendingMatches(): TournamentMatch[] {
+    return this.matches.filter(match =>
+      match.status !== MatchStatus.COMPLETED &&
+      match.playerIds.length === 2
+    );
+  }
+
+  public getMatchmakingAnnouncement(): { currentMatches: TournamentMatch[], nextMatches: TournamentMatch[], round: number, totalRounds: number } {
+    if (this.status !== TournamentStatus.ONGOING) {
+      return {
+        currentMatches: [],
+        nextMatches: [],
+        round: this.currentRound,
+        totalRounds: Math.max(...this.matches.map(m => m.round), 0)
+      };
+    }
+
+    const currentRoundMatches = this.getCurrentRoundMatches();
+    const inProgressMatches = currentRoundMatches.filter(m => m.status === MatchStatus.IN_PROGRESS);
+    const readyMatches = currentRoundMatches.filter(m => m.status === MatchStatus.READY);
+    const totalRounds = Math.max(...this.matches.map(m => m.round), 0);
+
+    return {
+      currentMatches: inProgressMatches,
+      nextMatches: readyMatches,
+      round: this.currentRound,
+      totalRounds
+    };
+  }
+
+  private prepareNextRoundMatches(): void {
+    const nextRoundMatches = this.matches.filter(match => match.round === this.currentRound);
+    for (const match of nextRoundMatches) {
+      if (match.playerIds.length === 2) {
+        match.status = MatchStatus.READY;
+      } else {
+        match.status = MatchStatus.PENDING;
+      }
+    }
   }
 
   private generateMatches(): void {
@@ -137,14 +232,14 @@ export class TournamentEntity implements Tournament {
     const numPlayers = this.players.length;
     const totalRounds = Math.ceil(Math.log2(numPlayers));
 
-    let matchId = 0;
     let matchesByRound: TournamentMatch[][] = Array(totalRounds).fill(0).map(() => []);
 
     matchesByRound[totalRounds - 1].push({
-      id: String(matchId++),
+      id: uuidv4(),
       round: totalRounds,
       playerIds: [],
-      nextMatchId: undefined
+      nextMatchId: undefined,
+      status: MatchStatus.PENDING
     });
 
     for (let round = totalRounds - 1; round > 0; round--) {
@@ -153,10 +248,11 @@ export class TournamentEntity implements Tournament {
       for (const nextMatch of nextRoundMatches) {
         for (let i = 0; i < 2; i++) {
           const match: TournamentMatch = {
-            id: String(matchId++),
+            id: uuidv4(),
             round: round,
             playerIds: [],
-            nextMatchId: nextMatch.id
+            nextMatchId: nextMatch.id,
+            status: MatchStatus.PENDING
           };
           matchesByRound[round - 1].push(match);
         }
@@ -172,6 +268,12 @@ export class TournamentEntity implements Tournament {
     }
 
     this.matches = matchesByRound.flat();
+
+    for (const match of this.matches) {
+      if (match.round === 1 && match.playerIds.length === 2) {
+        match.status = MatchStatus.READY;
+      }
+    }
   }
 
   private shufflePlayers(): void {

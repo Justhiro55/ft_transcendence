@@ -11,7 +11,7 @@ export class SqliteGameRepository implements GameRepository {
       "SELECT player_id FROM game_players WHERE game_id = ?",
       row.id
     );
-    const playerIds = playerRows.map((p: any) => p.player_id.toString());
+    const playerIds = playerRows.map((p: any) => p.player_id);
 
     const stateRow = await db.get(
         "SELECT players, ball, last_update FROM game_states WHERE game_id = ?",
@@ -31,7 +31,7 @@ export class SqliteGameRepository implements GameRepository {
         } catch (error) {
             console.error(`Error parsing game state for game ${row.id}:`, error);
             gameState = {
-                players: playerIds.map(id => ({ id, score: 0 })),
+                players: playerIds.map(id => ({ id: Number(id), score: 0 })),
                 ball: { x: 50, y: 50, velocityX: 1, velocityY: 1 },
                 lastUpdate: new Date(row.updated_at),
             };
@@ -39,7 +39,7 @@ export class SqliteGameRepository implements GameRepository {
     } else {
         console.warn(`Game state not found for game ${row.id}, creating default.`);
         gameState = {
-            players: playerIds.map(id => ({ id, score: 0 })),
+            players: playerIds.map(id => ({ id: Number(id), score: 0 })),
             ball: { x: 50, y: 50, velocityX: 1, velocityY: 1 },
             lastUpdate: new Date(row.updated_at),
         };
@@ -50,8 +50,8 @@ export class SqliteGameRepository implements GameRepository {
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
       status: row.status as GameStatus,
-      players: playerIds,
-      winner: row.winner_id ? row.winner_id.toString() : undefined,
+      players: playerIds.map(id => Number(id)),
+      winner: row.winner_id ? Number(row.winner_id) : undefined,
       metadata: row.metadata ? JSON.parse(row.metadata) : undefined,
       state: gameState,
     };
@@ -62,12 +62,14 @@ export class SqliteGameRepository implements GameRepository {
     await db.run("BEGIN TRANSACTION;");
     try {
       await db.run(
-        "INSERT INTO games (id, created_at, updated_at, status, winner_id, metadata) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO games (id, created_at, updated_at, status, type, winner_id, match_id, metadata) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         game.id,
         game.createdAt.toISOString(),
         game.updatedAt.toISOString(),
         game.status,
+        game.metadata?.type || 'standard',
         game.winner,
+        game.metadata?.matchId || null,
         game.metadata ? JSON.stringify(game.metadata) : null
       );
 
@@ -114,7 +116,7 @@ export class SqliteGameRepository implements GameRepository {
     return games.filter(game => game !== null) as Game[];
   }
 
-  async findByPlayerId(playerId: string): Promise<Game[]> {
+  async findByPlayerId(playerId: number): Promise<Game[]> {
     const db = await DatabaseConnection.getInstance();
     const rows = await db.all(
       "SELECT g.* FROM games g JOIN game_players gp ON g.id = gp.game_id WHERE gp.player_id = ?",
@@ -124,7 +126,7 @@ export class SqliteGameRepository implements GameRepository {
     return games.filter(game => game !== null) as Game[];
   }
 
-  async findActiveByPlayerId(playerId: string): Promise<Game[]> {
+  async findActiveByPlayerId(playerId: number): Promise<Game[]> {
     const db = await DatabaseConnection.getInstance();
     const rows = await db.all(
       "SELECT g.* FROM games g JOIN game_players gp ON g.id = gp.game_id WHERE gp.player_id = ? AND g.status != ?",
@@ -140,10 +142,12 @@ export class SqliteGameRepository implements GameRepository {
     await db.run("BEGIN TRANSACTION;");
     try {
         await db.run(
-            "UPDATE games SET updated_at = ?, status = ?, winner_id = ?, metadata = ? WHERE id = ?",
+            "UPDATE games SET updated_at = ?, status = ?, type = ?, winner_id = ?, match_id = ?, metadata = ? WHERE id = ?",
             game.updatedAt.toISOString(),
             game.status,
+            game.metadata?.type || 'standard',
             game.winner,
+            game.metadata?.matchId || null,
             game.metadata ? JSON.stringify(game.metadata) : null,
             game.id
         );

@@ -73,6 +73,7 @@ export class SqlitePlayerRepository implements PlayerRepository {
 
   async save(player: Player): Promise<void> {
     const db = await DatabaseConnection.getInstance();
+    const now = new Date().toISOString();
 
     if (player.id) {
       await db.run(
@@ -80,27 +81,29 @@ export class SqlitePlayerRepository implements PlayerRepository {
           alias = ?,
           password_hash = ?,
           is_two_factor_enabled = ?,
-          two_factor_secret = ?
+          two_factor_secret = ?,
+          updated_at = ?
          WHERE id = ?`,
         player.alias.getValue(),
         player.passwordHash,
         player.isTwoFactorEnabled ? 1 : 0,
         player.twoFactorSecret,
+        now,
         player.id
       );
     } else {
       const result = await db.run(
-        `INSERT INTO players (alias, password_hash, is_two_factor_enabled, two_factor_secret)
-         VALUES (?, ?, ?, ?)`,
+        `INSERT INTO players (alias, password_hash, is_two_factor_enabled, two_factor_secret, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
         player.alias.getValue(),
         player.passwordHash,
         player.isTwoFactorEnabled ? 1 : 0,
-        player.twoFactorSecret
+        player.twoFactorSecret,
+        now,
+        now
       );
 
-      if (result.lastID) {
-        (player as any).props.id = result.lastID;
-      }
+      (player as any).props.id = result.lastID;
     }
   }
 

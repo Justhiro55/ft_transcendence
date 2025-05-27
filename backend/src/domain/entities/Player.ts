@@ -1,7 +1,7 @@
 import { Alias } from "../value-objects/Alias.js";
 
 export interface PlayerProps {
-	id?: string;
+	id?: number;
 	alias: Alias;
 	passwordHash?: string;
 	isTwoFactorEnabled: boolean;
@@ -15,7 +15,7 @@ export class Player {
 		this.props = props;
 	}
 
-	public get id(): string | undefined {
+	public get id(): number | undefined {
 		return this.props.id;
 	}
 

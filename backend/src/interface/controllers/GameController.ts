@@ -17,7 +17,7 @@ export class GameController {
 
       const game = await this.gameService.createGame({
         id: uuidv4(),
-        players: playerIds,
+        players: playerIds.map(id => parseInt(id, 10)),
         type: 'standard',
         status: 'waiting'
       });
@@ -56,7 +56,7 @@ export class GameController {
   async getGamesByPlayerId(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { playerId } = request.params as { playerId: string };
-      const games = await this.gameService.getGamesByPlayerId(playerId);
+      const games = await this.gameService.getGamesByPlayerId(parseInt(playerId, 10));
       reply.code(200).send(games);
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
@@ -66,8 +66,18 @@ export class GameController {
   async getActiveGamesByPlayerId(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { playerId } = request.params as { playerId: string };
-      const games = await this.gameService.getActiveGamesByPlayerId(playerId);
-      reply.code(200).send(games);
+      const games = await this.gameService.getActiveGamesByPlayerId(parseInt(playerId, 10));
+
+      if (games.length === 0) {
+        reply.code(404).send({
+          message: 'No active games found',
+          playerId: parseInt(playerId, 10),
+          games: []
+        });
+        return;
+      }
+
+      reply.code(200).send(games[0]);
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
     }
@@ -100,7 +110,7 @@ export class GameController {
       const { id } = request.params as { id: string };
       const { playerId, increment } = request.body as { playerId: string, increment?: number };
 
-      const game = await this.gameService.updateScore(id, playerId, increment);
+      const game = await this.gameService.updateScore(id, parseInt(playerId, 10), increment);
       reply.code(200).send(game);
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
@@ -117,7 +127,7 @@ export class GameController {
         return;
       }
 
-      const game = await this.gameService.endGame(id, winnerId);
+      const game = await this.gameService.endGame(id, parseInt(winnerId, 10));
       reply.code(200).send(game);
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });

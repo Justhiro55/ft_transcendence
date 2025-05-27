@@ -12,7 +12,7 @@ export interface MatchPreferences {
 
 export interface GameOptions {
   id: string;
-  players: string[];
+  players: number[];
   type: string;
   status: string;
   matchId: string;
@@ -46,7 +46,11 @@ export class MatchmakingService {
     skill: number = 1000,
     preferences?: MatchPreferences
   ): Promise<QueueEntry> {
-    const isInQueue = await this.matchmakingRepository.isPlayerInAnyQueue(player.id!);
+    const playerId = player.id;
+    if (playerId === undefined) {
+      throw new Error('Player ID is undefined');
+    }
+    const isInQueue = await this.matchmakingRepository.isPlayerInAnyQueue(playerId);
     if (isInQueue) {
       throw new Error('Player is already in a queue');
     }
@@ -54,7 +58,7 @@ export class MatchmakingService {
     return this.matchmakingRepository.addToQueue(queueType, player, skill, preferences);
   }
 
-  public async leaveQueue(playerId: string, queueType: QueueType): Promise<QueueEntry | undefined> {
+  public async leaveQueue(playerId: number, queueType: QueueType): Promise<QueueEntry | undefined> {
     return this.matchmakingRepository.removeFromQueue(queueType, playerId);
   }
 
@@ -66,7 +70,7 @@ export class MatchmakingService {
     return this.matchmakingRepository.getRecentMatches(limit);
   }
 
-  public async getPlayerMatches(playerId: string, limit: number = 10): Promise<Match[]> {
+  public async getPlayerMatches(playerId: number, limit: number = 10): Promise<Match[]> {
     return this.matchmakingRepository.getPlayerMatches(playerId, limit);
   }
 
@@ -94,18 +98,20 @@ export class MatchmakingService {
 
     const entries = queue.getEntries();
     const matches: QueueEntry[][] = [];
-    const matchedPlayers = new Set<string>();
+    const matchedPlayers = new Set<number>();
 
     for (const entry of entries) {
-      if (matchedPlayers.has(entry.id)) continue;
+      if (entry.player.id === undefined) continue;
+      if (matchedPlayers.has(entry.player.id)) continue;
 
       const waitTime = Date.now() - entry.joinedAt.getTime();
       const skillRange = this.initialSkillRange +
         Math.floor(waitTime / 10000) * this.skillRangeIncreaseRate;
 
       const matchCandidates = entries.filter((candidate: QueueEntry) =>
-        !matchedPlayers.has(candidate.id) &&
-        candidate.id !== entry.id &&
+        candidate.player.id !== undefined &&
+        !matchedPlayers.has(candidate.player.id) &&
+        candidate.player.id !== entry.player.id &&
         Math.abs(candidate.skill - entry.skill) <= skillRange
       );
 
@@ -119,17 +125,27 @@ export class MatchmakingService {
         const selectedPlayers = [entry, ...matchCandidates.slice(0, requiredPlayers - 1)];
         matches.push(selectedPlayers);
 
-        selectedPlayers.forEach((p: QueueEntry) => matchedPlayers.add(p.id));
+        selectedPlayers.forEach((p: QueueEntry) => {
+          if (p.player.id !== undefined) {
+            matchedPlayers.add(p.player.id);
+          }
+        });
       }
       else if (waitTime > this.maxWaitTime) {
         const availablePlayers = entries.filter(p =>
-          !matchedPlayers.has(p.id) && p.id !== entry.id
+          p.player.id !== undefined &&
+          !matchedPlayers.has(p.player.id) &&
+          p.player.id !== entry.player.id
         );
 
         if (availablePlayers.length >= requiredPlayers - 1) {
           const selectedPlayers = [entry, ...availablePlayers.slice(0, requiredPlayers - 1)];
           matches.push(selectedPlayers);
-          selectedPlayers.forEach(p => matchedPlayers.add(p.id));
+          selectedPlayers.forEach(p => {
+            if (p.player.id !== undefined) {
+              matchedPlayers.add(p.player.id);
+            }
+          });
         }
       }
     }
@@ -138,7 +154,9 @@ export class MatchmakingService {
       const players = matchEntries.map(entry => entry.player);
 
       for (const entry of matchEntries) {
-        await this.matchmakingRepository.removeFromQueue(queueType, entry.id);
+        if (entry.player.id !== undefined) {
+            await this.matchmakingRepository.removeFromQueue(queueType, entry.player.id);
+        }
       }
 
       const match = await this.matchmakingRepository.createMatch(players, queueType);
@@ -146,7 +164,7 @@ export class MatchmakingService {
       try {
         await this.gameService.createGame({
           id: uuidv4(),
-          players: players.map(p => p.id!),
+          players: players.map(p => p.id!).filter(id => id !== undefined) as number[],
           type: queueType === QueueType.TOURNAMENT ? 'tournament' : 'standard',
           status: 'waiting',
           matchId: match.id,

@@ -7,7 +7,7 @@ const joinQueueSchema = {
     type: 'object',
     required: ['playerId', 'queueType'],
     properties: {
-      playerId: { type: 'string' },
+      playerId: { type: 'number' },
       queueType: {
         type: 'string',
         enum: Object.values(QueueType)
@@ -33,11 +33,11 @@ const joinQueueSchema = {
         data: {
           type: 'object',
           properties: {
-            id: { type: 'string' },
+            id: { type: 'number' },
             player: {
               type: 'object',
               properties: {
-                id: { type: 'string' },
+                id: { type: 'number' },
                 alias: {
                   type: 'object',
                   properties: {
@@ -70,6 +70,13 @@ const joinQueueSchema = {
         success: { type: 'boolean' },
         error: { type: 'string' }
       }
+    },
+    404: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        error: { type: 'string' }
+      }
     }
   }
 };
@@ -79,7 +86,7 @@ const leaveQueueSchema = {
     type: 'object',
     required: ['playerId', 'queueType'],
     properties: {
-      playerId: { type: 'string' },
+      playerId: { type: 'number' },
       queueType: {
         type: 'string',
         enum: Object.values(QueueType)
@@ -94,11 +101,11 @@ const leaveQueueSchema = {
         data: {
           type: 'object',
           properties: {
-            id: { type: 'string' },
+            id: { type: 'number' },
             player: {
               type: 'object',
               properties: {
-                id: { type: 'string' },
+                id: { type: 'number' },
                 alias: {
                   type: 'object',
                   properties: {
@@ -153,11 +160,11 @@ const getPlayersInQueueSchema = {
           items: {
             type: 'object',
             properties: {
-              id: { type: 'string' },
+              id: { type: 'number' },
               player: {
                 type: 'object',
                 properties: {
-                  id: { type: 'string' },
+                  id: { type: 'number' },
                   alias: {
                     type: 'object',
                     properties: {
@@ -208,7 +215,7 @@ const getRecentMatchesSchema = {
                 items: {
                   type: 'object',
                   properties: {
-                    id: { type: 'string' },
+                    id: { type: 'number' },
                     alias: {
                       type: 'object',
                       properties: {
@@ -241,7 +248,7 @@ const getPlayerMatchesSchema = {
     type: 'object',
     required: ['playerId'],
     properties: {
-      playerId: { type: 'string' }
+      playerId: { type: 'number' }
     }
   },
   querystring: {
@@ -266,7 +273,7 @@ const getPlayerMatchesSchema = {
                 items: {
                   type: 'object',
                   properties: {
-                    id: { type: 'string' },
+                    id: { type: 'number' },
                     alias: {
                       type: 'object',
                       properties: {
@@ -294,22 +301,298 @@ const getPlayerMatchesSchema = {
   }
 };
 
-export default function matchmakingRoutes(
-  fastify: FastifyInstance,
-  opts: any,
-  done: () => void
-) {
-  const matchmakingController = fastify.diContainer.resolve<MatchmakingController>('matchmakingController');
+export default async function matchmakingRoutes(fastify: FastifyInstance): Promise<void> {
+  const matchmakingController = fastify.diContainer.resolve('matchmakingController');
 
-  fastify.post('/join', { schema: { ...joinQueueSchema, tags: ['matchmaking'] } }, matchmakingController.joinQueue.bind(matchmakingController));
+  fastify.post('/queue/join', {
+    schema: {
+      description: 'Join a matchmaking queue',
+      tags: ['matchmaking'],
+      body: {
+        type: 'object',
+        required: ['playerId', 'queueType'],
+        properties: {
+          playerId: { type: 'number' },
+          queueType: { type: 'string', enum: Object.values(QueueType) },
+          skill: { type: 'number' },
+          preferences: {
+            type: 'object',
+            properties: {
+              maps: {
+                type: 'array',
+                items: { type: 'string' }
+              },
+              powerUps: { type: 'boolean' }
+            }
+          }
+        }
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            data: {
+              type: 'object',
+              properties: {
+                id: { type: 'number' },
+                player: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number' },
+                    alias: {
+                      type: 'object',
+                      properties: {
+                        value: { type: 'string' }
+                      }
+                    }
+                  }
+                },
+                skill: { type: 'number' },
+                joinedAt: { type: 'string', format: 'date-time' },
+                queueType: { type: 'string' }
+              }
+            }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            error: { type: 'string' }
+          }
+        },
+        404: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            error: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, matchmakingController.joinQueue.bind(matchmakingController));
 
-  fastify.post('/leave', { schema: { ...leaveQueueSchema, tags: ['matchmaking'] } }, matchmakingController.leaveQueue.bind(matchmakingController));
+  fastify.post('/queue/leave', {
+    schema: {
+      description: 'Leave a matchmaking queue',
+      tags: ['matchmaking'],
+      body: {
+        type: 'object',
+        required: ['playerId', 'queueType'],
+        properties: {
+          playerId: { type: 'number' },
+          queueType: { type: 'string', enum: Object.values(QueueType) }
+        }
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            data: {
+              type: 'object',
+              properties: {
+                id: { type: 'number' },
+                player: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number' },
+                    alias: {
+                      type: 'object',
+                      properties: {
+                        value: { type: 'string' }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            error: { type: 'string' }
+          }
+        },
+        404: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            error: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, matchmakingController.leaveQueue.bind(matchmakingController));
 
-  fastify.get('/queue/:queueType', { schema: { ...getPlayersInQueueSchema, tags: ['matchmaking'] } }, matchmakingController.getPlayersInQueue.bind(matchmakingController));
+  fastify.get('/queue/:queueType', {
+    schema: {
+      description: 'Get all players in a queue',
+      tags: ['matchmaking'],
+      params: {
+        type: 'object',
+        required: ['queueType'],
+        properties: {
+          queueType: { type: 'string', enum: Object.values(QueueType) }
+        }
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            data: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'number' },
+                  player: {
+                    type: 'object',
+                    properties: {
+                      id: { type: 'number' },
+                      alias: {
+                        type: 'object',
+                        properties: {
+                          value: { type: 'string' }
+                        }
+                      }
+                    }
+                  },
+                  skill: { type: 'number' },
+                  joinedAt: { type: 'string', format: 'date-time' }
+                }
+              }
+            }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            error: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, matchmakingController.getPlayersInQueue.bind(matchmakingController));
 
-  fastify.get('/matches', { schema: { ...getRecentMatchesSchema, tags: ['matchmaking'] } }, matchmakingController.getRecentMatches.bind(matchmakingController));
+  fastify.get('/matches/recent', {
+    schema: {
+      description: 'Get recent matches',
+      tags: ['matchmaking'],
+      querystring: {
+        type: 'object',
+        properties: {
+          limit: { type: 'integer', minimum: 1, maximum: 100 }
+        }
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            data: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  players: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        id: { type: 'number' },
+                        alias: {
+                          type: 'object',
+                          properties: {
+                            value: { type: 'string' }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  queueType: { type: 'string' },
+                  createdAt: { type: 'string', format: 'date-time' }
+                }
+              }
+            }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            error: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, matchmakingController.getRecentMatches.bind(matchmakingController));
 
-  fastify.get('/matches/player/:playerId', { schema: { ...getPlayerMatchesSchema, tags: ['matchmaking'] } }, matchmakingController.getPlayerMatches.bind(matchmakingController));
-
-  done();
+  fastify.get('/matches/players/:playerId', {
+    schema: {
+      description: 'Get matches for a player',
+      tags: ['matchmaking'],
+      params: {
+        type: 'object',
+        required: ['playerId'],
+        properties: {
+          playerId: { type: 'number' }
+        }
+      },
+      querystring: {
+        type: 'object',
+        properties: {
+          limit: { type: 'integer', minimum: 1, maximum: 100 }
+        }
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            data: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  players: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        id: { type: 'number' },
+                        alias: {
+                          type: 'object',
+                          properties: {
+                            value: { type: 'string' }
+                          }
+                        },
+                        isTwoFactorEnabled: { type: 'boolean' }
+                      }
+                    }
+                  },
+                  queueType: { type: 'string' },
+                  createdAt: { type: 'string', format: 'date-time' }
+                }
+              }
+            }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            error: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, matchmakingController.getPlayerMatches.bind(matchmakingController));
 }

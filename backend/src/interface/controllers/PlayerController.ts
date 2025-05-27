@@ -100,13 +100,8 @@ export class PlayerController {
   async getPlayerById(request: FastifyRequest, reply: FastifyReply) {
     try {
       const { id } = request.params as { id: string };
-      const playerId = parseInt(id, 10);
 
-      if (isNaN(playerId)) {
-        return reply.status(400).send({ error: 'Invalid player ID' });
-      }
-
-      const player = await this.playerRepository.findById(playerId);
+      const player = await this.playerRepository.findById(parseInt(id, 10));
 
       if (!player) {
         return reply.status(404).send({ error: 'Player not found' });
@@ -143,14 +138,9 @@ export class PlayerController {
   async updatePlayer(request: FastifyRequest, reply: FastifyReply) {
     try {
       const { id } = request.params as { id: string };
-      const playerId = parseInt(id, 10);
       const { alias, isTwoFactorEnabled } = request.body as { alias?: string; isTwoFactorEnabled?: boolean };
 
-      if (isNaN(playerId)) {
-        return reply.status(400).send({ error: 'Invalid player ID' });
-      }
-
-      const player = await this.playerRepository.findById(playerId);
+      const player = await this.playerRepository.findById(parseInt(id, 10));
 
       if (!player) {
         return reply.status(404).send({ error: 'Player not found' });
@@ -185,23 +175,18 @@ export class PlayerController {
   async deletePlayer(request: FastifyRequest, reply: FastifyReply) {
     try {
       const { id } = request.params as { id: string };
-      const playerId = parseInt(id, 10);
 
-      if (isNaN(playerId)) {
-        return reply.status(400).send({ error: 'Invalid player ID' });
-      }
-
-      const player = await this.playerRepository.findById(playerId);
+      const player = await this.playerRepository.findById(parseInt(id, 10));
 
       if (!player) {
         return reply.status(404).send({ error: 'Player not found' });
       }
 
-      await this.playerRepository.delete(playerId);
+      await this.playerRepository.delete(parseInt(id, 10));
 
       return reply.status(200).send({
         message: 'Player deleted successfully',
-        id: playerId
+        id: id
       });
     } catch (error) {
       console.error('Error in deletePlayer:', error);

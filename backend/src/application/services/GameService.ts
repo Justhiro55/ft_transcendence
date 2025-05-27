@@ -4,7 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 export interface GameModel {
   id: string;
-  players: string[];
+  players: number[];
   type: string;
   status: string;
   matchId?: string;
@@ -32,12 +32,15 @@ export class GameService {
     return this.gameRepository.create(gameEntity);
   }
 
-  async createGameFromPlayers(playerIds: string[]): Promise<Game> {
+  async createGameFromPlayers(playerIds: number[]): Promise<Game> {
     if (playerIds.length < 2) {
       throw new Error("A game requires at least 2 players");
     }
 
     const game = new GameEntity({ players: playerIds });
+    game.metadata = {
+      type: 'standard'
+    };
     return this.gameRepository.create(game);
   }
 
@@ -49,11 +52,11 @@ export class GameService {
     return this.gameRepository.findAll();
   }
 
-  async getGamesByPlayerId(playerId: string): Promise<Game[]> {
+  async getGamesByPlayerId(playerId: number): Promise<Game[]> {
     return this.gameRepository.findByPlayerId(playerId);
   }
 
-  async getActiveGamesByPlayerId(playerId: string): Promise<Game[]> {
+  async getActiveGamesByPlayerId(playerId: number): Promise<Game[]> {
     return this.gameRepository.findActiveByPlayerId(playerId);
   }
 
@@ -87,7 +90,7 @@ export class GameService {
     return this.gameRepository.update(game);
   }
 
-  async endGame(id: string, winnerId: string): Promise<Game> {
+  async endGame(id: string, winnerId: number): Promise<Game> {
     const game = await this.gameRepository.findById(id);
     if (!game) {
       throw new Error(`Game with id ${id} not found`);
@@ -103,7 +106,7 @@ export class GameService {
     return this.gameRepository.update(game);
   }
 
-  async updateScore(id: string, playerId: string, increment: number = 1): Promise<Game> {
+  async updateScore(id: string, playerId: number, increment: number = 1): Promise<Game> {
     const game = await this.gameRepository.findById(id);
     if (!game) {
       throw new Error(`Game with id ${id} not found`);

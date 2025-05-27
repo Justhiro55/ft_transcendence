@@ -20,41 +20,6 @@ export async function seedDatabase(db: Database): Promise<void> {
     {
       alias: new Alias('player2'),
       isTwoFactorEnabled: false
-    },
-    {
-      alias: new Alias('player3'),
-      isTwoFactorEnabled: true,
-      twoFactorSecret: 'DUMMY2FASECRET'
-    },
-    {
-      alias: new Alias('gamer42'),
-      isTwoFactorEnabled: false
-    },
-    {
-      alias: new Alias('pong_master'),
-      isTwoFactorEnabled: true,
-      twoFactorSecret: 'MASTERSECRET'
-    },
-    {
-      alias: new Alias('pingchampion'),
-      isTwoFactorEnabled: false
-    },
-    {
-      alias: new Alias('paddle_pro'),
-      isTwoFactorEnabled: false
-    },
-    {
-      alias: new Alias('ball_wizard'),
-      isTwoFactorEnabled: true,
-      twoFactorSecret: 'WIZARDSECRET'
-    },
-    {
-      alias: new Alias('game_king'),
-      isTwoFactorEnabled: false
-    },
-    {
-      alias: new Alias('transcendence'),
-      isTwoFactorEnabled: false
     }
   ];
 
@@ -69,5 +34,5 @@ export async function seedDatabase(db: Database): Promise<void> {
     );
   }
 
-  console.log('Database seeded successfully with 10 players');
+  console.log('Database seeded successfully with 2 players');
 }

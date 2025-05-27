@@ -2,13 +2,12 @@ import { Player } from './Player.js';
 import { MatchPreferences } from '../../application/services/MatchmakingService.js';
 
 export enum QueueType {
-  CASUAL = 'casual',
-  RANKED = 'ranked',
+  STANDARD = 'standard',
   TOURNAMENT = 'tournament'
 }
 
 export interface QueueEntry {
-  id: string;
+  id: number;
   player: Player;
   skill: number;
   joinedAt: Date;
@@ -17,53 +16,45 @@ export interface QueueEntry {
 }
 
 export class MatchmakingQueue {
-  private entries: QueueEntry[] = [];
   private type: QueueType;
+  private entries: QueueEntry[] = [];
 
   constructor(type: QueueType) {
     this.type = type;
-  }
-
-  public addToQueue(entry: QueueEntry): void {
-    const existingIndex = this.entries.findIndex(e => e.id === entry.id);
-    if (existingIndex >= 0) {
-      this.entries[existingIndex] = entry;
-    } else {
-      this.entries.push(entry);
-    }
-  }
-
-  public removeFromQueue(playerId: string): QueueEntry | undefined {
-    const entryIndex = this.entries.findIndex(e => e.id === playerId);
-    if (entryIndex >= 0) {
-      const entry = this.entries[entryIndex];
-      this.entries.splice(entryIndex, 1);
-      return entry;
-    }
-    return undefined;
-  }
-
-  public getEntries(): QueueEntry[] {
-    return [...this.entries];
   }
 
   public getType(): QueueType {
     return this.type;
   }
 
+  public getEntries(): QueueEntry[] {
+    return [...this.entries];
+  }
+
   public getEntryCount(): number {
     return this.entries.length;
   }
 
-  public getPlayerEntry(playerId: string): QueueEntry | undefined {
-    return this.entries.find(e => e.id === playerId);
+  public addToQueue(entry: QueueEntry): void {
+    const existingIndex = this.entries.findIndex(e => e.player.id === entry.player.id);
+    if (existingIndex !== -1) {
+      this.entries[existingIndex] = entry;
+    } else {
+      this.entries.push(entry);
+    }
   }
 
-  public isPlayerInQueue(playerId: string): boolean {
-    return this.entries.some(e => e.id === playerId);
+  public removeFromQueue(playerId: number): QueueEntry | undefined {
+    const index = this.entries.findIndex(e => e.player.id === playerId);
+    if (index !== -1) {
+      const entry = this.entries[index];
+      this.entries.splice(index, 1);
+      return entry;
+    }
+    return undefined;
   }
 
-  public clearQueue(): void {
+  public clear(): void {
     this.entries = [];
   }
 }

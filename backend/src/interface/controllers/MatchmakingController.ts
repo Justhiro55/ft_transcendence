@@ -6,7 +6,7 @@ import { Alias } from '../../domain/value-objects/Alias.js';
 import { PlayerRepository } from '../../application/ports/PlayerRepository.js';
 
 interface JoinQueueBody {
-  playerId: string;
+  playerId: number;
   queueType: QueueType;
   skill?: number;
   preferences?: {
@@ -17,7 +17,7 @@ interface JoinQueueBody {
 }
 
 interface LeaveQueueBody {
-  playerId: string;
+  playerId: number;
   queueType: QueueType;
 }
 
@@ -26,7 +26,7 @@ interface QueueTypeParams {
 }
 
 interface PlayerIdParams {
-  playerId: string;
+  playerId: number;
 }
 
 interface LimitQuery {
@@ -43,7 +43,7 @@ export class MatchmakingController {
     try {
       const { playerId, queueType, skill, preferences } = request.body as JoinQueueBody;
 
-      const player = await this.playerRepository.findById(parseInt(playerId));
+      const player = await this.playerRepository.findById(playerId);
 
       if (!player) {
         reply.code(404).send({

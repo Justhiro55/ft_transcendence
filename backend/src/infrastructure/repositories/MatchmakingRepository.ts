@@ -14,20 +14,6 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
     const db = await DatabaseConnection.getInstance();
 
     await db.exec(`
-      CREATE TABLE IF NOT EXISTS matches (
-        id TEXT PRIMARY KEY,
-        queue_type TEXT NOT NULL,
-        created_at TEXT NOT NULL
-      );
-
-      CREATE TABLE IF NOT EXISTS match_players (
-        match_id TEXT NOT NULL,
-        player_id INTEGER NOT NULL,
-        PRIMARY KEY (match_id, player_id),
-        FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE,
-        FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
-      );
-
       CREATE TABLE IF NOT EXISTS queue_entries (
         id TEXT PRIMARY KEY,
         player_id INTEGER NOT NULL,
@@ -65,7 +51,7 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
           });
 
           const queueEntry: QueueEntry = {
-            id: entry.id,
+            id: player.id!,
             player,
             skill: entry.skill,
             joinedAt: new Date(entry.joined_at),
@@ -83,8 +69,12 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
   }
 
   async addToQueue(queueType: QueueType, player: Player, skill: number, preferences?: Record<string, unknown>): Promise<QueueEntry> {
+    if (!player.id) {
+      throw new Error('Player must have an ID to join the queue');
+    }
+
     const entry: QueueEntry = {
-      id: player.id!.toString(),
+      id: player.id,
       player,
       skill,
       joinedAt: new Date(),
@@ -94,11 +84,11 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
 
     try {
       const db = await DatabaseConnection.getInstance();
+      const entryId = uuidv4();
       await db.run(
         `INSERT INTO queue_entries (id, player_id, queue_type, skill, joined_at, preferences)
-         VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET
-         skill=excluded.skill, joined_at=excluded.joined_at, preferences=excluded.preferences`,
-        entry.id,
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        entryId,
         player.id,
         queueType,
         skill,
@@ -113,12 +103,12 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
     return entry;
   }
 
-  async removeFromQueue(queueType: QueueType, playerId: string): Promise<QueueEntry | undefined> {
+  async removeFromQueue(queueType: QueueType, playerId: number): Promise<QueueEntry | undefined> {
     let entryToReturn: QueueEntry | undefined;
     try {
         const db = await DatabaseConnection.getInstance();
         const entryRow = await db.get(
-            'SELECT * FROM queue_entries WHERE id = ? AND queue_type = ?',
+            'SELECT * FROM queue_entries WHERE player_id = ? AND queue_type = ?',
             playerId,
             queueType
         );
@@ -134,7 +124,7 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
                     twoFactorSecret: playerRow.two_factor_secret
                 });
                 entryToReturn = {
-                    id: entryRow.id,
+                    id: player.id!,
                     player,
                     skill: entryRow.skill,
                     joinedAt: new Date(entryRow.joined_at),
@@ -146,7 +136,7 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
 
         if (entryToReturn) {
             await db.run(
-              'DELETE FROM queue_entries WHERE id = ? AND queue_type = ?',
+              'DELETE FROM queue_entries WHERE player_id = ? AND queue_type = ?',
               playerId,
               queueType
             );
@@ -178,7 +168,7 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
             twoFactorSecret: playerRow.two_factor_secret
           });
           loadedEntries.push({
-            id: entryRow.id,
+            id: player.id!,
             player,
             skill: entryRow.skill,
             joinedAt: new Date(entryRow.joined_at),
@@ -193,7 +183,7 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
     return loadedEntries;
   }
 
-  async isPlayerInAnyQueue(playerId: string): Promise<boolean> {
+  async isPlayerInAnyQueue(playerId: number): Promise<boolean> {
     try {
       const db = await DatabaseConnection.getInstance();
       const row = await db.get(
@@ -213,16 +203,22 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
 
     try {
       const db = await DatabaseConnection.getInstance();
+
+      // 게임 테이블에 데이터 삽입
       await db.run(
-        'INSERT INTO matches (id, queue_type, created_at) VALUES (?, ?, ?)',
+        'INSERT INTO games (id, created_at, updated_at, status, type, metadata) VALUES (?, ?, ?, ?, ?, ?)',
         match.id,
-        match.queueType,
-        match.createdAt.toISOString()
+        match.createdAt.toISOString(),
+        match.createdAt.toISOString(),
+        'waiting',
+        queueType,
+        JSON.stringify({ matchmaking: true, queueType: match.queueType })
       );
 
+      // 게임 플레이어 테이블에 데이터 삽입
       for (const player of players) {
         await db.run(
-          'INSERT INTO match_players (match_id, player_id) VALUES (?, ?)',
+          'INSERT INTO game_players (game_id, player_id) VALUES (?, ?)',
           match.id,
           player.id
         );
@@ -239,17 +235,22 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
     const matches: Match[] = [];
     try {
       const db = await DatabaseConnection.getInstance();
-      const matchRows = await db.all(
-        'SELECT * FROM matches ORDER BY created_at DESC LIMIT ?',
+
+      // 매치메이킹으로 생성된 게임만 가져옴
+      const gameRows = await db.all(
+        `SELECT g.*, json_extract(g.metadata, '$.queueType') as queue_type
+         FROM games g
+         WHERE json_extract(g.metadata, '$.matchmaking') = 'true'
+         ORDER BY g.created_at DESC LIMIT ?`,
         limit
       );
 
-      for (const matchRow of matchRows) {
+      for (const gameRow of gameRows) {
         const playerRows = await db.all(
           `SELECT p.* FROM players p
-           JOIN match_players mp ON p.id = mp.player_id
-           WHERE mp.match_id = ?`,
-          matchRow.id
+           JOIN game_players gp ON p.id = gp.player_id
+           WHERE gp.game_id = ?`,
+          gameRow.id
         );
 
         const players = playerRows.map(playerRow => new Player({
@@ -261,11 +262,11 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
         }));
 
         const match = new Match(
-          matchRow.id,
+          gameRow.id,
           players,
-          matchRow.queue_type as QueueType
+          gameRow.queue_type as QueueType
         );
-        match.createdAt = new Date(matchRow.created_at);
+        match.createdAt = new Date(gameRow.created_at);
         matches.push(match);
       }
     } catch (error) {
@@ -274,25 +275,26 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
     return matches;
   }
 
-  async getPlayerMatches(playerId: string, limit: number): Promise<Match[]> {
+  async getPlayerMatches(playerId: number, limit: number): Promise<Match[]> {
     const matches: Match[] = [];
     try {
       const db = await DatabaseConnection.getInstance();
-      const matchRows = await db.all(
-        `SELECT m.* FROM matches m
-         JOIN match_players mp ON m.id = mp.match_id
-         WHERE mp.player_id = ?
-         ORDER BY m.created_at DESC LIMIT ?`,
+      const gameRows = await db.all(
+        `SELECT g.*, json_extract(g.metadata, '$.queueType') as queue_type
+         FROM games g
+         JOIN game_players gp ON g.id = gp.game_id
+         WHERE gp.player_id = ? AND json_extract(g.metadata, '$.matchmaking') = 'true'
+         ORDER BY g.created_at DESC LIMIT ?`,
         playerId,
         limit
       );
 
-      for (const matchRow of matchRows) {
+      for (const gameRow of gameRows) {
         const playerRows = await db.all(
           `SELECT p.* FROM players p
-           JOIN match_players mp ON p.id = mp.player_id
-           WHERE mp.match_id = ?`,
-          matchRow.id
+           JOIN game_players gp ON p.id = gp.player_id
+           WHERE gp.game_id = ?`,
+          gameRow.id
         );
 
         const players = playerRows.map(playerRow => new Player({
@@ -304,11 +306,11 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
         }));
 
         const match = new Match(
-          matchRow.id,
+          gameRow.id,
           players,
-          matchRow.queue_type as QueueType
+          gameRow.queue_type as QueueType
         );
-        match.createdAt = new Date(matchRow.created_at);
+        match.createdAt = new Date(gameRow.created_at);
         matches.push(match);
       }
     } catch (error) {

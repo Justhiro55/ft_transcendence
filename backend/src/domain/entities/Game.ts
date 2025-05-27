@@ -5,7 +5,7 @@ export enum GameStatus {
 }
 
 export interface GamePlayer {
-  id: string;
+  id: number;
   score: number;
 }
 
@@ -27,8 +27,8 @@ export interface Game {
   createdAt: Date;
   updatedAt: Date;
   status: GameStatus;
-  players: string[];
-  winner?: string;
+  players: number[];
+  winner?: number;
   state: GameState;
   metadata?: {
     type?: string;
@@ -38,7 +38,7 @@ export interface Game {
 }
 
 export interface GameCreateOptions {
-  players: string[];
+  players: number[];
 }
 
 export class GameEntity implements Game {
@@ -46,8 +46,8 @@ export class GameEntity implements Game {
   public createdAt: Date;
   public updatedAt: Date;
   public status: GameStatus;
-  public players: string[];
-  public winner?: string;
+  public players: number[];
+  public winner?: number;
   public state: GameState;
   public metadata?: {
     type?: string;
@@ -88,7 +88,7 @@ export class GameEntity implements Game {
     this.updatedAt = new Date();
   }
 
-  public setWinner(playerId: string): void {
+  public setWinner(playerId: number): void {
     this.winner = playerId;
     this.status = GameStatus.FINISHED;
     this.updatedAt = new Date();

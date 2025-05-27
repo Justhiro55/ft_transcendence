@@ -6,10 +6,10 @@ export interface MatchmakingRepository {
   createQueue(type: QueueType): Promise<MatchmakingQueue>;
   getQueue(type: QueueType): Promise<MatchmakingQueue | null>;
   addToQueue(queueType: QueueType, player: Player, skill: number, preferences?: MatchPreferences): Promise<QueueEntry>;
-  removeFromQueue(queueType: QueueType, playerId: string): Promise<QueueEntry | undefined>;
+  removeFromQueue(queueType: QueueType, playerId: number): Promise<QueueEntry | undefined>;
   getPlayersInQueue(queueType: QueueType): Promise<QueueEntry[]>;
-  isPlayerInAnyQueue(playerId: string): Promise<boolean>;
+  isPlayerInAnyQueue(playerId: number): Promise<boolean>;
   createMatch(players: Player[], queueType: QueueType): Promise<Match>;
   getRecentMatches(limit: number): Promise<Match[]>;
-  getPlayerMatches(playerId: string, limit: number): Promise<Match[]>;
+  getPlayerMatches(playerId: number, limit: number): Promise<Match[]>;
 }
