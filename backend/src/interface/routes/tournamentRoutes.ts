@@ -438,7 +438,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
   fastify.get('/:id/matches/next', {
     schema: {
       description: 'Get the next match to be played',
-      tags: ['tournaments', 'matchmaking'],
+      tags: ['tournaments'],
       params: {
         type: 'object',
         required: ['id'],
@@ -470,7 +470,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
   fastify.get('/:id/current-round', {
     schema: {
       description: 'Get all matches for the current round',
-      tags: ['tournaments', 'matchmaking'],
+      tags: ['tournaments'],
       params: {
         type: 'object',
         required: ['id'],
@@ -484,7 +484,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
   fastify.get('/:id/matchmaking/announce', {
     schema: {
       description: 'Get tournament matchmaking announcement',
-      tags: ['tournaments', 'matchmaking'],
+      tags: ['tournaments'],
       params: {
         type: 'object',
         required: ['id'],
@@ -533,7 +533,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
   fastify.post('/:id/matches/:matchId/game', {
     schema: {
       description: 'Create a game for a match',
-      tags: ['tournaments', 'matches'],
+      tags: ['tournaments'],
       params: {
         type: 'object',
         required: ['id', 'matchId'],
@@ -548,7 +548,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
   fastify.post('/:id/matches/:matchId/result', {
     schema: {
       description: 'Record match result',
-      tags: ['tournaments', 'matches'],
+      tags: ['tournaments'],
       params: {
         type: 'object',
         required: ['id', 'matchId'],
