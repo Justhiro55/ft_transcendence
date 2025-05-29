@@ -49,10 +49,8 @@ const app = fastify({
   }
 });
 
-// 에러 핸들러 추가: 유효성 검증 오류에 대한 상세 메시지 제공
 app.setErrorHandler((error, request, reply) => {
   if (error.validation) {
-    // 유효성 검증 오류 처리
     return reply.status(400).send({
       error: '유효성 검증 실패',
       details: error.validation,
@@ -60,7 +58,6 @@ app.setErrorHandler((error, request, reply) => {
     });
   }
 
-  // 기본 에러 처리
   request.log.error(error);
   return reply.status(error.statusCode || 500).send({
     error: error.name || '서버 오류',

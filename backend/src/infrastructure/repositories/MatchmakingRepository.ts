@@ -204,7 +204,6 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
     try {
       const db = await DatabaseConnection.getInstance();
 
-      // 게임 테이블에 데이터 삽입
       await db.run(
         'INSERT INTO games (id, created_at, updated_at, status, type, metadata) VALUES (?, ?, ?, ?, ?, ?)',
         match.id,
@@ -215,7 +214,6 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
         JSON.stringify({ matchmaking: true, queueType: match.queueType })
       );
 
-      // 게임 플레이어 테이블에 데이터 삽입
       for (const player of players) {
         await db.run(
           'INSERT INTO game_players (game_id, player_id) VALUES (?, ?)',
@@ -236,7 +234,6 @@ export class MatchmakingRepositoryImpl implements IMatchmakingRepository {
     try {
       const db = await DatabaseConnection.getInstance();
 
-      // 매치메이킹으로 생성된 게임만 가져옴
       const gameRows = await db.all(
         `SELECT g.*, json_extract(g.metadata, '$.queueType') as queue_type
          FROM games g
