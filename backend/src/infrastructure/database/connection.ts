@@ -21,6 +21,8 @@ export class DatabaseConnection {
         driver: sqlite3.Database
       });
 
+      await DatabaseConnection.instance.exec('PRAGMA foreign_keys = ON;');
+
       await DatabaseConnection.initDb();
     }
     return DatabaseConnection.instance;
@@ -38,7 +40,7 @@ export class DatabaseConnection {
           password_hash TEXT,
           created_at TEXT NOT NULL DEFAULT (datetime('now')),
           updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-          is_two_factor_enabled INTEGER DEFAULT 0,
+          is_two_factor_enabled INTEGER DEFAULT 0 CHECK (is_two_factor_enabled IN (0,1)),
           two_factor_secret TEXT
         );
       `);
@@ -49,11 +51,12 @@ export class DatabaseConnection {
           id TEXT PRIMARY KEY,
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL,
-          status TEXT NOT NULL,
-          type TEXT NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('waiting', 'playing', 'finished')),
+          type TEXT NOT NULL CHECK (type IN ('standard', 'tournament')),
           winner_id INTEGER,
           match_id TEXT,
-          metadata TEXT
+          metadata TEXT,
+          FOREIGN KEY (winner_id) REFERENCES players(id)
         );
       `);
 
@@ -62,9 +65,10 @@ export class DatabaseConnection {
         CREATE TABLE IF NOT EXISTS game_players (
           game_id TEXT NOT NULL,
           player_id INTEGER NOT NULL,
-          score INTEGER DEFAULT 0,
+          score INTEGER DEFAULT 0 CHECK (score >= 0),
           PRIMARY KEY (game_id, player_id),
-          FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE
+          FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE,
+          FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
         );
       `);
 
@@ -86,9 +90,10 @@ export class DatabaseConnection {
           name TEXT NOT NULL,
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL,
-          status TEXT NOT NULL,
-          current_round INTEGER DEFAULT 1,
-          winner_id INTEGER
+          status TEXT NOT NULL CHECK (status IN ('registration', 'ongoing', 'completed')),
+          current_round INTEGER DEFAULT 1 CHECK (current_round > 0),
+          winner_id INTEGER,
+          FOREIGN KEY (winner_id) REFERENCES players(id)
         );
       `);
 
@@ -97,7 +102,8 @@ export class DatabaseConnection {
           tournament_id INTEGER NOT NULL,
           player_id INTEGER NOT NULL,
           PRIMARY KEY (tournament_id, player_id),
-          FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE
+          FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE,
+          FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
         );
       `);
 
@@ -106,17 +112,18 @@ export class DatabaseConnection {
           id TEXT NOT NULL,
           tournament_id INTEGER NOT NULL,
           game_id TEXT,
-          round INTEGER NOT NULL,
+          round INTEGER NOT NULL CHECK (round > 0),
           player1_id INTEGER,
           player2_id INTEGER,
           winner_id INTEGER,
           next_match_id TEXT,
-          status TEXT NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('pending', 'ready', 'in_progress', 'completed')),
           PRIMARY KEY (id, tournament_id),
           FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE,
           FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE SET NULL,
           FOREIGN KEY (player1_id) REFERENCES players(id),
-          FOREIGN KEY (player2_id) REFERENCES players(id)
+          FOREIGN KEY (player2_id) REFERENCES players(id),
+          FOREIGN KEY (winner_id) REFERENCES players(id)
         );
       `);
 

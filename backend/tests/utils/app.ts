@@ -41,6 +41,13 @@ export async function buildTestApp(): Promise<FastifyInstance> {
     }
   });
 
+  app.addHook('onReady', async () => {
+    if (app.db) {
+      await app.db.exec('PRAGMA foreign_keys = ON;');
+      console.log('Foreign key constraints enabled for tests');
+    }
+  });
+
   await app.register(dbPlugin);
 
   addSchemas(app);
