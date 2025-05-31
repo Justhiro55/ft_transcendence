@@ -49,6 +49,11 @@ frontend/dist/
 
 # SQLite database (if not needed in repo)
 backend/database/*.sqlite
+# Prisma generated files
+backend/src/generated/
+*.sqlite
+*.sqlite3
+*.db
 
 # VSCode settings
 .vscode/

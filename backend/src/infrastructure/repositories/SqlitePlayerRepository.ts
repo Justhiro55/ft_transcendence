@@ -1,3 +1,6 @@
+// [NOTE] This repository implementation is now deprecated and replaced by PrismaPlayerRepository.
+// It is kept for reference purposes only and should not be used in new code.
+
 import { PlayerRepository } from '../../application/ports/PlayerRepository.js';
 import { Player, PlayerProps } from '../../domain/entities/Player.js';
 import { Alias } from '../../domain/value-objects/Alias.js';

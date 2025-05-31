@@ -2,11 +2,14 @@ import fp from 'fastify-plugin';
 import { FastifyInstance } from 'fastify';
 import { MatchmakingService } from '../application/services/MatchmakingService.js';
 import { MatchmakingController } from '../interface/controllers/MatchmakingController.js';
+import { PlayerController } from '../interface/controllers/PlayerController.js';
 import { MatchmakingRepositoryImpl } from '../infrastructure/repositories/MatchmakingRepository.js';
 import { GameService } from '../application/services/GameService.js';
-import { createContainer, asClass, asFunction, Lifetime, AwilixContainer } from 'awilix';
-import { SqliteGameRepository } from '../infrastructure/repositories/SqliteGameRepository.js';
-import { SqlitePlayerRepository } from '../infrastructure/repositories/SqlitePlayerRepository.js';
+import { createContainer, asClass, asFunction, asValue, Lifetime, AwilixContainer } from 'awilix';
+import { PrismaGameRepository } from '../infrastructure/repositories/PrismaGameRepository.js';
+import { PrismaPlayerRepository } from '../infrastructure/repositories/PrismaPlayerRepository.js';
+import { PrismaTournamentRepository } from '../infrastructure/repositories/PrismaTournamentRepository.js';
+import { prisma } from '../infrastructure/database/prisma/index.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -17,14 +20,28 @@ declare module 'fastify' {
 export default fp(async (fastify: FastifyInstance) => {
   const container = createContainer();
 
+  // Register Prisma client as a singleton
+  container.register({
+    prisma: asValue(prisma)
+  });
+
   container.register({
     matchmakingRepository: asClass(MatchmakingRepositoryImpl, {
       lifetime: Lifetime.SINGLETON
     }),
-    gameRepository: asClass(SqliteGameRepository, {
+    gameRepository: asFunction(({ prisma }) => {
+      return new PrismaGameRepository(prisma);
+    }, {
       lifetime: Lifetime.SINGLETON
     }),
-    playerRepository: asClass(SqlitePlayerRepository, {
+    playerRepository: asFunction(({ prisma }) => {
+      return new PrismaPlayerRepository(prisma);
+    }, {
+      lifetime: Lifetime.SINGLETON
+    }),
+    tournamentRepository: asFunction(({ prisma }) => {
+      return new PrismaTournamentRepository(prisma);
+    }, {
       lifetime: Lifetime.SINGLETON
     })
   });
@@ -44,6 +61,11 @@ export default fp(async (fastify: FastifyInstance) => {
     matchmakingController: asClass(MatchmakingController, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
+    }),
+    playerController: asFunction(({ playerRepository }) => {
+      return new PlayerController({ playerRepository }, fastify);
+    }, {
+      lifetime: Lifetime.SINGLETON
     })
   });
 

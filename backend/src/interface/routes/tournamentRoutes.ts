@@ -1,14 +1,15 @@
 import { FastifyInstance } from 'fastify';
 import { TournamentController } from '../controllers/TournamentController.js';
 import { TournamentService } from '../../application/services/TournamentService.js';
-import { SqliteTournamentRepository } from '../../infrastructure/repositories/SqliteTournamentRepository.js';
-import { SqlitePlayerRepository } from '../../infrastructure/repositories/SqlitePlayerRepository.js';
+import { PrismaTournamentRepository } from '../../infrastructure/repositories/PrismaTournamentRepository.js';
+import { PrismaPlayerRepository } from '../../infrastructure/repositories/PrismaPlayerRepository.js';
 import { GameService } from '../../application/services/GameService.js';
-import { SqliteGameRepository } from '../../infrastructure/repositories/SqliteGameRepository.js';
+import { PrismaGameRepository } from '../../infrastructure/repositories/PrismaGameRepository.js';
+import { prisma } from '../../infrastructure/database/prisma/index.js';
 
-const tournamentRepository = new SqliteTournamentRepository();
-const playerRepository = new SqlitePlayerRepository();
-const gameRepository = new SqliteGameRepository();
+const tournamentRepository = new PrismaTournamentRepository(prisma);
+const playerRepository = new PrismaPlayerRepository(prisma);
+const gameRepository = new PrismaGameRepository(prisma);
 const gameService = new GameService(gameRepository);
 const tournamentService = new TournamentService(tournamentRepository, gameService);
 const tournamentController = new TournamentController(tournamentService);

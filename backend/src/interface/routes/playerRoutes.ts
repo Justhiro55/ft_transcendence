@@ -179,7 +179,7 @@ const getAllPlayersSchema = {
 };
 
 export default async function (fastify: FastifyInstance, options: any) {
-  const playerController = new PlayerController(fastify);
+  const playerController = fastify.diContainer.resolve('playerController');
 
   fastify.log.info('Registering player routes...');
 

@@ -6,11 +6,23 @@ import { addSchemas } from '../../src/interface/schemas/index.js';
 import jwt, { FastifyJWTOptions } from '@fastify/jwt';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { PrismaClient } from '../../src/generated/prisma/index.js';
+import bcrypt from 'bcrypt';
+
+let prismaClient: PrismaClient | null = null;
 
 export async function buildTestApp(): Promise<FastifyInstance> {
   process.env.NODE_ENV = 'test';
-  process.env.DATABASE_PATH = ':memory:';
   process.env.JWT_SECRET = 'test-secret';
+
+  console.log('Setting up test database environment...');
+
+  if (prismaClient) {
+    await prismaClient.$disconnect();
+    prismaClient = null;
+  }
+
+  prismaClient = new PrismaClient();
 
   const app = fastify({
     logger: false,
@@ -24,36 +36,56 @@ export async function buildTestApp(): Promise<FastifyInstance> {
     }
   });
 
-  const __filename = fileURLToPath(import.meta.url);
-  const __dirname = path.dirname(__filename);
+  await app.register(import('@fastify/cors'), {
+    origin: '*'
+  });
 
-  await app.register(configPlugins);
+  const jwtOptions: FastifyJWTOptions = {
+    secret: process.env.JWT_SECRET!
+  };
+  await app.register(jwt, jwtOptions);
 
-  await app.register(jwt, {
-    secret: 'test-secret'
-  } as FastifyJWTOptions);
-
-  app.decorate("authenticate", async function(request: any, reply: any) {
+  app.decorate('authenticate', async (request: any, reply: any) => {
     try {
       await request.jwtVerify();
     } catch (err) {
-      reply.send(err);
+      reply.code(401).send({ error: 'Authentication required' });
     }
   });
 
-  app.addHook('onReady', async () => {
-    if (app.db) {
-      await app.db.exec('PRAGMA foreign_keys = ON;');
-      console.log('Foreign key constraints enabled for tests');
-    }
-  });
-
+  await app.register(configPlugins);
   await app.register(dbPlugin);
 
+  console.log('Seeding database with initial data...');
+
+  try {
+    const existingPlayers = await prismaClient.player.count();
+    if (existingPlayers > 0) {
+      console.log('Database already has data, skipping seed');
+    } else {
+      const passwordHash = await bcrypt.hash('password', 10);
+
+      for (let i = 1; i <= 5; i++) {
+        await prismaClient.player.create({
+          data: {
+            id: i,
+            alias: `testplayer${i}`,
+            passwordHash,
+            isTwoFactorEnabled: false
+          }
+        });
+      }
+      console.log('Test players created successfully');
+    }
+  } catch (err) {
+    console.log('Test players already exist or error occurred:', err.message);
+  }
+
+  console.log('Database initialized successfully');
+  console.log('Test players initialized successfully');
+
   addSchemas(app);
-
   await app.register(routes, { prefix: '/api' });
-
   await app.ready();
 
   return app;
@@ -72,3 +104,11 @@ export async function buildTestAppWithMock(mocks: Record<string, any> = {}): Pro
 
   return app;
 }
+
+process.on('exit', async () => {
+  if (prismaClient) {
+    await prismaClient.$disconnect();
+    prismaClient = null;
+    console.log('Prisma client disconnected');
+  }
+});

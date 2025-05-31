@@ -1,17 +1,18 @@
 import fp from 'fastify-plugin';
 import { FastifyPluginAsync } from 'fastify';
-import { DatabaseConnection } from './connection.js';
+import prisma from './prisma/index.js';
 
 const dbPlugin: FastifyPluginAsync = async (fastify) => {
   try {
-    const db = await DatabaseConnection.getInstance();
-    fastify.decorate('db', db);
+    // Initialize Prisma client
+    fastify.decorate('prisma', prisma);
 
     fastify.addHook('onClose', async () => {
-      await DatabaseConnection.closeConnection();
+      // Close Prisma connection
+      await prisma.$disconnect();
     });
 
-    fastify.log.info('Database connection established');
+    fastify.log.info('Database connection established (Prisma)');
   } catch (err) {
     fastify.log.error('Failed to connect to database', err);
     throw err;
@@ -22,6 +23,6 @@ export default dbPlugin;
 
 declare module 'fastify' {
   interface FastifyInstance {
-    db: any;
+    prisma: typeof prisma;
   }
 }

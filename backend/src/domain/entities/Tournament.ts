@@ -76,7 +76,7 @@ export class TournamentEntity implements Tournament {
     this.status = data.status || TournamentStatus.REGISTRATION;
     this.players = data.players || [];
     this.matches = data.matches || [];
-    this.currentRound = data.currentRound || 0;
+    this.currentRound = data.currentRound || 1;
     this.winnerId = data.winnerId;
   }
 

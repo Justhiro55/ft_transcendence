@@ -1,3 +1,6 @@
+// [NOTE] This repository implementation is now deprecated and will be replaced by PrismaTournamentRepository.
+// It is kept for reference purposes only and should not be used in new code.
+
 import { TournamentRepository } from "../../application/ports/TournamentRepository.js";
 import { Tournament, TournamentStatus, TournamentMatch, TournamentEntity, MatchStatus } from "../../domain/entities/Tournament.js";
 import { DatabaseConnection } from "../database/connection.js";
@@ -54,18 +57,24 @@ export class SqliteTournamentRepository implements TournamentRepository {
     const db = await DatabaseConnection.getInstance();
     await db.run("BEGIN TRANSACTION;");
     try {
+      // Ensure currentRound is at least 1 to satisfy database constraint
+      const currentRound = Math.max(tournament.currentRound || 1, 1);
+
       const result = await db.run(
         "INSERT INTO tournaments (name, created_at, updated_at, status, current_round, winner_id) VALUES (?, ?, ?, ?, ?, ?)",
         tournament.name,
         tournament.createdAt.toISOString(),
         tournament.updatedAt.toISOString(),
         tournament.status,
-        tournament.currentRound,
+        currentRound,
         tournament.winnerId
       );
       const tournamentId = result.lastID;
       if (tournamentId === undefined) throw new Error("Failed to create tournament, no ID returned");
       tournament.id = tournamentId;
+
+      // Update the tournament's currentRound to match what was actually stored
+      tournament.currentRound = currentRound;
 
       for (const playerId of tournament.players) {
         await db.run(

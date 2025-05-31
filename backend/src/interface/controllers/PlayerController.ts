@@ -1,6 +1,5 @@
 import { FastifyRequest, FastifyReply, FastifyInstance } from 'fastify';
 import { Player, PlayerProps } from '../../domain/entities/Player.js';
-import { getPlayerRepository } from '../repositories/index.js';
 import { Alias } from '../../domain/value-objects/Alias.js';
 import { AuthService } from '../../application/services/AuthService.js';
 import { FastifyJwtService } from '../../infrastructure/services/FastifyJwtService.js';
@@ -11,10 +10,10 @@ export class PlayerController {
   private jwtService: FastifyJwtService;
   private playerRepository: PlayerRepository;
 
-  constructor(fastify: FastifyInstance) {
+  constructor({ playerRepository }: { playerRepository: PlayerRepository }, fastify: FastifyInstance) {
     this.authService = new AuthService();
     this.jwtService = new FastifyJwtService(fastify);
-    this.playerRepository = getPlayerRepository();
+    this.playerRepository = playerRepository;
   }
 
   async register(request: FastifyRequest, reply: FastifyReply) {
@@ -140,6 +139,12 @@ export class PlayerController {
       const { id } = request.params as { id: string };
       const { alias, isTwoFactorEnabled } = request.body as { alias?: string; isTwoFactorEnabled?: boolean };
 
+      // Authorization check: users can only update their own account
+      const userId = (request.user as any)?.id;
+      if (!userId || userId !== parseInt(id, 10)) {
+        return reply.status(403).send({ error: 'Access denied. You can only update your own account.' });
+      }
+
       const player = await this.playerRepository.findById(parseInt(id, 10));
 
       if (!player) {
@@ -175,6 +180,12 @@ export class PlayerController {
   async deletePlayer(request: FastifyRequest, reply: FastifyReply) {
     try {
       const { id } = request.params as { id: string };
+
+      // Authorization check: users can only delete their own account
+      const userId = (request.user as any)?.id;
+      if (!userId || userId !== parseInt(id, 10)) {
+        return reply.status(403).send({ error: 'Access denied. You can only delete your own account.' });
+      }
 
       const player = await this.playerRepository.findById(parseInt(id, 10));
 
