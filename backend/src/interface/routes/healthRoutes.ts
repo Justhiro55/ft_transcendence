@@ -1,37 +1,15 @@
 import { FastifyInstance } from 'fastify';
 import { HealthService } from '../../application/services/HealthService.js';
+import { healthCheckSchema, livenessSchema, readinessSchema } from '../schemas/healthSchemas.js';
 
 export const autoPrefix = '/health';
-
-const healthCheckSchema = {
-  schema: {
-    description: 'Perform a comprehensive health check of the service and its dependencies.',
-    tags: ['health'],
-    response: {
-      200: {
-        type: 'object',
-        properties: {
-          status: { type: 'string' },
-          timestamp: { type: 'string' },
-          services: {
-            type: 'object',
-            properties: {
-              database: { type: 'string' },
-              vault: { type: 'string' }
-            }
-          }
-        }
-      }
-    }
-  }
-};
 
 export default async function (fastify: FastifyInstance, options: any) {
   fastify.log.info('Registering health check routes...');
 
   const healthService = new HealthService(fastify.log);
 
-  fastify.get('/', healthCheckSchema, async (request, reply) => {
+  fastify.get('/', { schema: healthCheckSchema }, async (request, reply) => {
     const services = {
       database: 'unknown',
       vault: 'unknown'
@@ -64,37 +42,11 @@ export default async function (fastify: FastifyInstance, options: any) {
     };
   });
 
-  fastify.get('/liveness', {
-    schema: {
-      description: 'Check if the service is running (liveness probe).',
-      tags: ['health'],
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'string' }
-          }
-        }
-      }
-    }
-  }, async () => {
+  fastify.get('/liveness', { schema: livenessSchema }, async () => {
     return { status: 'ok' };
   });
 
-  fastify.get('/readiness', {
-    schema: {
-      description: 'Check if the service is ready to accept traffic (readiness probe).',
-      tags: ['health'],
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'string' }
-          }
-        }
-      }
-    }
-  }, async (request, reply) => {
+  fastify.get('/readiness', { schema: readinessSchema }, async (request, reply) => {
     try {
       const dbReady = await healthService.checkDatabaseReadiness();
       if (dbReady) {
