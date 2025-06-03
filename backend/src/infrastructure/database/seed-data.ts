@@ -36,7 +36,21 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         passwordHash: passwordHash
       }
     });
+    console.log(`✅ Player created: ${player.alias.getValue()}`);
   }
 
   console.log('Database seeded successfully with 2 players');
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const prisma = new PrismaClient();
+
+  seedDatabase(prisma)
+    .catch((e) => {
+      console.error('Error seeding database:', e);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
 }
