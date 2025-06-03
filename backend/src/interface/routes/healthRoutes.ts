@@ -7,39 +7,24 @@ export const autoPrefix = '/health';
 export default async function (fastify: FastifyInstance, options: any) {
   fastify.log.info('Registering health check routes...');
 
-  const healthService = new HealthService(fastify.log);
-
   fastify.get('/', { schema: healthCheckSchema }, async (request, reply) => {
-    const services = {
-      database: 'unknown',
-      vault: 'unknown'
-    };
-
     try {
-      const dbStatus = await healthService.checkDatabaseHealth();
-      services.database = dbStatus ? 'up' : 'down';
+      const healthService = fastify.diContainer.resolve<HealthService>('healthService');
+      const healthResult = await healthService.checkHealth();
+
+      const statusCode = healthResult.status === 'healthy' ? 200 : 503;
+      return reply.status(statusCode).send(healthResult);
     } catch (error) {
-      fastify.log.error(`Database health check error: ${error}`);
-      services.database = 'down';
+      fastify.log.error('Health check error:', error);
+      return reply.status(503).send({
+        status: 'unhealthy',
+        timestamp: new Date().toISOString(),
+        services: {
+          database: 'disconnected',
+          memory: 'unknown'
+        }
+      });
     }
-
-    if (fastify.vault) {
-      try {
-        const isVaultInitialized = await fastify.vault.isInitialized();
-        services.vault = isVaultInitialized ? 'up' : 'down';
-      } catch (error) {
-        fastify.log.error(`Vault health check error: ${error}`);
-        services.vault = 'down';
-      }
-    }
-
-    const status = services.database === 'up' ? 'up' : 'down';
-
-    return {
-      status,
-      timestamp: new Date().toISOString(),
-      services
-    };
   });
 
   fastify.get('/liveness', { schema: livenessSchema }, async () => {
@@ -48,17 +33,26 @@ export default async function (fastify: FastifyInstance, options: any) {
 
   fastify.get('/readiness', { schema: readinessSchema }, async (request, reply) => {
     try {
-      const dbReady = await healthService.checkDatabaseReadiness();
-      if (dbReady) {
-        return { status: 'ok' };
+      const healthService = fastify.diContainer.resolve<HealthService>('healthService');
+      const healthResult = await healthService.checkHealth();
+
+      if (healthResult.status === 'healthy') {
+        return reply.status(200).send({
+          status: 'ready',
+          timestamp: healthResult.timestamp
+        });
       } else {
-        reply.code(503);
-        return { status: 'not ready' };
+        return reply.status(503).send({
+          status: 'not_ready',
+          timestamp: healthResult.timestamp
+        });
       }
     } catch (error) {
-      fastify.log.error(`Database readiness check error: ${error}`);
-      reply.code(503);
-      return { status: 'not ready' };
+      fastify.log.error('Readiness check error:', error);
+      return reply.status(503).send({
+        status: 'not_ready',
+        timestamp: new Date().toISOString()
+      });
     }
   });
 

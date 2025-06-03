@@ -1,33 +1,38 @@
-import { FastifyLoggerInstance } from 'fastify';
-import { DatabaseConnection } from '../../infrastructure/database/connection.js';
+import { PrismaClient } from '../../generated/prisma/index.js';
+
+export interface HealthCheckResult {
+  status: 'healthy' | 'unhealthy';
+  timestamp: string;
+  services: {
+    database: 'connected' | 'disconnected';
+    memory: string;
+  };
+}
 
 export class HealthService {
-  private logger: FastifyLoggerInstance;
+  constructor(private prisma: PrismaClient) {}
 
-  constructor(logger: FastifyLoggerInstance) {
-    this.logger = logger;
-  }
+  async checkHealth(): Promise<HealthCheckResult> {
+    const timestamp = new Date().toISOString();
+    let databaseStatus: 'connected' | 'disconnected' = 'disconnected';
 
-  async checkDatabaseHealth(): Promise<boolean> {
     try {
-      await DatabaseConnection.getInstance();
-      return true;
+      await this.prisma.$queryRaw`SELECT 1`;
+      databaseStatus = 'connected';
     } catch (error) {
-      this.logger.error(`Database health check failed: ${error}`);
-      return false;
+      console.error('Database health check failed:', error);
     }
-  }
 
-  async checkDatabaseReadiness(): Promise<boolean> {
-    try {
-      const db = await DatabaseConnection.getInstance();
-      if (db) {
-        return true;
+    const memoryUsage = process.memoryUsage();
+    const memoryInfo = `${Math.round(memoryUsage.heapUsed / 1024 / 1024)}MB`;
+
+    return {
+      status: databaseStatus === 'connected' ? 'healthy' : 'unhealthy',
+      timestamp,
+      services: {
+        database: databaseStatus,
+        memory: memoryInfo
       }
-      return false;
-    } catch (error) {
-      this.logger.error(`Database readiness check failed: ${error}`);
-      return false;
-    }
+    };
   }
 }

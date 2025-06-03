@@ -193,12 +193,15 @@ export class PrismaGameRepository implements GameRepository {
         status: game.status,
         type: game.metadata?.type || 'standard',
         matchId: game.metadata?.matchId,
-        metadata
+        metadata,
+        createdAt: game.createdAt || new Date(),
+        updatedAt: game.updatedAt || new Date()
       };
 
       const updateData: any = {
         status: game.status,
-        metadata
+        metadata,
+        updatedAt: new Date()
       };
 
       if (game.winner) {

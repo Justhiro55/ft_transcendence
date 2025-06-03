@@ -1,10 +1,13 @@
 import fp from 'fastify-plugin';
 import { FastifyPluginAsync } from 'fastify';
 import prisma from './prisma/index.js';
+import { seedDatabase } from './seed-data.js';
 
 const dbPlugin: FastifyPluginAsync = async (fastify) => {
   try {
     fastify.decorate('prisma', prisma);
+
+    await seedDatabase(prisma);
 
     fastify.addHook('onClose', async () => {
       await prisma.$disconnect();

@@ -24,8 +24,22 @@ model Player {
   tournamentMatches1   TournamentMatch[]  @relation("Player1")
   tournamentPlayers    TournamentPlayer[]
   wonTournaments       Tournament[]       @relation("TournamentWinner")
+  queueEntries         QueueEntry[]
 
   @@map("players")
+}
+
+model QueueEntry {
+  id          String   @id
+  playerId    Int      @map("player_id")
+  queueType   String   @map("queue_type")
+  skill       Int
+  joinedAt    DateTime @map("joined_at")
+  preferences String?
+
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@map("queue_entries")
 }
 
 model Game {

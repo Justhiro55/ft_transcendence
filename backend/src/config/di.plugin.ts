@@ -3,8 +3,10 @@ import { FastifyInstance } from 'fastify';
 import { MatchmakingService } from '../application/services/MatchmakingService.js';
 import { MatchmakingController } from '../interface/controllers/MatchmakingController.js';
 import { PlayerController } from '../interface/controllers/PlayerController.js';
-import { MatchmakingRepositoryImpl } from '../infrastructure/repositories/MatchmakingRepository.js';
+import { GameController } from '../interface/controllers/GameController.js';
+import { PrismaMatchmakingRepository } from '../infrastructure/repositories/PrismaMatchmakingRepository.js';
 import { GameService } from '../application/services/GameService.js';
+import { HealthService } from '../application/services/HealthService.js';
 import { createContainer, asClass, asFunction, asValue, Lifetime, AwilixContainer } from 'awilix';
 import { PrismaGameRepository } from '../infrastructure/repositories/PrismaGameRepository.js';
 import { PrismaPlayerRepository } from '../infrastructure/repositories/PrismaPlayerRepository.js';
@@ -25,7 +27,9 @@ export default fp(async (fastify: FastifyInstance) => {
   });
 
   container.register({
-    matchmakingRepository: asClass(MatchmakingRepositoryImpl, {
+    matchmakingRepository: asFunction(({ prisma }) => {
+      return new PrismaMatchmakingRepository(prisma);
+    }, {
       lifetime: Lifetime.SINGLETON
     }),
     gameRepository: asFunction(({ prisma }) => {
@@ -53,11 +57,20 @@ export default fp(async (fastify: FastifyInstance) => {
     matchmakingService: asClass(MatchmakingService, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
+    }),
+    healthService: asFunction(({ prisma }) => {
+      return new HealthService(prisma);
+    }, {
+      lifetime: Lifetime.SINGLETON
     })
   });
 
   container.register({
     matchmakingController: asClass(MatchmakingController, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    gameController: asClass(GameController, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     }),

@@ -1,16 +1,18 @@
-import sqlite3 from 'sqlite3';
+import { PrismaClient } from '../../generated/prisma/index.js';
 import { Alias } from '../../domain/value-objects/Alias.js';
 import { Player, PlayerProps } from '../../domain/entities/Player.js';
-import { Database } from 'sqlite';
+import bcrypt from 'bcrypt';
 
-export async function seedDatabase(db: Database): Promise<void> {
+export async function seedDatabase(prisma: PrismaClient): Promise<void> {
   console.log('Seeding database with initial data...');
 
-  const count = await db.get('SELECT COUNT(*) as count FROM players');
-  if (count && count.count > 0) {
+  const count = await prisma.player.count();
+  if (count > 0) {
     console.log('Database already has data, skipping seed');
     return;
   }
+
+  const passwordHash = await bcrypt.hash('password', 10);
 
   const players: PlayerProps[] = [
     {
@@ -26,12 +28,14 @@ export async function seedDatabase(db: Database): Promise<void> {
   for (const playerProps of players) {
     const player = new Player(playerProps);
 
-    await db.run(
-      'INSERT INTO players (alias, is_two_factor_enabled, two_factor_secret) VALUES (?, ?, ?)',
-      player.alias.getValue(),
-      player.isTwoFactorEnabled ? 1 : 0,
-      player.twoFactorSecret || null
-    );
+    await prisma.player.create({
+      data: {
+        alias: player.alias.getValue(),
+        isTwoFactorEnabled: player.isTwoFactorEnabled,
+        twoFactorSecret: player.twoFactorSecret || null,
+        passwordHash: passwordHash
+      }
+    });
   }
 
   console.log('Database seeded successfully with 2 players');

@@ -1,7 +1,5 @@
 import { FastifyInstance } from 'fastify';
 import { GameController } from '../controllers/GameController.js';
-import { GameService } from '../../application/services/GameService.js';
-import { SqliteGameRepository } from '../../infrastructure/repositories/SqliteGameRepository.js';
 import {
   createGameSchema,
   updateScoreSchema,
@@ -16,11 +14,9 @@ import {
   startGameSchema
 } from '../schemas/gameSchemas.js';
 
-const gameRepository = new SqliteGameRepository();
-const gameService = new GameService(gameRepository);
-const gameController = new GameController(gameService);
-
 export default async function gameRoutes(fastify: FastifyInstance): Promise<void> {
+  const gameController = fastify.diContainer.resolve<GameController>('gameController');
+
   fastify.post('/', { schema: createGameSchema }, gameController.createGame.bind(gameController));
 
   fastify.get('/', { schema: getAllGamesSchema }, gameController.getAllGames.bind(gameController));
