@@ -17,7 +17,6 @@ model Player {
   isTwoFactorEnabled   Boolean            @default(false) @map("is_two_factor_enabled")
   twoFactorSecret      String?            @map("two_factor_secret")
 
-  // Relations
   games                GamePlayer[]
   wonGames             Game[]             @relation("GameWinner")
   tournamentMatchesWon TournamentMatch[]  @relation("MatchWinner")
@@ -29,7 +28,6 @@ model Player {
   @@map("players")
 }
 
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model Game {
   id                 String             @id
   createdAt          DateTime           @map("created_at")
@@ -40,7 +38,6 @@ model Game {
   matchId            String?            @map("match_id")
   metadata           String?
 
-  // Relations
   players            GamePlayer[]
   state              GameState?
   winner             Player?            @relation("GameWinner", fields: [winnerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -54,7 +51,6 @@ model GamePlayer {
   playerId Int    @map("player_id")
   score    Int    @default(0)
 
-  // Relations
   player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   game     Game   @relation(fields: [gameId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
@@ -62,14 +58,12 @@ model GamePlayer {
   @@map("game_players")
 }
 
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model GameState {
   gameId     String   @id @map("game_id")
   players    String   @map("players")
   ball       String   @map("ball")
   lastUpdate DateTime @map("last_update")
 
-  // Relations
   game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("game_states")
@@ -84,7 +78,6 @@ model Tournament {
   currentRound Int                @default(1) @map("current_round")
   winnerId     Int?               @map("winner_id")
 
-  // Relations
   matches      TournamentMatch[]
   players      TournamentPlayer[]
   winner       Player?            @relation("TournamentWinner", fields: [winnerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -96,7 +89,6 @@ model TournamentPlayer {
   tournamentId Int        @map("tournament_id")
   playerId     Int        @map("player_id")
 
-  // Relations
   player       Player     @relation(fields: [playerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
@@ -115,7 +107,6 @@ model TournamentMatch {
   nextMatchId  String?    @map("next_match_id")
   status       String
 
-  // Relations
   winner       Player?    @relation("MatchWinner", fields: [winnerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   player2      Player?    @relation("Player2", fields: [player2Id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   player1      Player?    @relation("Player1", fields: [player1Id], references: [id], onDelete: NoAction, onUpdate: NoAction)

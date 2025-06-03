@@ -19,14 +19,11 @@ RUN chmod 644 ./certs/server.key ./certs/server.crt && \
 
 ENV NODE_OPTIONS="--experimental-specifier-resolution=node"
 
-# Generate Prisma client before build
 RUN mkdir -p /app/database && \
     npx prisma generate
 
-# Build TypeScript files
 RUN npm run build
 
-# Copy generated Prisma files to dist directory
 RUN mkdir -p /app/dist/generated && \
     cp -r /app/src/generated/prisma /app/dist/generated/
 

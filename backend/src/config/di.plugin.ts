@@ -20,7 +20,6 @@ declare module 'fastify' {
 export default fp(async (fastify: FastifyInstance) => {
   const container = createContainer();
 
-  // Register Prisma client as a singleton
   container.register({
     prisma: asValue(prisma)
   });

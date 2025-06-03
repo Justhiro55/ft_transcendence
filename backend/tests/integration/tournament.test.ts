@@ -169,7 +169,6 @@ describe('Tournament API Endpoints', () => {
     });
 
     it('should start a tournament', async () => {
-      // Tournament 생성
       const createResponse = await app.inject({
         method: 'POST',
         url: '/api/tournaments',
@@ -182,7 +181,6 @@ describe('Tournament API Endpoints', () => {
       const tournament = JSON.parse(createResponse.payload);
       const tournamentId = tournament.id;
 
-      // 플레이어 추가
       for (let i = 0; i < 2; i++) {
         await app.inject({
           method: 'POST',
@@ -194,7 +192,6 @@ describe('Tournament API Endpoints', () => {
         });
       }
 
-      // Tournament 시작
       const startResponse = await app.inject({
         method: 'POST',
         url: `/api/tournaments/${tournamentId}/start`,
@@ -207,7 +204,6 @@ describe('Tournament API Endpoints', () => {
       expect(body).toHaveProperty('message', 'Tournament started successfully');
       expect(body).toHaveProperty('tournamentId', tournamentId);
       expect(body).toHaveProperty('status', 'ongoing');
-      // Remove currentRound expectation as the API doesn't return it
 
       testTournamentId = tournamentId;
     });
@@ -272,7 +268,6 @@ describe('Tournament API Endpoints', () => {
     });
 
     it('should get all matches for current round', async () => {
-      // 매치가 있는 토너먼트 생성 및 설정
       const createResponse = await app.inject({
         method: 'POST',
         url: '/api/tournaments',
@@ -286,7 +281,6 @@ describe('Tournament API Endpoints', () => {
       const tournament = JSON.parse(createResponse.payload);
       const tournamentId = tournament.id;
 
-      // 플레이어 추가 및 토너먼트 시작
       if (playerIds.length >= 2) {
         await app.inject({
           method: 'POST',
@@ -306,14 +300,12 @@ describe('Tournament API Endpoints', () => {
           }
         });
 
-        // 토너먼트 시작
         await app.inject({
           method: 'POST',
           url: `/api/tournaments/${tournamentId}/start`,
           headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
         });
 
-        // 현재 라운드 매치 조회
         const response = await app.inject({
           method: 'GET',
           url: `/api/tournaments/${tournamentId}/current-round`,
@@ -330,7 +322,6 @@ describe('Tournament API Endpoints', () => {
   });
 
   it('should get tournament by id', async () => {
-    // 토너먼트 생성
     const createResponse = await app.inject({
       method: 'POST',
       url: '/api/tournaments',
@@ -376,9 +367,7 @@ describe('Tournament API Endpoints', () => {
     expect(response.statusCode).toBe(404);
   });
 
-  // 플레이어 추가 테스트
   it('should add a player to tournament', async () => {
-    // 먼저 토너먼트 생성
     const createResponse = await app.inject({
       method: 'POST',
       url: '/api/tournaments',
@@ -401,7 +390,6 @@ describe('Tournament API Endpoints', () => {
     const tournament = JSON.parse(createResponse.payload);
     const tournamentId = tournament.id;
 
-    // 플레이어 추가
     const response = await app.inject({
       method: 'POST',
       url: `/api/tournaments/${tournamentId}/players`,
@@ -418,11 +406,7 @@ describe('Tournament API Endpoints', () => {
     expect(body).toHaveProperty('playerId');
   });
 
-  // 이하 나머지 테스트 케이스들...
-  // 각 테스트에서 토너먼트 생성 시 항상 currentRound: 1 추가하기
-
   it('should remove a player from tournament', async () => {
-    // 토너먼트 생성 및 플레이어 추가
     const createResponse = await app.inject({
       method: 'POST',
       url: '/api/tournaments',
@@ -445,7 +429,6 @@ describe('Tournament API Endpoints', () => {
     const tournament = JSON.parse(createResponse.payload);
     const tournamentId = tournament.id;
 
-    // 플레이어 추가
     await app.inject({
       method: 'POST',
       url: `/api/tournaments/${tournamentId}/players`,
@@ -455,7 +438,6 @@ describe('Tournament API Endpoints', () => {
       }
     });
 
-    // 플레이어 제거
     const response = await app.inject({
       method: 'DELETE',
       url: `/api/tournaments/${tournamentId}/players`,
@@ -472,7 +454,6 @@ describe('Tournament API Endpoints', () => {
     expect(body).toHaveProperty('playerId');
   });
 
-  // 모든 토너먼트 조회
   it('should get list of all tournaments', async () => {
     const response = await app.inject({
       method: 'GET',
@@ -485,7 +466,6 @@ describe('Tournament API Endpoints', () => {
     expect(Array.isArray(body)).toBe(true);
   });
 
-  // 상태별 토너먼트 조회
   it('should get tournaments by status', async () => {
     const response = await app.inject({
       method: 'GET',
@@ -501,7 +481,6 @@ describe('Tournament API Endpoints', () => {
     }
   });
 
-  // 플레이어별 토너먼트 조회
   it('should get tournaments for a specific player', async () => {
     const playerId = playerIds[0] || 1;
     const response = await app.inject({
@@ -515,9 +494,7 @@ describe('Tournament API Endpoints', () => {
     expect(Array.isArray(body)).toBe(true);
   });
 
-  // 매치 결과 기록
   it('should record the result of a match', async () => {
-    // 먼저 토너먼트 생성
     const createResponse = await app.inject({
       method: 'POST',
       url: '/api/tournaments',
@@ -540,13 +517,12 @@ describe('Tournament API Endpoints', () => {
     const tournament = JSON.parse(createResponse.payload);
     const tournamentId = tournament.id;
 
-    // 플레이어 추가 및 토너먼트 시작 (valid indices 0-3)
     await app.inject({
       method: 'POST',
       url: `/api/tournaments/${tournamentId}/players`,
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       payload: {
-        playerId: playerIds[0]  // Fixed: use valid index
+        playerId: playerIds[0]
       }
     });
 
@@ -555,28 +531,25 @@ describe('Tournament API Endpoints', () => {
       url: `/api/tournaments/${tournamentId}/players`,
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       payload: {
-        playerId: playerIds[1]  // Fixed: use valid index
+        playerId: playerIds[1]
       }
     });
 
-    // 토너먼트 시작
     await app.inject({
       method: 'POST',
       url: `/api/tournaments/${tournamentId}/start`,
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
     });
 
-    // 다음 매치 가져오기
     const nextMatchResponse = await app.inject({
       method: 'GET',
       url: `/api/tournaments/${tournamentId}/matches/next`,
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
     });
 
-    // Handle 404 gracefully - no matches might be available yet
     if (nextMatchResponse.statusCode === 404) {
       console.log('No matches available yet - this might be normal for a newly started tournament');
-      return; // Skip the rest of the test
+      return;
     }
 
     if (nextMatchResponse.statusCode !== 200) {
@@ -585,7 +558,6 @@ describe('Tournament API Endpoints', () => {
 
     const nextMatch = JSON.parse(nextMatchResponse.payload);
 
-    // 매치 결과 기록
     const response = await app.inject({
       method: 'POST',
       url: `/api/tournaments/${tournamentId}/matches/${nextMatch.match.id}/result`,

@@ -9,9 +9,8 @@ describe('Player API Endpoints', () => {
   let testPlayerId: number;
   let testAlias: string;
   let testPassword: string;
-  const timestamp = Date.now(); // 테스트 전체에서 사용할 타임스탬프
+  const timestamp = Date.now();
 
-  // 안전한 랜덤 문자열 생성 함수 (영숫자만)
   const generateSafeRandomString = (length: number = 8): string => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
@@ -21,14 +20,12 @@ describe('Player API Endpoints', () => {
     return result;
   };
 
-  // Short timestamp (last 6 digits of timestamp)
   const shortTimestamp = () => String(Date.now()).slice(-6);
 
   beforeAll(async () => {
     app = await buildTestApp();
     console.log('Setting up player tests...');
 
-    // 기존 테스트 플레이어를 시드용으로 생성 및 로그인
     const seedPlayerAlias = `seed${shortTimestamp()}`;
     testAlias = seedPlayerAlias;
     testPassword = 'password12345';
@@ -43,7 +40,6 @@ describe('Player API Endpoints', () => {
     });
 
     if (seedRegisterResponse.statusCode === 201) {
-      // 시드 플레이어로 로그인하여 인증 토큰 획득
       const loginResponse = await app.inject({
         method: 'POST',
         url: '/api/players/login',
@@ -71,7 +67,7 @@ describe('Player API Endpoints', () => {
 
   describe('POST /api/players/register', () => {
     it('should register a new player', async () => {
-      const uniqueAlias = `p${shortTimestamp()}${generateSafeRandomString(4)}`; // p + 6 + 4 = 11 chars
+      const uniqueAlias = `p${shortTimestamp()}${generateSafeRandomString(4)}`;
 
       const response = await app.inject({
         method: 'POST',
@@ -93,9 +89,8 @@ describe('Player API Endpoints', () => {
     });
 
     it('should reject registration with duplicate alias', async () => {
-      const duplicateAlias = `dup${shortTimestamp()}${generateSafeRandomString(3)}`; // dup + 6 + 3 = 12 chars
+      const duplicateAlias = `dup${shortTimestamp()}${generateSafeRandomString(3)}`;
 
-      // 첫 번째 플레이어 등록
       const firstResponse = await app.inject({
         method: 'POST',
         url: '/api/players/register',
@@ -109,7 +104,6 @@ describe('Player API Endpoints', () => {
       const firstPlayer = JSON.parse(firstResponse.payload);
       createdPlayerIds.push(firstPlayer.id);
 
-      // 동일한 alias로 두 번째 등록 시도
       const secondResponse = await app.inject({
         method: 'POST',
         url: '/api/players/register',
@@ -142,7 +136,7 @@ describe('Player API Endpoints', () => {
     });
 
     it('should reject registration with short password', async () => {
-      const uniqueAlias = `short${shortTimestamp()}`; // short + 6 = 11 chars
+      const uniqueAlias = `short${shortTimestamp()}`;
 
       const response = await app.inject({
         method: 'POST',
@@ -162,11 +156,9 @@ describe('Player API Endpoints', () => {
 
   describe('GET /api/players', () => {
     it('should get list of all players', async () => {
-      // 인증 토큰이 없는 경우를 대비한 처리
       if (!authToken) {
         console.log('No auth token available - creating one for this test');
-        // 새 플레이어 생성 및 로그인
-        const uniqueAlias = `auth${shortTimestamp()}`; // auth + 6 = 10 chars
+        const uniqueAlias = `auth${shortTimestamp()}`;
 
         const registerResponse = await app.inject({
           method: 'POST',
@@ -210,8 +202,7 @@ describe('Player API Endpoints', () => {
 
   describe('GET /api/players/:id', () => {
     it('should get player by id', async () => {
-      // 플레이어 생성
-      const uniqueAlias = `get${shortTimestamp()}`; // get + 6 = 9 chars
+      const uniqueAlias = `get${shortTimestamp()}`;
 
       const createResponse = await app.inject({
         method: 'POST',
@@ -226,7 +217,6 @@ describe('Player API Endpoints', () => {
       const player = JSON.parse(createResponse.payload);
       createdPlayerIds.push(player.id);
 
-      // 플레이어 조회
       const response = await app.inject({
         method: 'GET',
         url: `/api/players/${player.id}`,
@@ -257,10 +247,9 @@ describe('Player API Endpoints', () => {
 
   describe('POST /api/players/login', () => {
     it('should authenticate valid credentials', async () => {
-      const uniqueAlias = `login${shortTimestamp()}`; // login + 6 = 11 chars
+      const uniqueAlias = `login${shortTimestamp()}`;
       const password = 'password12345';
 
-      // 플레이어 등록
       const registerResponse = await app.inject({
         method: 'POST',
         url: '/api/players/register',
@@ -274,7 +263,6 @@ describe('Player API Endpoints', () => {
       const player = JSON.parse(registerResponse.payload);
       createdPlayerIds.push(player.id);
 
-      // 로그인 시도
       const loginResponse = await app.inject({
         method: 'POST',
         url: '/api/players/login',
@@ -309,8 +297,7 @@ describe('Player API Endpoints', () => {
 
   describe('PUT /api/players/:id', () => {
     it('should update player information', async () => {
-      // 먼저 테스트용 플레이어 생성
-      const uniqueAlias = `upd${shortTimestamp()}`; // upd + 6 = 9 chars
+      const uniqueAlias = `upd${shortTimestamp()}`;
       const password = 'password12345';
 
       const createResponse = await app.inject({
@@ -326,7 +313,6 @@ describe('Player API Endpoints', () => {
       const player = JSON.parse(createResponse.payload);
       const playerId = player.id;
 
-      // 로그인하여 토큰 획득
       const loginResponse = await app.inject({
         method: 'POST',
         url: '/api/players/login',
@@ -340,8 +326,7 @@ describe('Player API Endpoints', () => {
       const loginData = JSON.parse(loginResponse.payload);
       const playerToken = loginData.token;
 
-      // 플레이어 정보 업데이트
-      const updatedAlias = `new${uniqueAlias}`; // new + 9 = 12 chars max
+      const updatedAlias = `new${uniqueAlias}`;
       const response = await app.inject({
         method: 'PUT',
         url: `/api/players/${playerId}`,
@@ -356,7 +341,6 @@ describe('Player API Endpoints', () => {
 
       expect(response.statusCode).toBe(200);
 
-      // 업데이트된 정보 확인
       const getResponse = await app.inject({
         method: 'GET',
         url: `/api/players/${playerId}`,
@@ -371,11 +355,9 @@ describe('Player API Endpoints', () => {
     });
 
     it('should return 403 when updating a different player', async () => {
-      // 인증 토큰이 없는 경우를 대비한 처리
       if (!authToken) {
         console.log('No auth token available - creating one for this test');
-        // 새 플레이어 생성 및 로그인
-        const uniqueAlias = `auth${shortTimestamp()}`; // auth + 6 = 10 chars
+        const uniqueAlias = `auth${shortTimestamp()}`;
 
         const registerResponse = await app.inject({
           method: 'POST',
@@ -402,8 +384,7 @@ describe('Player API Endpoints', () => {
         }
       }
 
-      // 다른 플레이어 생성
-      const anotherAlias = `other${shortTimestamp()}`; // other + 6 = 11 chars
+      const anotherAlias = `other${shortTimestamp()}`;
 
       const createResponse = await app.inject({
         method: 'POST',
@@ -418,7 +399,6 @@ describe('Player API Endpoints', () => {
       const anotherPlayer = JSON.parse(createResponse.payload);
       const anotherPlayerId = anotherPlayer.id;
 
-      // 다른 플레이어의 정보를 업데이트 시도
       const response = await app.inject({
         method: 'PUT',
         url: `/api/players/${anotherPlayerId}`,
@@ -426,7 +406,7 @@ describe('Player API Endpoints', () => {
           Authorization: `Bearer ${authToken}`
         },
         payload: {
-          alias: `mod${anotherAlias}`, // mod + 11 = 14 chars max
+          alias: `mod${anotherAlias}`,
           password: 'newpassword'
         }
       });
@@ -437,8 +417,7 @@ describe('Player API Endpoints', () => {
 
   describe('DELETE /api/players/:id', () => {
     it('should delete a player', async () => {
-      // 먼저 테스트용 플레이어 생성
-      const uniqueAlias = `del${shortTimestamp()}`; // del + 6 = 9 chars
+      const uniqueAlias = `del${shortTimestamp()}`;
       const password = 'password12345';
 
       const createResponse = await app.inject({
@@ -454,7 +433,6 @@ describe('Player API Endpoints', () => {
       const player = JSON.parse(createResponse.payload);
       const playerId = player.id;
 
-      // 로그인하여 토큰 획득
       const loginResponse = await app.inject({
         method: 'POST',
         url: '/api/players/login',
@@ -468,7 +446,6 @@ describe('Player API Endpoints', () => {
       const loginData = JSON.parse(loginResponse.payload);
       const playerToken = loginData.token;
 
-      // 플레이어 삭제
       const response = await app.inject({
         method: 'DELETE',
         url: `/api/players/${playerId}`,
@@ -479,7 +456,6 @@ describe('Player API Endpoints', () => {
 
       expect(response.statusCode).toBe(200);
 
-      // 삭제 확인
       const getResponse = await app.inject({
         method: 'GET',
         url: `/api/players/${playerId}`,
@@ -492,8 +468,7 @@ describe('Player API Endpoints', () => {
     });
 
     it('should return 403 when deleting a different player', async () => {
-      // 테스트용 플레이어 생성
-      const uniqueAlias = `prot${shortTimestamp()}`; // prot + 6 = 10 chars
+      const uniqueAlias = `prot${shortTimestamp()}`;
 
       const createResponse = await app.inject({
         method: 'POST',
@@ -513,12 +488,10 @@ describe('Player API Endpoints', () => {
       const player = JSON.parse(createResponse.payload);
       const protectedPlayerId = player.id;
 
-      // 인증 토큰이 없는 경우를 대비한 처리
       if (!authToken) {
         console.log('No auth token available - this test will likely fail');
       }
 
-      // 다른 사용자의 토큰으로 플레이어 삭제 시도
       const response = await app.inject({
         method: 'DELETE',
         url: `/api/players/${protectedPlayerId}`,

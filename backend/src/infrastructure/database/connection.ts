@@ -32,7 +32,6 @@ export class DatabaseConnection {
     try {
       const db = DatabaseConnection.instance!;
 
-      // Players table
       await db.exec(`
         CREATE TABLE IF NOT EXISTS players (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,7 +44,6 @@ export class DatabaseConnection {
         );
       `);
 
-      // Games table
       await db.exec(`
         CREATE TABLE IF NOT EXISTS games (
           id TEXT PRIMARY KEY,
@@ -60,7 +58,6 @@ export class DatabaseConnection {
         );
       `);
 
-      // Game players junction table
       await db.exec(`
         CREATE TABLE IF NOT EXISTS game_players (
           game_id TEXT NOT NULL,
@@ -72,7 +69,6 @@ export class DatabaseConnection {
         );
       `);
 
-      // Game states table
       await db.exec(`
         CREATE TABLE IF NOT EXISTS game_states (
           game_id TEXT PRIMARY KEY,
@@ -83,7 +79,6 @@ export class DatabaseConnection {
         );
       `);
 
-      // Tournament tables
       await db.exec(`
         CREATE TABLE IF NOT EXISTS tournaments (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -127,7 +122,6 @@ export class DatabaseConnection {
         );
       `);
 
-      // Seed the database with initial data if needed
       await seedDatabase(db);
 
       console.log("Database initialized successfully");

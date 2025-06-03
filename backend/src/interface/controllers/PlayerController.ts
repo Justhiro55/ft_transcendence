@@ -139,7 +139,6 @@ export class PlayerController {
       const { id } = request.params as { id: string };
       const { alias, isTwoFactorEnabled } = request.body as { alias?: string; isTwoFactorEnabled?: boolean };
 
-      // Authorization check: users can only update their own account
       const userId = (request.user as any)?.id;
       if (!userId || userId !== parseInt(id, 10)) {
         return reply.status(403).send({ error: 'Access denied. You can only update your own account.' });
@@ -181,7 +180,6 @@ export class PlayerController {
     try {
       const { id } = request.params as { id: string };
 
-      // Authorization check: users can only delete their own account
       const userId = (request.user as any)?.id;
       if (!userId || userId !== parseInt(id, 10)) {
         return reply.status(403).send({ error: 'Access denied. You can only delete your own account.' });

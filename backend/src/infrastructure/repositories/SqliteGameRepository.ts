@@ -1,6 +1,3 @@
-// [NOTE] This repository implementation is now deprecated and replaced by PrismaGameRepository.
-// It is kept for reference purposes only and should not be used in new code.
-
 import { GameRepository } from "../../application/ports/GameRepository.js";
 import { Game, GameState, GameStatus, GamePlayer, Ball } from "../../domain/entities/Game.js";
 import { DatabaseConnection } from "../database/connection.js";
@@ -116,7 +113,6 @@ export class SqliteGameRepository implements GameRepository {
     const db = await DatabaseConnection.getInstance();
 
     try {
-      // 단일 쿼리로 모든 필요한 데이터를 조회
       const gameRows = await db.all(`
         SELECT
           g.*,
@@ -177,7 +173,6 @@ export class SqliteGameRepository implements GameRepository {
           games.push(game);
         } catch (error) {
           console.error(`Error processing game ${row.id}:`, error);
-          // 개별 게임 처리 실패 시 해당 게임만 스킵하고 계속 진행
         }
       }
 

@@ -1,6 +1,3 @@
-// [NOTE] This repository implementation is now deprecated and will be replaced by PrismaTournamentRepository.
-// It is kept for reference purposes only and should not be used in new code.
-
 import { TournamentRepository } from "../../application/ports/TournamentRepository.js";
 import { Tournament, TournamentStatus, TournamentMatch, TournamentEntity, MatchStatus } from "../../domain/entities/Tournament.js";
 import { DatabaseConnection } from "../database/connection.js";
@@ -57,7 +54,6 @@ export class SqliteTournamentRepository implements TournamentRepository {
     const db = await DatabaseConnection.getInstance();
     await db.run("BEGIN TRANSACTION;");
     try {
-      // Ensure currentRound is at least 1 to satisfy database constraint
       const currentRound = Math.max(tournament.currentRound || 1, 1);
 
       const result = await db.run(
@@ -73,7 +69,6 @@ export class SqliteTournamentRepository implements TournamentRepository {
       if (tournamentId === undefined) throw new Error("Failed to create tournament, no ID returned");
       tournament.id = tournamentId;
 
-      // Update the tournament's currentRound to match what was actually stored
       tournament.currentRound = currentRound;
 
       for (const playerId of tournament.players) {
@@ -190,13 +185,10 @@ export class SqliteTournamentRepository implements TournamentRepository {
     try {
       await db.run("BEGIN TRANSACTION;");
 
-      // 1. 토너먼트 매치를 삭제합니다
       await db.run("DELETE FROM tournament_matches WHERE tournament_id = ?", id);
 
-      // 2. 토너먼트 플레이어를 삭제합니다
       await db.run("DELETE FROM tournament_players WHERE tournament_id = ?", id);
 
-      // 3. 마지막으로 토너먼트 자체를 삭제합니다
       const result = await db.run("DELETE FROM tournaments WHERE id = ?", id);
 
       await db.run("COMMIT;");

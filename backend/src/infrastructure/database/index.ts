@@ -4,11 +4,9 @@ import prisma from './prisma/index.js';
 
 const dbPlugin: FastifyPluginAsync = async (fastify) => {
   try {
-    // Initialize Prisma client
     fastify.decorate('prisma', prisma);
 
     fastify.addHook('onClose', async () => {
-      // Close Prisma connection
       await prisma.$disconnect();
     });
 
