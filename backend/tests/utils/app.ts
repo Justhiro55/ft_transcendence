@@ -8,14 +8,39 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { PrismaClient } from '../../src/generated/prisma/index.js';
 import bcrypt from 'bcrypt';
+import { execSync } from 'child_process';
 
 let prismaClient: PrismaClient | null = null;
+let schemaInitialized = false;
+
+async function initializeTestDatabase() {
+  if (schemaInitialized) {
+    return;
+  }
+
+  console.log('Initializing test database schema...');
+
+  try {
+    execSync('npx prisma db push --force-reset', {
+      cwd: process.cwd(),
+      stdio: 'pipe'
+    });
+
+    console.log('Test database schema initialized successfully');
+    schemaInitialized = true;
+  } catch (error) {
+    console.error('Failed to initialize test database schema:', error.message);
+    throw error;
+  }
+}
 
 export async function buildTestApp(): Promise<FastifyInstance> {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET = 'test-secret';
 
   console.log('Setting up test database environment...');
+
+  await initializeTestDatabase();
 
   if (prismaClient) {
     await prismaClient.$disconnect();

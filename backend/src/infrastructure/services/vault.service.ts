@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { FastifyInstance } from 'fastify';
+import '../../types/config.js';
 
 export class VaultService {
   private vaultAddr: string;
@@ -9,9 +10,7 @@ export class VaultService {
 
   constructor(fastify: FastifyInstance) {
     this.fastify = fastify;
-    // @ts-ignore: Type definition issue with fastify-env plugin
     this.vaultAddr = fastify.config.VAULT_ADDR || 'http://vault:8200';
-    // @ts-ignore: Type definition issue with fastify-env plugin
     this.vaultToken = fastify.config.VAULT_DEV_ROOT_TOKEN_ID || 'root';
   }
 
@@ -63,7 +62,6 @@ export class VaultService {
   async getSecret(path: string, key: string): Promise<string | null> {
     if (!this.initialized) {
       this.fastify.log.warn('Vault is not initialized. Using local environment variables.');
-      // @ts-ignore: Type definition issue with fastify-env plugin
       return this.fastify.config[key] || null;
     }
 
@@ -76,7 +74,6 @@ export class VaultService {
       return data[key] || null;
     } catch (error) {
       this.fastify.log.error(`Vault secret retrieval error: ${error}`);
-      // @ts-ignore: Type definition issue with fastify-env plugin
       return this.fastify.config[key] || null;
     }
   }
@@ -120,15 +117,15 @@ export class VaultService {
     }
   }
 
-  async migrateEnvToVault(sensitiveKeys: string[]): Promise<boolean> {
+    async migrateEnvToVault(sensitiveKeys: string[]): Promise<boolean> {
     if (!this.initialized) {
       this.fastify.log.warn('Vault is not initialized. Skipping migration.');
       return false;
     }
 
     const secrets: Record<string, string> = {};
+
     sensitiveKeys.forEach(key => {
-      // @ts-ignore: Type definition issue with fastify-env plugin
       const value = this.fastify.config[key];
       if (value) {
         secrets[key] = value;

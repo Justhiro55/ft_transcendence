@@ -12,6 +12,7 @@ import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
 import fs from "fs";
 import fastifyCompress from "@fastify/compress";
 import fastifyRateLimit from "@fastify/rate-limit";
+import "./types/config.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,13 +24,6 @@ const httpsOptions = {
 
 declare module 'fastify' {
   interface FastifyInstance {
-    config: {
-      BACKEND_PORT: string;
-      JWT_SECRET: string;
-      DATABASE_PATH: string;
-      NODE_ENV: string;
-      [key: string]: string | undefined;
-    },
     vault: VaultService;
     jwt: JWT;
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
