@@ -1,7 +1,155 @@
 @import './notfound.css';
+@import './components.css';
+@import './utilities.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@theme {
+  --color-game-*: #00ff41;
+  --color-game-paddle: #00ff41;
+  --color-game-ball: #ffffff;
+  --color-game-background: #000000;
+  --color-game-border: #333333;
+  --color-game-score: #00ff41;
+
+  --font-family-game: Orbitron, monospace;
+  --font-size-game-title: 3rem;
+  --font-size-game-score: 2.5rem;
+  --font-size-game-ui: 1.25rem;
+
+  --spacing-game-padding: 1.5rem;
+  --spacing-game-margin: 2rem;
+  --spacing-game-gap: 1rem;
+
+  --shadow-game: 0 0 20px rgba(0, 255, 65, 0.5);
+  --shadow-glow: 0 0 30px rgba(59, 130, 246, 0.5);
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply font-sans text-secondary-900 bg-secondary-50 antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold text-secondary-900;
+  }
+
+  button {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all duration-200;
+  }
+
+  input, textarea, select {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+  }
+
+  .btn-secondary {
+    @apply btn bg-secondary-200 text-secondary-900 hover:bg-secondary-300 focus:ring-secondary-500;
+  }
+
+  .btn-game {
+    @apply btn bg-game-background text-game-paddle border-game-border hover:shadow-game focus:ring-game-paddle font-game;
+  }
+
+  .card {
+    @apply bg-white rounded-lg shadow-sm border border-secondary-200 p-6;
+  }
+
+  .game-container {
+    @apply bg-game-background border-2 border-game-border rounded-game shadow-game;
+  }
+
+  .game-paddle {
+    @apply bg-game-paddle shadow-inner-glow;
+  }
+
+  .game-ball {
+    @apply bg-game-ball rounded-full shadow-glow;
+  }
+
+  .game-score {
+    @apply font-game text-game-score text-4xl font-bold tracking-wider;
+  }
+
+  .game-ui {
+    @apply font-game text-game-paddle;
+  }
+
+  .form-input {
+    @apply block w-full px-3 py-2 border border-secondary-300 rounded-md shadow-sm placeholder-secondary-400 bg-white text-secondary-900;
+  }
+
+  .form-label {
+    @apply block text-sm font-medium text-secondary-700 mb-1;
+  }
+
+  .status-success {
+    @apply text-status-success bg-green-50 border-green-200;
+  }
+
+  .status-warning {
+    @apply text-status-warning bg-yellow-50 border-yellow-200;
+  }
+
+  .status-error {
+    @apply text-status-error bg-red-50 border-red-200;
+  }
+
+  .status-info {
+    @apply text-status-info bg-blue-50 border-blue-200;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-game-blink {
+    animation: blink 1s infinite;
+  }
+
+  .retro-glow {
+    @apply shadow-game;
+    text-shadow: 0 0 10px currentColor;
+  }
+
+  .game-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-game-gap;
+  }
+
+  .responsive-container {
+    @apply container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
 
 /* Custom styles below */
