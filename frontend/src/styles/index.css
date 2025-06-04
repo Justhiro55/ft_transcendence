@@ -1,6 +1,7 @@
+@import './notfound.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* Custom styles below */
-@import './notfound.css';

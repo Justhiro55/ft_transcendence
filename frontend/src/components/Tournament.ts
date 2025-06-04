@@ -18,7 +18,6 @@ export class Tournament {
   private players: Player[] = [];
   private matches: Match[] = [];
   private currentMatchIndex: number = -1;
-  private element2FA: HTMLDivElement;
   private elementRegister: HTMLDivElement;
   private elementMatches: HTMLDivElement;
   private elementCurrentMatch: HTMLDivElement;
@@ -28,7 +27,6 @@ export class Tournament {
     this.element = document.createElement('div');
     this.element.className = 'bg-white rounded-lg shadow-md p-6 mb-6';
 
-    this.element2FA = document.createElement('div');
     this.elementRegister = document.createElement('div');
     this.elementMatches = document.createElement('div');
     this.elementCurrentMatch = document.createElement('div');
@@ -57,7 +55,8 @@ export class Tournament {
 
   private renderRegistrationSection(): void {
     this.elementRegister.innerHTML = '';
-    this.elementRegister.className = 'mb-6 p-4 border border-gray-200 rounded-lg';
+    this.elementRegister.className =
+      'mb-6 p-4 border border-gray-200 rounded-lg';
 
     const registerTitle = document.createElement('h3');
     registerTitle.className = 'text-xl font-semibold mb-3';
@@ -74,13 +73,14 @@ export class Tournament {
 
     const button = document.createElement('button');
     button.type = 'submit';
-    button.className = 'bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700';
+    button.className =
+      'bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700';
     button.textContent = 'Add Player';
 
     form.appendChild(input);
     form.appendChild(button);
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', e => {
       e.preventDefault();
       if (input.value.trim()) {
         this.addPlayer(input.value.trim());
@@ -97,11 +97,13 @@ export class Tournament {
     playerListTitle.textContent = 'Registered Players';
 
     const playerGrid = document.createElement('div');
-    playerGrid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2';
+    playerGrid.className =
+      'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2';
 
     this.players.forEach(player => {
       const playerCard = document.createElement('div');
-      playerCard.className = 'bg-gray-100 p-2 rounded-md flex justify-between items-center';
+      playerCard.className =
+        'bg-gray-100 p-2 rounded-md flex justify-between items-center';
 
       const playerName = document.createElement('span');
       playerName.textContent = player.alias;
@@ -120,7 +122,8 @@ export class Tournament {
     });
 
     const startTournamentButton = document.createElement('button');
-    startTournamentButton.className = 'mt-4 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 w-full';
+    startTournamentButton.className =
+      'mt-4 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 w-full';
     startTournamentButton.textContent = 'Start Tournament';
     startTournamentButton.disabled = this.players.length < 2;
 
@@ -144,7 +147,8 @@ export class Tournament {
 
   private renderMatchesSection(): void {
     this.elementMatches.innerHTML = '';
-    this.elementMatches.className = 'mb-6 p-4 border border-gray-200 rounded-lg';
+    this.elementMatches.className =
+      'mb-6 p-4 border border-gray-200 rounded-lg';
 
     const matchesTitle = document.createElement('h3');
     matchesTitle.className = 'text-xl font-semibold mb-3';
@@ -153,7 +157,8 @@ export class Tournament {
     if (this.matches.length === 0) {
       const noMatches = document.createElement('p');
       noMatches.className = 'text-gray-500 italic';
-      noMatches.textContent = 'No matches scheduled yet. Add players and start the tournament.';
+      noMatches.textContent =
+        'No matches scheduled yet. Add players and start the tournament.';
 
       this.elementMatches.appendChild(matchesTitle);
       this.elementMatches.appendChild(noMatches);
@@ -165,9 +170,12 @@ export class Tournament {
 
     this.matches.forEach((match, index) => {
       const matchCard = document.createElement('div');
-      matchCard.className = 'p-3 border rounded-md ' +
+      matchCard.className =
+        'p-3 border rounded-md ' +
         (match.isFinished ? 'bg-gray-100' : 'bg-white') +
-        (index === this.currentMatchIndex ? ' border-blue-500 border-2' : ' border-gray-200');
+        (index === this.currentMatchIndex
+          ? ' border-blue-500 border-2'
+          : ' border-gray-200');
 
       const matchHeader = document.createElement('div');
       matchHeader.className = 'flex justify-between items-center';
@@ -177,7 +185,9 @@ export class Tournament {
       matchTitle.textContent = `Match ${index + 1}: ${match.player1.alias} vs ${match.player2.alias}`;
 
       const matchStatus = document.createElement('span');
-      matchStatus.className = match.isFinished ? 'text-green-600' : 'text-orange-500';
+      matchStatus.className = match.isFinished
+        ? 'text-green-600'
+        : 'text-orange-500';
       matchStatus.textContent = match.isFinished ? 'Completed' : 'Pending';
 
       matchHeader.appendChild(matchTitle);
@@ -199,7 +209,8 @@ export class Tournament {
         matchDetails.appendChild(winner);
       } else if (index === this.currentMatchIndex) {
         const playButton = document.createElement('button');
-        playButton.className = 'mt-2 bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 text-sm';
+        playButton.className =
+          'mt-2 bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 text-sm';
         playButton.textContent = 'Play This Match';
         playButton.addEventListener('click', () => {
           this.startMatch(index);
@@ -220,12 +231,16 @@ export class Tournament {
   private renderCurrentMatchSection(): void {
     this.elementCurrentMatch.innerHTML = '';
 
-    if (this.currentMatchIndex === -1 || this.currentMatchIndex >= this.matches.length) {
+    if (
+      this.currentMatchIndex === -1 ||
+      this.currentMatchIndex >= this.matches.length
+    ) {
       this.elementCurrentMatch.className = 'hidden';
       return;
     }
 
-    this.elementCurrentMatch.className = 'p-4 border border-blue-500 rounded-lg bg-blue-50';
+    this.elementCurrentMatch.className =
+      'p-4 border border-blue-500 rounded-lg bg-blue-50';
 
     const currentMatch = this.matches[this.currentMatchIndex];
 
@@ -237,7 +252,8 @@ export class Tournament {
     currentMatchDetails.className = 'text-center mb-4';
 
     const vsText = document.createElement('div');
-    vsText.className = 'flex items-center justify-center text-2xl font-bold my-3';
+    vsText.className =
+      'flex items-center justify-center text-2xl font-bold my-3';
 
     const player1 = document.createElement('span');
     player1.className = 'text-red-600';
@@ -264,13 +280,15 @@ export class Tournament {
 
     const controlsText = document.createElement('p');
     controlsText.className = 'text-gray-700';
-    controlsText.textContent = 'Player 1 (Red): W (up), S (down) | Player 2 (Blue): Arrow Up, Arrow Down';
+    controlsText.textContent =
+      'Player 1 (Red): W (up), S (down) | Player 2 (Blue): Arrow Up, Arrow Down';
 
     controls.appendChild(controlsTitle);
     controls.appendChild(controlsText);
 
     const playButton = document.createElement('button');
-    playButton.className = 'mt-4 bg-green-600 text-white px-6 py-3 rounded-md hover:bg-green-700 w-full text-lg';
+    playButton.className =
+      'mt-4 bg-green-600 text-white px-6 py-3 rounded-md hover:bg-green-700 w-full text-lg';
     playButton.textContent = 'Start Match';
     playButton.addEventListener('click', () => {
       this.startMatch(this.currentMatchIndex);
@@ -287,7 +305,7 @@ export class Tournament {
   private addPlayer(alias: string): void {
     const newPlayer: Player = {
       id: Math.random().toString(36).substring(2, 9),
-      alias: alias
+      alias: alias,
     };
 
     this.players.push(newPlayer);
@@ -309,13 +327,12 @@ export class Tournament {
           player2: this.players[j],
           score1: 0,
           score2: 0,
-          isFinished: false
+          isFinished: false,
         };
 
         this.matches.push(match);
       }
     }
-
 
     this.currentMatchIndex = 0;
   }
@@ -328,13 +345,16 @@ export class Tournament {
   }
 
   public updateMatchResult(player1Score: number, player2Score: number): void {
-    if (this.currentMatchIndex === -1 || this.currentMatchIndex >= this.matches.length) return;
+    if (
+      this.currentMatchIndex === -1 ||
+      this.currentMatchIndex >= this.matches.length
+    )
+      return;
 
     const match = this.matches[this.currentMatchIndex];
     match.score1 = player1Score;
     match.score2 = player2Score;
     match.isFinished = true;
-
 
     if (player1Score > player2Score) {
       match.winner = match.player1;
@@ -342,10 +362,9 @@ export class Tournament {
       match.winner = match.player2;
     }
 
-
     if (this.currentMatchIndex < this.matches.length - 1) {
       this.currentMatchIndex++;
-          } else {
+    } else {
       this.currentMatchIndex = -1;
     }
 

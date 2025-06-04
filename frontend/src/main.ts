@@ -6,16 +6,16 @@ document.addEventListener('DOMContentLoaded', () => {
   try {
     const appContainer = document.getElementById('app');
     if (!appContainer) {
-      document.body.innerHTML = '<div style="color: red; padding: 20px;">Error: App container not found</div>';
+      document.body.innerHTML =
+        '<div style="color: red; padding: 20px;">Error: App container not found</div>';
       return;
     }
 
     const app = new App();
     app.init().catch(error => {
       appContainer.innerHTML = '';
-      const errorComponent = new ErrorComponent(
-        error.message,
-        () => window.location.reload()
+      const errorComponent = new ErrorComponent(error.message, () =>
+        window.location.reload()
       );
       appContainer.appendChild(errorComponent.render());
     });

@@ -35,7 +35,8 @@ export class GamePage {
     this.footer = new Footer();
 
     this.gameContainer = document.createElement('div');
-    this.gameContainer.className = 'flex-grow flex flex-col items-center justify-center p-4';
+    this.gameContainer.className =
+      'flex-grow flex flex-col items-center justify-center p-4';
   }
 
   render(): HTMLElement {
@@ -52,13 +53,16 @@ export class GamePage {
 
     const gameInstructions = document.createElement('p');
     gameInstructions.className = 'text-lg text-gray-700 mb-8 text-center';
-    gameInstructions.textContent = 'Left Player: W (up), S (down) | Right Player: Arrow Up, Arrow Down';
+    gameInstructions.textContent =
+      'Left Player: W (up), S (down) | Right Player: Arrow Up, Arrow Down';
 
     const gameWrapper = document.createElement('div');
-    gameWrapper.className = 'bg-white rounded-lg shadow-md p-6 mx-auto max-w-4xl';
+    gameWrapper.className =
+      'bg-white rounded-lg shadow-md p-6 mx-auto max-w-4xl';
 
     const scoreDisplay = document.createElement('div');
-    scoreDisplay.className = 'flex justify-center gap-8 mb-4 text-2xl font-bold';
+    scoreDisplay.className =
+      'flex justify-center gap-8 mb-4 text-2xl font-bold';
 
     const leftScoreElement = document.createElement('div');
     leftScoreElement.id = 'left-score';
@@ -87,12 +91,14 @@ export class GamePage {
     controls.className = 'mt-6 flex justify-center gap-4';
 
     const startButton = document.createElement('button');
-    startButton.className = 'bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+    startButton.className =
+      'bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
     startButton.textContent = 'Start Game';
     startButton.addEventListener('click', () => this.startGame());
 
     const resetButton = document.createElement('button');
-    resetButton.className = 'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+    resetButton.className =
+      'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
     resetButton.textContent = 'Reset Game';
     resetButton.addEventListener('click', () => this.resetGame());
 
@@ -179,20 +185,29 @@ export class GamePage {
       this.leftPaddleY = Math.max(0, this.leftPaddleY - this.paddleSpeed);
     }
     if (this.keysPressed['s'] || this.keysPressed['S']) {
-      this.leftPaddleY = Math.min(canvasHeight - this.paddleHeight, this.leftPaddleY + this.paddleSpeed);
+      this.leftPaddleY = Math.min(
+        canvasHeight - this.paddleHeight,
+        this.leftPaddleY + this.paddleSpeed
+      );
     }
 
     if (this.keysPressed['ArrowUp']) {
       this.rightPaddleY = Math.max(0, this.rightPaddleY - this.paddleSpeed);
     }
     if (this.keysPressed['ArrowDown']) {
-      this.rightPaddleY = Math.min(canvasHeight - this.paddleHeight, this.rightPaddleY + this.paddleSpeed);
+      this.rightPaddleY = Math.min(
+        canvasHeight - this.paddleHeight,
+        this.rightPaddleY + this.paddleSpeed
+      );
     }
 
     this.ballX += this.ballSpeedX;
     this.ballY += this.ballSpeedY;
 
-    if (this.ballY - this.ballRadius < 0 || this.ballY + this.ballRadius > canvasHeight) {
+    if (
+      this.ballY - this.ballRadius < 0 ||
+      this.ballY + this.ballRadius > canvasHeight
+    ) {
       this.ballSpeedY = -this.ballSpeedY;
     }
 
@@ -228,13 +243,15 @@ export class GamePage {
   private adjustBallSpeed(): void {
     const speedIncrease = 0.2;
 
-    this.ballSpeedX = this.ballSpeedX > 0
-      ? Math.min(this.ballSpeedX + speedIncrease, 15)
-      : Math.max(this.ballSpeedX - speedIncrease, -15);
+    this.ballSpeedX =
+      this.ballSpeedX > 0
+        ? Math.min(this.ballSpeedX + speedIncrease, 15)
+        : Math.max(this.ballSpeedX - speedIncrease, -15);
 
-    this.ballSpeedY = this.ballSpeedY > 0
-      ? Math.min(this.ballSpeedY + speedIncrease, 15)
-      : Math.max(this.ballSpeedY - speedIncrease, -15);
+    this.ballSpeedY =
+      this.ballSpeedY > 0
+        ? Math.min(this.ballSpeedY + speedIncrease, 15)
+        : Math.max(this.ballSpeedY - speedIncrease, -15);
   }
 
   private resetBall(): void {
@@ -284,7 +301,12 @@ export class GamePage {
 
     this.ctx.fillRect(0, this.leftPaddleY, this.paddleWidth, this.paddleHeight);
 
-    this.ctx.fillRect(canvasWidth - this.paddleWidth, this.rightPaddleY, this.paddleWidth, this.paddleHeight);
+    this.ctx.fillRect(
+      canvasWidth - this.paddleWidth,
+      this.rightPaddleY,
+      this.paddleWidth,
+      this.paddleHeight
+    );
 
     this.ctx.beginPath();
     this.ctx.arc(this.ballX, this.ballY, this.ballRadius, 0, Math.PI * 2);

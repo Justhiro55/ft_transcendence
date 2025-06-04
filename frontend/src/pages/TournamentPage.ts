@@ -1,7 +1,6 @@
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Tournament } from '../components/Tournament';
-import { Router } from '../utils/router';
 
 interface Player {
   id: string;
@@ -14,7 +13,6 @@ export class TournamentPage {
   private footer: Footer;
   private tournament: Tournament;
   private gameContainer: HTMLElement;
-  private router: Router;
 
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
@@ -50,7 +48,6 @@ export class TournamentPage {
     this.header = new Header();
     this.footer = new Footer();
     this.tournament = new Tournament(this.startGame.bind(this));
-    this.router = Router.getInstance();
 
     this.gameContainer = document.createElement('div');
     this.gameContainer.className = 'hidden';
@@ -104,7 +101,8 @@ export class TournamentPage {
     gameTitle.textContent = 'Pong Game';
 
     const playersTitle = document.createElement('div');
-    playersTitle.className = 'flex justify-between items-center mb-4 text-lg font-semibold';
+    playersTitle.className =
+      'flex justify-between items-center mb-4 text-lg font-semibold';
 
     const player1Element = document.createElement('div');
     player1Element.className = 'text-red-600';
@@ -122,7 +120,8 @@ export class TournamentPage {
     playersTitle.appendChild(player2Element);
 
     const scoreDisplay = document.createElement('div');
-    scoreDisplay.className = 'flex justify-center gap-8 mb-4 text-2xl font-bold';
+    scoreDisplay.className =
+      'flex justify-center gap-8 mb-4 text-2xl font-bold';
 
     const leftScoreElement = document.createElement('div');
     leftScoreElement.id = 'left-score';
@@ -164,7 +163,8 @@ export class TournamentPage {
     buttonGroup.className = 'mt-6 flex justify-center gap-4';
 
     const resetButton = document.createElement('button');
-    resetButton.className = 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+    resetButton.className =
+      'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200';
     resetButton.textContent = 'Reset Game';
     resetButton.addEventListener('click', () => {
       this.resetGame();
@@ -178,7 +178,8 @@ export class TournamentPage {
     });
 
     const endMatchButton = document.createElement('button');
-    endMatchButton.className = 'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+    endMatchButton.className =
+      'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
     endMatchButton.textContent = 'End Match';
     endMatchButton.addEventListener('click', () => {
       if (this.animationId !== null) {
@@ -259,20 +260,29 @@ export class TournamentPage {
       this.leftPaddleY = Math.max(0, this.leftPaddleY - this.paddleSpeed);
     }
     if (this.keysPressed['s'] || this.keysPressed['S']) {
-      this.leftPaddleY = Math.min(canvasHeight - this.paddleHeight, this.leftPaddleY + this.paddleSpeed);
+      this.leftPaddleY = Math.min(
+        canvasHeight - this.paddleHeight,
+        this.leftPaddleY + this.paddleSpeed
+      );
     }
 
     if (this.keysPressed['ArrowUp']) {
       this.rightPaddleY = Math.max(0, this.rightPaddleY - this.paddleSpeed);
     }
     if (this.keysPressed['ArrowDown']) {
-      this.rightPaddleY = Math.min(canvasHeight - this.paddleHeight, this.rightPaddleY + this.paddleSpeed);
+      this.rightPaddleY = Math.min(
+        canvasHeight - this.paddleHeight,
+        this.rightPaddleY + this.paddleSpeed
+      );
     }
 
     this.ballX += this.ballSpeedX;
     this.ballY += this.ballSpeedY;
 
-    if (this.ballY - this.ballRadius < 0 || this.ballY + this.ballRadius > canvasHeight) {
+    if (
+      this.ballY - this.ballRadius < 0 ||
+      this.ballY + this.ballRadius > canvasHeight
+    ) {
       this.ballSpeedY = -this.ballSpeedY;
     }
 
@@ -308,7 +318,10 @@ export class TournamentPage {
   }
 
   private checkWinCondition(): void {
-    if (this.leftScore >= this.winningScore || this.rightScore >= this.winningScore) {
+    if (
+      this.leftScore >= this.winningScore ||
+      this.rightScore >= this.winningScore
+    ) {
       this.gameActive = false;
       if (this.animationId !== null) {
         cancelAnimationFrame(this.animationId);
@@ -332,13 +345,15 @@ export class TournamentPage {
   private adjustBallSpeed(): void {
     const speedIncrease = 0.2;
 
-    this.ballSpeedX = this.ballSpeedX > 0
-      ? Math.min(this.ballSpeedX + speedIncrease, 15)
-      : Math.max(this.ballSpeedX - speedIncrease, -15);
+    this.ballSpeedX =
+      this.ballSpeedX > 0
+        ? Math.min(this.ballSpeedX + speedIncrease, 15)
+        : Math.max(this.ballSpeedX - speedIncrease, -15);
 
-    this.ballSpeedY = this.ballSpeedY > 0
-      ? Math.min(this.ballSpeedY + speedIncrease, 15)
-      : Math.max(this.ballSpeedY - speedIncrease, -15);
+    this.ballSpeedY =
+      this.ballSpeedY > 0
+        ? Math.min(this.ballSpeedY + speedIncrease, 15)
+        : Math.max(this.ballSpeedY - speedIncrease, -15);
   }
 
   private resetBall(): void {
@@ -388,7 +403,12 @@ export class TournamentPage {
     this.ctx.fillRect(0, this.leftPaddleY, this.paddleWidth, this.paddleHeight);
 
     this.ctx.fillStyle = 'blue';
-    this.ctx.fillRect(canvasWidth - this.paddleWidth, this.rightPaddleY, this.paddleWidth, this.paddleHeight);
+    this.ctx.fillRect(
+      canvasWidth - this.paddleWidth,
+      this.rightPaddleY,
+      this.paddleWidth,
+      this.paddleHeight
+    );
 
     this.ctx.beginPath();
     this.ctx.arc(this.ballX, this.ballY, this.ballRadius, 0, Math.PI * 2);

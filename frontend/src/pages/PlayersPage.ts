@@ -20,7 +20,8 @@ export class PlayersPage {
     this.playerForm = new PlayerForm(this.refreshPlayers.bind(this));
 
     this.playersContainer = document.createElement('div');
-    this.playersContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6';
+    this.playersContainer.className =
+      'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6';
   }
 
   async refreshPlayers(): Promise<void> {
@@ -30,7 +31,8 @@ export class PlayersPage {
     if (players.length === 0) {
       const emptyMessage = document.createElement('p');
       emptyMessage.className = 'text-gray-500 text-center col-span-full py-8';
-      emptyMessage.textContent = 'No players found. Create a new player using the form above.';
+      emptyMessage.textContent =
+        'No players found. Create a new player using the form above.';
       this.playersContainer.appendChild(emptyMessage);
       return;
     }
@@ -80,6 +82,5 @@ export class PlayersPage {
     return this.element;
   }
 
-  destroy(): void {
-  }
+  destroy(): void {}
 }

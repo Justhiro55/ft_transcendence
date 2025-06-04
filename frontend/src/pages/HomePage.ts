@@ -31,19 +31,22 @@ export class HomePage {
 
     const description = document.createElement('p');
     description.className = 'text-lg text-gray-700 mb-8 text-center';
-    description.textContent = 'Experience the classic arcade game with modern features!';
+    description.textContent =
+      'Experience the classic arcade game with modern features!';
 
     const buttonsContainer = document.createElement('div');
     buttonsContainer.className = 'flex justify-center gap-4 flex-wrap';
 
     const playButton = document.createElement('a');
     playButton.href = '/game';
-    playButton.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
+    playButton.className =
+      'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
     playButton.textContent = 'Play Now';
 
     const playersButton = document.createElement('a');
     playersButton.href = '/players';
-    playersButton.className = 'bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
+    playersButton.className =
+      'bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
     playersButton.textContent = 'View Players';
 
     buttonsContainer.appendChild(playButton);
@@ -61,6 +64,5 @@ export class HomePage {
     return this.element;
   }
 
-  destroy(): void {
-  }
+  destroy(): void {}
 }

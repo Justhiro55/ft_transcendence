@@ -6,9 +6,14 @@ import { PlayerEditPage } from '../pages/PlayerEditPage';
 import { TournamentPage } from '../pages/TournamentPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
+type RouteComponent = new (params?: Record<string, string>) => {
+  render(): HTMLElement | Promise<HTMLElement>;
+  destroy?(): void;
+};
+
 type Route = {
   path: string;
-  component: any;
+  component: RouteComponent;
   params?: Record<string, string>;
 };
 
@@ -16,7 +21,10 @@ export class Router {
   private static instance: Router;
   private routes: Route[] = [];
   private appElement: HTMLElement | null = null;
-  private currentPage: any = null;
+  private currentPage: {
+    render(): HTMLElement | Promise<HTMLElement>;
+    destroy?(): void;
+  } | null = null;
   private initialized: boolean = false;
 
   private constructor() {
@@ -33,21 +41,21 @@ export class Router {
 
   private setupEventListeners(): void {
     window.addEventListener('popstate', () => {
-      this.handleRouteChange().catch(error => {});
+      this.handleRouteChange().catch(() => {});
     });
 
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', e => {
       const target = e.target as HTMLElement;
       const anchor = target.closest('a');
 
       if (anchor && anchor.getAttribute('href')?.startsWith('/')) {
         e.preventDefault();
-        this.navigateTo(anchor.getAttribute('href') || '/').catch(error => {});
+        this.navigateTo(anchor.getAttribute('href') || '/').catch(() => {});
       }
     });
 
     window.addEventListener('app:navigation', () => {
-      this.handleRouteChange().catch(error => {});
+      this.handleRouteChange().catch(() => {});
     });
   }
 
@@ -62,7 +70,7 @@ export class Router {
       { path: '/players', component: PlayersPage },
       { path: '/players/:id', component: PlayerDetailPage },
       { path: '/players/:id/edit', component: PlayerEditPage },
-      { path: '/tournament', component: TournamentPage }
+      { path: '/tournament', component: TournamentPage },
     ];
 
     this.initialized = true;
@@ -78,7 +86,6 @@ export class Router {
     const path = window.location.pathname;
 
     let matchedRoute: Route | undefined;
-    const params: Record<string, string> = {};
 
     for (const route of this.routes) {
       if (route.path === path) {
@@ -136,7 +143,7 @@ export class Router {
     if (!matchedRoute) {
       matchedRoute = {
         path,
-        component: NotFoundPage
+        component: NotFoundPage,
       };
     }
 
@@ -151,7 +158,9 @@ export class Router {
     if (this.currentPage && typeof this.currentPage.destroy === 'function') {
       try {
         this.currentPage.destroy();
-      } catch (error) {}
+      } catch {
+        // Ignore cleanup errors
+      }
     }
 
     try {
@@ -165,7 +174,8 @@ export class Router {
           const element = await renderedElement;
           this.appElement.appendChild(element);
         } catch (error) {
-          this.appElement.innerHTML = '<div class="error">Error loading page</div>';
+          this.appElement.innerHTML =
+            '<div class="error">Error loading page</div>';
           throw error;
         }
       } else {
@@ -175,21 +185,5 @@ export class Router {
       this.appElement.innerHTML = '<div class="error">Error loading page</div>';
       throw error;
     }
-  }
-
-  private showErrorPage(message: string): void {
-    if (!this.appElement) return;
-
-    this.appElement.innerHTML = `
-      <div class="error-page">
-        <h1>An error occurred</h1>
-        <p>${message}</p>
-        <button id="error-retry">Retry</button>
-      </div>
-    `;
-
-    document.getElementById('error-retry')?.addEventListener('click', () => {
-      this.handleRouteChange().catch(() => {});
-    });
   }
 }

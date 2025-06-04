@@ -8,10 +8,6 @@ export class App {
   }
 
   public async init(): Promise<void> {
-    try {
-      await this.router.initRoutes();
-    } catch (error) {
-      throw error;
-    }
+    await this.router.initRoutes();
   }
 }

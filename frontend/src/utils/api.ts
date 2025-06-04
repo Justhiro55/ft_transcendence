@@ -4,14 +4,6 @@ interface Player {
   isTwoFactorEnabled: boolean;
 }
 
-const MOCK_PLAYERS: Player[] = [
-  { id: 1, alias: "Player1", isTwoFactorEnabled: true },
-  { id: 2, alias: "Player2", isTwoFactorEnabled: false },
-  { id: 3, alias: "Player3", isTwoFactorEnabled: true },
-  { id: 4, alias: "Player4", isTwoFactorEnabled: false },
-  { id: 5, alias: "Player5", isTwoFactorEnabled: true }
-];
-
 class Api {
   private baseUrl: string;
   constructor() {
@@ -68,7 +60,10 @@ class Api {
     }
   }
 
-  async updatePlayer(id: number, data: Partial<Player>): Promise<Player | null> {
+  async updatePlayer(
+    id: number,
+    data: Partial<Player>
+  ): Promise<Player | null> {
     try {
       const response = await fetch(`${this.baseUrl}/${id}`, {
         method: 'PUT',

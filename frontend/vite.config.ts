@@ -9,7 +9,7 @@ export default defineConfig({
     port: 3000,
     strictPort: true,
     watch: {
-      usePolling: true
+      usePolling: true,
     },
     proxy: {
       '/v1': {
@@ -22,6 +22,6 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    sourcemap: true
-  }
+    sourcemap: true,
+  },
 });

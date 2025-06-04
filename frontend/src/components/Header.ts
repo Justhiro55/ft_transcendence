@@ -10,7 +10,8 @@ export class Header {
     this.element.innerHTML = '';
 
     const container = document.createElement('div');
-    container.className = 'container mx-auto px-4 flex justify-between items-center';
+    container.className =
+      'container mx-auto px-4 flex justify-between items-center';
 
     const logo = document.createElement('a');
     logo.href = '/';
@@ -23,7 +24,7 @@ export class Header {
     const links = [
       { text: 'Home', href: '/' },
       { text: 'Play', href: '/game' },
-      { text: 'Players', href: '/players' }
+      { text: 'Players', href: '/players' },
     ];
 
     links.forEach(link => {

@@ -1,7 +1,6 @@
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { api } from '../utils/api';
-import { Router } from '../utils/router';
 
 interface Player {
   id: number;
@@ -15,23 +14,21 @@ export class PlayerDetailPage {
   private footer: Footer;
   private player: Player | null = null;
   private playerId: number;
-  private router: Router;
 
   constructor(params: Record<string, string> = {}) {
-    console.log("PlayerDetailPage constructor called with params:", params);
+    console.log('PlayerDetailPage constructor called with params:', params);
     this.element = document.createElement('div');
     this.element.className = 'flex flex-col min-h-screen';
 
     this.header = new Header();
     this.footer = new Footer();
-    this.router = Router.getInstance();
 
     this.playerId = parseInt(params.id || '0', 10);
-    console.log("Parsed player ID:", this.playerId);
+    console.log('Parsed player ID:', this.playerId);
   }
 
   async render(): Promise<HTMLElement> {
-    console.log("PlayerDetailPage render method called");
+    console.log('PlayerDetailPage render method called');
     this.element.innerHTML = '';
 
     try {
@@ -41,7 +38,7 @@ export class PlayerDetailPage {
       main.className = 'flex-grow container mx-auto px-4 py-8';
 
       if (!this.playerId || isNaN(this.playerId)) {
-        console.error("Invalid player ID:", this.playerId);
+        console.error('Invalid player ID:', this.playerId);
         main.appendChild(this.renderError('Invalid player ID'));
         this.element.appendChild(main);
         this.element.appendChild(this.footer.render());
@@ -49,15 +46,15 @@ export class PlayerDetailPage {
       }
 
       try {
-        console.log("Attempting to fetch player with ID:", this.playerId);
+        console.log('Attempting to fetch player with ID:', this.playerId);
         this.player = await api.getPlayerById(this.playerId);
-        console.log("Player data received:", this.player);
+        console.log('Player data received:', this.player);
 
         if (!this.player) {
-          console.error("Player not found for ID:", this.playerId);
+          console.error('Player not found for ID:', this.playerId);
           main.appendChild(this.renderError('Player not found'));
         } else {
-          console.log("Rendering player details");
+          console.log('Rendering player details');
           main.appendChild(this.renderPlayerDetails());
         }
       } catch (error) {
@@ -71,7 +68,7 @@ export class PlayerDetailPage {
 
       return this.element;
     } catch (error) {
-      console.error("Critical error in PlayerDetailPage render:", error);
+      console.error('Critical error in PlayerDetailPage render:', error);
 
       const errorElement = document.createElement('div');
       errorElement.className = 'flex flex-col min-h-screen';
@@ -94,7 +91,7 @@ export class PlayerDetailPage {
   }
 
   private renderError(message: string): HTMLElement {
-    console.log("Rendering error message:", message);
+    console.log('Rendering error message:', message);
     const container = document.createElement('div');
     container.className = 'bg-white rounded-lg shadow-md p-6';
 
@@ -107,7 +104,8 @@ export class PlayerDetailPage {
     errorMessage.textContent = message;
 
     const backButton = document.createElement('button');
-    backButton.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+    backButton.className =
+      'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
     backButton.textContent = 'Back to Players';
     backButton.addEventListener('click', () => {
       this.navigateTo('/players');
@@ -122,7 +120,7 @@ export class PlayerDetailPage {
 
   private renderPlayerDetails(): HTMLElement {
     if (!this.player) {
-      console.error("Player is null in renderPlayerDetails");
+      console.error('Player is null in renderPlayerDetails');
       return document.createElement('div');
     }
 
@@ -141,21 +139,24 @@ export class PlayerDetailPage {
       buttons.className = 'space-x-4';
 
       const backButton = document.createElement('button');
-      backButton.className = 'bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+      backButton.className =
+        'bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-md transition duration-200';
       backButton.textContent = 'Back to List';
       backButton.addEventListener('click', () => {
         this.navigateTo('/players');
       });
 
       const editButton = document.createElement('button');
-      editButton.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+      editButton.className =
+        'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
       editButton.textContent = 'Edit Player';
       editButton.addEventListener('click', () => {
         this.showEditModal(this.player!);
       });
 
       const deleteButton = document.createElement('button');
-      deleteButton.className = 'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+      deleteButton.className =
+        'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
       deleteButton.textContent = 'Delete Player';
       deleteButton.addEventListener('click', () => {
         this.showDeleteModal(this.player!);
@@ -215,7 +216,9 @@ export class PlayerDetailPage {
           ? 'bg-green-100 text-green-800'
           : 'bg-red-100 text-red-800'
       }`;
-      twoFABadge.textContent = this.player.isTwoFactorEnabled ? 'Enabled' : 'Disabled';
+      twoFABadge.textContent = this.player.isTwoFactorEnabled
+        ? 'Enabled'
+        : 'Disabled';
 
       twoFAValue.appendChild(twoFABadge);
       twoFARow.appendChild(twoFALabel);
@@ -230,7 +233,7 @@ export class PlayerDetailPage {
 
       return container;
     } catch (error) {
-      console.error("Error rendering player details:", error);
+      console.error('Error rendering player details:', error);
 
       const errorContainer = document.createElement('div');
       errorContainer.className = 'bg-red-100 text-red-800 p-4 rounded';
@@ -241,10 +244,12 @@ export class PlayerDetailPage {
 
   private showEditModal(player: Player): void {
     const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50';
+    modal.className =
+      'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50';
 
     const modalContent = document.createElement('div');
-    modalContent.className = 'bg-white rounded-lg shadow-xl p-6 w-full max-w-md';
+    modalContent.className =
+      'bg-white rounded-lg shadow-xl p-6 w-full max-w-md';
 
     const modalHeader = document.createElement('div');
     modalHeader.className = 'flex justify-between items-center mb-4';
@@ -255,7 +260,8 @@ export class PlayerDetailPage {
 
     const closeButton = document.createElement('button');
     closeButton.className = 'text-gray-500 hover:text-gray-700';
-    closeButton.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" fill-rule="evenodd"></path></svg>';
+    closeButton.innerHTML =
+      '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" fill-rule="evenodd"></path></svg>';
     closeButton.addEventListener('click', () => {
       document.body.removeChild(modal);
     });
@@ -278,7 +284,8 @@ export class PlayerDetailPage {
     aliasInput.type = 'text';
     aliasInput.id = 'player-alias';
     aliasInput.name = 'alias';
-    aliasInput.className = 'mt-1 block w-full shadow-sm sm:text-sm rounded-md p-2 border border-gray-300 focus:ring-blue-500 focus:border-blue-500';
+    aliasInput.className =
+      'mt-1 block w-full shadow-sm sm:text-sm rounded-md p-2 border border-gray-300 focus:ring-blue-500 focus:border-blue-500';
     aliasInput.value = player.alias;
     aliasInput.required = true;
     aliasInput.minLength = 3;
@@ -294,7 +301,8 @@ export class PlayerDetailPage {
     twoFACheckbox.type = 'checkbox';
     twoFACheckbox.id = 'player-2fa';
     twoFACheckbox.name = 'isTwoFactorEnabled';
-    twoFACheckbox.className = 'h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded';
+    twoFACheckbox.className =
+      'h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded';
     twoFACheckbox.checked = player.isTwoFactorEnabled;
 
     const twoFALabel = document.createElement('label');
@@ -310,7 +318,8 @@ export class PlayerDetailPage {
 
     const cancelButton = document.createElement('button');
     cancelButton.type = 'button';
-    cancelButton.className = 'bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
+    cancelButton.className =
+      'bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
     cancelButton.textContent = 'Cancel';
     cancelButton.addEventListener('click', () => {
       document.body.removeChild(modal);
@@ -318,7 +327,8 @@ export class PlayerDetailPage {
 
     const saveButton = document.createElement('button');
     saveButton.type = 'submit';
-    saveButton.className = 'inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
+    saveButton.className =
+      'inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
     saveButton.textContent = 'Save Changes';
 
     buttonGroup.appendChild(cancelButton);
@@ -328,13 +338,13 @@ export class PlayerDetailPage {
     form.appendChild(twoFAGroup);
     form.appendChild(buttonGroup);
 
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const formData = new FormData(form);
 
       const updatedPlayer = {
         alias: formData.get('alias') as string,
-        isTwoFactorEnabled: formData.has('isTwoFactorEnabled')
+        isTwoFactorEnabled: formData.has('isTwoFactorEnabled'),
       };
 
       try {
@@ -364,10 +374,12 @@ export class PlayerDetailPage {
 
   private showDeleteModal(player: Player): void {
     const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50';
+    modal.className =
+      'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50';
 
     const modalContent = document.createElement('div');
-    modalContent.className = 'bg-white rounded-lg shadow-xl p-6 w-full max-w-md';
+    modalContent.className =
+      'bg-white rounded-lg shadow-xl p-6 w-full max-w-md';
 
     const modalHeader = document.createElement('div');
     modalHeader.className = 'flex justify-between items-center mb-4';
@@ -378,7 +390,8 @@ export class PlayerDetailPage {
 
     const closeButton = document.createElement('button');
     closeButton.className = 'text-gray-500 hover:text-gray-700';
-    closeButton.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" fill-rule="evenodd"></path></svg>';
+    closeButton.innerHTML =
+      '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" fill-rule="evenodd"></path></svg>';
     closeButton.addEventListener('click', () => {
       document.body.removeChild(modal);
     });
@@ -390,8 +403,10 @@ export class PlayerDetailPage {
     messageContainer.className = 'mb-6';
 
     const warningIcon = document.createElement('div');
-    warningIcon.className = 'mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4';
-    warningIcon.innerHTML = '<svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
+    warningIcon.className =
+      'mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4';
+    warningIcon.innerHTML =
+      '<svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
 
     const message = document.createElement('p');
     message.className = 'text-center text-gray-700';
@@ -405,7 +420,8 @@ export class PlayerDetailPage {
 
     const cancelButton = document.createElement('button');
     cancelButton.type = 'button';
-    cancelButton.className = 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500';
+    cancelButton.className =
+      'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500';
     cancelButton.textContent = 'Cancel';
     cancelButton.addEventListener('click', () => {
       document.body.removeChild(modal);
@@ -413,7 +429,8 @@ export class PlayerDetailPage {
 
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
-    deleteButton.className = 'px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500';
+    deleteButton.className =
+      'px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500';
     deleteButton.textContent = 'Delete';
     deleteButton.addEventListener('click', async () => {
       try {
@@ -443,16 +460,16 @@ export class PlayerDetailPage {
   }
 
   private navigateTo(path: string): void {
-    console.log("Navigating to:", path);
+    console.log('Navigating to:', path);
     try {
       window.history.pushState({}, '', path);
       window.dispatchEvent(new CustomEvent('app:navigation'));
     } catch (error) {
-      console.error("Navigation error:", error);
+      console.error('Navigation error:', error);
     }
   }
 
   destroy(): void {
-    console.log("PlayerDetailPage destroy method called");
+    console.log('PlayerDetailPage destroy method called');
   }
 }

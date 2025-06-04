@@ -18,7 +18,7 @@ export class PlayerEditPage {
   private router: Router;
 
   constructor(params: Record<string, string> = {}) {
-    console.log("PlayerEditPage constructor called with params:", params);
+    console.log('PlayerEditPage constructor called with params:', params);
     this.element = document.createElement('div');
     this.element.className = 'flex flex-col min-h-screen';
 
@@ -27,11 +27,11 @@ export class PlayerEditPage {
     this.router = Router.getInstance();
 
     this.playerId = parseInt(params.id || '0', 10);
-    console.log("Parsed player ID for edit:", this.playerId);
+    console.log('Parsed player ID for edit:', this.playerId);
   }
 
   async render(): Promise<HTMLElement> {
-    console.log("PlayerEditPage render method called");
+    console.log('PlayerEditPage render method called');
     this.element.innerHTML = '';
 
     try {
@@ -41,7 +41,7 @@ export class PlayerEditPage {
       main.className = 'flex-grow container mx-auto px-4 py-8';
 
       if (!this.playerId || isNaN(this.playerId)) {
-        console.error("Invalid player ID:", this.playerId);
+        console.error('Invalid player ID:', this.playerId);
         main.appendChild(this.renderError('Invalid player ID'));
         this.element.appendChild(main);
         this.element.appendChild(this.footer.render());
@@ -49,15 +49,18 @@ export class PlayerEditPage {
       }
 
       try {
-        console.log("Attempting to fetch player with ID for edit:", this.playerId);
+        console.log(
+          'Attempting to fetch player with ID for edit:',
+          this.playerId
+        );
         this.player = await api.getPlayerById(this.playerId);
-        console.log("Player data received for edit:", this.player);
+        console.log('Player data received for edit:', this.player);
 
         if (!this.player) {
-          console.error("Player not found for edit ID:", this.playerId);
+          console.error('Player not found for edit ID:', this.playerId);
           main.appendChild(this.renderError('Player not found'));
         } else {
-          console.log("Rendering player edit form");
+          console.log('Rendering player edit form');
           main.appendChild(this.renderEditForm());
         }
       } catch (error) {
@@ -70,7 +73,7 @@ export class PlayerEditPage {
 
       return this.element;
     } catch (error) {
-      console.error("Critical error in PlayerEditPage render:", error);
+      console.error('Critical error in PlayerEditPage render:', error);
 
       const errorElement = document.createElement('div');
       errorElement.className = 'flex flex-col min-h-screen';
@@ -93,7 +96,7 @@ export class PlayerEditPage {
   }
 
   private renderError(message: string): HTMLElement {
-    console.log("Rendering error message:", message);
+    console.log('Rendering error message:', message);
     const container = document.createElement('div');
     container.className = 'bg-white rounded-lg shadow-md p-6';
 
@@ -106,7 +109,8 @@ export class PlayerEditPage {
     errorMessage.textContent = message;
 
     const backButton = document.createElement('button');
-    backButton.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
+    backButton.className =
+      'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
     backButton.textContent = 'Back to Player';
     backButton.addEventListener('click', () => {
       this.router.navigateTo(`/players/${this.playerId}`);
@@ -121,7 +125,7 @@ export class PlayerEditPage {
 
   private renderEditForm(): HTMLElement {
     if (!this.player) {
-      console.error("Player is null in renderEditForm");
+      console.error('Player is null in renderEditForm');
       return document.createElement('div');
     }
 
@@ -148,7 +152,8 @@ export class PlayerEditPage {
       aliasInput.type = 'text';
       aliasInput.id = 'player-alias';
       aliasInput.name = 'alias';
-      aliasInput.className = 'mt-1 block w-full shadow-sm sm:text-sm rounded-md p-2 border border-gray-300 focus:ring-blue-500 focus:border-blue-500';
+      aliasInput.className =
+        'mt-1 block w-full shadow-sm sm:text-sm rounded-md p-2 border border-gray-300 focus:ring-blue-500 focus:border-blue-500';
       aliasInput.value = this.player.alias;
       aliasInput.required = true;
       aliasInput.minLength = 3;
@@ -164,7 +169,8 @@ export class PlayerEditPage {
       twoFACheckbox.type = 'checkbox';
       twoFACheckbox.id = 'player-2fa';
       twoFACheckbox.name = 'isTwoFactorEnabled';
-      twoFACheckbox.className = 'h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded';
+      twoFACheckbox.className =
+        'h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded';
       twoFACheckbox.checked = this.player.isTwoFactorEnabled;
 
       const twoFALabel = document.createElement('label');
@@ -176,11 +182,13 @@ export class PlayerEditPage {
       twoFAGroup.appendChild(twoFALabel);
 
       const buttonGroup = document.createElement('div');
-      buttonGroup.className = 'flex justify-between mt-6 pt-4 border-t border-gray-200';
+      buttonGroup.className =
+        'flex justify-between mt-6 pt-4 border-t border-gray-200';
 
       const cancelButton = document.createElement('button');
       cancelButton.type = 'button';
-      cancelButton.className = 'bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
+      cancelButton.className =
+        'bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
       cancelButton.textContent = 'Cancel';
       cancelButton.addEventListener('click', () => {
         this.router.navigateTo(`/players/${this.player?.id}`);
@@ -188,7 +196,8 @@ export class PlayerEditPage {
 
       const saveButton = document.createElement('button');
       saveButton.type = 'submit';
-      saveButton.className = 'ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
+      saveButton.className =
+        'ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
       saveButton.textContent = 'Save Changes';
 
       buttonGroup.appendChild(cancelButton);
@@ -198,13 +207,13 @@ export class PlayerEditPage {
       form.appendChild(twoFAGroup);
       form.appendChild(buttonGroup);
 
-      form.addEventListener('submit', async (e) => {
+      form.addEventListener('submit', async e => {
         e.preventDefault();
         const formData = new FormData(form);
 
         const updatedPlayer = {
           alias: formData.get('alias') as string,
-          isTwoFactorEnabled: formData.has('isTwoFactorEnabled')
+          isTwoFactorEnabled: formData.has('isTwoFactorEnabled'),
         };
 
         try {
@@ -220,7 +229,9 @@ export class PlayerEditPage {
           }
         } catch (error) {
           console.error('Error updating player:', error);
-          alert('An error occurred while updating the player. Please try again.');
+          alert(
+            'An error occurred while updating the player. Please try again.'
+          );
         }
       });
 
@@ -229,7 +240,7 @@ export class PlayerEditPage {
 
       return container;
     } catch (error) {
-      console.error("Error rendering edit form:", error);
+      console.error('Error rendering edit form:', error);
 
       const errorContainer = document.createElement('div');
       errorContainer.className = 'bg-red-100 text-red-800 p-4 rounded';
@@ -239,16 +250,16 @@ export class PlayerEditPage {
   }
 
   navigateTo(path: string): void {
-    console.log("Navigating to:", path);
+    console.log('Navigating to:', path);
     try {
       window.history.pushState({}, '', path);
       window.dispatchEvent(new CustomEvent('app:navigation'));
     } catch (error) {
-      console.error("Navigation error:", error);
+      console.error('Navigation error:', error);
     }
   }
 
   destroy(): void {
-    console.log("PlayerEditPage destroy method called");
+    console.log('PlayerEditPage destroy method called');
   }
 }
