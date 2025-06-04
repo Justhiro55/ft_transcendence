@@ -21,72 +21,65 @@ describe('Tournament API Endpoints', () => {
 
   beforeAll(async () => {
     app = await buildTestApp();
-    console.log('Creating test players for tournament tests...');
+    console.log('Creating test user and players for tournament tests...');
+
+    const testEmail = `tournamentuser${Date.now()}@example.com`;
+    const testPassword = 'password12345';
+
+    const registerResponse = await app.inject({
+      method: 'POST',
+      url: '/api/users/register',
+      payload: {
+        email: testEmail,
+        password: testPassword
+      }
+    });
+
+    if (registerResponse.statusCode !== 201) {
+      console.error('Failed to create test user:', registerResponse.statusCode);
+      console.error(registerResponse.payload);
+      return;
+    }
+
+    const loginResponse = await app.inject({
+      method: 'POST',
+      url: '/api/users/login',
+      payload: {
+        email: testEmail,
+        password: testPassword
+      }
+    });
+
+    if (loginResponse.statusCode !== 200) {
+      console.error('Failed to login test user:', loginResponse.statusCode);
+      console.error(loginResponse.payload);
+      return;
+    }
+
+    const loginData = JSON.parse(loginResponse.payload);
+    authToken = loginData.token;
+    console.log('User authentication setup complete');
 
     for (let i = 0; i < 4; i++) {
       const uniqueAlias = `t${i}${shortTimestamp()}`;
       const createResponse = await app.inject({
         method: 'POST',
-        url: '/api/players/register',
+        url: '/api/players',
+        headers: {
+          authorization: `Bearer ${authToken}`
+        },
         payload: {
-          alias: uniqueAlias,
-          password: 'password12345'
+          alias: uniqueAlias
         }
       });
 
       if (createResponse.statusCode === 201) {
         const player = JSON.parse(createResponse.payload);
-        playerIds.push(player.id);
-        console.log(`Test player ${i + 1} created successfully: ${player.alias} (ID: ${player.id})`);
+        playerIds.push(player.player.id);
+        console.log(`Test player ${i + 1} created successfully: ${player.player.alias} (ID: ${player.player.id})`);
       } else {
         console.error(`Failed to create test player ${i + 1}:`, createResponse.statusCode);
         console.error(createResponse.payload);
-      }
-    }
-
-    if (playerIds.length > 0) {
-      const firstPlayerAlias = `tournamentplayer0${Date.now()}`;
-      const loginResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/login',
-        payload: {
-          alias: firstPlayerAlias,
-          password: 'password12345'
-        }
-      });
-
-      if (loginResponse.statusCode === 200) {
-        const loginData = JSON.parse(loginResponse.payload);
-        authToken = loginData.token;
-        console.log('Authentication token acquired for tournament tests');
-      } else {
-        console.warn('Failed to login with first test player for token acquisition');
-        const altAlias = `authplayer${Date.now()}${Math.floor(Math.random() * 1000)}`;
-        const altRegisterResponse = await app.inject({
-          method: 'POST',
-          url: '/api/players/register',
-          payload: {
-            alias: altAlias,
-            password: 'password12345'
-          }
-        });
-
-        if (altRegisterResponse.statusCode === 201) {
-          const altLoginResponse = await app.inject({
-            method: 'POST',
-            url: '/api/players/login',
-            payload: {
-              alias: altAlias,
-              password: 'password12345'
-            }
-          });
-
-          if (altLoginResponse.statusCode === 200) {
-            const altLoginData = JSON.parse(altLoginResponse.payload);
-            authToken = altLoginData.token;
-            console.log('Authentication token acquired via alternative player');
-          }
-        }
       }
     }
   });

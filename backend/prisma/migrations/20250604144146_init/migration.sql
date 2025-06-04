@@ -1,12 +1,22 @@
 -- CreateTable
-CREATE TABLE "players" (
+CREATE TABLE "users" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "alias" TEXT NOT NULL,
-    "password_hash" TEXT,
+    "email" TEXT NOT NULL,
+    "password_hash" TEXT NOT NULL,
     "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "is_two_factor_enabled" BOOLEAN NOT NULL DEFAULT false,
     "two_factor_secret" TEXT
+);
+
+-- CreateTable
+CREATE TABLE "players" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "alias" TEXT NOT NULL,
+    "user_id" INTEGER NOT NULL,
+    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "players_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 -- CreateTable
@@ -94,6 +104,9 @@ CREATE TABLE "tournament_matches" (
     CONSTRAINT "tournament_matches_game_id_fkey" FOREIGN KEY ("game_id") REFERENCES "games" ("id") ON DELETE SET NULL ON UPDATE NO ACTION,
     CONSTRAINT "tournament_matches_tournament_id_fkey" FOREIGN KEY ("tournament_id") REFERENCES "tournaments" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
 );
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "players_alias_key" ON "players"("alias");

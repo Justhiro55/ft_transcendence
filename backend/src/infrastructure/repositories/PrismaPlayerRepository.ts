@@ -18,9 +18,9 @@ export class PrismaPlayerRepository implements PlayerRepository {
     const props: PlayerProps = {
       id: player.id,
       alias: new Alias(player.alias),
-      passwordHash: player.passwordHash || undefined,
-      isTwoFactorEnabled: player.isTwoFactorEnabled,
-      twoFactorSecret: player.twoFactorSecret || undefined
+      userId: player.userId,
+      createdAt: player.createdAt,
+      updatedAt: player.updatedAt
     };
 
     return new Player(props);
@@ -38,12 +38,30 @@ export class PrismaPlayerRepository implements PlayerRepository {
     const props: PlayerProps = {
       id: player.id,
       alias: new Alias(player.alias),
-      passwordHash: player.passwordHash || undefined,
-      isTwoFactorEnabled: player.isTwoFactorEnabled,
-      twoFactorSecret: player.twoFactorSecret || undefined
+      userId: player.userId,
+      createdAt: player.createdAt,
+      updatedAt: player.updatedAt
     };
 
     return new Player(props);
+  }
+
+  async findByUserId(userId: number): Promise<Player[]> {
+    const players = await this.prisma.player.findMany({
+      where: { userId }
+    });
+
+    return players.map(player => {
+      const props: PlayerProps = {
+        id: player.id,
+        alias: new Alias(player.alias),
+        userId: player.userId,
+        createdAt: player.createdAt,
+        updatedAt: player.updatedAt
+      };
+
+      return new Player(props);
+    });
   }
 
   async findAll(): Promise<Player[]> {
@@ -53,9 +71,9 @@ export class PrismaPlayerRepository implements PlayerRepository {
       const props: PlayerProps = {
         id: player.id,
         alias: new Alias(player.alias),
-        passwordHash: player.passwordHash || undefined,
-        isTwoFactorEnabled: player.isTwoFactorEnabled,
-        twoFactorSecret: player.twoFactorSecret || undefined
+        userId: player.userId,
+        createdAt: player.createdAt,
+        updatedAt: player.updatedAt
       };
 
       return new Player(props);
@@ -68,18 +86,14 @@ export class PrismaPlayerRepository implements PlayerRepository {
         where: { id: player.id },
         data: {
           alias: player.alias.getValue(),
-          passwordHash: player.passwordHash,
-          isTwoFactorEnabled: player.isTwoFactorEnabled,
-          twoFactorSecret: player.twoFactorSecret
+          userId: player.userId
         }
       });
     } else {
       const result = await this.prisma.player.create({
         data: {
           alias: player.alias.getValue(),
-          passwordHash: player.passwordHash,
-          isTwoFactorEnabled: player.isTwoFactorEnabled,
-          twoFactorSecret: player.twoFactorSecret
+          userId: player.userId
         }
       });
 

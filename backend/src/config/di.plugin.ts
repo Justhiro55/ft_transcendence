@@ -2,14 +2,20 @@ import fp from 'fastify-plugin';
 import { FastifyInstance } from 'fastify';
 import { MatchmakingService } from '../application/services/MatchmakingService.js';
 import { MatchmakingController } from '../interface/controllers/MatchmakingController.js';
+import { UserController } from '../interface/controllers/UserController.js';
 import { PlayerController } from '../interface/controllers/PlayerController.js';
 import { GameController } from '../interface/controllers/GameController.js';
+import { UserService } from '../application/services/UserService.js';
+import { PlayerService } from '../application/services/PlayerService.js';
+import { AuthService } from '../application/services/AuthService.js';
+import { FastifyJwtService } from '../infrastructure/services/FastifyJwtService.js';
 import { PrismaMatchmakingRepository } from '../infrastructure/repositories/PrismaMatchmakingRepository.js';
 import { GameService } from '../application/services/GameService.js';
 import { HealthService } from '../application/services/HealthService.js';
 import { createContainer, asClass, asFunction, asValue, Lifetime, AwilixContainer } from 'awilix';
 import { PrismaGameRepository } from '../infrastructure/repositories/PrismaGameRepository.js';
 import { PrismaPlayerRepository } from '../infrastructure/repositories/PrismaPlayerRepository.js';
+import { PrismaUserRepository } from '../infrastructure/repositories/PrismaUserRepository.js';
 import { PrismaTournamentRepository } from '../infrastructure/repositories/PrismaTournamentRepository.js';
 import { prisma } from '../infrastructure/database/prisma/index.js';
 
@@ -42,6 +48,11 @@ export default fp(async (fastify: FastifyInstance) => {
     }, {
       lifetime: Lifetime.SINGLETON
     }),
+    userRepository: asFunction(({ prisma }) => {
+      return new PrismaUserRepository(prisma);
+    }, {
+      lifetime: Lifetime.SINGLETON
+    }),
     tournamentRepository: asFunction(({ prisma }) => {
       return new PrismaTournamentRepository(prisma);
     }, {
@@ -55,6 +66,23 @@ export default fp(async (fastify: FastifyInstance) => {
       injectionMode: 'CLASSIC'
     }),
     matchmakingService: asClass(MatchmakingService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    hashingService: asClass(AuthService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    jwtService: asFunction(() => {
+      return new FastifyJwtService(fastify);
+    }, {
+      lifetime: Lifetime.SINGLETON
+    }),
+    userService: asClass(UserService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    playerService: asClass(PlayerService, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     }),
@@ -74,10 +102,13 @@ export default fp(async (fastify: FastifyInstance) => {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     }),
-    playerController: asFunction(({ playerRepository }) => {
-      return new PlayerController({ playerRepository }, fastify);
-    }, {
-      lifetime: Lifetime.SINGLETON
+    userController: asClass(UserController, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    playerController: asClass(PlayerController, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
     })
   });
 

@@ -14,6 +14,7 @@ COPY backend/tsconfig.json ./
 COPY backend/prisma ./prisma
 COPY backend/src ./src
 COPY certs ./certs
+
 RUN chmod 644 ./certs/server.key ./certs/server.crt && \
     chown node:node ./certs/server.key ./certs/server.crt
 
@@ -43,4 +44,4 @@ EXPOSE 3000
 USER node
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]

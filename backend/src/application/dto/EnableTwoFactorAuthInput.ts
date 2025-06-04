@@ -1,3 +1,3 @@
 export interface EnableTwoFactorAuthInput {
-	alias: string;
+	email: string;
 }

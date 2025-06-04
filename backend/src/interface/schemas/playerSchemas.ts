@@ -1,15 +1,14 @@
 const idPattern = '^[1-9][0-9]*$';
 const aliasPattern = '^[a-zA-Z0-9_]+$';
 
-export const registerSchema = {
-  description: 'Register a new player',
+export const createPlayerSchema = {
+  description: 'Create a new player profile',
   tags: ['players'],
   body: {
     type: 'object',
-    required: ['alias', 'password'],
+    required: ['alias'],
     properties: {
-      alias: { type: 'string', minLength: 3, maxLength: 20, pattern: aliasPattern },
-      password: { type: 'string', minLength: 8 }
+      alias: { type: 'string', minLength: 3, maxLength: 20, pattern: aliasPattern }
     }
   },
   response: {
@@ -17,8 +16,14 @@ export const registerSchema = {
       type: 'object',
       properties: {
         message: { type: 'string' },
+        player: {
+          type: 'object',
+          properties: {
+            id: { type: 'number' },
         alias: { type: 'string' },
-        id: { type: 'number' }
+            userId: { type: 'number' }
+          }
+        }
       }
     },
     400: {
@@ -28,39 +33,6 @@ export const registerSchema = {
       }
     },
     409: {
-      type: 'object',
-      properties: {
-        error: { type: 'string' }
-      }
-    }
-  }
-};
-
-export const loginSchema = {
-  description: 'Login with player credentials',
-  tags: ['players'],
-  body: {
-    type: 'object',
-    required: ['alias', 'password'],
-    properties: {
-      alias: { type: 'string' },
-      password: { type: 'string' }
-    }
-  },
-  response: {
-    200: {
-      type: 'object',
-      properties: {
-        token: { type: 'string' }
-      }
-    },
-    400: {
-      type: 'object',
-      properties: {
-        error: { type: 'string' }
-      }
-    },
-    401: {
       type: 'object',
       properties: {
         error: { type: 'string' }
@@ -85,7 +57,7 @@ export const getPlayerSchema = {
       properties: {
         id: { type: 'number' },
         alias: { type: 'string' },
-        isTwoFactorEnabled: { type: 'boolean' }
+        userId: { type: 'number' }
       }
     }
   }
@@ -105,8 +77,7 @@ export const updatePlayerSchema = {
     type: 'object',
     minProperties: 1,
     properties: {
-      alias: { type: 'string', minLength: 3, maxLength: 20, pattern: aliasPattern },
-      isTwoFactorEnabled: { type: 'boolean' }
+      alias: { type: 'string', minLength: 3, maxLength: 20, pattern: aliasPattern }
     }
   },
   response: {
@@ -115,7 +86,7 @@ export const updatePlayerSchema = {
       properties: {
         id: { type: 'number' },
         alias: { type: 'string' },
-        isTwoFactorEnabled: { type: 'boolean' },
+        userId: { type: 'number' },
         message: { type: 'string' }
       }
     }
@@ -154,7 +125,7 @@ export const getAllPlayersSchema = {
         properties: {
           id: { type: 'number' },
           alias: { type: 'string' },
-          isTwoFactorEnabled: { type: 'boolean' }
+          userId: { type: 'number' }
         }
       }
     }

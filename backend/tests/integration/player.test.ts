@@ -1,15 +1,16 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { buildTestApp } from '../utils/app.js';
 
-describe('Player API Endpoints', () => {
+describe('Player API Endpoints (User-Player Separation)', () => {
   let app: FastifyInstance;
   let authToken: string | null = null;
-  let createdPlayerIds: number[] = [];
-  let testPlayerId: number;
-  let testAlias: string;
-  let testPassword: string;
-  const timestamp = Date.now();
+  let testUserId: number;
+  let testPlayerIds: number[] = [];
+
+  const generateTestEmail = (prefix: string = 'test'): string => {
+    return `${prefix}${Date.now()}@example.com`;
+  };
 
   const generateSafeRandomString = (length: number = 8): string => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -20,96 +21,113 @@ describe('Player API Endpoints', () => {
     return result;
   };
 
-  const shortTimestamp = () => String(Date.now()).slice(-6);
-
   beforeAll(async () => {
     app = await buildTestApp();
-    console.log('Setting up player tests...');
+    console.log('Setting up player-user separation tests...');
 
-    const seedPlayerAlias = `seed${shortTimestamp()}`;
-    testAlias = seedPlayerAlias;
-    testPassword = 'password12345';
+    const testEmail = generateTestEmail('playertest');
+    const testPassword = 'password12345';
 
-    const seedRegisterResponse = await app.inject({
+    const registerResponse = await app.inject({
       method: 'POST',
-      url: '/api/players/register',
+      url: '/api/users/register',
       payload: {
-        alias: seedPlayerAlias,
-        password: 'password12345'
+        email: testEmail,
+        password: testPassword
       }
     });
 
-    if (seedRegisterResponse.statusCode === 201) {
-      const loginResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/login',
-        payload: {
-          alias: seedPlayerAlias,
-          password: 'password12345'
-        }
-      });
+    expect(registerResponse.statusCode).toBe(201);
+    const registerBody = JSON.parse(registerResponse.payload);
+    testUserId = registerBody.userId;
 
-      if (loginResponse.statusCode === 200) {
-        const loginBody = JSON.parse(loginResponse.payload);
-        authToken = loginBody.token;
-        console.log('Authentication token acquired for tests');
-      } else {
-        console.warn('Failed to login with seed player');
+    const loginResponse = await app.inject({
+      method: 'POST',
+      url: '/api/users/login',
+      payload: {
+        email: testEmail,
+        password: testPassword
       }
-    } else {
-      console.warn('Failed to create seed player for authentication');
-    }
+    });
+
+    expect(loginResponse.statusCode).toBe(200);
+    const loginBody = JSON.parse(loginResponse.payload);
+    authToken = loginBody.token;
+
+    console.log('User authentication setup complete for player tests');
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  describe('POST /api/players/register', () => {
-    it('should register a new player', async () => {
-      const uniqueAlias = `p${shortTimestamp()}${generateSafeRandomString(4)}`;
+  describe('POST /api/players', () => {
+    it('should create a new player profile', async () => {
+      const uniqueAlias = `p${Date.now().toString().slice(-8)}${generateSafeRandomString(3)}`;
 
       const response = await app.inject({
         method: 'POST',
-        url: '/api/players/register',
+        url: '/api/players',
+        headers: {
+          authorization: `Bearer ${authToken}`
+        },
         payload: {
-          alias: uniqueAlias,
-          password: 'password12345'
+          alias: uniqueAlias
         }
       });
 
       expect(response.statusCode).toBe(201);
 
       const body = JSON.parse(response.payload);
-      expect(body).toHaveProperty('id');
-      expect(body).toHaveProperty('alias', uniqueAlias);
-      expect(body).not.toHaveProperty('passwordHash');
+      expect(body).toHaveProperty('message', 'Player created successfully');
+      expect(body).toHaveProperty('player');
+      expect(body.player).toHaveProperty('id');
+      expect(body.player).toHaveProperty('alias', uniqueAlias);
+      expect(body.player).toHaveProperty('userId', testUserId);
 
-      createdPlayerIds.push(body.id);
+      testPlayerIds.push(body.player.id);
     });
 
-    it('should reject registration with duplicate alias', async () => {
-      const duplicateAlias = `dup${shortTimestamp()}${generateSafeRandomString(3)}`;
+    it('should reject player creation without authentication', async () => {
+      const uniqueAlias = `n${Date.now().toString().slice(-8)}`;
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/players',
+        payload: {
+          alias: uniqueAlias
+        }
+      });
+
+      expect(response.statusCode).toBe(401);
+    });
+
+    it('should reject player creation with duplicate alias', async () => {
+      const duplicateAlias = `d${Date.now().toString().slice(-8)}`;
 
       const firstResponse = await app.inject({
         method: 'POST',
-        url: '/api/players/register',
+        url: '/api/players',
+        headers: {
+          authorization: `Bearer ${authToken}`
+        },
         payload: {
-          alias: duplicateAlias,
-          password: 'password12345'
+          alias: duplicateAlias
         }
       });
 
       expect(firstResponse.statusCode).toBe(201);
       const firstPlayer = JSON.parse(firstResponse.payload);
-      createdPlayerIds.push(firstPlayer.id);
+      testPlayerIds.push(firstPlayer.player.id);
 
       const secondResponse = await app.inject({
         method: 'POST',
-        url: '/api/players/register',
+        url: '/api/players',
+        headers: {
+          authorization: `Bearer ${authToken}`
+        },
         payload: {
-          alias: duplicateAlias,
-          password: 'password12345'
+          alias: duplicateAlias
         }
       });
 
@@ -119,123 +137,79 @@ describe('Player API Endpoints', () => {
       expect(body).toHaveProperty('error');
     });
 
-    it('should reject registration with invalid alias', async () => {
+    it('should reject player creation with invalid alias', async () => {
       const response = await app.inject({
         method: 'POST',
-        url: '/api/players/register',
+        url: '/api/players',
+        headers: {
+          authorization: `Bearer ${authToken}`
+        },
         payload: {
-          alias: '',
-          password: 'password12345'
+          alias: ''
         }
       });
 
       expect(response.statusCode).toBe(400);
-
-      const body = JSON.parse(response.payload);
-      expect(body).toHaveProperty('error');
-    });
-
-    it('should reject registration with short password', async () => {
-      const uniqueAlias = `short${shortTimestamp()}`;
-
-      const response = await app.inject({
-        method: 'POST',
-        url: '/api/players/register',
-        payload: {
-          alias: uniqueAlias,
-          password: '123'
-        }
-      });
-
-      expect(response.statusCode).toBe(400);
-
-      const body = JSON.parse(response.payload);
-      expect(body).toHaveProperty('error');
     });
   });
 
   describe('GET /api/players', () => {
-    it('should get list of all players', async () => {
-      if (!authToken) {
-        console.log('No auth token available - creating one for this test');
-        const uniqueAlias = `auth${shortTimestamp()}`;
-
-        const registerResponse = await app.inject({
-          method: 'POST',
-          url: '/api/players/register',
-          payload: {
-            alias: uniqueAlias,
-            password: 'password12345'
-          }
-        });
-
-        if (registerResponse.statusCode === 201) {
-          const loginResponse = await app.inject({
-            method: 'POST',
-            url: '/api/players/login',
-            payload: {
-              alias: uniqueAlias,
-              password: 'password12345'
-            }
-          });
-
-          if (loginResponse.statusCode === 200) {
-            authToken = JSON.parse(loginResponse.payload).token;
-          }
-        }
-      }
-
+    it('should get list of all players (no auth required)', async () => {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/players',
-        headers: {
-          Authorization: `Bearer ${authToken}`
-        }
+        url: '/api/players'
       });
 
       expect(response.statusCode).toBe(200);
 
       const body = JSON.parse(response.payload);
       expect(Array.isArray(body)).toBe(true);
+      expect(body.length).toBeGreaterThan(0);
+
+      if (body.length > 0) {
+        expect(body[0]).toHaveProperty('id');
+        expect(body[0]).toHaveProperty('alias');
+        expect(body[0]).toHaveProperty('userId');
+      }
     });
   });
 
   describe('GET /api/players/:id', () => {
-    it('should get player by id', async () => {
-      const uniqueAlias = `get${shortTimestamp()}`;
+    it('should get specific player by ID (no auth required)', async () => {
+      if (testPlayerIds.length === 0) {
+        const uniqueAlias = `g${Date.now().toString().slice(-8)}`;
+        const createResponse = await app.inject({
+          method: 'POST',
+          url: '/api/players',
+          headers: {
+            authorization: `Bearer ${authToken}`
+          },
+          payload: {
+            alias: uniqueAlias
+          }
+        });
+        const createBody = JSON.parse(createResponse.payload);
+        testPlayerIds.push(createBody.player.id);
+      }
 
-      const createResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/register',
-        payload: {
-          alias: uniqueAlias,
-          password: 'password12345'
-        }
-      });
-
-      expect(createResponse.statusCode).toBe(201);
-      const player = JSON.parse(createResponse.payload);
-      createdPlayerIds.push(player.id);
-
+      const playerId = testPlayerIds[0];
       const response = await app.inject({
         method: 'GET',
-        url: `/api/players/${player.id}`,
-        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
+        url: `/api/players/${playerId}`
       });
 
       expect(response.statusCode).toBe(200);
 
       const body = JSON.parse(response.payload);
-      expect(body).toHaveProperty('id', player.id);
-      expect(body).toHaveProperty('alias', uniqueAlias);
-      expect(body).not.toHaveProperty('passwordHash');
+      expect(body).toHaveProperty('id', playerId);
+      expect(body).toHaveProperty('alias');
+      expect(body).toHaveProperty('userId', testUserId);
     });
 
     it('should return 404 for non-existent player', async () => {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/players/99999',
-        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
+        url: '/api/players/99999'
       });
 
       expect(response.statusCode).toBe(404);
@@ -245,262 +219,197 @@ describe('Player API Endpoints', () => {
     });
   });
 
-  describe('POST /api/players/login', () => {
-    it('should authenticate valid credentials', async () => {
-      const uniqueAlias = `login${shortTimestamp()}`;
-      const password = 'password12345';
+  describe('PUT /api/players/:id', () => {
+    it('should update player alias', async () => {
+      if (testPlayerIds.length === 0) {
+        const uniqueAlias = `u${Date.now().toString().slice(-8)}`;
+        const createResponse = await app.inject({
+          method: 'POST',
+          url: '/api/players',
+          headers: {
+            authorization: `Bearer ${authToken}`
+          },
+          payload: {
+            alias: uniqueAlias
+          }
+        });
+        const createBody = JSON.parse(createResponse.payload);
+        testPlayerIds.push(createBody.player.id);
+      }
 
-      const registerResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/register',
+      const playerId = testPlayerIds[0];
+      const newAlias = `up${Date.now().toString().slice(-7)}`;
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: `/api/players/${playerId}`,
+        headers: {
+          authorization: `Bearer ${authToken}`
+        },
         payload: {
-          alias: uniqueAlias,
-          password
+          alias: newAlias
         }
       });
 
-      expect(registerResponse.statusCode).toBe(201);
-      const player = JSON.parse(registerResponse.payload);
-      createdPlayerIds.push(player.id);
+      expect(response.statusCode).toBe(200);
 
-      const loginResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/login',
-        payload: {
-          alias: uniqueAlias,
-          password
-        }
-      });
-
-      expect(loginResponse.statusCode).toBe(200);
-
-      const body = JSON.parse(loginResponse.payload);
-      expect(body).toHaveProperty('token');
+      const body = JSON.parse(response.payload);
+      expect(body).toHaveProperty('id', playerId);
+      expect(body).toHaveProperty('alias', newAlias);
+      expect(body).toHaveProperty('userId', testUserId);
+      expect(body).toHaveProperty('message', 'Player updated successfully');
     });
 
-    it('should reject invalid credentials', async () => {
+    it('should reject update without authentication', async () => {
+      if (testPlayerIds.length === 0) return;
+
+      const playerId = testPlayerIds[0];
       const response = await app.inject({
-        method: 'POST',
-        url: '/api/players/login',
+        method: 'PUT',
+        url: `/api/players/${playerId}`,
         payload: {
-          alias: 'nonexistent_player',
-          password: 'wrongpassword'
+          alias: 'newAlias'
         }
       });
 
       expect(response.statusCode).toBe(401);
+    });
+
+    it('should reject update of player not owned by user', async () => {
+      const otherUserEmail = generateTestEmail('otheruser');
+      const otherUserPassword = 'password12345';
+
+      const otherRegisterResponse = await app.inject({
+        method: 'POST',
+        url: '/api/users/register',
+        payload: {
+          email: otherUserEmail,
+          password: otherUserPassword
+        }
+      });
+
+      const otherLoginResponse = await app.inject({
+        method: 'POST',
+        url: '/api/users/login',
+        payload: {
+          email: otherUserEmail,
+          password: otherUserPassword
+        }
+      });
+
+      const otherAuthToken = JSON.parse(otherLoginResponse.payload).token;
+
+      if (testPlayerIds.length === 0) return;
+
+      const playerId = testPlayerIds[0];
+      const response = await app.inject({
+        method: 'PUT',
+        url: `/api/players/${playerId}`,
+        headers: {
+          authorization: `Bearer ${otherAuthToken}`
+        },
+        payload: {
+          alias: 'hackedAlias'
+        }
+      });
+
+      expect(response.statusCode).toBe(403);
 
       const body = JSON.parse(response.payload);
       expect(body).toHaveProperty('error');
     });
   });
 
-  describe('PUT /api/players/:id', () => {
-    it('should update player information', async () => {
-      const uniqueAlias = `upd${shortTimestamp()}`;
-      const password = 'password12345';
-
-      const createResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/register',
-        payload: {
-          alias: uniqueAlias,
-          password
-        }
-      });
-
-      expect(createResponse.statusCode).toBe(201);
-      const player = JSON.parse(createResponse.payload);
-      const playerId = player.id;
-
-      const loginResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/login',
-        payload: {
-          alias: uniqueAlias,
-          password
-        }
-      });
-
-      expect(loginResponse.statusCode).toBe(200);
-      const loginData = JSON.parse(loginResponse.payload);
-      const playerToken = loginData.token;
-
-      const updatedAlias = `new${uniqueAlias}`;
-      const response = await app.inject({
-        method: 'PUT',
-        url: `/api/players/${playerId}`,
-        headers: {
-          Authorization: `Bearer ${playerToken}`
-        },
-        payload: {
-          alias: updatedAlias,
-          password: 'newpassword12345'
-        }
-      });
-
-      expect(response.statusCode).toBe(200);
-
-      const getResponse = await app.inject({
-        method: 'GET',
-        url: `/api/players/${playerId}`,
-        headers: {
-          Authorization: `Bearer ${playerToken}`
-        }
-      });
-
-      expect(getResponse.statusCode).toBe(200);
-      const updatedPlayer = JSON.parse(getResponse.payload);
-      expect(updatedPlayer).toHaveProperty('alias', updatedAlias);
-    });
-
-    it('should return 403 when updating a different player', async () => {
-      if (!authToken) {
-        console.log('No auth token available - creating one for this test');
-        const uniqueAlias = `auth${shortTimestamp()}`;
-
-        const registerResponse = await app.inject({
-          method: 'POST',
-          url: '/api/players/register',
-          payload: {
-            alias: uniqueAlias,
-            password: 'password12345'
-          }
-        });
-
-        if (registerResponse.statusCode === 201) {
-          const loginResponse = await app.inject({
-            method: 'POST',
-            url: '/api/players/login',
-            payload: {
-              alias: uniqueAlias,
-              password: 'password12345'
-            }
-          });
-
-          if (loginResponse.statusCode === 200) {
-            authToken = JSON.parse(loginResponse.payload).token;
-          }
-        }
-      }
-
-      const anotherAlias = `other${shortTimestamp()}`;
-
-      const createResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/register',
-        payload: {
-          alias: anotherAlias,
-          password: 'password12345'
-        }
-      });
-
-      expect(createResponse.statusCode).toBe(201);
-      const anotherPlayer = JSON.parse(createResponse.payload);
-      const anotherPlayerId = anotherPlayer.id;
-
-      const response = await app.inject({
-        method: 'PUT',
-        url: `/api/players/${anotherPlayerId}`,
-        headers: {
-          Authorization: `Bearer ${authToken}`
-        },
-        payload: {
-          alias: `mod${anotherAlias}`,
-          password: 'newpassword'
-        }
-      });
-
-      expect(response.statusCode).toBe(403);
-    });
-  });
-
   describe('DELETE /api/players/:id', () => {
-    it('should delete a player', async () => {
-      const uniqueAlias = `del${shortTimestamp()}`;
-      const password = 'password12345';
-
+    it('should delete player owned by user', async () => {
+              const uniqueAlias = `del${Date.now().toString().slice(-6)}`;
       const createResponse = await app.inject({
         method: 'POST',
-        url: '/api/players/register',
+        url: '/api/players',
+        headers: {
+          authorization: `Bearer ${authToken}`
+        },
         payload: {
-          alias: uniqueAlias,
-          password
+          alias: uniqueAlias
         }
       });
 
-      expect(createResponse.statusCode).toBe(201);
-      const player = JSON.parse(createResponse.payload);
-      const playerId = player.id;
+      const createBody = JSON.parse(createResponse.payload);
+      const playerId = createBody.player.id;
 
-      const loginResponse = await app.inject({
-        method: 'POST',
-        url: '/api/players/login',
-        payload: {
-          alias: uniqueAlias,
-          password
-        }
-      });
-
-      expect(loginResponse.statusCode).toBe(200);
-      const loginData = JSON.parse(loginResponse.payload);
-      const playerToken = loginData.token;
-
-      const response = await app.inject({
+      const deleteResponse = await app.inject({
         method: 'DELETE',
         url: `/api/players/${playerId}`,
         headers: {
-          Authorization: `Bearer ${playerToken}`
+          authorization: `Bearer ${authToken}`
         }
       });
 
-      expect(response.statusCode).toBe(200);
+      expect(deleteResponse.statusCode).toBe(200);
+
+      const body = JSON.parse(deleteResponse.payload);
+      expect(body).toHaveProperty('message', 'Player deleted successfully');
+      expect(body).toHaveProperty('id', playerId);
 
       const getResponse = await app.inject({
         method: 'GET',
-        url: `/api/players/${playerId}`,
-        headers: {
-          Authorization: `Bearer ${playerToken}`
-        }
+        url: `/api/players/${playerId}`
       });
 
       expect(getResponse.statusCode).toBe(404);
     });
 
-    it('should return 403 when deleting a different player', async () => {
-      const uniqueAlias = `prot${shortTimestamp()}`;
+    it('should reject delete without authentication', async () => {
+      if (testPlayerIds.length === 0) return;
 
-      const createResponse = await app.inject({
+      const playerId = testPlayerIds[0];
+      const response = await app.inject({
+        method: 'DELETE',
+        url: `/api/players/${playerId}`
+      });
+
+      expect(response.statusCode).toBe(401);
+    });
+
+    it('should reject delete of player not owned by user', async () => {
+      const otherUserEmail = generateTestEmail('deleteother');
+      const otherUserPassword = 'password12345';
+
+      const otherRegisterResponse = await app.inject({
         method: 'POST',
-        url: '/api/players/register',
+        url: '/api/users/register',
         payload: {
-          alias: uniqueAlias,
-          password: 'password12345'
+          email: otherUserEmail,
+          password: otherUserPassword
         }
       });
 
-      if (createResponse.statusCode !== 201) {
-        console.error('Failed to create protected player:', createResponse.statusCode);
-        console.error(createResponse.payload);
-      }
+      const otherLoginResponse = await app.inject({
+        method: 'POST',
+        url: '/api/users/login',
+        payload: {
+          email: otherUserEmail,
+          password: otherUserPassword
+        }
+      });
 
-      expect(createResponse.statusCode).toBe(201);
-      const player = JSON.parse(createResponse.payload);
-      const protectedPlayerId = player.id;
+      const otherAuthToken = JSON.parse(otherLoginResponse.payload).token;
 
-      if (!authToken) {
-        console.log('No auth token available - this test will likely fail');
-      }
+      if (testPlayerIds.length === 0) return;
 
+      const playerId = testPlayerIds[0];
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/players/${protectedPlayerId}`,
-        headers: authToken ? {
-          Authorization: `Bearer ${authToken}`
-        } : {}
+        url: `/api/players/${playerId}`,
+        headers: {
+          authorization: `Bearer ${otherAuthToken}`
+        }
       });
 
       expect(response.statusCode).toBe(403);
+
+      const body = JSON.parse(response.payload);
+      expect(body).toHaveProperty('error');
     });
   });
 });

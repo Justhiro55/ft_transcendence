@@ -24,51 +24,65 @@ describe('Game API Endpoints', () => {
     app = await buildTestApp();
     console.log('Setting up game tests...');
 
+    const testEmail = `gameuser${Date.now()}@example.com`;
+    const testPassword = 'password12345';
+
+    const registerResponse = await app.inject({
+      method: 'POST',
+      url: '/api/users/register',
+      payload: {
+        email: testEmail,
+        password: testPassword
+      }
+    });
+
+    if (registerResponse.statusCode !== 201) {
+      console.error('Failed to create test user for game tests:', registerResponse.statusCode);
+      return;
+    }
+
+    const loginResponse = await app.inject({
+      method: 'POST',
+      url: '/api/users/login',
+      payload: {
+        email: testEmail,
+        password: testPassword
+      }
+    });
+
+    if (loginResponse.statusCode !== 200) {
+      console.error('Failed to login test user for game tests:', loginResponse.statusCode);
+      return;
+    }
+
+    const loginData = JSON.parse(loginResponse.payload);
+    authToken = loginData.token;
+    console.log('User authentication setup complete for game tests');
+
     for (let i = 1; i <= 4; i++) {
       try {
         const uniqueAlias = `g${i}${shortTimestamp()}`;
         const response = await app.inject({
           method: 'POST',
-          url: '/api/players/register',
+          url: '/api/players',
+          headers: {
+            authorization: `Bearer ${authToken}`
+          },
           payload: {
-            alias: uniqueAlias,
-            password: 'password12345'
+            alias: uniqueAlias
           }
         });
 
         if (response.statusCode === 201) {
           const player = JSON.parse(response.payload);
-          playerIds.push(player.id);
-          console.log(`Game test player ${i} created successfully, ID: ${player.id}`);
+          playerIds.push(player.player.id);
+          console.log(`Game test player ${i} created successfully, ID: ${player.player.id}`);
         } else {
           console.log(`Game test player ${i} creation failed: ${response.statusCode}`);
           console.log(response.payload);
         }
       } catch (error) {
         console.error(`Error creating test player ${i}:`, error);
-      }
-    }
-
-    if (playerIds.length > 0) {
-      try {
-        const loginResponse = await app.inject({
-          method: 'POST',
-          url: '/api/players/login',
-          payload: {
-            alias: `g1${shortTimestamp()}`,
-            password: 'password12345'
-          }
-        });
-
-        if (loginResponse.statusCode === 200) {
-          const loginData = JSON.parse(loginResponse.payload);
-          authToken = loginData.token;
-          console.log('Auth token acquired for game tests');
-        } else {
-          console.error('Failed to login for game tests');
-        }
-      } catch (error) {
-        console.error('Error during login for game tests:', error);
       }
     }
 
@@ -90,16 +104,18 @@ describe('Game API Endpoints', () => {
         const uniqueAlias = `gp${i}${shortTimestamp()}`;
         const createResponse = await app.inject({
           method: 'POST',
-          url: '/api/players/register',
+          url: '/api/players',
+          headers: {
+            authorization: `Bearer ${authToken}`
+          },
           payload: {
-            alias: uniqueAlias,
-            password: 'password12345'
+            alias: uniqueAlias
           }
         });
 
         if (createResponse.statusCode === 201) {
           const player = JSON.parse(createResponse.payload);
-          playerIds.push(player.id);
+          playerIds.push(player.player.id);
         }
       }
     }
@@ -138,16 +154,18 @@ describe('Game API Endpoints', () => {
           const uniqueAlias = `ng${i}${shortTimestamp()}`;
           const createResponse = await app.inject({
             method: 'POST',
-            url: '/api/players/register',
+            url: '/api/players',
+            headers: {
+              authorization: `Bearer ${authToken}`
+            },
             payload: {
-              alias: uniqueAlias,
-              password: 'password12345'
+              alias: uniqueAlias
             }
           });
 
           if (createResponse.statusCode === 201) {
             const player = JSON.parse(createResponse.payload);
-            gamePlayerIds.push(player.id);
+            gamePlayerIds.push(player.player.id);
           }
         }
 

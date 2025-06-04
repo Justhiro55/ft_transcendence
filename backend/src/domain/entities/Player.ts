@@ -3,9 +3,9 @@ import { Alias } from "../value-objects/Alias.js";
 export interface PlayerProps {
 	id?: number;
 	alias: Alias;
-	passwordHash?: string;
-	isTwoFactorEnabled: boolean;
-	twoFactorSecret?: string;
+	userId: number;
+	createdAt?: Date;
+	updatedAt?: Date;
 }
 
 export class Player {
@@ -27,34 +27,16 @@ export class Player {
 		this.props.alias = alias;
 	}
 
-	public get passwordHash(): string | undefined {
-		return this.props.passwordHash;
+	public get userId(): number {
+		return this.props.userId;
 	}
 
-	public set passwordHash(hash: string | undefined) {
-		this.props.passwordHash = hash;
+	public get createdAt(): Date | undefined {
+		return this.props.createdAt;
 	}
 
-	public get isTwoFactorEnabled(): boolean {
-		return this.props.isTwoFactorEnabled;
-	}
-
-	public set isTwoFactorEnabled(enabled: boolean) {
-		this.props.isTwoFactorEnabled = enabled;
-	}
-
-	public get twoFactorSecret(): string | undefined {
-		return this.props.twoFactorSecret;
-	}
-
-	public enableTwoFactor(secret: string): void {
-		this.props.isTwoFactorEnabled = true;
-		this.props.twoFactorSecret = secret;
-	}
-
-	public disableTwoFactor(): void {
-		this.props.isTwoFactorEnabled = false;
-		this.props.twoFactorSecret = undefined;
+	public get updatedAt(): Date | undefined {
+		return this.props.updatedAt;
 	}
 }
 

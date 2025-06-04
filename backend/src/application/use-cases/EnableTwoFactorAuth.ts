@@ -1,30 +1,27 @@
-import { Alias } from "../../domain/value-objects/Alias.js";
-import { PlayerRepository } from "../ports/PlayerRepository.js";
+import { UserRepository } from "../ports/UserRepository.js";
 import { TwoFactorProvider } from "../ports/TwoFactorProvider.js";
 import { EnableTwoFactorAuthOutput } from "../dto/EnableTwoFactorAuthOutput.js";
 import { EnableTwoFactorAuthInput } from "../dto/EnableTwoFactorAuthInput.js";
 
 export class EnableTwoFactorAuth {
 	constructor(
-		private readonly playerRepository: PlayerRepository,
+		private readonly userRepository: UserRepository,
 		private readonly twoFactorProvider: TwoFactorProvider
 	) { }
 
 	public async execute(input: EnableTwoFactorAuthInput): Promise<EnableTwoFactorAuthOutput> {
-		const alias = new Alias(input.alias);
+		const user = await this.userRepository.findByEmail(input.email);
 
-		const player = await this.playerRepository.findByAlias(alias);
-
-		if (!player) {
-			throw new Error('Player not found');
+		if (!user) {
+			throw new Error('User not found');
 		}
 
 		const secret = this.twoFactorProvider.generateSecret();
-		player.enableTwoFactor(secret);
+		user.enableTwoFactor(secret);
 
-		await this.playerRepository.save(player);
+		await this.userRepository.save(user);
 
-		const qrCodeUrl = this.twoFactorProvider.generateQRcode(secret, player.alias.getValue());
+		const qrCodeUrl = this.twoFactorProvider.generateQRcode(secret, user.email);
 
 		return { secret, qrCodeUrl };
 	}

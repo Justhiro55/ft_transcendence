@@ -1,3 +1,4 @@
 export interface RequestTokenInput {
-	alias: string;
+	email: string;
+	passwordHash?: string;
 }

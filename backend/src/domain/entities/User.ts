@@ -1,0 +1,71 @@
+export interface UserProps {
+	id?: number;
+	email: string;
+	passwordHash: string;
+	isTwoFactorEnabled: boolean;
+	twoFactorSecret?: string;
+	createdAt?: Date;
+	updatedAt?: Date;
+}
+
+export class User {
+	private props: UserProps;
+
+	constructor(props: UserProps) {
+		this.props = props;
+	}
+
+	public get id(): number | undefined {
+		return this.props.id;
+	}
+
+	public get email(): string {
+		return this.props.email;
+	}
+
+	public set email(email: string) {
+		this.props.email = email;
+	}
+
+	public get passwordHash(): string {
+		return this.props.passwordHash;
+	}
+
+	public set passwordHash(hash: string) {
+		this.props.passwordHash = hash;
+	}
+
+	public get isTwoFactorEnabled(): boolean {
+		return this.props.isTwoFactorEnabled;
+	}
+
+	public set isTwoFactorEnabled(enabled: boolean) {
+		this.props.isTwoFactorEnabled = enabled;
+	}
+
+	public get twoFactorSecret(): string | undefined {
+		return this.props.twoFactorSecret;
+	}
+
+	public set twoFactorSecret(secret: string | null | undefined) {
+		this.props.twoFactorSecret = secret || undefined;
+	}
+
+	public get createdAt(): Date | undefined {
+		return this.props.createdAt;
+	}
+
+	public get updatedAt(): Date | undefined {
+		return this.props.updatedAt;
+	}
+
+	public enableTwoFactor(secret: string): void {
+		this.props.isTwoFactorEnabled = true;
+		this.props.twoFactorSecret = secret;
+	}
+
+	public disableTwoFactor(): void {
+		this.props.isTwoFactorEnabled = false;
+		this.props.twoFactorSecret = undefined;
+	}
+}

@@ -25,9 +25,9 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const player = new Player({
           id: entry.player.id,
           alias: new Alias(entry.player.alias),
-          isTwoFactorEnabled: entry.player.isTwoFactorEnabled,
-          passwordHash: entry.player.passwordHash || undefined,
-          twoFactorSecret: entry.player.twoFactorSecret || undefined
+          userId: entry.player.userId,
+          createdAt: entry.player.createdAt,
+          updatedAt: entry.player.updatedAt
         });
 
         const queueEntry: QueueEntry = {
@@ -98,9 +98,9 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
       const player = new Player({
         id: entryWithPlayer.player.id,
         alias: new Alias(entryWithPlayer.player.alias),
-        isTwoFactorEnabled: entryWithPlayer.player.isTwoFactorEnabled,
-        passwordHash: entryWithPlayer.player.passwordHash || undefined,
-        twoFactorSecret: entryWithPlayer.player.twoFactorSecret || undefined
+        userId: entryWithPlayer.player.userId,
+        createdAt: entryWithPlayer.player.createdAt,
+        updatedAt: entryWithPlayer.player.updatedAt
       });
 
       const entryToReturn: QueueEntry = {
@@ -138,9 +138,9 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const player = new Player({
           id: entry.player.id,
           alias: new Alias(entry.player.alias),
-          isTwoFactorEnabled: entry.player.isTwoFactorEnabled,
-          passwordHash: entry.player.passwordHash || undefined,
-          twoFactorSecret: entry.player.twoFactorSecret || undefined
+          userId: entry.player.userId,
+          createdAt: entry.player.createdAt,
+          updatedAt: entry.player.updatedAt
         });
 
         return {
@@ -197,9 +197,9 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const players = game.players.map(gp => new Player({
           id: gp.player.id,
           alias: new Alias(gp.player.alias),
-          isTwoFactorEnabled: gp.player.isTwoFactorEnabled,
-          passwordHash: gp.player.passwordHash || undefined,
-          twoFactorSecret: gp.player.twoFactorSecret || undefined
+          userId: gp.player.userId,
+          createdAt: gp.player.createdAt,
+          updatedAt: gp.player.updatedAt
         }));
 
         return {
@@ -236,9 +236,9 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const players = game.players.map(gp => new Player({
           id: gp.player.id,
           alias: new Alias(gp.player.alias),
-          isTwoFactorEnabled: gp.player.isTwoFactorEnabled,
-          passwordHash: gp.player.passwordHash || undefined,
-          twoFactorSecret: gp.player.twoFactorSecret || undefined
+          userId: gp.player.userId,
+          createdAt: gp.player.createdAt,
+          updatedAt: gp.player.updatedAt
         }));
 
         return {

@@ -1,8 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { PlayerController } from '../controllers/PlayerController.js';
 import {
-  registerSchema,
-  loginSchema,
+  createPlayerSchema,
   getPlayerSchema,
   updatePlayerSchema,
   deletePlayerSchema,
@@ -16,16 +15,16 @@ export default async function (fastify: FastifyInstance, options: any) {
 
   fastify.log.info('Registering player routes...');
 
-  fastify.post('/register', { schema: registerSchema }, playerController.register.bind(playerController));
-  fastify.post('/login', { schema: loginSchema }, playerController.login.bind(playerController));
+  fastify.post('/', {
+    onRequest: [fastify.authenticate],
+    schema: createPlayerSchema
+  }, playerController.createPlayer.bind(playerController));
 
   fastify.get('/:id', {
-    onRequest: [fastify.authenticate],
     schema: getPlayerSchema
   }, playerController.getPlayerById.bind(playerController));
 
   fastify.get('/', {
-    onRequest: [fastify.authenticate],
     schema: getAllPlayersSchema
   }, playerController.getAllPlayers.bind(playerController));
 
