@@ -75,7 +75,7 @@ export class GameService {
     return this.gameRepository.update(game);
   }
 
-  async updateGameState(id: string, partialState: Partial<GameState>): Promise<Game> {
+  async updateGameState(id: string, newState: Partial<GameState>): Promise<Game> {
     const game = await this.gameRepository.findById(id);
     if (!game) {
       throw new Error(`Game with id ${id} not found`);
@@ -88,15 +88,17 @@ export class GameService {
     if (!game.state) {
       game.state = {
         players: [],
-        ball: { x: 50, y: 50, velocityX: 0, velocityY: 0 },
-        lastUpdate: new Date()
+        ball: { x: 0, y: 0, velocityX: 0, velocityY: 0 },
+        lastUpdate: new Date(),
       };
     }
 
-    game.state = {
-      ...game.state,
-      ...partialState,
-    };
+    if (newState.players) {
+      game.state.players = newState.players;
+    }
+    if (newState.ball) {
+      game.state.ball = newState.ball;
+    }
 
     game.state.lastUpdate = new Date();
 

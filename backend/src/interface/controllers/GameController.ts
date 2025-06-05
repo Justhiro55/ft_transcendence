@@ -96,7 +96,7 @@ export class GameController {
   async updateGameState(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const state = request.body as Partial<GameState>;
+      const { state } = request.body as { state: Partial<GameState> };
 
       const game = await this.gameService.updateGameState(id, state);
       reply.code(200).send(game);
@@ -104,8 +104,6 @@ export class GameController {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
-
-
 
   async endGame(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {

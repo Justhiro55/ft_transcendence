@@ -83,7 +83,33 @@ export const tournamentIdParamSchema = {
                 properties: {
                   id: { type: 'string' },
                   status: { type: 'string' },
-                  state: { type: 'object' }
+                  state: {
+                    type: 'object',
+                    nullable: true,
+                    properties: {
+                      players: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            id: { type: 'number' },
+                            score: { type: 'number' }
+                          }
+                        }
+                      },
+                      ball: {
+                        type: 'object',
+                        nullable: true,
+                        properties: {
+                          x: { type: 'number' },
+                          y: { type: 'number' },
+                          velocityX: { type: 'number' },
+                          velocityY: { type: 'number' }
+                        }
+                      },
+                      lastUpdate: { type: 'string', format: 'date-time' }
+                    }
+                  }
                 }
               }
             }
@@ -428,8 +454,6 @@ export const startTournamentSchema = {
   }
 };
 
-
-
 export const getCurrentRoundMatchesSchema = {
   description: 'Get all matches for the current round',
   tags: ['tournaments'],
@@ -472,7 +496,31 @@ export const getCurrentRoundMatchesSchema = {
                 properties: {
                   id: { type: 'string' },
                   status: { type: 'string' },
-                  state: { type: 'object' }
+                  state: {
+                    type: 'object',
+                    properties: {
+                      players: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            id: { type: 'number' },
+                            score: { type: 'number' }
+                          }
+                        }
+                      },
+                      ball: {
+                        type: 'object',
+                        properties: {
+                          x: { type: 'number' },
+                          y: { type: 'number' },
+                          velocityX: { type: 'number' },
+                          velocityY: { type: 'number' }
+                        }
+                      },
+                      lastUpdate: { type: 'string', format: 'date-time' }
+                    }
+                  }
                 }
               }
             }
