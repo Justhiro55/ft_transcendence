@@ -48,7 +48,14 @@ export const tournamentIdParamSchema = {
         status: { type: 'string' },
         players: {
           type: 'array',
-          items: { type: 'number' }
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'number' },
+              alias: { type: 'string' },
+              userId: { type: 'number', nullable: true }
+            }
+          }
         },
         matches: {
           type: 'array',
@@ -57,16 +64,57 @@ export const tournamentIdParamSchema = {
             properties: {
               id: { type: 'string' },
               round: { type: 'number' },
-              playerIds: {
+              players: {
                 type: 'array',
-                items: { type: 'number' }
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number' },
+                    alias: { type: 'string' },
+                    userId: { type: 'number', nullable: true }
+                  }
+                }
               },
-              winnerId: { type: 'number' },
-              status: { type: 'string' }
+              winnerId: { type: 'number', nullable: true },
+              status: { type: 'string' },
+              game: {
+                type: 'object',
+                nullable: true,
+                properties: {
+                  id: { type: 'string' },
+                  status: { type: 'string' },
+                  state: { type: 'object' }
+                }
+              }
             }
           }
         },
-        currentRound: { type: 'number' }
+        currentRound: { type: 'number' },
+        winnerId: { type: 'number', nullable: true },
+        createdAt: { type: 'string' },
+        updatedAt: { type: 'string' },
+        nextMatch: {
+          type: 'object',
+          nullable: true,
+          properties: {
+            id: { type: 'string' },
+            round: { type: 'number' },
+            players: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'number' },
+                  alias: { type: 'string' },
+                  userId: { type: 'number', nullable: true }
+                }
+              }
+            },
+            status: { type: 'string' },
+            winnerId: { type: 'number', nullable: true },
+            nextMatchId: { type: 'string', nullable: true }
+          }
+        }
       }
     },
     404: {
@@ -380,8 +428,10 @@ export const startTournamentSchema = {
   }
 };
 
-export const getNextMatchSchema = {
-  description: 'Get the next match to be played',
+
+
+export const getCurrentRoundMatchesSchema = {
+  description: 'Get all matches for the current round',
   tags: ['tournaments'],
   params: {
     type: 'object',
@@ -392,32 +442,46 @@ export const getNextMatchSchema = {
   },
   response: {
     200: {
-      description: 'Next match information',
+      description: 'Current round matches',
       type: 'object',
       properties: {
-        match: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            round: { type: 'number' },
-            playerIds: { type: 'array', items: { type: 'number' } },
-            status: { type: 'string' }
+        matches: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              round: { type: 'number' },
+              players: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number' },
+                    alias: { type: 'string' },
+                    userId: { type: 'number', nullable: true }
+                  }
+                }
+              },
+              status: { type: 'string' },
+              winnerId: { type: 'number', nullable: true },
+              nextMatchId: { type: 'string', nullable: true },
+              game: {
+                type: 'object',
+                nullable: true,
+                properties: {
+                  id: { type: 'string' },
+                  status: { type: 'string' },
+                  state: { type: 'object' }
+                }
+              }
+            }
           }
         },
-        players: { type: 'array', items: { type: 'number' } }
+        round: { type: 'number' },
+        totalRounds: { type: 'number' },
+        tournamentStatus: { type: 'string' }
       }
-    }
-  }
-};
-
-export const getCurrentRoundMatchesSchema = {
-  description: 'Get all matches for the current round',
-  tags: ['tournaments'],
-  params: {
-    type: 'object',
-    required: ['id'],
-    properties: {
-      id: { type: 'string' }
     }
   }
 };

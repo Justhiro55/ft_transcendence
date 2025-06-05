@@ -141,13 +141,8 @@ export const getMyPlayersSchema: FastifySchema = {
         type: 'object',
         properties: {
           id: { type: 'number' },
-          displayName: { type: 'string' },
-          avatarUrl: { type: ['string', 'null'] },
-          wins: { type: 'number' },
-          losses: { type: 'number' },
-          isOnline: { type: 'boolean' },
-          createdAt: { type: 'string', format: 'date-time' },
-          updatedAt: { type: 'string', format: 'date-time' }
+          alias: { type: 'string' },
+          userId: { type: 'number' }
         }
       }
     }

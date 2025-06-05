@@ -75,7 +75,7 @@ export class GameService {
     return this.gameRepository.update(game);
   }
 
-  async updateGameState(id: string, state: Partial<GameState>): Promise<Game> {
+  async updateGameState(id: string, partialState: Partial<GameState>): Promise<Game> {
     const game = await this.gameRepository.findById(id);
     if (!game) {
       throw new Error(`Game with id ${id} not found`);
@@ -85,7 +85,21 @@ export class GameService {
       throw new Error(`Game with id ${id} is not in playing status`);
     }
 
-    game.state = { ...game.state, ...state };
+    if (!game.state) {
+      game.state = {
+        players: [],
+        ball: { x: 50, y: 50, velocityX: 0, velocityY: 0 },
+        lastUpdate: new Date()
+      };
+    }
+
+    game.state = {
+      ...game.state,
+      ...partialState,
+    };
+
+    game.state.lastUpdate = new Date();
+
     game.updatedAt = new Date();
     return this.gameRepository.update(game);
   }
@@ -103,28 +117,6 @@ export class GameService {
     game.status = GameStatus.FINISHED;
     game.winner = winnerId;
     game.updatedAt = new Date();
-    return this.gameRepository.update(game);
-  }
-
-  async updateScore(id: string, playerId: number, increment: number = 1): Promise<Game> {
-    const game = await this.gameRepository.findById(id);
-    if (!game) {
-      throw new Error(`Game with id ${id} not found`);
-    }
-
-    if (game.status !== GameStatus.PLAYING) {
-      throw new Error(`Game with id ${id} is not in playing status`);
-    }
-
-    const playerIndex = game.state.players.findIndex(p => p.id === playerId);
-    if (playerIndex === -1) {
-      throw new Error(`Player with id ${playerId} is not part of this game`);
-    }
-
-    game.state.players[playerIndex].score += increment;
-    game.state.lastUpdate = new Date();
-    game.updatedAt = new Date();
-
     return this.gameRepository.update(game);
   }
 

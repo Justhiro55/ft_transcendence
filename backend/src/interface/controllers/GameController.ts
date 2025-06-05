@@ -105,17 +105,7 @@ export class GameController {
     }
   }
 
-  async updateScore(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    try {
-      const { id } = request.params as { id: string };
-      const { playerId, increment } = request.body as { playerId: string, increment?: number };
 
-      const game = await this.gameService.updateScore(id, parseInt(playerId, 10), increment);
-      reply.code(200).send(game);
-    } catch (error) {
-      reply.code(400).send({ error: (error as Error).message });
-    }
-  }
 
   async endGame(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {

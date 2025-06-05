@@ -1,10 +1,12 @@
 import { HomePage } from '../pages/HomePage';
 import { GamePage } from '../pages/GamePage';
 import { PlayersPage } from '../pages/PlayersPage';
-import { PlayerDetailPage } from '../pages/PlayerDetailPage';
-import { PlayerEditPage } from '../pages/PlayerEditPage';
-import { TournamentPage } from '../pages/TournamentPage';
+import { TournamentListPage } from '../pages/TournamentListPage';
+import { TournamentDetailPage } from '../pages/TournamentDetailPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { LoginPage } from '../pages/LoginPage';
+import { RegisterPage } from '../pages/RegisterPage';
+import { ProfilePage } from '../pages/ProfilePage';
 
 type RouteComponent = new (params?: Record<string, string>) => {
   render(): HTMLElement | Promise<HTMLElement>;
@@ -15,175 +17,207 @@ type Route = {
   path: string;
   component: RouteComponent;
   params?: Record<string, string>;
+  requiresAuth?: boolean;
 };
 
 export class Router {
   private static instance: Router;
-  private routes: Route[] = [];
-  private appElement: HTMLElement | null = null;
-  private currentPage: {
-    render(): HTMLElement | Promise<HTMLElement>;
-    destroy?(): void;
-  } | null = null;
-  private initialized: boolean = false;
+  private routes: Route[] = [
+    { path: '/', component: HomePage },
+    { path: '/auth/login', component: LoginPage },
+    { path: '/auth/register', component: RegisterPage },
+    { path: '/game', component: GamePage, requiresAuth: false },
+    { path: '/players', component: PlayersPage, requiresAuth: false },
+    { path: '/tournaments', component: TournamentListPage, requiresAuth: false },
+    { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
+    { path: '/profile', component: ProfilePage, requiresAuth: true },
+  ];
+  private currentComponent: any = null;
+  private isNavigating: boolean = false;
 
   private constructor() {
-    this.appElement = document.getElementById('app');
-    this.setupEventListeners();
+    this.init();
   }
 
-  public static getInstance(): Router {
+  static getInstance(): Router {
     if (!Router.instance) {
       Router.instance = new Router();
     }
     return Router.instance;
   }
 
-  private setupEventListeners(): void {
-    window.addEventListener('popstate', () => {
-      this.handleRouteChange().catch(() => {});
-    });
-
-    document.addEventListener('click', e => {
-      const target = e.target as HTMLElement;
-      const anchor = target.closest('a');
-
-      if (anchor && anchor.getAttribute('href')?.startsWith('/')) {
-        e.preventDefault();
-        this.navigateTo(anchor.getAttribute('href') || '/').catch(() => {});
-      }
-    });
-
-    window.addEventListener('app:navigation', () => {
-      this.handleRouteChange().catch(() => {});
-    });
+  private init(): void {
+    window.addEventListener('popstate', this.handleRoute.bind(this));
+    document.addEventListener('click', this.handleLinkClick.bind(this));
+    this.handleRoute();
   }
 
-  public async initRoutes(): Promise<void> {
-    if (this.initialized) {
+  private handleLinkClick(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'A') {
+      const href = target.getAttribute('href');
+      if (href && href.startsWith('/')) {
+        event.preventDefault();
+        this.navigate(href);
+      }
+    }
+  }
+
+  private isAuthenticated(): boolean {
+    const token = localStorage.getItem('token');
+    if (!token) return false;
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (!payload.exp) {
+        return true;
+      }
+
+      const isValid = payload.exp > Date.now() / 1000;
+      if (!isValid) {
+        localStorage.removeItem('token');
+      }
+      return isValid;
+    } catch {
+      localStorage.removeItem('token');
+      return false;
+    }
+  }
+
+  private handleRoute(): void {
+    if (this.isNavigating) {
       return;
     }
 
-    this.routes = [
-      { path: '/', component: HomePage },
-      { path: '/game', component: GamePage },
-      { path: '/players', component: PlayersPage },
-      { path: '/players/:id', component: PlayerDetailPage },
-      { path: '/players/:id/edit', component: PlayerEditPage },
-      { path: '/tournament', component: TournamentPage },
-    ];
-
-    this.initialized = true;
-    await this.handleRouteChange();
-  }
-
-  public async navigateTo(path: string): Promise<void> {
-    window.history.pushState({}, '', path);
-    await this.handleRouteChange();
-  }
-
-  private async handleRouteChange(): Promise<void> {
     const path = window.location.pathname;
+    const route = this.matchRoute(path);
 
-    let matchedRoute: Route | undefined;
-
-    for (const route of this.routes) {
-      if (route.path === path) {
-        matchedRoute = { ...route };
-        break;
-      }
-    }
-
-    if (!matchedRoute) {
-      const sortedRoutes = [...this.routes].sort((a, b) => {
-        const aSegments = a.path.split('/').filter(Boolean).length;
-        const bSegments = b.path.split('/').filter(Boolean).length;
-        return bSegments - aSegments;
-      });
-
-      for (const route of sortedRoutes) {
-        if (!route.path.includes(':')) continue;
-
-        const routeParts = route.path.split('/').filter(Boolean);
-        const pathParts = path.split('/').filter(Boolean);
-
-        if (pathParts.length < routeParts.length) {
-          continue;
-        }
-
-        let isMatch = true;
-        const routeParams: Record<string, string> = {};
-
-        for (let i = 0; i < routeParts.length; i++) {
-          if (i >= pathParts.length) {
-            isMatch = false;
-            break;
-          }
-
-          if (routeParts[i].startsWith(':')) {
-            const paramName = routeParts[i].substring(1);
-            routeParams[paramName] = pathParts[i];
-          } else if (routeParts[i] !== pathParts[i]) {
-            isMatch = false;
-            break;
-          }
-        }
-
-        if (isMatch) {
-          if (routeParts.length === pathParts.length) {
-            matchedRoute = { ...route, params: routeParams };
-            break;
-          } else if (!matchedRoute) {
-            matchedRoute = { ...route, params: routeParams };
-          }
-        }
-      }
-    }
-
-    if (!matchedRoute) {
-      matchedRoute = {
-        path,
-        component: NotFoundPage,
-      };
-    }
-
-    await this.renderPage(matchedRoute);
-  }
-
-  private async renderPage(route: Route): Promise<void> {
-    if (!this.appElement) {
+    if (route.requiresAuth && !this.isAuthenticated()) {
+      this.redirectTo('/auth/login');
       return;
     }
 
-    if (this.currentPage && typeof this.currentPage.destroy === 'function') {
-      try {
-        this.currentPage.destroy();
-      } catch {
-        // Ignore cleanup errors
+    if ((path === '/auth/login' || path === '/auth/register') && this.isAuthenticated()) {
+      this.redirectTo('/');
+      return;
+    }
+
+    this.renderRoute(route);
+  }
+
+  private matchRoute(path: string): Route {
+    for (const route of this.routes) {
+      const match = this.pathMatches(route.path, path);
+      if (match.matches) {
+        return { ...route, params: match.params };
       }
+    }
+    return { path: '*', component: NotFoundPage };
+  }
+
+  private pathMatches(
+    routePath: string,
+    actualPath: string
+  ): { matches: boolean; params: Record<string, string> } {
+    const routeParts = routePath.split('/');
+    const actualParts = actualPath.split('/');
+
+    if (routeParts.length !== actualParts.length) {
+      return { matches: false, params: {} };
+    }
+
+    const params: Record<string, string> = {};
+
+    for (let i = 0; i < routeParts.length; i++) {
+      const routePart = routeParts[i];
+      const actualPart = actualParts[i];
+
+      if (routePart.startsWith(':')) {
+        const paramName = routePart.slice(1);
+        params[paramName] = actualPart;
+      } else if (routePart !== actualPart) {
+        return { matches: false, params: {} };
+      }
+    }
+
+    return { matches: true, params };
+  }
+
+  private async renderRoute(route: Route): Promise<void> {
+    if (this.currentComponent?.destroy) {
+      this.currentComponent.destroy();
     }
 
     try {
-      this.currentPage = new route.component(route.params);
-      this.appElement.innerHTML = '';
+      console.log('Router: Rendering route:', route.path, 'Component:', route.component.name);
+      this.currentComponent = new route.component(route.params);
 
-      const renderedElement = this.currentPage.render();
+      let element: HTMLElement;
+      if (this.currentComponent.initialize && typeof this.currentComponent.initialize === 'function') {
+        console.log('Router: Using initialize method');
+        element = await this.currentComponent.initialize();
+      } else {
+        console.log('Router: Using render method');
+        element = await this.currentComponent.render();
+      }
 
-      if (renderedElement instanceof Promise) {
-        try {
-          const element = await renderedElement;
-          this.appElement.appendChild(element);
-        } catch (error) {
-          this.appElement.innerHTML =
-            '<div class="error">Error loading page</div>';
-          throw error;
+      const appElement = document.getElementById('app');
+      if (appElement) {
+        appElement.innerHTML = '';
+        appElement.appendChild(element);
+      }
+      console.log('Router: Route rendered successfully');
+    } catch (error) {
+      console.error('Error rendering route:', error);
+
+      // 이미 NotFoundPage를 렌더링하려고 하다가 실패한 경우 기본 에러 페이지를 표시
+      if (route.component === NotFoundPage) {
+        const appElement = document.getElementById('app');
+        if (appElement) {
+          appElement.innerHTML = `
+            <div class="min-h-screen bg-red-100 flex items-center justify-center px-4">
+              <div class="max-w-md w-full text-center">
+                <h1 class="text-6xl font-bold text-red-500 mb-4">Error</h1>
+                <p class="text-xl text-red-700 mb-8">Something went wrong</p>
+                <button onclick="window.location.reload()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg">
+                  Reload Page
+                </button>
+              </div>
+            </div>
+          `;
         }
       } else {
-        this.appElement.appendChild(renderedElement);
+        // NotFoundPage로 리다이렉트
+        this.renderRoute({ path: '*', component: NotFoundPage });
       }
-    } catch (error) {
-      this.appElement.innerHTML = '<div class="error">Error loading page</div>';
-      throw error;
     }
+  }
+
+  navigate(path: string, pushState: boolean = true): void {
+    if (pushState) {
+      window.history.pushState({}, '', path);
+    }
+    this.handleRoute();
+  }
+
+  private redirectTo(path: string): void {
+    this.isNavigating = true;
+    window.history.replaceState({}, '', path);
+    setTimeout(() => {
+      this.isNavigating = false;
+      this.handleRoute();
+    }, 0);
+  }
+
+  back(): void {
+    window.history.back();
+  }
+
+  forward(): void {
+    window.history.forward();
+  }
+
+  getCurrentPath(): string {
+    return window.location.pathname;
   }
 }

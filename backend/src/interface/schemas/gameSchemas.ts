@@ -56,60 +56,7 @@ export const createGameSchema = {
   }
 };
 
-export const updateScoreSchema = {
-  description: 'Update score for a player in a game',
-  tags: ['games'],
-  params: {
-    type: 'object',
-    required: ['id'],
-    properties: {
-      id: { type: 'string' }
-    }
-  },
-  body: {
-    type: 'object',
-    required: ['playerId'],
-    properties: {
-      playerId: { type: 'string' },
-      increment: { type: 'number', default: 1 }
-    }
-  },
-  response: {
-    200: {
-      description: 'Score updated successfully',
-      type: 'object',
-      properties: {
-        id: { type: 'string' },
-        status: { type: 'string' },
-        state: {
-          type: 'object',
-          properties: {
-            players: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: { type: 'number' },
-                  score: { type: 'number' }
-                }
-              }
-            },
-            ball: {
-              type: 'object',
-              properties: {
-                x: { type: 'number' },
-                y: { type: 'number' },
-                velocityX: { type: 'number' },
-                velocityY: { type: 'number' }
-              }
-            },
-            lastUpdate: { type: 'string', format: 'date-time' }
-          }
-        }
-      }
-    }
-  }
-};
+
 
 export const endGameSchema = {
   description: 'End a game and set the winner',

@@ -3,6 +3,7 @@ import { TournamentController } from '../controllers/TournamentController.js';
 import { TournamentService } from '../../application/services/TournamentService.js';
 import { PrismaTournamentRepository } from '../../infrastructure/repositories/PrismaTournamentRepository.js';
 import { PrismaPlayerRepository } from '../../infrastructure/repositories/PrismaPlayerRepository.js';
+import { PlayerService } from '../../application/services/PlayerService.js';
 import { GameService } from '../../application/services/GameService.js';
 import { PrismaGameRepository } from '../../infrastructure/repositories/PrismaGameRepository.js';
 import { prisma } from '../../infrastructure/database/prisma/index.js';
@@ -19,7 +20,7 @@ import {
   addPlayerToTournamentSchema,
   removePlayerFromTournamentSchema,
   startTournamentSchema,
-  getNextMatchSchema,
+
   getCurrentRoundMatchesSchema,
   announceTournamentMatchesSchema,
   createGameForMatchSchema,
@@ -29,8 +30,9 @@ import {
 const tournamentRepository = new PrismaTournamentRepository(prisma);
 const playerRepository = new PrismaPlayerRepository(prisma);
 const gameRepository = new PrismaGameRepository(prisma);
+const playerService = new PlayerService(playerRepository);
 const gameService = new GameService(gameRepository);
-const tournamentService = new TournamentService(tournamentRepository, gameService);
+const tournamentService = new TournamentService(tournamentRepository, gameService, playerService);
 const tournamentController = new TournamentController(tournamentService);
 
 export default async function tournamentRoutes(fastify: FastifyInstance): Promise<void> {
@@ -50,7 +52,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
 
   fastify.post('/:id/start', { schema: startTournamentSchema }, tournamentController.startTournament.bind(tournamentController));
 
-  fastify.get('/:id/matches/next', { schema: getNextMatchSchema }, tournamentController.getNextMatch.bind(tournamentController));
+
 
   fastify.get('/:id/current-round', { schema: getCurrentRoundMatchesSchema }, tournamentController.getCurrentRoundMatches.bind(tournamentController));
 

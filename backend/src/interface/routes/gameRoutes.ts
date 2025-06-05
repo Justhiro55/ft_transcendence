@@ -2,7 +2,6 @@ import { FastifyInstance } from 'fastify';
 import { GameController } from '../controllers/GameController.js';
 import {
   createGameSchema,
-  updateScoreSchema,
   endGameSchema,
   finishGameSchema,
   gameIdParamSchema,
@@ -29,7 +28,7 @@ export default async function gameRoutes(fastify: FastifyInstance): Promise<void
 
   fastify.put('/:id/state', { schema: updateGameStateSchema }, gameController.updateGameState.bind(gameController));
 
-  fastify.put('/:id/score', { schema: updateScoreSchema }, gameController.updateScore.bind(gameController));
+
 
   fastify.put('/:id/end', { schema: endGameSchema }, gameController.endGame.bind(gameController));
 

@@ -46,7 +46,7 @@ const app = fastify({
 app.setErrorHandler((error, request, reply) => {
   if (error.validation) {
     return reply.status(400).send({
-      error: '유효성 검증 실패',
+      error: 'Validation Failed',
       details: error.validation,
       message: error.message
     });
@@ -54,8 +54,8 @@ app.setErrorHandler((error, request, reply) => {
 
   request.log.error(error);
   return reply.status(error.statusCode || 500).send({
-    error: error.name || '서버 오류',
-    message: error.message || '알 수 없는 오류가 발생했습니다'
+    error: error.name || 'Server Error',
+    message: error.message || 'An unknown error occurred'
   });
 });
 
@@ -64,7 +64,10 @@ const start = async () => {
     await app.register(configPlugins);
 
     await app.register(jwt, {
-      secret: app.config.JWT_SECRET || 'supersecret'
+      secret: app.config.JWT_SECRET || 'supersecret',
+      sign: {
+        expiresIn: app.config.JWT_EXPIRES_IN || '24h'
+      }
     } as FastifyJWTOptions);
 
     app.decorate("authenticate", async function (request: FastifyRequest, reply: FastifyReply) {
@@ -81,10 +84,10 @@ const start = async () => {
       credentials: true
     });
 
-    await app.register(fastifyCompress);
+    // await app.register(fastifyCompress);
 
     await app.register(fastifyRateLimit, {
-      max: 100,
+      max: process.env.NODE_ENV === 'development' ? 1000 : 100,
       timeWindow: '1 minute'
     });
 

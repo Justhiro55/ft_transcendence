@@ -1,29 +1,23 @@
-interface Player {
-  id: string;
-  alias: string;
-}
+import { api } from '../utils/api.js';
 
-interface Match {
-  id: string;
-  player1: Player;
-  player2: Player;
-  score1: number;
-  score2: number;
-  isFinished: boolean;
-  winner?: Player;
+interface TournamentPlayer {
+  id: number;
+  alias: string;
 }
 
 export class Tournament {
   private element: HTMLElement;
-  private players: Player[] = [];
-  private matches: Match[] = [];
-  private currentMatchIndex: number = -1;
+  private players: TournamentPlayer[] = [];
+  private availablePlayers: TournamentPlayer[] = [];
+  private currentTournament: any = null;
+  private matches: any[] = [];
   private elementRegister: HTMLDivElement;
   private elementMatches: HTMLDivElement;
   private elementCurrentMatch: HTMLDivElement;
-  private onStartMatch: (player1: Player, player2: Player) => void;
+  private onStartMatch: (player1: TournamentPlayer, player2: TournamentPlayer, gameId?: string, matchId?: string) => void;
+  private currentGame: any = null;
 
-  constructor(onStartMatch: (player1: Player, player2: Player) => void) {
+  constructor(onStartMatch: (player1: TournamentPlayer, player2: TournamentPlayer, gameId?: string, matchId?: string) => void) {
     this.element = document.createElement('div');
     this.element.className = 'bg-white rounded-lg shadow-md p-6 mb-6';
 
@@ -32,6 +26,63 @@ export class Tournament {
     this.elementCurrentMatch = document.createElement('div');
 
     this.onStartMatch = onStartMatch;
+
+    this.loadAvailablePlayers();
+    this.loadTournaments();
+  }
+
+  private async loadAvailablePlayers(): Promise<void> {
+    try {
+      this.availablePlayers = await api.getAllPlayers();
+      this.render();
+    } catch (error) {
+      console.error('Error loading players:', error);
+    }
+  }
+
+      private async loadTournaments(): Promise<void> {
+    try {
+      const tournaments = await api.getAllTournaments();
+      console.log('Loaded tournaments:', tournaments);
+
+      const activeTournament = tournaments.find(t => t.status === 'ongoing' || t.status === 'registration');
+      console.log('Active tournament found:', activeTournament);
+
+      if (activeTournament) {
+        const [tournamentDetails, userPlayers] = await Promise.all([
+          api.getTournamentById(activeTournament.id),
+          api.getUserPlayers()
+        ]);
+
+        this.currentTournament = tournamentDetails;
+        console.log('Current tournament details:', this.currentTournament);
+
+        if (this.currentTournament) {
+          this.players = await api.getTournamentPlayers(this.currentTournament.id, this.currentTournament, userPlayers);
+          console.log('Tournament players:', this.players);
+
+          this.matches = [];
+          if (this.currentTournament.status === 'active') {
+            this.matches = await api.getTournamentMatches(this.currentTournament.id, this.currentTournament);
+          }
+        }
+      }
+
+      this.render();
+    } catch (error) {
+      console.error('Error loading tournaments:', error);
+    }
+  }
+
+  private async loadMatches(): Promise<void> {
+    if (!this.currentTournament) return;
+
+    try {
+      this.matches = await api.getTournamentMatches(this.currentTournament.id, this.currentTournament);
+      this.render();
+    } catch (error) {
+      console.error('Error loading matches:', error);
+    }
   }
 
   public render(): HTMLElement {
@@ -41,11 +92,33 @@ export class Tournament {
     title.className = 'text-2xl font-bold mb-4';
     title.textContent = 'Pong Tournament';
 
+    if (this.currentTournament) {
+      const tournamentInfo = document.createElement('div');
+      tournamentInfo.className = 'mb-4 p-3 bg-blue-50 rounded-lg';
+
+      const tournamentName = document.createElement('h3');
+      tournamentName.className = 'text-lg font-semibold text-blue-800';
+      tournamentName.textContent = `Current Tournament: ${this.currentTournament.name}`;
+
+      const tournamentStatus = document.createElement('p');
+      tournamentStatus.className = 'text-blue-600';
+      const statusText = this.currentTournament.status === 'registration' ? 'registration' : this.currentTournament.status;
+      const roundText = this.currentTournament.currentRound || 'Not started';
+      tournamentStatus.textContent = `Status: ${statusText} | Round: ${roundText}`;
+
+      tournamentInfo.appendChild(tournamentName);
+      tournamentInfo.appendChild(tournamentStatus);
+
+      this.element.appendChild(title);
+      this.element.appendChild(tournamentInfo);
+    } else {
+      this.element.appendChild(title);
+    }
+
     this.renderRegistrationSection();
     this.renderMatchesSection();
     this.renderCurrentMatchSection();
 
-    this.element.appendChild(title);
     this.element.appendChild(this.elementRegister);
     this.element.appendChild(this.elementMatches);
     this.element.appendChild(this.elementCurrentMatch);
@@ -55,100 +128,149 @@ export class Tournament {
 
   private renderRegistrationSection(): void {
     this.elementRegister.innerHTML = '';
-    this.elementRegister.className =
-      'mb-6 p-4 border border-gray-200 rounded-lg';
+    this.elementRegister.className = 'mb-6 p-4 border border-gray-200 rounded-lg';
 
     const registerTitle = document.createElement('h3');
     registerTitle.className = 'text-xl font-semibold mb-3';
-    registerTitle.textContent = 'Player Registration';
+    registerTitle.textContent = this.currentTournament ? 'Manage Tournament' : 'Create New Tournament';
 
-    const form = document.createElement('form');
-    form.className = 'flex gap-2 mb-4';
+    if (!this.currentTournament) {
+      const createForm = document.createElement('form');
+      createForm.className = 'flex gap-2 mb-4';
 
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.placeholder = 'Enter player alias';
-    input.className = 'flex-grow px-4 py-2 border border-gray-300 rounded-md';
-    input.required = true;
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.placeholder = 'Tournament name';
+      nameInput.className = 'flex-grow px-4 py-2 border border-gray-300 rounded-md';
+      nameInput.required = true;
 
-    const button = document.createElement('button');
-    button.type = 'submit';
-    button.className =
-      'bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700';
-    button.textContent = 'Add Player';
+      const createButton = document.createElement('button');
+      createButton.type = 'submit';
+      createButton.className = 'bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700';
+      createButton.textContent = 'Create Tournament';
 
-    form.appendChild(input);
-    form.appendChild(button);
+      createForm.appendChild(nameInput);
+      createForm.appendChild(createButton);
 
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      if (input.value.trim()) {
-        this.addPlayer(input.value.trim());
-        input.value = '';
-        this.render();
-      }
-    });
+      createForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (nameInput.value.trim()) {
+          await this.createTournament(nameInput.value.trim());
+          nameInput.value = '';
+        }
+      });
+
+      this.elementRegister.appendChild(registerTitle);
+      this.elementRegister.appendChild(createForm);
+    } else {
+      this.elementRegister.appendChild(registerTitle);
+    }
+
+    if (this.availablePlayers.length > 0 && this.currentTournament && this.currentTournament.status === 'registration') {
+      const addPlayerSection = document.createElement('div');
+      addPlayerSection.className = 'mb-4';
+
+      const addPlayerTitle = document.createElement('h4');
+      addPlayerTitle.className = 'text-lg font-medium mb-2';
+      addPlayerTitle.textContent = 'Add Players';
+
+      const playerSelect = document.createElement('select');
+      playerSelect.className = 'flex-grow px-4 py-2 border border-gray-300 rounded-md mr-2';
+
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = 'Select a player';
+      playerSelect.appendChild(defaultOption);
+
+      this.availablePlayers.forEach(player => {
+        if (!this.players.find(p => p.id === player.id)) {
+          const option = document.createElement('option');
+          option.value = player.id.toString();
+          option.textContent = player.alias;
+          playerSelect.appendChild(option);
+        }
+      });
+
+      const addButton = document.createElement('button');
+      addButton.className = 'bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700';
+      addButton.textContent = 'Add Player';
+      addButton.addEventListener('click', async () => {
+        if (playerSelect.value) {
+          await this.addPlayerToTournament(parseInt(playerSelect.value));
+        }
+      });
+
+      const addPlayerForm = document.createElement('div');
+      addPlayerForm.className = 'flex gap-2';
+      addPlayerForm.appendChild(playerSelect);
+      addPlayerForm.appendChild(addButton);
+
+      addPlayerSection.appendChild(addPlayerTitle);
+      addPlayerSection.appendChild(addPlayerForm);
+      this.elementRegister.appendChild(addPlayerSection);
+    }
 
     const playerList = document.createElement('div');
     playerList.className = 'mt-4';
 
     const playerListTitle = document.createElement('h4');
     playerListTitle.className = 'text-lg font-medium mb-2';
-    playerListTitle.textContent = 'Registered Players';
+    playerListTitle.textContent = 'Tournament Players';
 
     const playerGrid = document.createElement('div');
-    playerGrid.className =
-      'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2';
+    playerGrid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2';
 
     this.players.forEach(player => {
       const playerCard = document.createElement('div');
-      playerCard.className =
-        'bg-gray-100 p-2 rounded-md flex justify-between items-center';
+      playerCard.className = 'bg-gray-100 p-2 rounded-md flex justify-between items-center';
 
       const playerName = document.createElement('span');
       playerName.textContent = player.alias;
 
-      const removeButton = document.createElement('button');
-      removeButton.className = 'text-red-600 hover:text-red-800';
-      removeButton.innerHTML = '&times;';
-      removeButton.addEventListener('click', () => {
-        this.removePlayer(player.id);
-        this.render();
-      });
+      if (this.currentTournament && this.currentTournament.status === 'registration') {
+        const removeButton = document.createElement('button');
+        removeButton.className = 'text-red-600 hover:text-red-800';
+        removeButton.innerHTML = '&times;';
+        removeButton.addEventListener('click', async () => {
+          await this.removePlayerFromTournament(player.id);
+        });
+        playerCard.appendChild(playerName);
+        playerCard.appendChild(removeButton);
+      } else {
+        playerCard.appendChild(playerName);
+      }
 
-      playerCard.appendChild(playerName);
-      playerCard.appendChild(removeButton);
       playerGrid.appendChild(playerCard);
     });
 
-    const startTournamentButton = document.createElement('button');
-    startTournamentButton.className =
-      'mt-4 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 w-full';
-    startTournamentButton.textContent = 'Start Tournament';
-    startTournamentButton.disabled = this.players.length < 2;
+    if (this.currentTournament && this.currentTournament.status === 'registration') {
+      const startTournamentButton = document.createElement('button');
+      startTournamentButton.className = 'mt-4 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 w-full';
+      startTournamentButton.textContent = 'Start Tournament';
+      startTournamentButton.disabled = this.players.length < 2;
 
-    if (this.players.length < 2) {
-      startTournamentButton.className += ' opacity-50 cursor-not-allowed';
+      if (this.players.length < 2) {
+        startTournamentButton.className += ' opacity-50 cursor-not-allowed';
+      }
+
+      startTournamentButton.addEventListener('click', async () => {
+        await this.startTournament();
+      });
+
+      playerList.appendChild(playerListTitle);
+      playerList.appendChild(playerGrid);
+      this.elementRegister.appendChild(playerList);
+      this.elementRegister.appendChild(startTournamentButton);
+    } else {
+      playerList.appendChild(playerListTitle);
+      playerList.appendChild(playerGrid);
+      this.elementRegister.appendChild(playerList);
     }
-
-    startTournamentButton.addEventListener('click', () => {
-      this.startTournament();
-      this.render();
-    });
-
-    playerList.appendChild(playerListTitle);
-    playerList.appendChild(playerGrid);
-
-    this.elementRegister.appendChild(registerTitle);
-    this.elementRegister.appendChild(form);
-    this.elementRegister.appendChild(playerList);
-    this.elementRegister.appendChild(startTournamentButton);
   }
 
   private renderMatchesSection(): void {
     this.elementMatches.innerHTML = '';
-    this.elementMatches.className =
-      'mb-6 p-4 border border-gray-200 rounded-lg';
+    this.elementMatches.className = 'mb-6 p-4 border border-gray-200 rounded-lg';
 
     const matchesTitle = document.createElement('h3');
     matchesTitle.className = 'text-xl font-semibold mb-3';
@@ -157,8 +279,7 @@ export class Tournament {
     if (this.matches.length === 0) {
       const noMatches = document.createElement('p');
       noMatches.className = 'text-gray-500 italic';
-      noMatches.textContent =
-        'No matches scheduled yet. Add players and start the tournament.';
+      noMatches.textContent = 'No matches scheduled yet. Add players and start the tournament.';
 
       this.elementMatches.appendChild(matchesTitle);
       this.elementMatches.appendChild(noMatches);
@@ -168,27 +289,26 @@ export class Tournament {
     const matchesList = document.createElement('div');
     matchesList.className = 'space-y-2';
 
-    this.matches.forEach((match, index) => {
+    this.matches.forEach((match) => {
       const matchCard = document.createElement('div');
       matchCard.className =
         'p-3 border rounded-md ' +
-        (match.isFinished ? 'bg-gray-100' : 'bg-white') +
-        (index === this.currentMatchIndex
-          ? ' border-blue-500 border-2'
-          : ' border-gray-200');
+        (match.winnerId ? 'bg-gray-100' : 'bg-white') +
+        (match.status === 'active' ? ' border-blue-500 border-2' : ' border-gray-200');
 
       const matchHeader = document.createElement('div');
       matchHeader.className = 'flex justify-between items-center';
 
+      const player1Name = match.player1?.alias || 'TBD';
+      const player2Name = match.player2?.alias || 'TBD';
+
       const matchTitle = document.createElement('span');
       matchTitle.className = 'font-medium';
-      matchTitle.textContent = `Match ${index + 1}: ${match.player1.alias} vs ${match.player2.alias}`;
+      matchTitle.textContent = `Round ${match.round}: ${player1Name} vs ${player2Name}`;
 
       const matchStatus = document.createElement('span');
-      matchStatus.className = match.isFinished
-        ? 'text-green-600'
-        : 'text-orange-500';
-      matchStatus.textContent = match.isFinished ? 'Completed' : 'Pending';
+      matchStatus.className = match.winnerId ? 'text-green-600' : 'text-orange-500';
+      matchStatus.textContent = match.winnerId ? 'Completed' : match.status === 'playing' ? 'Playing' : 'Waiting';
 
       matchHeader.appendChild(matchTitle);
       matchHeader.appendChild(matchStatus);
@@ -196,26 +316,18 @@ export class Tournament {
       const matchDetails = document.createElement('div');
       matchDetails.className = 'mt-2';
 
-      if (match.isFinished) {
-        const score = document.createElement('p');
-        score.className = 'text-gray-700';
-        score.textContent = `Score: ${match.score1} - ${match.score2}`;
-
+      if (match.winnerId && match.winner) {
         const winner = document.createElement('p');
         winner.className = 'font-semibold';
-        winner.textContent = `Winner: ${match.winner?.alias || 'Unknown'}`;
-
-        matchDetails.appendChild(score);
+        winner.textContent = `Winner: ${match.winner.alias}`;
         matchDetails.appendChild(winner);
-      } else if (index === this.currentMatchIndex) {
+      } else if (match.status === 'waiting' && match.player1 && match.player2) {
         const playButton = document.createElement('button');
-        playButton.className =
-          'mt-2 bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 text-sm';
-        playButton.textContent = 'Play This Match';
-        playButton.addEventListener('click', () => {
-          this.startMatch(index);
+        playButton.className = 'mt-2 bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 text-sm';
+        playButton.textContent = 'Start Match';
+        playButton.addEventListener('click', async () => {
+          await this.startMatch(match);
         });
-
         matchDetails.appendChild(playButton);
       }
 
@@ -231,18 +343,14 @@ export class Tournament {
   private renderCurrentMatchSection(): void {
     this.elementCurrentMatch.innerHTML = '';
 
-    if (
-      this.currentMatchIndex === -1 ||
-      this.currentMatchIndex >= this.matches.length
-    ) {
+    const activeMatch = this.matches.find(match => match.status === 'active');
+
+    if (!activeMatch || !activeMatch.player1 || !activeMatch.player2) {
       this.elementCurrentMatch.className = 'hidden';
       return;
     }
 
-    this.elementCurrentMatch.className =
-      'p-4 border border-blue-500 rounded-lg bg-blue-50';
-
-    const currentMatch = this.matches[this.currentMatchIndex];
+    this.elementCurrentMatch.className = 'p-4 border border-blue-500 rounded-lg bg-blue-50';
 
     const currentMatchTitle = document.createElement('h3');
     currentMatchTitle.className = 'text-xl font-semibold mb-3 text-blue-800';
@@ -252,12 +360,11 @@ export class Tournament {
     currentMatchDetails.className = 'text-center mb-4';
 
     const vsText = document.createElement('div');
-    vsText.className =
-      'flex items-center justify-center text-2xl font-bold my-3';
+    vsText.className = 'flex items-center justify-center text-2xl font-bold my-3';
 
     const player1 = document.createElement('span');
     player1.className = 'text-red-600';
-    player1.textContent = currentMatch.player1.alias;
+    player1.textContent = activeMatch.player1.alias;
 
     const vs = document.createElement('span');
     vs.className = 'mx-3 text-gray-700';
@@ -265,7 +372,7 @@ export class Tournament {
 
     const player2 = document.createElement('span');
     player2.className = 'text-blue-600';
-    player2.textContent = currentMatch.player2.alias;
+    player2.textContent = activeMatch.player2.alias;
 
     vsText.appendChild(player1);
     vsText.appendChild(vs);
@@ -280,94 +387,120 @@ export class Tournament {
 
     const controlsText = document.createElement('p');
     controlsText.className = 'text-gray-700';
-    controlsText.textContent =
-      'Player 1 (Red): W (up), S (down) | Player 2 (Blue): Arrow Up, Arrow Down';
+    controlsText.textContent = 'Player 1 (Red): W (up), S (down) | Player 2 (Blue): Arrow Up, Arrow Down';
 
     controls.appendChild(controlsTitle);
     controls.appendChild(controlsText);
-
-    const playButton = document.createElement('button');
-    playButton.className =
-      'mt-4 bg-green-600 text-white px-6 py-3 rounded-md hover:bg-green-700 w-full text-lg';
-    playButton.textContent = 'Start Match';
-    playButton.addEventListener('click', () => {
-      this.startMatch(this.currentMatchIndex);
-    });
 
     currentMatchDetails.appendChild(vsText);
 
     this.elementCurrentMatch.appendChild(currentMatchTitle);
     this.elementCurrentMatch.appendChild(currentMatchDetails);
     this.elementCurrentMatch.appendChild(controls);
-    this.elementCurrentMatch.appendChild(playButton);
   }
 
-  private addPlayer(alias: string): void {
-    const newPlayer: Player = {
-      id: Math.random().toString(36).substring(2, 9),
-      alias: alias,
-    };
-
-    this.players.push(newPlayer);
-  }
-
-  private removePlayer(id: string): void {
-    this.players = this.players.filter(player => player.id !== id);
-  }
-
-  private startTournament(): void {
-    if (this.players.length < 2) return;
-
-    this.matches = [];
-    for (let i = 0; i < this.players.length; i++) {
-      for (let j = i + 1; j < this.players.length; j++) {
-        const match: Match = {
-          id: Math.random().toString(36).substring(2, 9),
-          player1: this.players[i],
-          player2: this.players[j],
-          score1: 0,
-          score2: 0,
-          isFinished: false,
-        };
-
-        this.matches.push(match);
+  private async createTournament(name: string): Promise<void> {
+    try {
+      const tournament = await api.createTournament(name);
+      console.log('Created tournament:', tournament);
+      if (tournament) {
+        this.currentTournament = tournament;
+        this.players = [];
+        this.matches = [];
+        this.render();
       }
+    } catch (error) {
+      console.error('Error creating tournament:', error);
     }
-
-    this.currentMatchIndex = 0;
   }
 
-  private startMatch(index: number): void {
-    if (index < 0 || index >= this.matches.length) return;
+  private async addPlayerToTournament(playerId: number): Promise<void> {
+    if (!this.currentTournament) return;
 
-    const match = this.matches[index];
-    this.onStartMatch(match.player1, match.player2);
+    try {
+      const success = await api.addPlayerToTournament(this.currentTournament.id, playerId);
+      console.log('Add player result:', success);
+      if (success) {
+        const player = this.availablePlayers.find(p => p.id === playerId);
+        if (player && !this.players.find(p => p.id === playerId)) {
+          this.players.push(player);
+          this.render();
+        }
+      }
+    } catch (error) {
+      console.error('Error adding player to tournament:', error);
+    }
   }
 
-  public updateMatchResult(player1Score: number, player2Score: number): void {
-    if (
-      this.currentMatchIndex === -1 ||
-      this.currentMatchIndex >= this.matches.length
-    )
-      return;
+  private async removePlayerFromTournament(playerId: number): Promise<void> {
+    if (!this.currentTournament) return;
 
-    const match = this.matches[this.currentMatchIndex];
-    match.score1 = player1Score;
-    match.score2 = player2Score;
-    match.isFinished = true;
-
-    if (player1Score > player2Score) {
-      match.winner = match.player1;
-    } else if (player2Score > player1Score) {
-      match.winner = match.player2;
+    try {
+      const success = await api.removePlayerFromTournament(this.currentTournament.id, playerId);
+      if (success) {
+        this.players = this.players.filter(player => player.id !== playerId);
+        this.render();
+      }
+    } catch (error) {
+      console.error('Error removing player from tournament:', error);
     }
+  }
 
-    if (this.currentMatchIndex < this.matches.length - 1) {
-      this.currentMatchIndex++;
-    } else {
-      this.currentMatchIndex = -1;
+  private async startTournament(): Promise<void> {
+    if (!this.currentTournament || this.players.length < 2) return;
+
+    try {
+      const success = await api.startTournament(this.currentTournament.id);
+      if (success) {
+        this.currentTournament.status = 'active';
+        await this.loadMatches();
+      }
+    } catch (error) {
+      console.error('Error starting tournament:', error);
     }
+  }
 
-    this.render();
+  private async startMatch(match: any): Promise<void> {
+    if (!this.currentTournament || !match.player1 || !match.player2) return;
+
+    try {
+      const game = await api.createGameForMatch(this.currentTournament.id, match.id);
+      if (game) {
+        this.currentGame = game;
+        this.onStartMatch(match.player1, match.player2, game.id, match.id);
+      }
+    } catch (error) {
+      console.error('Error starting match:', error);
+    }
+  }
+
+  public async updateMatchResult(player1Score: number, player2Score: number): Promise<void> {
+    if (!this.currentTournament || !this.currentGame) return;
+
+    const activeMatch = this.matches.find(match => match.status === 'active');
+    if (!activeMatch || !activeMatch.player1 || !activeMatch.player2) return;
+
+    try {
+      let winnerId: number;
+      if (player1Score > player2Score) {
+        winnerId = activeMatch.player1.id;
+      } else if (player2Score > player1Score) {
+        winnerId = activeMatch.player2.id;
+      } else {
+        return;
+      }
+
+      await api.updateGameScore(this.currentGame.id, activeMatch.player1.id, player1Score);
+      await api.updateGameScore(this.currentGame.id, activeMatch.player2.id, player2Score);
+      await api.endGame(this.currentGame.id, winnerId);
+
+      const success = await api.setMatchResult(this.currentTournament.id, activeMatch.id, winnerId);
+      if (success) {
+        await this.loadMatches();
+        this.currentGame = null;
+      }
+    } catch (error) {
+      console.error('Error updating match result:', error);
+    }
   }
 }

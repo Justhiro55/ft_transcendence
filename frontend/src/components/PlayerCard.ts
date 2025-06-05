@@ -62,7 +62,7 @@ export class PlayerCard {
     viewButton.addEventListener('click', () => {
       console.log(`Navigating to player detail: ${this.player.id}`);
       try {
-        this.router.navigateTo(`/players/${this.player.id}`);
+        this.router.navigate(`/players/${this.player.id}`);
       } catch (error) {
         console.error('Error navigating to player detail:', error);
         window.location.href = `/players/${this.player.id}`;

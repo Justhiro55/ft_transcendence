@@ -121,21 +121,7 @@ export class TournamentController {
     }
   }
 
-  async getNextMatch(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    try {
-      const { id } = request.params as { id: string };
-      const nextMatch = await this.tournamentService.getNextMatch(parseInt(id, 10));
 
-      if (!nextMatch) {
-        reply.code(404).send({ error: 'No ready matches available' });
-        return;
-      }
-
-      reply.code(200).send(nextMatch);
-    } catch (error) {
-      reply.code(500).send({ error: (error as Error).message });
-    }
-  }
 
   async getCurrentRoundMatches(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
@@ -150,11 +136,12 @@ export class TournamentController {
   async createGameForMatch(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { id, matchId } = request.params as { id: string; matchId: string };
-      const tournament = await this.tournamentService.createGameForMatch(parseInt(id, 10), matchId);
+      const result = await this.tournamentService.createGameForMatch(parseInt(id, 10), matchId);
       reply.code(200).send({
         message: 'Game created for match successfully',
         tournamentId: id,
-        matchId
+        matchId,
+        gameId: result.gameId
       });
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });

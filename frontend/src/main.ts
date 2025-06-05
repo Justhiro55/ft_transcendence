@@ -1,30 +1,37 @@
 import './styles/index.css';
-import { App } from './utils/app';
-import { ErrorComponent } from './components/ErrorComponent';
+import { Router } from './utils/router';
 
-document.addEventListener('DOMContentLoaded', () => {
+async function initializeApp(): Promise<void> {
   try {
-    const appContainer = document.getElementById('app');
-    if (!appContainer) {
-      document.body.innerHTML =
-        '<div style="color: red; padding: 20px;">Error: App container not found</div>';
-      return;
+    const appElement = document.getElementById('app');
+    if (!appElement) {
+      throw new Error('App element not found');
     }
 
-    const app = new App();
-    app.init().catch(error => {
-      appContainer.innerHTML = '';
-      const errorComponent = new ErrorComponent(error.message, () =>
-        window.location.reload()
-      );
-      appContainer.appendChild(errorComponent.render());
-    });
+    const router = Router.getInstance();
+    (window as any).router = router;
   } catch (error) {
-    document.body.innerHTML = '';
-    const errorComponent = new ErrorComponent(
-      error instanceof Error ? error.message : 'Unknown error',
-      () => window.location.reload()
-    );
-    document.body.appendChild(errorComponent.render());
+    console.error('Failed to initialize app:', error);
+
+    const appElement = document.getElementById('app');
+    if (appElement) {
+      appElement.innerHTML = `
+        <div class="min-h-screen bg-red-900 flex items-center justify-center text-white">
+          <div class="text-center">
+            <h1 class="text-4xl font-bold mb-4">🚨 Application Error</h1>
+            <p class="text-xl mb-4">Failed to initialize the application</p>
+            <button onclick="window.location.reload()" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-medium">
+              🔄 Reload Page
+            </button>
+          </div>
+        </div>
+      `;
+    }
   }
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+  initializeApp();
+}
