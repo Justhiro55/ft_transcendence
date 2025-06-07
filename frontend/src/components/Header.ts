@@ -30,7 +30,6 @@ export class Header {
         { text: 'Home', href: '/' },
         { text: 'Practice', href: '/game' },
         { text: 'Tournaments', href: '/tournaments' },
-        { text: 'Players', href: '/players' },
         { text: 'My Profile', href: '/profile' },
         {
           text: 'Logout',

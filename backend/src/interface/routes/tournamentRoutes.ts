@@ -20,11 +20,12 @@ import {
   addPlayerToTournamentSchema,
   removePlayerFromTournamentSchema,
   startTournamentSchema,
-
   getCurrentRoundMatchesSchema,
   announceTournamentMatchesSchema,
   createGameForMatchSchema,
-  setMatchResultSchema
+  setMatchResultSchema,
+  registerPlayerForTournamentSchema,
+  getTournamentPlayersSchema
 } from '../schemas/tournamentSchemas.js';
 
 const tournamentRepository = new PrismaTournamentRepository(prisma);
@@ -46,7 +47,8 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
 
   fastify.get('/status/:status', { schema: tournamentStatusParamSchema }, tournamentController.getTournamentsByStatus.bind(tournamentController));
 
-  fastify.post('/:id/players', { schema: addPlayerToTournamentSchema }, tournamentController.addPlayerToTournament.bind(tournamentController));
+  fastify.post('/:id/players/register', { schema: registerPlayerForTournamentSchema }, tournamentController.registerPlayerForTournament.bind(tournamentController));
+  fastify.get('/:id/players', { schema: getTournamentPlayersSchema }, tournamentController.getTournamentPlayers.bind(tournamentController));
 
   fastify.delete('/:id/players', { schema: removePlayerFromTournamentSchema }, tournamentController.removePlayerFromTournament.bind(tournamentController));
 

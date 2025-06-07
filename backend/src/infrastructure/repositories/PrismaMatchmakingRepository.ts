@@ -25,7 +25,8 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const player = new Player({
           id: entry.player.id,
           alias: new Alias(entry.player.alias),
-          userId: entry.player.userId,
+          tournamentId: entry.player.tournamentId,
+          userId: entry.player.userId ?? undefined,
           createdAt: entry.player.createdAt,
           updatedAt: entry.player.updatedAt
         });
@@ -98,7 +99,8 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
       const player = new Player({
         id: entryWithPlayer.player.id,
         alias: new Alias(entryWithPlayer.player.alias),
-        userId: entryWithPlayer.player.userId,
+        tournamentId: entryWithPlayer.player.tournamentId,
+        userId: entryWithPlayer.player.userId ?? undefined,
         createdAt: entryWithPlayer.player.createdAt,
         updatedAt: entryWithPlayer.player.updatedAt
       });
@@ -138,7 +140,8 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const player = new Player({
           id: entry.player.id,
           alias: new Alias(entry.player.alias),
-          userId: entry.player.userId,
+          tournamentId: entry.player.tournamentId,
+          userId: entry.player.userId ?? undefined,
           createdAt: entry.player.createdAt,
           updatedAt: entry.player.updatedAt
         });
@@ -197,7 +200,8 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const players = game.players.map(gp => new Player({
           id: gp.player.id,
           alias: new Alias(gp.player.alias),
-          userId: gp.player.userId,
+          tournamentId: gp.player.tournamentId,
+          userId: gp.player.userId ?? undefined,
           createdAt: gp.player.createdAt,
           updatedAt: gp.player.updatedAt
         }));
@@ -236,7 +240,8 @@ export class PrismaMatchmakingRepository implements IMatchmakingRepository {
         const players = game.players.map(gp => new Player({
           id: gp.player.id,
           alias: new Alias(gp.player.alias),
-          userId: gp.player.userId,
+          tournamentId: gp.player.tournamentId,
+          userId: gp.player.userId ?? undefined,
           createdAt: gp.player.createdAt,
           updatedAt: gp.player.updatedAt
         }));

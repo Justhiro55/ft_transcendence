@@ -1,6 +1,5 @@
 import { HomePage } from '../pages/HomePage';
 import { GamePage } from '../pages/GamePage';
-import { PlayersPage } from '../pages/PlayersPage';
 import { TournamentListPage } from '../pages/TournamentListPage';
 import { TournamentDetailPage } from '../pages/TournamentDetailPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -27,7 +26,6 @@ export class Router {
     { path: '/auth/login', component: LoginPage },
     { path: '/auth/register', component: RegisterPage },
     { path: '/game', component: GamePage, requiresAuth: false },
-    { path: '/players', component: PlayersPage, requiresAuth: false },
     { path: '/tournaments', component: TournamentListPage, requiresAuth: false },
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
@@ -170,7 +168,6 @@ export class Router {
     } catch (error) {
       console.error('Error rendering route:', error);
 
-      // 이미 NotFoundPage를 렌더링하려고 하다가 실패한 경우 기본 에러 페이지를 표시
       if (route.component === NotFoundPage) {
         const appElement = document.getElementById('app');
         if (appElement) {
@@ -187,7 +184,6 @@ export class Router {
           `;
         }
       } else {
-        // NotFoundPage로 리다이렉트
         this.renderRoute({ path: '*', component: NotFoundPage });
       }
     }

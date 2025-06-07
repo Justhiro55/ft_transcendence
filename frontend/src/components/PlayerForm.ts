@@ -70,7 +70,7 @@ export class PlayerForm {
       e.preventDefault();
 
       const formData = new FormData(this.element);
-      const alias = formData.get('alias') as string;
+
       const errorText = document.getElementById('aliasError');
 
       if (!errorText) return;
@@ -78,7 +78,7 @@ export class PlayerForm {
       try {
         errorText.classList.add('hidden');
 
-        const result = await api.createPlayer(alias);
+        const result = await api.createPlayer();
 
         if (result) {
           this.element.reset();

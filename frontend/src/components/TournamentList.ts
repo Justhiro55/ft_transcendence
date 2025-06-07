@@ -21,18 +21,13 @@ export class TournamentList {
 
   async loadTournaments(): Promise<void> {
     try {
-      console.log('TournamentList: Loading tournaments...');
       this.tournaments = await this.api.getAllTournaments();
-      console.log('TournamentList: Loaded tournaments:', this.tournaments);
     } catch (error) {
-      console.error('TournamentList: Error loading tournaments:', error);
       this.tournaments = [];
     }
   }
 
   render(): string {
-    console.log('TournamentList: Rendering with tournaments:', this.tournaments);
-
     if (this.tournaments.length === 0) {
       return `
         <div class="text-center py-12">
@@ -131,12 +126,10 @@ export class TournamentList {
     if (this.clickHandler) {
       container.removeEventListener('click', this.clickHandler);
       this.clickHandler = null;
-      console.log('TournamentList: Previous event listener removed');
     }
 
     this.clickHandler = (event: Event) => {
       const target = event.target as HTMLElement;
-      console.log('TournamentList: Event target:', target, 'Classes:', target.classList.toString());
 
       if (target.matches('#create-tournament-btn')) {
         event.preventDefault();
@@ -147,7 +140,6 @@ export class TournamentList {
         event.stopPropagation();
         const tournamentId = target.getAttribute('data-tournament-id');
         if (tournamentId) {
-          console.log('TournamentList: View tournament clicked:', tournamentId);
           this.handleViewTournament(parseInt(tournamentId));
         }
       } else if (target.matches('.delete-tournament-btn') && !target.hasAttribute('disabled')) {
@@ -155,14 +147,12 @@ export class TournamentList {
         event.stopPropagation();
         const tournamentId = target.getAttribute('data-tournament-id');
         if (tournamentId) {
-          console.log('TournamentList: Delete tournament clicked:', tournamentId);
           this.handleDeleteTournament(parseInt(tournamentId));
         }
       }
     };
 
     container.addEventListener('click', this.clickHandler);
-    console.log('TournamentList: Event listeners setup completed');
   }
 
   private async handleCreateTournament(): Promise<void> {
@@ -170,25 +160,20 @@ export class TournamentList {
     if (!name?.trim()) return;
 
     try {
-      console.log('TournamentList: Creating tournament with name:', name);
       const tournament = await this.api.createTournament(name.trim());
 
       if (tournament) {
-        console.log('TournamentList: Tournament created successfully:', tournament);
         await this.loadTournaments();
         this.rerenderList();
       } else {
-        console.error('TournamentList: Failed to create tournament');
         alert('Failed to create tournament');
       }
     } catch (error) {
-      console.error('TournamentList: Error creating tournament:', error);
       alert('Error creating tournament');
     }
   }
 
   private handleViewTournament(tournamentId: number): void {
-    console.log('TournamentList: Navigating to tournament detail:', tournamentId);
     (window as any).router.navigate(`/tournament/${tournamentId}`);
   }
 
@@ -201,19 +186,15 @@ export class TournamentList {
     }
 
     try {
-      console.log('TournamentList: Deleting tournament:', tournamentId);
       const success = await this.api.deleteTournament(tournamentId);
 
       if (success) {
-        console.log('TournamentList: Tournament deleted successfully');
         await this.loadTournaments();
         this.rerenderList();
       } else {
-        console.error('TournamentList: Failed to delete tournament');
         alert('Failed to delete tournament');
       }
     } catch (error) {
-      console.error('TournamentList: Error deleting tournament:', error);
       alert('Error deleting tournament');
     }
   }
@@ -230,7 +211,6 @@ export class TournamentList {
       const container = document.querySelector('#app');
       if (container) {
         container.removeEventListener('click', this.clickHandler);
-        console.log('TournamentList: Event listener removed on destroy');
       }
       this.clickHandler = null;
     }

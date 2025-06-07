@@ -5,11 +5,8 @@ import { User, UserProps } from '../../domain/entities/User.js';
 import bcrypt from 'bcrypt';
 
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
-  console.log('Seeding database with initial data...');
-
   const userCount = await prisma.user.count();
   if (userCount > 0) {
-    console.log('Database already has data, skipping seed');
     return;
   }
 
@@ -28,6 +25,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     }
   ];
 
+  const createdUsers = [];
   for (const userProps of users) {
     const user = new User(userProps);
 
@@ -40,33 +38,36 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
       }
     });
 
-    const playersForUser: PlayerProps[] = [
-      {
-        alias: new Alias(`player_${createdUser.id}_1`),
-        userId: createdUser.id
-      },
-      {
-        alias: new Alias(`player_${createdUser.id}_2`),
-        userId: createdUser.id
-      }
-    ];
+    createdUsers.push(createdUser);
+  }
 
-    for (const playerProps of playersForUser) {
+  const tournament = await prisma.tournament.create({
+    data: {
+      name: 'Sample Tournament',
+      status: 'registration',
+      currentRound: 1
+    }
+  });
+
+  for (let i = 0; i < createdUsers.length; i++) {
+    const user = createdUsers[i];
+
+    const playerProps: PlayerProps = {
+      alias: new Alias(`player_${user.id}`),
+      tournamentId: tournament.id,
+      userId: user.id
+    };
+
     const player = new Player(playerProps);
 
     await prisma.player.create({
       data: {
         alias: player.alias.getValue(),
-          userId: player.userId
+        tournamentId: player.tournamentId,
+        userId: player.userId
       }
     });
-      console.log(`✅ Player created: ${player.alias.getValue()} for user ${createdUser.email}`);
-    }
-
-    console.log(`✅ User created: ${createdUser.email} with 2 players`);
   }
-
-  console.log('Database seeded successfully with 2 users and 4 players');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

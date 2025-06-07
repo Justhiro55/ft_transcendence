@@ -189,7 +189,7 @@ export class PongGame {
     this.draw();
   }
 
-  private resetGame(): void {
+  public resetGame(): void {
     if (this.animationId !== null) {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
@@ -279,49 +279,61 @@ export class PongGame {
       this.resetBall();
       this.gameStarted = false;
       this.updateScore();
-      this.syncScoreToBackend(this.config.player2Id, this.rightScore);
-      this.syncGameStateToBackend();
-      this.checkWinCondition();
+      this.handleScoreUpdate(this.config.player2Id, this.rightScore);
     } else if (this.ballX > canvasWidth) {
       this.leftScore++;
       this.resetBall();
       this.gameStarted = false;
       this.updateScore();
-      this.syncScoreToBackend(this.config.player1Id, this.leftScore);
-      this.syncGameStateToBackend();
-      this.checkWinCondition();
+      this.handleScoreUpdate(this.config.player1Id, this.leftScore);
     }
   }
 
-  private checkWinCondition(): void {
+  private async handleScoreUpdate(playerId?: number, newScore?: number): Promise<void> {
+    try {
+      await this.syncScoreToBackend(playerId, newScore);
+      await this.syncGameStateToBackend();
+      await this.checkWinCondition();
+    } catch (error) {
+      console.error('Failed to handle score update:', error);
+    }
+  }
+
+  private async checkWinCondition(): Promise<void> {
+    console.log('PongGame checkWinCondition called:', {
+      leftScore: this.leftScore,
+      rightScore: this.rightScore,
+      winningScore: this.config.winningScore,
+      gameActive: this.gameActive,
+      gameId: this.config.gameId,
+      timestamp: new Date().toISOString()
+    });
+
     if (this.leftScore >= this.config.winningScore || this.rightScore >= this.config.winningScore) {
+      console.log('Win condition met, ending game:', {
+        leftScore: this.leftScore,
+        rightScore: this.rightScore,
+        winner: this.leftScore > this.rightScore ? 'player1' : 'player2'
+      });
+
       this.gameActive = false;
       if (this.animationId !== null) {
         cancelAnimationFrame(this.animationId);
         this.animationId = null;
       }
 
-      const statusElement = document.getElementById('game-status');
-      if (statusElement) {
-        statusElement.className = 'mt-4 text-center text-xl font-bold';
-        if (this.leftScore > this.rightScore) {
-          statusElement.textContent = `${this.config.player1Name} Wins!`;
-          statusElement.className += ` text-${this.config.player1Color}-600`;
-        } else {
-          statusElement.textContent = `${this.config.player2Name} Wins!`;
-          statusElement.className += ` text-${this.config.player2Color}-600`;
-        }
-      }
-
       const winnerId = this.leftScore > this.rightScore ?
         (this.config.player1Id || 0) :
         (this.config.player2Id || 0);
 
-      this.notifyGameComplete(winnerId);
+      const winnerName = this.leftScore > this.rightScore ? this.config.player1Name : this.config.player2Name;
 
-      if (this.config.onGameEnd) {
-        this.config.onGameEnd(this.leftScore, this.rightScore);
-      }
+      this.showGameEndModal(winnerName);
+
+      console.log('Notifying game complete with winnerId:', winnerId);
+      await this.notifyGameComplete(winnerId);
+    } else {
+      console.log('Win condition not met, continuing game');
     }
   }
 
@@ -425,6 +437,45 @@ export class PongGame {
     } catch (error) {
       console.error('Failed to sync game state to backend:', error);
     }
+  }
+
+  private showGameEndModal(winnerName: string): void {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    modal.id = 'game-end-modal';
+
+    const modalContent = document.createElement('div');
+    modalContent.className = 'bg-white rounded-lg p-8 max-w-md mx-4 text-center shadow-2xl';
+
+    const title = document.createElement('h2');
+    title.className = 'text-3xl font-bold mb-4 text-green-600';
+    title.textContent = '🎉 Game Complete!';
+
+    const winnerText = document.createElement('p');
+    winnerText.className = 'text-xl mb-2';
+    winnerText.textContent = `${winnerName} Wins!`;
+
+    const scoreText = document.createElement('p');
+    scoreText.className = 'text-lg text-gray-600 mb-6';
+    scoreText.textContent = `Final Score: ${this.leftScore} - ${this.rightScore}`;
+
+    const button = document.createElement('button');
+    button.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
+    button.textContent = 'Return to Tournament';
+    button.addEventListener('click', () => {
+      document.body.removeChild(modal);
+      if (this.config.onGameEnd) {
+        this.config.onGameEnd(this.leftScore, this.rightScore);
+      }
+    });
+
+    modalContent.appendChild(title);
+    modalContent.appendChild(winnerText);
+    modalContent.appendChild(scoreText);
+    modalContent.appendChild(button);
+    modal.appendChild(modalContent);
+
+    document.body.appendChild(modal);
   }
 
   private async notifyGameComplete(winnerId: number): Promise<void> {

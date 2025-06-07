@@ -110,7 +110,7 @@ export class HomePage {
         description: 'Compete in tournaments and climb the global leaderboards'
       },
       {
-        icon: '��',
+        icon: '',
         title: 'Practice Mode',
         description: 'Perfect your skills in practice sessions and training modes'
       }
@@ -170,7 +170,7 @@ export class HomePage {
     welcomeSubtitle.textContent = 'Ready to dominate the Pong arena?';
 
     const actionsGrid = document.createElement('div');
-    actionsGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 max-w-5xl mx-auto';
+    actionsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 max-w-4xl mx-auto';
 
     const actions = [
       {
@@ -186,13 +186,6 @@ export class HomePage {
         icon: '🏆',
         href: '/tournaments',
         color: 'from-yellow-600 to-orange-600'
-      },
-      {
-        title: 'Players',
-        description: 'Manage your player profiles',
-        icon: '👥',
-        href: '/players',
-        color: 'from-green-600 to-emerald-600'
       }
     ];
 
@@ -230,26 +223,21 @@ export class HomePage {
 
   private isAuthenticated(): boolean {
     const token = localStorage.getItem('token');
-    console.log('HomePage - Token exists:', !!token);
     if (!token) return false;
 
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      console.log('HomePage - Token payload:', payload);
 
       if (!payload.exp) {
-        console.log('HomePage - No exp field, treating as valid');
         return true;
       }
 
       const isValid = payload.exp > Date.now() / 1000;
-      console.log('HomePage - Token valid:', isValid);
       if (!isValid) {
         localStorage.removeItem('token');
       }
       return isValid;
     } catch {
-      console.log('HomePage - Error parsing token, removing');
       localStorage.removeItem('token');
       return false;
     }

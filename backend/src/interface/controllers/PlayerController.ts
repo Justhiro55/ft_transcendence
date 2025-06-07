@@ -13,27 +13,10 @@ export class PlayerController {
   constructor(private playerService: PlayerService) {}
 
   async createPlayer(request: FastifyRequest<{ Body: CreatePlayerBody }>, reply: FastifyReply) {
-    try {
-      const { alias } = request.body;
-      const userId = (request as any).user.id;
-
-      const player = await this.playerService.createPlayer(userId, alias);
-
-      reply.code(201).send({
-        message: 'Player created successfully',
-        player: {
-          id: player.id,
-          alias: player.alias.getValue(),
-          userId: player.userId
-        }
-      });
-    } catch (error: any) {
-      if (error.message.includes('already exists')) {
-        reply.code(409).send({ error: 'Player with this alias already exists' });
-      } else {
-        reply.code(400).send({ error: error.message });
-      }
-    }
+    reply.code(410).send({
+      error: 'Direct player creation is deprecated',
+      message: 'Players should be created per tournament. Use POST /tournaments/:id/players/register instead.'
+    });
   }
 
   async getPlayerById(request: FastifyRequest, reply: FastifyReply) {
@@ -52,17 +35,10 @@ export class PlayerController {
   }
 
   async getAllPlayers(request: FastifyRequest, reply: FastifyReply) {
-    try {
-      const players = await this.playerService.getAllPlayers();
-
-      reply.send(players.map(player => ({
-          id: player.id,
-        alias: player.alias.getValue(),
-        userId: player.userId
-      })));
-    } catch (error: any) {
-      reply.code(400).send({ error: error.message });
-    }
+    reply.code(410).send({
+      error: 'Direct player listing is deprecated',
+      message: 'Players are now tournament-specific. Use GET /tournaments/:id/players to get players for a specific tournament.'
+    });
   }
 
   async updatePlayer(request: FastifyRequest<{ Body: UpdatePlayerBody }>, reply: FastifyReply) {

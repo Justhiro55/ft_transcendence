@@ -17,28 +17,27 @@ model User {
   isTwoFactorEnabled Boolean   @default(false) @map("is_two_factor_enabled")
   twoFactorSecret    String?   @map("two_factor_secret")
 
-  players            Player[]
-
   @@map("users")
 }
 
 model Player {
   id                   Int                @id @default(autoincrement())
-  alias                String             @unique
-  userId               Int                @map("user_id")
+  alias                String
+  tournamentId         Int                @map("tournament_id")
+  userId               Int?               @map("user_id")
   createdAt            DateTime           @default(now()) @map("created_at")
   updatedAt            DateTime           @default(now()) @updatedAt @map("updated_at")
 
-  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tournament           Tournament         @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  wonTournaments       Tournament[]       @relation("TournamentWinner")
   games                GamePlayer[]
   wonGames             Game[]             @relation("GameWinner")
   tournamentMatchesWon TournamentMatch[]  @relation("MatchWinner")
   tournamentMatches2   TournamentMatch[]  @relation("Player2")
   tournamentMatches1   TournamentMatch[]  @relation("Player1")
-  tournamentPlayers    TournamentPlayer[]
-  wonTournaments       Tournament[]       @relation("TournamentWinner")
   queueEntries         QueueEntry[]
 
+  @@unique([alias, tournamentId])
   @@map("players")
 }
 
@@ -106,22 +105,13 @@ model Tournament {
   winnerId     Int?               @map("winner_id")
 
   matches      TournamentMatch[]
-  players      TournamentPlayer[]
+  players      Player[]
   winner       Player?            @relation("TournamentWinner", fields: [winnerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("tournaments")
 }
 
-model TournamentPlayer {
-  tournamentId Int        @map("tournament_id")
-  playerId     Int        @map("player_id")
 
-  player       Player     @relation(fields: [playerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@id([tournamentId, playerId])
-  @@map("tournament_players")
-}
 
 model TournamentMatch {
   id           String

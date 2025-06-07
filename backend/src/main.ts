@@ -31,7 +31,7 @@ declare module 'fastify' {
 }
 
 const app = fastify({
-  logger: true,
+  logger: false,
   https: httpsOptions,
   ajv: {
     customOptions: {
@@ -52,7 +52,6 @@ app.setErrorHandler((error, request, reply) => {
     });
   }
 
-  request.log.error(error);
   return reply.status(error.statusCode || 500).send({
     error: error.name || 'Server Error',
     message: error.message || 'An unknown error occurred'
@@ -96,7 +95,7 @@ const start = async () => {
         contentSecurityPolicy: process.env.NODE_ENV === 'development' ? false : undefined
       });
     } catch (helmetErr) {
-      app.log.error(`Failed to register Helmet plugin, continuing with reduced security: ${helmetErr}`);
+      process.exit(1);
     }
 
     await app.register(dbPlugin);
@@ -109,10 +108,7 @@ const start = async () => {
 
     const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
     await app.listen({ port, host: '0.0.0.0' });
-    console.log(`🚀 Auth Service is running on https://localhost:${port}`);
-    console.log(`📚 API Documentation available at https://localhost:${port}/documentation`);
   } catch (err) {
-    app.log.error(err);
     process.exit(1);
   }
 };

@@ -154,60 +154,13 @@ export class Api {
   }
 
   async getUserPlayers(): Promise<Player[]> {
-    try {
-      const response = await fetch(`${this.baseUrl}/users/me/players`, {
-        headers: this.getAuthOnlyHeaders(),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data)) {
-        return [];
-      }
-
-      return data;
-    } catch {
-      return [];
-    }
+    throw new Error('User players are deprecated. Players are now tournament-specific.');
   }
 
-  private async fetchPlayersByIds(playerIds: number[], userPlayers?: Player[]): Promise<Player[]> {
-    try {
-      if (userPlayers && userPlayers.length > 0) {
-        const foundPlayers = playerIds.map(id =>
-          userPlayers.find(player => player.id === id)
-        ).filter((player): player is Player => player !== null);
 
-        if (foundPlayers.length === playerIds.length) {
-          return foundPlayers;
-        }
-      }
-
-      const playerPromises = playerIds.map(id => this.getPlayerById(id));
-      const players = await Promise.all(playerPromises);
-
-      const validPlayers = players.filter((player): player is Player => player !== null);
-
-      return validPlayers;
-    } catch {
-      return [];
-    }
-  }
 
   async getAllPlayers(): Promise<Player[]> {
-    try {
-      const response = await fetch(`${this.baseUrl}/players`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      return await response.json();
-    } catch {
-      return [];
-    }
+    throw new Error('Direct player listing is deprecated. Use getTournamentPlayers instead.');
   }
 
   async getPlayerById(playerId: number): Promise<Player | null> {
@@ -225,22 +178,8 @@ export class Api {
     }
   }
 
-  async createPlayer(alias: string): Promise<Player | null> {
-    try {
-      const response = await fetch(`${this.baseUrl}/players`, {
-        method: 'POST',
-        headers: this.getAuthHeaders(),
-        body: JSON.stringify({ alias }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
-      return null;
-    }
+  async createPlayer(): Promise<Player | null> {
+    throw new Error('Direct player creation is deprecated. Use registerPlayerForTournament instead.');
   }
 
   async updatePlayer(id: number, data: Partial<Player>): Promise<Player | null> {
@@ -325,21 +264,25 @@ export class Api {
     }
   }
 
-    async addPlayerToTournament(tournamentId: number, playerId: number): Promise<boolean> {
+  async registerPlayerForTournament(tournamentId: number, alias: string, userId?: string): Promise<Player | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`, {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
-        body: JSON.stringify({ playerId: playerId.toString() }),
+        body: JSON.stringify({ alias, userId }),
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to register player');
       }
 
-      return true;
-    } catch {
-      return false;
+      return await response.json();
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error('Failed to register player for tournament');
     }
   }
 
@@ -378,16 +321,13 @@ export class Api {
     }
   }
 
-  async getTournamentPlayers(tournamentId: number, tournament?: Tournament, userPlayers?: Player[]): Promise<Player[]> {
+  async getTournamentPlayers(tournamentId: number): Promise<Player[]> {
     try {
-      const tournamentData = tournament || await this.getTournamentById(tournamentId);
-      if (!tournamentData || !tournamentData.players || tournamentData.players.length === 0) {
-        return [];
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
       }
-
-      const playerIds = tournamentData.players.map((p: any) => typeof p === 'number' ? p : p.id);
-      return await this.fetchPlayersByIds(playerIds, userPlayers);
-
+      return await response.json();
     } catch {
       return [];
     }
@@ -453,8 +393,6 @@ export class Api {
       return false;
     }
   }
-
-
 
   async endGame(gameId: string, winnerId: number): Promise<boolean> {
     try {
@@ -536,8 +474,6 @@ export class Api {
     }
   }
 
-
-
   async getTournamentCurrentRound(tournamentId: number): Promise<any[]> {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/current-round`, {
@@ -565,12 +501,15 @@ export class Api {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
+        const errorText = await response.text();
+        console.error('Create game API error:', response.status, errorText);
+        throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorText}`);
       }
 
       return await response.json();
-    } catch {
-      return null;
+    } catch (error) {
+      console.error('createGameForTournamentMatch error:', error);
+      throw error;
     }
   }
 

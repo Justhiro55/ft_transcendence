@@ -18,18 +18,13 @@ async function initializeTestDatabase() {
     return;
   }
 
-  console.log('Initializing test database schema...');
-
   try {
     execSync('npx prisma db push --force-reset', {
       cwd: process.cwd(),
       stdio: 'pipe'
     });
-
-    console.log('Test database schema initialized successfully');
     schemaInitialized = true;
   } catch (error) {
-    console.error('Failed to initialize test database schema:', error.message);
     throw error;
   }
 }
@@ -37,8 +32,6 @@ async function initializeTestDatabase() {
 export async function buildTestApp(): Promise<FastifyInstance> {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET = 'test-secret';
-
-  console.log('Setting up test database environment...');
 
   await initializeTestDatabase();
 
@@ -81,13 +74,9 @@ export async function buildTestApp(): Promise<FastifyInstance> {
   await app.register(configPlugins);
   await app.register(dbPlugin);
 
-  console.log('Seeding database with initial data...');
-
   try {
     const existingPlayers = await prismaClient.player.count();
-    if (existingPlayers > 0) {
-      console.log('Database already has data, skipping seed');
-    } else {
+    if (existingPlayers === 0) {
       const passwordHash = await bcrypt.hash('password', 10);
 
       for (let i = 1; i <= 5; i++) {
@@ -100,14 +89,10 @@ export async function buildTestApp(): Promise<FastifyInstance> {
           }
         });
       }
-      console.log('Test players created successfully');
     }
   } catch (err) {
-    console.log('Test players already exist or error occurred:', err.message);
+    throw err;
   }
-
-  console.log('Database initialized successfully');
-  console.log('Test players initialized successfully');
 
   addSchemas(app);
   await app.register(routes, { prefix: '/api' });
@@ -134,6 +119,5 @@ process.on('exit', async () => {
   if (prismaClient) {
     await prismaClient.$disconnect();
     prismaClient = null;
-    console.log('Prisma client disconnected');
   }
 });

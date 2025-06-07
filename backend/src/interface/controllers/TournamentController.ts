@@ -65,22 +65,28 @@ export class TournamentController {
     }
   }
 
-  async addPlayerToTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async registerPlayerForTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const { playerId } = request.body as { playerId: string };
+      const { alias, userId } = request.body as { alias: string; userId?: number };
 
-      if (!playerId) {
-        reply.code(400).send({ error: 'Player ID is required' });
+      if (!alias) {
+        reply.code(400).send({ error: 'Player alias is required' });
         return;
       }
 
-      const tournament = await this.tournamentService.addPlayerToTournament(parseInt(id, 10), parseInt(playerId, 10));
-      reply.code(200).send({
-        message: 'Player added to tournament successfully',
-        tournamentId: id,
-        playerId
-      });
+      const player = await this.tournamentService.registerPlayerForTournament(parseInt(id, 10), alias, userId);
+      reply.code(201).send(player);
+    } catch (error) {
+      reply.code(400).send({ error: (error as Error).message });
+    }
+  }
+
+  async getTournamentPlayers(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    try {
+      const { id } = request.params as { id: string };
+      const players = await this.tournamentService.getTournamentPlayers(parseInt(id, 10));
+      reply.code(200).send(players);
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
@@ -121,8 +127,6 @@ export class TournamentController {
     }
   }
 
-
-
   async getCurrentRoundMatches(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { id } = request.params as { id: string };
@@ -137,11 +141,10 @@ export class TournamentController {
     try {
       const { id, matchId } = request.params as { id: string; matchId: string };
       const result = await this.tournamentService.createGameForMatch(parseInt(id, 10), matchId);
+
       reply.code(200).send({
-        message: 'Game created for match successfully',
-        tournamentId: id,
-        matchId,
-        gameId: result.gameId
+        match: result.match,
+        game: result.game
       });
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });

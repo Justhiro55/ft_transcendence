@@ -41,6 +41,8 @@ export interface Tournament {
   getCurrentRoundMatches(): TournamentMatch[];
   getPendingMatches(): TournamentMatch[];
   getMatchmakingAnnouncement(): { currentMatches: TournamentMatch[], nextMatches: TournamentMatch[], round: number, totalRounds: number };
+  registerPlayerWithAlias(alias: string, userId?: number): Promise<number>;
+  isAliasAvailable(alias: string): boolean;
 }
 
 export interface TournamentCreateOptions {
@@ -207,9 +209,15 @@ export class TournamentEntity implements Tournament {
     const readyMatches = currentRoundMatches.filter(m => m.status === MatchStatus.READY);
     const totalRounds = Math.max(...this.matches.map(m => m.round), 0);
 
+    let nextMatches: TournamentMatch[] = [];
+    if (inProgressMatches.length === 0) {
+      const nextMatch = this.getNextMatch();
+      nextMatches = nextMatch ? [nextMatch] : [];
+    }
+
     return {
       currentMatches: inProgressMatches,
-      nextMatches: readyMatches,
+      nextMatches: nextMatches,
       round: this.currentRound,
       totalRounds
     };
@@ -281,5 +289,13 @@ export class TournamentEntity implements Tournament {
       const j = Math.floor(Math.random() * (i + 1));
       [this.players[i], this.players[j]] = [this.players[j], this.players[i]];
     }
+  }
+
+  public registerPlayerWithAlias(alias: string, userId?: number): Promise<number> {
+    throw new Error("This method should be implemented at service level");
+  }
+
+  public isAliasAvailable(alias: string): boolean {
+    throw new Error("This method should be implemented at service level");
   }
 }

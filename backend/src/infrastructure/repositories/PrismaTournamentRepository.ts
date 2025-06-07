@@ -1,5 +1,5 @@
+import { Tournament, TournamentEntity, TournamentStatus, MatchStatus, TournamentMatch } from '../../domain/entities/Tournament.js';
 import { TournamentRepository } from '../../application/ports/TournamentRepository.js';
-import { Tournament, TournamentEntity, TournamentMatch, TournamentStatus, MatchStatus } from '../../domain/entities/Tournament.js';
 import { PrismaClient } from '../../generated/prisma/index.js';
 
 type PrismaTournament = {
@@ -10,7 +10,14 @@ type PrismaTournament = {
   status: string;
   currentRound: number;
   winnerId: number | null;
-  players: { playerId: number }[];
+  players: {
+    id: number;
+    alias: string;
+    tournamentId: number;
+    userId: number | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }[];
   matches: {
     id: string;
     gameId: string | null;
@@ -43,15 +50,6 @@ export class PrismaTournamentRepository implements TournamentRepository {
       });
 
       tournament.id = createdTournament.id;
-
-      for (const playerId of tournament.players) {
-        await tx.tournamentPlayer.create({
-          data: {
-            tournamentId: tournament.id,
-            playerId
-          }
-        });
-      }
 
       for (const match of tournament.matches) {
         await tx.tournamentMatch.create({
@@ -129,19 +127,6 @@ export class PrismaTournamentRepository implements TournamentRepository {
         data: updateData
       });
 
-      await tx.tournamentPlayer.deleteMany({
-        where: { tournamentId: tournament.id }
-      });
-
-      for (const playerId of tournament.players) {
-        await tx.tournamentPlayer.create({
-          data: {
-            tournamentId: tournament.id,
-            playerId
-          }
-        });
-      }
-
       await tx.tournamentMatch.deleteMany({
         where: { tournamentId: tournament.id }
       });
@@ -169,11 +154,58 @@ export class PrismaTournamentRepository implements TournamentRepository {
   async delete(id: number): Promise<boolean> {
     try {
       await this.prisma.$transaction(async (tx) => {
+        const matches = await tx.tournamentMatch.findMany({
+          where: { tournamentId: id },
+          select: { gameId: true }
+        });
+
+        const gameIds = matches.filter(match => match.gameId).map(match => match.gameId!);
+
+        for (const gameId of gameIds) {
+          await tx.gamePlayer.deleteMany({
+            where: { gameId }
+          });
+
+          await tx.gameState.deleteMany({
+            where: { gameId }
+          });
+        }
+
+        if (gameIds.length > 0) {
+          await tx.game.deleteMany({
+            where: { id: { in: gameIds } }
+          });
+        }
+
+        // Clear Tournament winnerId to avoid foreign key constraint
+        await tx.tournament.update({
+          where: { id },
+          data: { winnerId: null }
+        });
+
+        // Clear TournamentMatch player references to avoid foreign key constraints
+        await tx.tournamentMatch.updateMany({
+          where: { tournamentId: id },
+          data: {
+            player1Id: null,
+            player2Id: null,
+            winnerId: null
+          }
+        });
+
         await tx.tournamentMatch.deleteMany({
           where: { tournamentId: id }
         });
 
-        await tx.tournamentPlayer.deleteMany({
+        await tx.queueEntry.deleteMany({
+          where: {
+            player: {
+              tournamentId: id
+            }
+          }
+        });
+
+        await tx.player.deleteMany({
           where: { tournamentId: id }
         });
 
@@ -190,8 +222,8 @@ export class PrismaTournamentRepository implements TournamentRepository {
   }
 
   async findByPlayerId(playerId: number): Promise<Tournament[]> {
-    const tournamentPlayers = await this.prisma.tournamentPlayer.findMany({
-      where: { playerId },
+    const players = await this.prisma.player.findMany({
+      where: { userId: playerId },
       include: {
         tournament: {
           include: {
@@ -202,11 +234,18 @@ export class PrismaTournamentRepository implements TournamentRepository {
       }
     });
 
-    return tournamentPlayers.map((tp) => this.mapToDomain(tp.tournament));
+    const tournamentMap = new Map<number, PrismaTournament>();
+    players.forEach(player => {
+      if (!tournamentMap.has(player.tournament.id)) {
+        tournamentMap.set(player.tournament.id, player.tournament);
+      }
+    });
+
+    return Array.from(tournamentMap.values()).map((tournament) => this.mapToDomain(tournament));
   }
 
   private mapToDomain(tournament: PrismaTournament): Tournament {
-    const playerIds = tournament.players.map((p: { playerId: number }) => p.playerId);
+    const playerIds = tournament.players.map((p) => p.id);
 
     const matches: TournamentMatch[] = tournament.matches.map((match) => {
       const playerIds: number[] = [];

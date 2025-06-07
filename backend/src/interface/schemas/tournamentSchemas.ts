@@ -556,8 +556,26 @@ export const announceTournamentMatchesSchema = {
             properties: {
               id: { type: 'string' },
               round: { type: 'number' },
-              playerIds: { type: 'array', items: { type: 'number' } },
-              status: { type: 'string' }
+              players: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number' },
+                    alias: { type: 'string' },
+                    userId: { type: 'number', nullable: true }
+                  }
+                }
+              },
+              status: { type: 'string' },
+              winnerId: { type: 'number', nullable: true },
+              nextMatchId: { type: 'string', nullable: true },
+              gameId: { type: 'string', nullable: true },
+              game: {
+                type: 'object',
+                nullable: true,
+                additionalProperties: true
+              }
             }
           }
         },
@@ -568,8 +586,26 @@ export const announceTournamentMatchesSchema = {
             properties: {
               id: { type: 'string' },
               round: { type: 'number' },
-              playerIds: { type: 'array', items: { type: 'number' } },
-              status: { type: 'string' }
+              players: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number' },
+                    alias: { type: 'string' },
+                    userId: { type: 'number', nullable: true }
+                  }
+                }
+              },
+              status: { type: 'string' },
+              winnerId: { type: 'number', nullable: true },
+              nextMatchId: { type: 'string', nullable: true },
+              gameId: { type: 'string', nullable: true },
+              game: {
+                type: 'object',
+                nullable: true,
+                additionalProperties: true
+              }
             }
           }
         },
@@ -590,6 +626,90 @@ export const createGameForMatchSchema = {
       id: { type: 'string' },
       matchId: { type: 'string' }
     }
+  },
+  response: {
+    200: {
+      description: 'Match and game created successfully',
+      type: 'object',
+      properties: {
+        match: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            round: { type: 'number' },
+            status: { type: 'string' },
+            winnerId: { type: 'number', nullable: true },
+            nextMatchId: { type: 'string', nullable: true },
+            gameId: { type: 'string', nullable: true },
+            players: {
+              type: 'array',
+              items: { type: 'number' }
+            }
+          }
+        },
+        game: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            status: { type: 'string' },
+            players: {
+              type: 'array',
+              items: { type: 'number' }
+            },
+            winner: { type: 'number', nullable: true },
+            state: {
+              type: 'object',
+              properties: {
+                players: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      id: { type: 'number' },
+                      score: { type: 'number' }
+                    }
+                  }
+                },
+                ball: {
+                  type: 'object',
+                  properties: {
+                    x: { type: 'number' },
+                    y: { type: 'number' },
+                    velocityX: { type: 'number' },
+                    velocityY: { type: 'number' }
+                  }
+                },
+                lastUpdate: { type: 'string', format: 'date-time' }
+              }
+            },
+            metadata: { type: 'object', nullable: true },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' }
+          }
+        }
+      }
+    },
+    400: {
+      description: 'Invalid request - cannot create game for this match',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    404: {
+      description: 'Tournament or match not found',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    409: {
+      description: 'Match already has a game or tournament has other active matches',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    }
   }
 };
 
@@ -609,6 +729,135 @@ export const setMatchResultSchema = {
     required: ['winnerId'],
     properties: {
       winnerId: { type: 'string' }
+    }
+  },
+  response: {
+    200: {
+      description: 'Match result recorded successfully',
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        message: { type: 'string' },
+        match: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            winnerId: { type: 'number' },
+            status: { type: 'string' }
+          }
+        }
+      }
+    },
+    400: {
+      description: 'Invalid request',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    404: {
+      description: 'Tournament or match not found',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    }
+  }
+};
+
+export const registerPlayerForTournamentSchema = {
+  description: 'Register a player for a tournament',
+  tags: ['tournaments'],
+  params: {
+    type: 'object',
+    required: ['id'],
+    properties: {
+      id: { type: 'string' }
+    }
+  },
+  body: {
+    type: 'object',
+    required: ['alias'],
+    properties: {
+      alias: {
+        type: 'string',
+        minLength: 3,
+        maxLength: 20,
+        pattern: '^[a-zA-Z0-9_-]+$',
+        description: 'Player alias (3-20 characters, alphanumeric, underscore and hyphen allowed)'
+      },
+      userId: {
+        type: 'number',
+        nullable: true,
+        description: 'Optional user ID to link with existing user'
+      }
+    }
+  },
+  response: {
+    200: {
+      description: 'Player registered successfully',
+      type: 'object',
+      properties: {
+        id: { type: 'number' },
+        alias: { type: 'string' },
+        userId: { type: 'number', nullable: true },
+        displayName: { type: 'string' }
+      }
+    },
+    400: {
+      description: 'Invalid request or alias already taken',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    404: {
+      description: 'Tournament not found',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    409: {
+      description: 'Alias already taken in this tournament',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    }
+  }
+};
+
+export const getTournamentPlayersSchema = {
+  description: 'Get all players in a tournament',
+  tags: ['tournaments'],
+  params: {
+    type: 'object',
+    required: ['id'],
+    properties: {
+      id: { type: 'string' }
+    }
+  },
+  response: {
+    200: {
+      description: 'List of tournament players',
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'number' },
+          alias: { type: 'string' },
+          userId: { type: 'number', nullable: true },
+          displayName: { type: 'string' }
+        }
+      }
+    },
+    404: {
+      description: 'Tournament not found',
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
     }
   }
 };

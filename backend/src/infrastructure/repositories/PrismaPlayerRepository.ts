@@ -18,7 +18,8 @@ export class PrismaPlayerRepository implements PlayerRepository {
     const props: PlayerProps = {
       id: player.id,
       alias: new Alias(player.alias),
-      userId: player.userId,
+      tournamentId: player.tournamentId,
+      userId: player.userId || undefined,
       createdAt: player.createdAt,
       updatedAt: player.updatedAt
     };
@@ -26,9 +27,12 @@ export class PrismaPlayerRepository implements PlayerRepository {
     return new Player(props);
   }
 
-  async findByAlias(alias: Alias): Promise<Player | null> {
-    const player = await this.prisma.player.findUnique({
-      where: { alias: alias.getValue() }
+  async findByAliasAndTournament(alias: Alias, tournamentId: number): Promise<Player | null> {
+    const player = await this.prisma.player.findFirst({
+      where: {
+        alias: alias.getValue(),
+        tournamentId: tournamentId
+      }
     });
 
     if (!player) {
@@ -38,12 +42,32 @@ export class PrismaPlayerRepository implements PlayerRepository {
     const props: PlayerProps = {
       id: player.id,
       alias: new Alias(player.alias),
-      userId: player.userId,
+      tournamentId: player.tournamentId,
+      userId: player.userId || undefined,
       createdAt: player.createdAt,
       updatedAt: player.updatedAt
     };
 
     return new Player(props);
+  }
+
+  async findByTournamentId(tournamentId: number): Promise<Player[]> {
+    const players = await this.prisma.player.findMany({
+      where: { tournamentId }
+    });
+
+    return players.map(player => {
+      const props: PlayerProps = {
+        id: player.id,
+        alias: new Alias(player.alias),
+        tournamentId: player.tournamentId,
+        userId: player.userId || undefined,
+        createdAt: player.createdAt,
+        updatedAt: player.updatedAt
+      };
+
+      return new Player(props);
+    });
   }
 
   async findByUserId(userId: number): Promise<Player[]> {
@@ -55,7 +79,8 @@ export class PrismaPlayerRepository implements PlayerRepository {
       const props: PlayerProps = {
         id: player.id,
         alias: new Alias(player.alias),
-        userId: player.userId,
+        tournamentId: player.tournamentId,
+        userId: player.userId || undefined,
         createdAt: player.createdAt,
         updatedAt: player.updatedAt
       };
@@ -71,7 +96,8 @@ export class PrismaPlayerRepository implements PlayerRepository {
       const props: PlayerProps = {
         id: player.id,
         alias: new Alias(player.alias),
-        userId: player.userId,
+        tournamentId: player.tournamentId,
+        userId: player.userId || undefined,
         createdAt: player.createdAt,
         updatedAt: player.updatedAt
       };
@@ -80,12 +106,24 @@ export class PrismaPlayerRepository implements PlayerRepository {
     });
   }
 
+  async isAliasAvailableInTournament(alias: string, tournamentId: number): Promise<boolean> {
+    const existingPlayer = await this.prisma.player.findFirst({
+      where: {
+        alias,
+        tournamentId
+      }
+    });
+
+    return !existingPlayer;
+  }
+
   async save(player: Player): Promise<void> {
     if (player.id) {
       await this.prisma.player.update({
         where: { id: player.id },
         data: {
           alias: player.alias.getValue(),
+          tournamentId: player.tournamentId,
           userId: player.userId
         }
       });
@@ -93,6 +131,7 @@ export class PrismaPlayerRepository implements PlayerRepository {
       const result = await this.prisma.player.create({
         data: {
           alias: player.alias.getValue(),
+          tournamentId: player.tournamentId,
           userId: player.userId
         }
       });
