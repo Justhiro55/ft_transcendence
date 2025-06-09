@@ -94,13 +94,7 @@ export class TournamentController {
 
   async removePlayerFromTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
-      const { id } = request.params as { id: string };
-      const { playerId } = request.body as { playerId: string };
-
-      if (!playerId) {
-        reply.code(400).send({ error: 'Player ID is required' });
-        return;
-      }
+      const { id, playerId } = request.params as { id: string; playerId: string };
 
       const tournament = await this.tournamentService.removePlayerFromTournament(parseInt(id, 10), parseInt(playerId, 10));
       reply.code(200).send({

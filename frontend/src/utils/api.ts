@@ -288,10 +288,9 @@ export class Api {
 
   async removePlayerFromTournament(tournamentId: number, playerId: number): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`, {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/${playerId}`, {
         method: 'DELETE',
-        headers: this.getAuthHeaders(),
-        body: JSON.stringify({ playerId: playerId.toString() }),
+        headers: this.getAuthOnlyHeaders(),
       });
 
       if (!response.ok) {

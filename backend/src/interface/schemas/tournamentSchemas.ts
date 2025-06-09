@@ -417,15 +417,9 @@ export const removePlayerFromTournamentSchema = {
   tags: ['tournaments'],
   params: {
     type: 'object',
-    required: ['id'],
+    required: ['id', 'playerId'],
     properties: {
-      id: { type: 'string' }
-    }
-  },
-  body: {
-    type: 'object',
-    required: ['playerId'],
-    properties: {
+      id: { type: 'string' },
       playerId: { type: 'string' }
     }
   }

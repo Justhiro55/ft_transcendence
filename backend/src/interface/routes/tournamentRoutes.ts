@@ -50,7 +50,7 @@ export default async function tournamentRoutes(fastify: FastifyInstance): Promis
   fastify.post('/:id/players/register', { schema: registerPlayerForTournamentSchema }, tournamentController.registerPlayerForTournament.bind(tournamentController));
   fastify.get('/:id/players', { schema: getTournamentPlayersSchema }, tournamentController.getTournamentPlayers.bind(tournamentController));
 
-  fastify.delete('/:id/players', { schema: removePlayerFromTournamentSchema }, tournamentController.removePlayerFromTournament.bind(tournamentController));
+  fastify.delete('/:id/players/:playerId', { schema: removePlayerFromTournamentSchema }, tournamentController.removePlayerFromTournament.bind(tournamentController));
 
   fastify.post('/:id/start', { schema: startTournamentSchema }, tournamentController.startTournament.bind(tournamentController));
 
