@@ -15,7 +15,7 @@ describe('User API Endpoints', () => {
 
   beforeAll(async () => {
     app = await buildTestApp();
-    console.log('Setting up user tests...');
+
   });
 
   afterAll(async () => {

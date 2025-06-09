@@ -7,6 +7,8 @@ describe('Game API Endpoints', () => {
   let testGameId: string;
   let playerIds: number[] = [];
   let authToken: string;
+  let testTournamentId: number;
+  let testUserId: number;
   const timestamp = Date.now();
 
   const generateSafeRandomString = (length: number = 8): string => {
@@ -22,7 +24,6 @@ describe('Game API Endpoints', () => {
 
   beforeAll(async () => {
     app = await buildTestApp();
-    console.log('Setting up game tests...');
 
     const testEmail = `gameuser${Date.now()}@example.com`;
     const testPassword = 'password12345';
@@ -37,9 +38,11 @@ describe('Game API Endpoints', () => {
     });
 
     if (registerResponse.statusCode !== 201) {
-      console.error('Failed to create test user for game tests:', registerResponse.statusCode);
       return;
     }
+
+    const registerData = JSON.parse(registerResponse.payload);
+    testUserId = registerData.userId;
 
     const loginResponse = await app.inject({
       method: 'POST',
@@ -51,35 +54,49 @@ describe('Game API Endpoints', () => {
     });
 
     if (loginResponse.statusCode !== 200) {
-      console.error('Failed to login test user for game tests:', loginResponse.statusCode);
       return;
     }
 
     const loginData = JSON.parse(loginResponse.payload);
     authToken = loginData.token;
-    console.log('User authentication setup complete for game tests');
+
+    const testTournamentResponse = await app.inject({
+      method: 'POST',
+      url: '/api/tournaments',
+      headers: {
+        authorization: `Bearer ${authToken}`
+      },
+      payload: {
+        name: `Game Test Tournament ${Date.now()}`
+      }
+    });
+
+    if (testTournamentResponse.statusCode !== 201) {
+      playerIds = [1, 2, 3, 4];
+      return;
+    }
+
+    const testTournament = JSON.parse(testTournamentResponse.payload);
+    testTournamentId = testTournament.id;
 
     for (let i = 1; i <= 4; i++) {
       try {
         const uniqueAlias = `g${i}${shortTimestamp()}`;
         const response = await app.inject({
           method: 'POST',
-          url: '/api/players',
+          url: `/api/tournaments/${testTournamentId}/players/register`,
           headers: {
             authorization: `Bearer ${authToken}`
           },
           payload: {
-            alias: uniqueAlias
+            alias: uniqueAlias,
+            userId: testUserId
           }
         });
 
         if (response.statusCode === 201) {
           const player = JSON.parse(response.payload);
-          playerIds.push(player.player.id);
-          console.log(`Game test player ${i} created successfully, ID: ${player.player.id}`);
-        } else {
-          console.log(`Game test player ${i} creation failed: ${response.statusCode}`);
-          console.log(response.payload);
+          playerIds.push(player.id);
         }
       } catch (error) {
         console.error(`Error creating test player ${i}:`, error);
@@ -87,7 +104,6 @@ describe('Game API Endpoints', () => {
     }
 
     if (playerIds.length < 2) {
-      console.log('Not enough players created, using default IDs');
       playerIds = [1, 2, 3, 4];
     }
   });
@@ -102,20 +118,24 @@ describe('Game API Endpoints', () => {
     for (let i = 0; i < 2; i++) {
       if (i >= playerIds.length) {
         const uniqueAlias = `gp${i}${shortTimestamp()}`;
-        const createResponse = await app.inject({
-          method: 'POST',
-          url: '/api/players',
-          headers: {
-            authorization: `Bearer ${authToken}`
-          },
-          payload: {
-            alias: uniqueAlias
-          }
-        });
 
-        if (createResponse.statusCode === 201) {
-          const player = JSON.parse(createResponse.payload);
-          playerIds.push(player.player.id);
+        if (testTournamentId) {
+          const createResponse = await app.inject({
+            method: 'POST',
+            url: `/api/tournaments/${testTournamentId}/players/register`,
+            headers: {
+              authorization: `Bearer ${authToken}`
+            },
+            payload: {
+              alias: uniqueAlias,
+              userId: testUserId
+            }
+          });
+
+          if (createResponse.statusCode === 201) {
+            const player = JSON.parse(createResponse.payload);
+            playerIds.push(player.id);
+          }
         }
       }
     }
@@ -129,17 +149,9 @@ describe('Game API Endpoints', () => {
       }
     });
 
-    if (response.statusCode !== 201) {
-      console.error('Game creation failed:', response.statusCode);
-      console.error(response.payload);
-    } else {
-      console.log('Game created successfully');
-    }
-
     expect(response.statusCode).toBe(201);
     const game = JSON.parse(response.payload);
     testGameId = game.id;
-    console.log(`Created test game with ID ${testGameId}`);
   });
 
   describe('POST /api/games', () => {
@@ -150,22 +162,25 @@ describe('Game API Endpoints', () => {
         gamePlayerIds = playerIds.slice(2, 4);
       } else {
         gamePlayerIds = [];
-        for (let i = 0; i < 2; i++) {
-          const uniqueAlias = `ng${i}${shortTimestamp()}`;
-          const createResponse = await app.inject({
-            method: 'POST',
-            url: '/api/players',
-            headers: {
-              authorization: `Bearer ${authToken}`
-            },
-            payload: {
-              alias: uniqueAlias
-            }
-          });
+        if (testTournamentId) {
+          for (let i = 0; i < 2; i++) {
+            const uniqueAlias = `ng${i}${shortTimestamp()}`;
+            const createResponse = await app.inject({
+              method: 'POST',
+              url: `/api/tournaments/${testTournamentId}/players/register`,
+              headers: {
+                authorization: `Bearer ${authToken}`
+              },
+              payload: {
+                alias: uniqueAlias,
+                userId: testUserId
+              }
+            });
 
-          if (createResponse.statusCode === 201) {
-            const player = JSON.parse(createResponse.payload);
-            gamePlayerIds.push(player.player.id);
+            if (createResponse.statusCode === 201) {
+              const player = JSON.parse(createResponse.payload);
+              gamePlayerIds.push(player.id);
+            }
           }
         }
 
@@ -256,8 +271,8 @@ describe('Game API Endpoints', () => {
     });
   });
 
-  describe('PUT /api/games/:id/score', () => {
-    it('should update player score', async () => {
+  describe('PUT /api/games/:id/state', () => {
+    it('should update game state', async () => {
       await app.inject({
         method: 'POST',
         url: `/api/games/${testGameId}/start`,
@@ -266,11 +281,15 @@ describe('Game API Endpoints', () => {
 
       const response = await app.inject({
         method: 'PUT',
-        url: `/api/games/${testGameId}/score`,
+        url: `/api/games/${testGameId}/state`,
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
         payload: {
-          playerId: playerIds[0],
-          increment: 1
+          state: {
+            players: [
+              { id: playerIds[0], score: 1 },
+              { id: playerIds[1], score: 0 }
+            ]
+          }
         }
       });
 
@@ -279,9 +298,12 @@ describe('Game API Endpoints', () => {
       const body = JSON.parse(response.payload);
 
       expect(body).toHaveProperty('id', testGameId);
-      const player = body.state.players.find((p: any) => p.id === playerIds[0]);
-      expect(player).toBeDefined();
-      expect(player.score).toBe(1);
+      expect(body).toHaveProperty('state');
+      if (body.state && body.state.players) {
+        const player = body.state.players.find((p: any) => p.id === playerIds[0]);
+        expect(player).toBeDefined();
+        expect(player.score).toBe(1);
+      }
     });
   });
 

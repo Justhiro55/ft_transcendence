@@ -95,18 +95,14 @@ export class Tournament {
   private async loadTournaments(): Promise<void> {
     try {
       const tournaments = await this.api.getAllTournaments();
-      console.log('Loaded tournaments:', tournaments);
 
       const activeTournament = tournaments.find(t => t.status === 'ongoing' || t.status === 'registration');
-      console.log('Active tournament found:', activeTournament);
 
       if (activeTournament) {
         this.currentTournament = await this.api.getTournamentById(activeTournament.id);
-        console.log('Current tournament details:', this.currentTournament);
 
         if (this.currentTournament) {
           this.players = this.currentTournament.players || [];
-          console.log('Tournament players:', this.players);
 
           await this.loadData();
         }
@@ -122,13 +118,10 @@ export class Tournament {
     if (!this.currentTournament) return;
 
     try {
-      console.log('Loading tournament data for ID:', this.currentTournament.id);
-
       if (this.currentTournament.status === 'ongoing') {
         try {
           this.announcement = await this.api.getTournamentAnnouncement(this.currentTournament.id);
         } catch (error) {
-          console.log('No announcement available:', error);
           this.announcement = null;
         }
 
@@ -156,7 +149,6 @@ export class Tournament {
 
     try {
       const currentRoundMatches = await this.api.getTournamentCurrentRound(this.currentTournament.id);
-      console.log('Current round matches:', currentRoundMatches);
 
       if (currentRoundMatches && Array.isArray(currentRoundMatches)) {
         const gamesWithMatchData: ActiveGame[] = [];
@@ -165,7 +157,6 @@ export class Tournament {
           if (match.gameId && (match.status === 'playing' || match.status === 'waiting')) {
             try {
               const gameData = await this.api.getGameById(match.gameId);
-              console.log(`Game data for match ${match.id}:`, gameData);
 
               if (gameData && (gameData.status === 'playing' || gameData.status === 'waiting')) {
                 gamesWithMatchData.push({
@@ -182,13 +173,12 @@ export class Tournament {
                 });
               }
             } catch (error) {
-              console.log(`Could not load game data for match ${match.id}:`, error);
+              console.error('Error loading game data for match:', error);
             }
           }
         }
 
         this.activeGames = gamesWithMatchData.slice(0, 1);
-        console.log('Active games loaded:', this.activeGames);
       }
     } catch (error) {
       console.error('Error loading active games from current round:', error);
@@ -357,7 +347,6 @@ export class Tournament {
 
   private async joinGame(game: ActiveGame): Promise<void> {
     try {
-      console.log('Joining game:', game.id);
       (window as any).router.navigate(`/game/${game.id}`);
     } catch (error) {
       console.error('Error joining game:', error);
@@ -785,7 +774,6 @@ export class Tournament {
   private async createTournament(name: string): Promise<void> {
     try {
       const tournament = await this.api.createTournament(name);
-      console.log('Created tournament:', tournament);
       if (tournament) {
         this.currentTournament = tournament;
         this.players = [];
@@ -808,7 +796,6 @@ export class Tournament {
       }
 
       const player = await this.api.registerPlayerForTournament(this.currentTournament.id, alias);
-      console.log('Registered player:', player);
       if (player && !this.players.find(p => p.id === player.id)) {
           this.players.push(player);
           this.render();

@@ -140,7 +140,6 @@ export class PongGame {
       resetButton.className = 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200';
       resetButton.textContent = 'Reset Game';
       resetButton.addEventListener('click', async () => {
-        console.log('Reset game button clicked - resetting scores to 0-0');
         this.resetGame();
         this.startGame();
 
@@ -149,10 +148,8 @@ export class PongGame {
           statusElement.className = 'mt-4 text-center text-xl font-bold hidden';
         }
 
-        // Ensure backend is updated with reset scores
         try {
           await this.syncGameStateToBackend();
-          console.log('Game state synced to backend after reset');
         } catch (error) {
           console.error('Failed to sync reset state to backend:', error);
         }
@@ -221,7 +218,6 @@ export class PongGame {
 
     this.updateScore();
 
-    // Sync reset state to backend
     this.syncGameStateToBackend();
   }
 
@@ -265,12 +261,11 @@ export class PongGame {
     this.ballX += this.ballSpeedX * deltaTime;
     this.ballY += this.ballSpeedY * deltaTime;
 
-    // Wall collision for Y
     if (this.ballY - this.ballRadius < 0) {
-      this.ballY = this.ballRadius; // Clamp to top
+      this.ballY = this.ballRadius;
       this.ballSpeedY = -this.ballSpeedY;
     } else if (this.ballY + this.ballRadius > canvasHeight) {
-      this.ballY = canvasHeight - this.ballRadius; // Clamp to bottom
+      this.ballY = canvasHeight - this.ballRadius;
       this.ballSpeedY = -this.ballSpeedY;
     }
 
@@ -312,22 +307,7 @@ export class PongGame {
   }
 
   private async checkWinCondition(): Promise<void> {
-    console.log('PongGame checkWinCondition called:', {
-      leftScore: this.leftScore,
-      rightScore: this.rightScore,
-      winningScore: this.config.winningScore,
-      gameActive: this.gameActive,
-      gameId: this.config.gameId,
-      timestamp: new Date().toISOString()
-    });
-
     if (this.leftScore >= this.config.winningScore || this.rightScore >= this.config.winningScore) {
-      console.log('Win condition met, ending game:', {
-        leftScore: this.leftScore,
-        rightScore: this.rightScore,
-        winner: this.leftScore > this.rightScore ? 'player1' : 'player2'
-      });
-
       this.gameActive = false;
       if (this.animationId !== null) {
         cancelAnimationFrame(this.animationId);
@@ -342,10 +322,7 @@ export class PongGame {
 
       this.showGameEndModal(winnerName);
 
-      console.log('Notifying game complete with winnerId:', winnerId);
       await this.notifyGameComplete(winnerId);
-    } else {
-      console.log('Win condition not met, continuing game');
     }
   }
 

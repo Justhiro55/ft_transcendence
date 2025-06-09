@@ -60,7 +60,6 @@ export class PlayerCard {
       'px-3 py-1.5 text-xs font-medium text-center text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300';
     viewButton.textContent = 'View';
     viewButton.addEventListener('click', () => {
-      console.log(`Navigating to player detail: ${this.player.id}`);
       try {
         this.router.navigate(`/players/${this.player.id}`);
       } catch (error) {

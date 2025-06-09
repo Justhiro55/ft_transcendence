@@ -94,33 +94,24 @@ export class TournamentDetailPage {
           this.announcement = await this.api.getTournamentAnnouncement(this.tournamentId);
           const currentRoundMatches = await this.api.getTournamentCurrentRound(this.tournamentId);
 
-          console.log('API Response - currentRoundMatches:', currentRoundMatches);
-          console.log('Type:', typeof currentRoundMatches);
-          console.log('Is Array:', Array.isArray(currentRoundMatches));
-
           if (Array.isArray(currentRoundMatches)) {
             this.allMatches = currentRoundMatches;
-            console.log('Using direct array, length:', this.allMatches.length);
           } else if (currentRoundMatches && typeof currentRoundMatches === 'object') {
             const response = currentRoundMatches as any;
             if ('matches' in response && Array.isArray(response.matches)) {
               this.allMatches = response.matches;
-              console.log('Using matches property, length:', this.allMatches.length);
             } else {
-              console.warn('Response object does not have matches array:', response);
               this.allMatches = [];
             }
           } else {
-            console.warn('Current round matches is not an object or array:', currentRoundMatches);
             this.allMatches = [];
           }
 
           if (this.allMatches.length === 0 && this.announcement) {
-            console.log('Fallback: using announcement matches');
             this.allMatches = [...this.announcement.currentMatches, ...this.announcement.nextMatches];
           }
         } catch (error) {
-          console.warn('Failed to load tournament data:', error);
+          console.error('Error loading tournament data:', error);
           this.announcement = null;
           this.allMatches = [];
         }
@@ -707,11 +698,9 @@ export class TournamentDetailPage {
       resetButton.textContent = '🔄 Reset Game';
       resetButton.addEventListener('click', async () => {
         if (this.pongGame) {
-          console.log('Tournament reset button clicked - resetting game to 0-0');
           this.pongGame.resetGame();
           this.pongGame.startGame();
 
-          // Show toast to indicate reset
           this.showToast('Game reset to 0-0!', 'info');
         }
       });
@@ -762,14 +751,11 @@ export class TournamentDetailPage {
 
   private async startGame(gameId: string, match: TournamentMatch): Promise<void> {
     try {
-      console.log('Starting UI for game:', gameId);
       this.isGameActive = true;
       this.currentMatch = match;
 
       const p1 = match.players[0];
       const p2 = match.players[1];
-
-      console.log('Creating PongGame with players:', p1.alias, 'vs', p2.alias);
 
       this.pongGame = new PongGame({
         player1Name: p1.alias,
@@ -793,53 +779,35 @@ export class TournamentDetailPage {
         }
       });
 
-      console.log('PongGame created, rendering...');
-      // Render first, then start the game
       this.render();
 
-            console.log('UI rendered, starting game loop...');
-      // Small delay to ensure backend state is properly set
       await new Promise(resolve => setTimeout(resolve, 500));
 
       this.pongGame.startGame();
-      console.log('Game loop started successfully');
 
-      // Wait a bit more for DOM elements to be fully rendered before restoring scores
       await new Promise(resolve => setTimeout(resolve, 200));
 
-      // Check if there's existing game state to restore
       if (match.game?.state?.players) {
         const gameState = match.game.state;
         const p1Score = gameState.players.find((p: any) => p.id === p1.id)?.score ?? 0;
         const p2Score = gameState.players.find((p: any) => p.id === p2.id)?.score ?? 0;
 
-        console.log('Restoring game state - scores:', p1Score, p2Score);
-
-        // Restore scores from game state after DOM is fully rendered
         if (this.pongGame && typeof (this.pongGame as any).setScores === 'function') {
           (this.pongGame as any).setScores(p1Score, p2Score);
-          console.log('Game scores restored successfully');
 
-          // Double-check if DOM elements exist and update them manually if needed
           const leftScoreElement = document.getElementById('left-score');
           const rightScoreElement = document.getElementById('right-score');
 
           if (leftScoreElement && rightScoreElement) {
             leftScoreElement.textContent = String(p1Score);
             rightScoreElement.textContent = String(p2Score);
-            console.log('DOM score elements updated manually');
-          } else {
-            console.warn('Score DOM elements not found after delay');
           }
-        } else {
-          console.warn('PongGame setScores method not available');
         }
       }
     } catch (error) {
       console.error('Failed to start game UI:', error);
       this.isGameActive = false;
       this.render();
-      // Re-throw the error so handleStartGame can catch it
       throw error;
     }
   }
@@ -850,13 +818,9 @@ export class TournamentDetailPage {
     } catch (error) {
       console.error('Failed to update game state:', error);
 
-      // If the game is not in playing status, try to start it first
       if (error instanceof Error && error.message.includes('not in playing status')) {
-        console.log('Game not in playing status, attempting to start game first...');
         try {
           await this.api.startGame(gameId);
-          console.log('Game started successfully, retrying state update...');
-          // Retry the state update
           await this.api.updateGameState(gameId, gameState);
         } catch (retryError) {
           console.error('Failed to start game or retry state update:', retryError);
@@ -872,13 +836,7 @@ export class TournamentDetailPage {
     button.disabled = true;
 
     try {
-      console.log('Creating game for match:', match.id);
-      console.log('Tournament ID:', this.tournament.id);
-      console.log('Match data:', match);
-
-      // Create game
       const game = await this.api.createGameForTournamentMatch(this.tournament.id, match.id);
-      console.log('Create game response:', game);
 
       if (!game) {
         this.showToast('Failed to create game', 'error');
@@ -887,7 +845,6 @@ export class TournamentDetailPage {
         return;
       }
 
-      // Game response now contains both match and game objects
       const gameId = game.game?.id;
       if (!gameId) {
         console.error('No gameId found in response:', game);
@@ -897,16 +854,9 @@ export class TournamentDetailPage {
         return;
       }
 
-      console.log('Game created with ID:', gameId, 'Starting game...');
-      // Start game
       await this.api.startGame(gameId);
 
-      console.log('Game started, launching UI...');
-      // Start UI
       await this.startGame(gameId, match);
-
-      console.log('Game UI started successfully');
-      // Don't restore button if successful - we're now in game mode
 
     } catch (error) {
       console.error('Error in handleStartGame:', error);
@@ -916,7 +866,6 @@ export class TournamentDetailPage {
         response: (error as any)?.response
       });
       this.showToast('Failed to start game: ' + (error as Error).message, 'error');
-      // Only restore button on error
       button.textContent = 'Start Game';
       button.disabled = false;
     }

@@ -147,15 +147,12 @@ export class Router {
     }
 
     try {
-      console.log('Router: Rendering route:', route.path, 'Component:', route.component.name);
       this.currentComponent = new route.component(route.params);
 
       let element: HTMLElement;
       if (this.currentComponent.initialize && typeof this.currentComponent.initialize === 'function') {
-        console.log('Router: Using initialize method');
         element = await this.currentComponent.initialize();
       } else {
-        console.log('Router: Using render method');
         element = await this.currentComponent.render();
       }
 
@@ -164,10 +161,8 @@ export class Router {
         appElement.innerHTML = '';
         appElement.appendChild(element);
       }
-      console.log('Router: Route rendered successfully');
     } catch (error) {
       console.error('Error rendering route:', error);
-
       if (route.component === NotFoundPage) {
         const appElement = document.getElementById('app');
         if (appElement) {

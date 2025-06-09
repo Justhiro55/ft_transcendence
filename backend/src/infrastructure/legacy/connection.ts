@@ -124,7 +124,7 @@ export class DatabaseConnection {
 
       await seedDatabase(db);
 
-      console.log("Database initialized successfully");
+
     } catch (error) {
       console.error("Error initializing database:", error);
       throw error;
