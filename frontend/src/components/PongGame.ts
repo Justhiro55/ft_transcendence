@@ -139,13 +139,22 @@ export class PongGame {
       const resetButton = document.createElement('button');
       resetButton.className = 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200';
       resetButton.textContent = 'Reset Game';
-      resetButton.addEventListener('click', () => {
+      resetButton.addEventListener('click', async () => {
+        console.log('Reset game button clicked - resetting scores to 0-0');
         this.resetGame();
         this.startGame();
 
         const statusElement = document.getElementById('game-status');
         if (statusElement) {
           statusElement.className = 'mt-4 text-center text-xl font-bold hidden';
+        }
+
+        // Ensure backend is updated with reset scores
+        try {
+          await this.syncGameStateToBackend();
+          console.log('Game state synced to backend after reset');
+        } catch (error) {
+          console.error('Failed to sync reset state to backend:', error);
         }
       });
 
@@ -211,6 +220,9 @@ export class PongGame {
     this.rightScore = this.config.initialPlayer2Score !== undefined ? this.config.initialPlayer2Score : 0;
 
     this.updateScore();
+
+    // Sync reset state to backend
+    this.syncGameStateToBackend();
   }
 
   private gameLoop(): void {

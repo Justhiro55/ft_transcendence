@@ -78,6 +78,7 @@ export class Tournament {
   private nextMatch: any = null;
   private currentRoundMatches: any[] = [];
   private activeGames: ActiveGame[] = [];
+  private readonly validTournamentSizes = [2, 4, 8, 16, 32];
 
   constructor() {
     this.element = document.createElement('div');
@@ -363,6 +364,19 @@ export class Tournament {
     }
   }
 
+  private isValidTournamentSize(playerCount: number): boolean {
+    return this.validTournamentSizes.includes(playerCount);
+  }
+
+  private getNextValidSize(currentCount: number): number | null {
+    return this.validTournamentSizes.find(size => size > currentCount) || null;
+  }
+
+  private getPreviousValidSize(currentCount: number): number | null {
+    const validSizes = [...this.validTournamentSizes].reverse();
+    return validSizes.find(size => size < currentCount) || null;
+  }
+
   private renderRegistrationSection(): void {
     this.elementRegister.innerHTML = '';
     this.elementRegister.className = 'mb-6 p-4 border border-gray-200 rounded-lg';
@@ -483,13 +497,101 @@ export class Tournament {
     playerList.appendChild(playersContainer);
     this.elementRegister.appendChild(playerList);
 
-    if (this.currentTournament?.status === 'registration' && this.players.length >= 2) {
-      const startButton = document.createElement('button');
-      startButton.className = 'w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
-      startButton.textContent = `Start Tournament (${this.players.length} players)`;
-      startButton.addEventListener('click', () => this.startTournament());
-      this.elementRegister.appendChild(startButton);
+    if (this.currentTournament?.status === 'registration') {
+      this.renderTournamentControls();
     }
+  }
+
+  private renderTournamentControls(): void {
+    const currentPlayerCount = this.players.length;
+    const isValidSize = this.isValidTournamentSize(currentPlayerCount);
+
+    const controlsSection = document.createElement('div');
+    controlsSection.className = 'mt-4 p-4 rounded-lg border';
+
+    const titleSection = document.createElement('div');
+    titleSection.className = 'mb-3';
+
+    const title = document.createElement('h4');
+    title.className = 'text-lg font-semibold mb-1';
+    title.textContent = 'Tournament Size Validation';
+
+    const validSizesInfo = document.createElement('p');
+    validSizesInfo.className = 'text-sm text-gray-600';
+    validSizesInfo.textContent = `Valid sizes: ${this.validTournamentSizes.join(', ')} players`;
+
+    titleSection.appendChild(title);
+    titleSection.appendChild(validSizesInfo);
+
+    if (currentPlayerCount === 0) {
+      controlsSection.className += ' border-gray-300 bg-gray-50';
+
+      const emptyMessage = document.createElement('p');
+      emptyMessage.className = 'text-gray-600 text-center mt-2';
+      emptyMessage.textContent = 'Register players to start tournament';
+
+      controlsSection.appendChild(titleSection);
+      controlsSection.appendChild(emptyMessage);
+    } else if (isValidSize) {
+      controlsSection.className += ' border-green-300 bg-green-50';
+
+      const successMessage = document.createElement('div');
+      successMessage.className = 'flex items-center text-green-700 mb-3';
+      successMessage.innerHTML = `
+        <span class="mr-2">✅</span>
+        <span>Ready to start tournament with ${currentPlayerCount} players</span>
+      `;
+
+      const startButton = document.createElement('button');
+      startButton.className = 'w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200';
+      startButton.textContent = `Start Tournament (${currentPlayerCount} players)`;
+      startButton.addEventListener('click', () => this.startTournament());
+
+      controlsSection.appendChild(titleSection);
+      controlsSection.appendChild(successMessage);
+      controlsSection.appendChild(startButton);
+    } else {
+      controlsSection.className += ' border-yellow-300 bg-yellow-50';
+
+      const warningMessage = document.createElement('div');
+      warningMessage.className = 'flex items-center text-yellow-700 mb-2';
+      warningMessage.innerHTML = `
+        <span class="mr-2">⚠️</span>
+        <span>Invalid tournament size: ${currentPlayerCount} players</span>
+      `;
+
+      const suggestionText = document.createElement('p');
+      suggestionText.className = 'text-yellow-700 text-sm mb-3';
+
+      const nextValidSize = this.getNextValidSize(currentPlayerCount);
+      const prevValidSize = this.getPreviousValidSize(currentPlayerCount);
+
+      if (nextValidSize && prevValidSize) {
+        const playersNeeded = nextValidSize - currentPlayerCount;
+        const playersToRemove = currentPlayerCount - prevValidSize;
+        suggestionText.textContent = `Add ${playersNeeded} more for ${nextValidSize} players, or remove ${playersToRemove} for ${prevValidSize} players`;
+      } else if (nextValidSize) {
+        const playersNeeded = nextValidSize - currentPlayerCount;
+        suggestionText.textContent = `Add ${playersNeeded} more players to reach ${nextValidSize} players`;
+      } else if (prevValidSize) {
+        const playersToRemove = currentPlayerCount - prevValidSize;
+        suggestionText.textContent = `Remove ${playersToRemove} players to reach ${prevValidSize} players`;
+      } else {
+        suggestionText.textContent = `Maximum tournament size is ${Math.max(...this.validTournamentSizes)} players`;
+      }
+
+      const disabledButton = document.createElement('button');
+      disabledButton.className = 'w-full bg-gray-400 text-gray-600 font-bold py-3 px-4 rounded-lg cursor-not-allowed';
+      disabledButton.textContent = 'Cannot Start Tournament';
+      disabledButton.disabled = true;
+
+      controlsSection.appendChild(titleSection);
+      controlsSection.appendChild(warningMessage);
+      controlsSection.appendChild(suggestionText);
+      controlsSection.appendChild(disabledButton);
+    }
+
+    this.elementRegister.appendChild(controlsSection);
   }
 
   private renderMatchesSection(): void {
@@ -735,7 +837,12 @@ export class Tournament {
   }
 
   private async startTournament(): Promise<void> {
-    if (!this.currentTournament || this.players.length < 2) return;
+    if (!this.currentTournament) return;
+
+    if (!this.isValidTournamentSize(this.players.length)) {
+      alert(`Invalid tournament size! Must be exactly ${this.validTournamentSizes.join(', ')} players. Current: ${this.players.length}`);
+      return;
+    }
 
     try {
       const success = await this.api.startTournament(this.currentTournament.id);
