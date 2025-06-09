@@ -269,6 +269,9 @@ export class PongGame {
 
     if (!this.gameStarted) return;
 
+    const previousBallX = this.ballX;
+    const previousBallY = this.ballY;
+
     this.ballX += this.ballSpeedX * deltaTime;
     this.ballY += this.ballSpeedY * deltaTime;
 
@@ -280,16 +283,22 @@ export class PongGame {
       this.ballSpeedY = -this.ballSpeedY;
     }
 
-    if (this.ballX - this.ballRadius < this.paddleWidth &&
-        this.ballY > this.leftPaddleY &&
-        this.ballY < this.leftPaddleY + this.paddleHeight) {
-      this.ballSpeedX = -this.ballSpeedX;
+    if ((this.ballX - this.ballRadius <= this.paddleWidth && previousBallX - this.ballRadius > this.paddleWidth) &&
+        ((this.ballY >= this.leftPaddleY && this.ballY <= this.leftPaddleY + this.paddleHeight) ||
+         (previousBallY >= this.leftPaddleY && previousBallY <= this.leftPaddleY + this.paddleHeight) ||
+         (this.ballY < this.leftPaddleY && previousBallY > this.leftPaddleY + this.paddleHeight) ||
+         (this.ballY > this.leftPaddleY + this.paddleHeight && previousBallY < this.leftPaddleY))) {
+      this.ballX = this.paddleWidth + this.ballRadius;
+      this.ballSpeedX = Math.abs(this.ballSpeedX);
     }
 
-    if (this.ballX + this.ballRadius > canvasWidth - this.paddleWidth &&
-        this.ballY > this.rightPaddleY &&
-        this.ballY < this.rightPaddleY + this.paddleHeight) {
-      this.ballSpeedX = -this.ballSpeedX;
+    if ((this.ballX + this.ballRadius >= canvasWidth - this.paddleWidth && previousBallX + this.ballRadius < canvasWidth - this.paddleWidth) &&
+        ((this.ballY >= this.rightPaddleY && this.ballY <= this.rightPaddleY + this.paddleHeight) ||
+         (previousBallY >= this.rightPaddleY && previousBallY <= this.rightPaddleY + this.paddleHeight) ||
+         (this.ballY < this.rightPaddleY && previousBallY > this.rightPaddleY + this.paddleHeight) ||
+         (this.ballY > this.rightPaddleY + this.paddleHeight && previousBallY < this.rightPaddleY))) {
+      this.ballX = canvasWidth - this.paddleWidth - this.ballRadius;
+      this.ballSpeedX = -Math.abs(this.ballSpeedX);
     }
 
     if (this.ballX < 0) {
