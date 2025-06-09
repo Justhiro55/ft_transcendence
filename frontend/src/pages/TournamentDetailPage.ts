@@ -31,7 +31,7 @@ interface TournamentMatch {
   game?: {
     id: string;
     status: string;
-    state?: any;
+    state?: Record<string, unknown>;
   };
 }
 
@@ -97,7 +97,7 @@ export class TournamentDetailPage {
           if (Array.isArray(currentRoundMatches)) {
             this.allMatches = currentRoundMatches;
           } else if (currentRoundMatches && typeof currentRoundMatches === 'object') {
-            const response = currentRoundMatches as any;
+            const response = currentRoundMatches as Record<string, unknown>;
             if ('matches' in response && Array.isArray(response.matches)) {
               this.allMatches = response.matches;
             } else {
@@ -188,7 +188,10 @@ export class TournamentDetailPage {
     backButton.className = 'mb-4 text-blue-600 hover:text-blue-800 flex items-center';
     backButton.innerHTML = '← Back to Tournaments';
     backButton.addEventListener('click', () => {
-      (window as any).router.navigate('/tournaments');
+      interface CustomWindow extends Window {
+        router?: { navigate: (path: string) => void };
+      }
+      (window as CustomWindow).router?.navigate('/tournaments');
     });
 
     const tournamentInfo = document.createElement('div');
@@ -526,8 +529,8 @@ export class TournamentDetailPage {
 
     if (match.status === 'finished' || match.status === 'completed') {
         if (match.game?.state?.players && p1 && p2) {
-            const scoreP1 = match.game.state.players.find((p: any) => p.id === p1.id)?.score ?? 'X';
-            const scoreP2 = match.game.state.players.find((p: any) => p.id === p2.id)?.score ?? 'X';
+            const scoreP1 = match.game.state.players.find((p: { id: string }) => p.id === p1.id)?.score ?? 'X';
+            const scoreP2 = match.game.state.players.find((p: { id: string }) => p.id === p2.id)?.score ?? 'X';
             const scoreDiv = document.createElement('div');
             scoreDiv.className = 'text-center text-lg font-mono my-2';
             scoreDiv.textContent = `${scoreP1} - ${scoreP2}`;
@@ -627,8 +630,12 @@ export class TournamentDetailPage {
     header.appendChild(title);
 
     if (match.game?.state?.players) {
-        const scoreP1 = match.game.state.players.find((p: any) => p.id === p1.id)?.score ?? 0;
-        const scoreP2 = match.game.state.players.find((p: any) => p.id === p2.id)?.score ?? 0;
+        const scoreP1 = Array.isArray((match.game.state as Record<string, unknown>).players)
+          ? ((match.game.state as Record<string, unknown>).players as Record<string, unknown>[]).find(p => p.id === p1.id)?.score ?? 0
+          : 0;
+        const scoreP2 = Array.isArray((match.game.state as Record<string, unknown>).players)
+          ? ((match.game.state as Record<string, unknown>).players as Record<string, unknown>[]).find(p => p.id === p2.id)?.score ?? 0
+          : 0;
         const scoreDiv = document.createElement('div');
         scoreDiv.className = 'text-sm font-mono';
         scoreDiv.textContent = `${scoreP1} - ${scoreP2}`;
@@ -774,7 +781,7 @@ export class TournamentDetailPage {
         onGameComplete: async (winnerId: number) => {
           await this.handleMatchResult(match.id, winnerId);
         },
-        onGameStateUpdate: async (gameState: any) => {
+        onGameStateUpdate: async (gameState: Record<string, unknown>) => {
           await this.updateGameState(gameId, gameState);
         }
       });
@@ -789,18 +796,25 @@ export class TournamentDetailPage {
 
       if (match.game?.state?.players) {
         const gameState = match.game.state;
-        const p1Score = gameState.players.find((p: any) => p.id === p1.id)?.score ?? 0;
-        const p2Score = gameState.players.find((p: any) => p.id === p2.id)?.score ?? 0;
+        const p1Score = Array.isArray((gameState as Record<string, unknown>).players)
+          ? ((gameState as Record<string, unknown>).players as Record<string, unknown>[]).find(p => p.id === p1.id)?.score ?? 0
+          : 0;
+        const p2Score = Array.isArray((gameState as Record<string, unknown>).players)
+          ? ((gameState as Record<string, unknown>).players as Record<string, unknown>[]).find(p => p.id === p2.id)?.score ?? 0
+          : 0;
 
-        if (this.pongGame && typeof (this.pongGame as any).setScores === 'function') {
-          (this.pongGame as any).setScores(p1Score, p2Score);
+        const p1ScoreNum = Number(p1Score);
+        const p2ScoreNum = Number(p2Score);
+
+        if (this.pongGame) {
+          this.pongGame.setScores(p1ScoreNum, p2ScoreNum);
 
           const leftScoreElement = document.getElementById('left-score');
           const rightScoreElement = document.getElementById('right-score');
 
           if (leftScoreElement && rightScoreElement) {
-            leftScoreElement.textContent = String(p1Score);
-            rightScoreElement.textContent = String(p2Score);
+            leftScoreElement.textContent = String(p1ScoreNum);
+            rightScoreElement.textContent = String(p2ScoreNum);
           }
         }
       }
@@ -812,13 +826,13 @@ export class TournamentDetailPage {
     }
   }
 
-  private async updateGameState(gameId: string, gameState: any): Promise<void> {
+  private async updateGameState(gameId: string, gameState: Record<string, unknown>): Promise<void> {
     try {
       await this.api.updateGameState(gameId, gameState);
     } catch (error) {
       console.error('Failed to update game state:', error);
 
-      if (error instanceof Error && error.message.includes('not in playing status')) {
+      if (error instanceof Error && error.message?.includes('already in progress')) {
         try {
           await this.api.startGame(gameId);
           await this.api.updateGameState(gameId, gameState);
@@ -861,9 +875,9 @@ export class TournamentDetailPage {
     } catch (error) {
       console.error('Error in handleStartGame:', error);
       console.error('Error details:', {
-        message: (error as any)?.message,
-        status: (error as any)?.status,
-        response: (error as any)?.response
+        message: error instanceof Error ? error.message : 'Unknown error',
+        status: (error as Record<string, unknown>)?.status,
+        response: (error as Record<string, unknown>)?.response
       });
       this.showToast('Failed to start game: ' + (error as Error).message, 'error');
       button.textContent = 'Start Game';
@@ -940,8 +954,8 @@ export class TournamentDetailPage {
         }
 
         const winnerId = scores.left > scores.right ?
-          (this.pongGame as any).config.player1Id :
-          (this.pongGame as any).config.player2Id;
+          this.pongGame.getPlayer1Id() || 0 :
+          this.pongGame.getPlayer2Id() || 0;
 
         if (this.currentMatch) {
           await this.handleMatchResult(this.currentMatch.id, winnerId);

@@ -22,7 +22,7 @@ export class TournamentList {
   async loadTournaments(): Promise<void> {
     try {
       this.tournaments = await this.api.getAllTournaments();
-    } catch (error) {
+    } catch {
       this.tournaments = [];
     }
   }
@@ -63,7 +63,7 @@ export class TournamentList {
       null;
 
     const hasValidRound = tournament.currentRound !== undefined && tournament.currentRound !== null;
-    const hasPlayers = (tournament as any).players && (tournament as any).players.length > 0;
+    const hasPlayers = 'players' in tournament && Array.isArray(tournament.players) && tournament.players.length > 0;
     const hasValidCreatedDate = createdDate !== null;
 
     return `
@@ -77,7 +77,7 @@ export class TournamentList {
 
         <div class="text-sm text-gray-600 mb-4 space-y-1">
           ${hasValidRound ? `<p>Round: ${tournament.currentRound}</p>` : ''}
-          ${hasPlayers ? `<p>Players: ${(tournament as any).players.length}</p>` : ''}
+          ${hasPlayers ? `<p>Players: ${(tournament as Tournament & { players: unknown[] }).players.length}</p>` : ''}
           ${hasValidCreatedDate ? `<p>Created: ${createdDate}</p>` : ''}
         </div>
 
@@ -168,13 +168,16 @@ export class TournamentList {
       } else {
         alert('Failed to create tournament');
       }
-    } catch (error) {
+    } catch {
       alert('Error creating tournament');
     }
   }
 
   private handleViewTournament(tournamentId: number): void {
-    (window as any).router.navigate(`/tournament/${tournamentId}`);
+    interface CustomWindow extends Window {
+      router?: { navigate: (path: string) => void };
+    }
+    (window as CustomWindow).router?.navigate(`/tournament/${tournamentId}`);
   }
 
   private async handleDeleteTournament(tournamentId: number): Promise<void> {
@@ -194,7 +197,7 @@ export class TournamentList {
       } else {
         alert('Failed to delete tournament');
       }
-    } catch (error) {
+    } catch {
       alert('Error deleting tournament');
     }
   }

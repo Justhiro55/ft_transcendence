@@ -8,6 +8,9 @@ export class App {
   }
 
   async init(): Promise<void> {
-    (window as any).router = this.router;
+    interface CustomWindow extends Window {
+      router?: unknown;
+    }
+    (window as CustomWindow).router = this.router;
   }
 }

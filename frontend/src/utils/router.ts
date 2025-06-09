@@ -30,7 +30,7 @@ export class Router {
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
   ];
-  private currentComponent: any = null;
+  private currentComponent: JSX.Element | null = null;
   private isNavigating: boolean = false;
 
   private constructor() {

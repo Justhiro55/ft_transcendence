@@ -69,8 +69,6 @@ export class PlayerForm {
     this.element.addEventListener('submit', async e => {
       e.preventDefault();
 
-      const formData = new FormData(this.element);
-
       const errorText = document.getElementById('aliasError');
 
       if (!errorText) return;

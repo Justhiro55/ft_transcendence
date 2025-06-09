@@ -72,11 +72,11 @@ export class Tournament {
   private elementMatches: HTMLDivElement;
   private elementCurrentMatch: HTMLDivElement;
 
-  private currentGame: any = null;
+  private currentGame: Record<string, unknown> | null = null;
   private api: Api;
-  private announcement: any = null;
-  private nextMatch: any = null;
-  private currentRoundMatches: any[] = [];
+  private announcement: string | null = null;
+  private nextMatch: Record<string, unknown> | null = null;
+  private currentRoundMatches: Record<string, unknown>[] = [];
   private activeGames: ActiveGame[] = [];
   private readonly validTournamentSizes = [2, 4, 8, 16, 32];
 
@@ -109,8 +109,8 @@ export class Tournament {
       }
 
       this.render();
-    } catch (error) {
-      console.error('Error loading tournaments:', error);
+    } catch {
+      console.error('Error loading tournaments:');
     }
   }
 
@@ -121,7 +121,7 @@ export class Tournament {
       if (this.currentTournament.status === 'ongoing') {
         try {
           this.announcement = await this.api.getTournamentAnnouncement(this.currentTournament.id);
-        } catch (error) {
+        } catch {
           this.announcement = null;
         }
 
@@ -139,8 +139,8 @@ export class Tournament {
 
       this.matches = this.currentTournament.matches || [];
 
-    } catch (error) {
-      console.error('Error loading tournament data:', error);
+    } catch {
+      console.error('Error loading tournament data:');
     }
   }
 
@@ -172,16 +172,16 @@ export class Tournament {
                   state: gameData.state
                 });
               }
-            } catch (error) {
-              console.error('Error loading game data for match:', error);
+            } catch {
+              console.error('Error loading game data for match:');
             }
           }
         }
 
         this.activeGames = gamesWithMatchData.slice(0, 1);
       }
-    } catch (error) {
-      console.error('Error loading active games from current round:', error);
+    } catch {
+      console.error('Error loading active games from current round:');
       this.activeGames = [];
     }
   }
@@ -347,9 +347,12 @@ export class Tournament {
 
   private async joinGame(game: ActiveGame): Promise<void> {
     try {
-      (window as any).router.navigate(`/game/${game.id}`);
-    } catch (error) {
-      console.error('Error joining game:', error);
+      interface CustomWindow extends Window {
+        router?: { navigate: (path: string) => void };
+      }
+      (window as CustomWindow).router?.navigate(`/game/${game.id}`);
+    } catch {
+      console.error('Error joining game:');
     }
   }
 
@@ -682,7 +685,10 @@ export class Tournament {
       joinButton.className = 'w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition duration-200';
       joinButton.textContent = 'Join Game';
       joinButton.addEventListener('click', () => {
-        (window as any).router.navigate(`/game/${match.gameId}`);
+        interface CustomWindow extends Window {
+          router?: { navigate: (path: string) => void };
+        }
+        (window as CustomWindow).router?.navigate(`/game/${match.gameId}`);
       });
       matchCard.appendChild(joinButton);
     }
@@ -780,8 +786,8 @@ export class Tournament {
         this.matches = [];
         this.render();
       }
-    } catch (error) {
-      console.error('Error creating tournament:', error);
+    } catch {
+      console.error('Error creating tournament:');
     }
   }
 
@@ -800,10 +806,10 @@ export class Tournament {
           this.players.push(player);
           this.render();
       }
-    } catch (error) {
-      console.error('Error registering player for tournament:', error);
+    } catch {
+      console.error('Error registering player for tournament:');
       if (errorElement) {
-        errorElement.textContent = error instanceof Error ? error.message : 'Failed to register player';
+        errorElement.textContent = 'Failed to register player';
         errorElement.classList.remove('hidden');
       }
     }
@@ -818,8 +824,8 @@ export class Tournament {
         this.players = this.players.filter(player => player.id !== playerId);
         this.render();
       }
-    } catch (error) {
-      console.error('Error removing player from tournament:', error);
+    } catch {
+      console.error('Error removing player from tournament:');
     }
   }
 
@@ -838,12 +844,12 @@ export class Tournament {
         await this.loadData();
         this.render();
       }
-    } catch (error) {
-      console.error('Error starting tournament:', error);
+    } catch {
+      console.error('Error starting tournament:');
     }
   }
 
-  private async startMatch(match: any): Promise<void> {
+  private async startMatch(match: Record<string, unknown>): Promise<void> {
     if (!this.currentTournament || !match.player1 || !match.player2) return;
 
     try {
@@ -851,10 +857,13 @@ export class Tournament {
       if (response && response.game) {
         this.currentGame = response.game;
         await this.loadData();
-        (window as any).router.navigate(`/game/${response.game.id}`);
+        interface CustomWindow extends Window {
+          router?: { navigate: (path: string) => void };
+        }
+        (window as CustomWindow).router?.navigate(`/game/${response.game.id}`);
       }
-    } catch (error) {
-      console.error('Error starting match:', error);
+    } catch {
+      console.error('Error starting match:');
 
       if (error instanceof Error && error.message.includes('already in progress')) {
         await this.loadData();
@@ -886,8 +895,8 @@ export class Tournament {
         await this.loadData();
         this.currentGame = null;
       }
-    } catch (error) {
-      console.error('Error updating match result:', error);
+    } catch {
+      console.error('Error updating match result:');
     }
   }
 }

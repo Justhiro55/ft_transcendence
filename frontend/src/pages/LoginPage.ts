@@ -171,7 +171,7 @@ export class LoginPage {
         const errorData = await response.json();
         this.showError(errorData.message || 'Login failed. Please check your credentials.');
       }
-    } catch (error) {
+    } catch {
       this.showError('Network error. Please try again.');
     } finally {
       submitButton.style.display = 'block';

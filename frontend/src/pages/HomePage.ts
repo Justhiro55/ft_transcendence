@@ -243,7 +243,7 @@ export class HomePage {
     }
   }
 
-  private getUserInfo(): any {
+  private getUserInfo(): { id: string; name: string; avatarUrl?: string } | null {
     const token = localStorage.getItem('token');
     if (!token) return null;
 

@@ -346,7 +346,7 @@ export class Api {
     }
   }
 
-  async getTournamentMatches(tournamentId: number, tournament?: Tournament): Promise<any[]> {
+  async getTournamentMatches(tournamentId: number, tournament?: Tournament): Promise<Record<string, unknown>[]> {
     try {
       const tournamentData = tournament || await this.getTournamentById(tournamentId);
       if (!tournamentData || !tournamentData.matches) {
@@ -359,7 +359,7 @@ export class Api {
     }
   }
 
-  async createGameForMatch(tournamentId: number, matchId: string): Promise<any | null> {
+  async createGameForMatch(tournamentId: number, matchId: string): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
         method: 'POST',
@@ -455,7 +455,7 @@ export class Api {
     }
   }
 
-  async getTournamentAnnouncement(tournamentId: number): Promise<any> {
+  async getTournamentAnnouncement(tournamentId: number): Promise<Record<string, unknown>> {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/announce`, {
         headers: this.getAuthOnlyHeaders(),
@@ -474,7 +474,7 @@ export class Api {
     }
   }
 
-  async getTournamentCurrentRound(tournamentId: number): Promise<any[]> {
+  async getTournamentCurrentRound(tournamentId: number): Promise<Record<string, unknown>[]> {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/current-round`, {
         headers: this.getAuthOnlyHeaders(),
@@ -493,7 +493,7 @@ export class Api {
     }
   }
 
-  async createGameForTournamentMatch(tournamentId: number, matchId: string): Promise<any | null> {
+  async createGameForTournamentMatch(tournamentId: number, matchId: string): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
         method: 'POST',
@@ -530,7 +530,7 @@ export class Api {
     }
   }
 
-  async getGameById(gameId: string): Promise<any | null> {
+  async getGameById(gameId: string): Promise<Record<string, unknown> | null> {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}`, {
         headers: this.getAuthOnlyHeaders(),
@@ -546,7 +546,7 @@ export class Api {
     }
   }
 
-  async updateGameState(gameId: string, state: any): Promise<boolean> {
+  async updateGameState(gameId: string, state: Record<string, unknown>): Promise<boolean> {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/state`, {
         method: 'PUT',

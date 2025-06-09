@@ -20,8 +20,12 @@ export class NotFoundPage {
     button.textContent = '🏠 Go Home';
     button.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200';
     button.addEventListener('click', () => {
-      if ((window as any).router) {
-        (window as any).router.navigate('/');
+      interface CustomWindow extends Window {
+        router?: { navigate: (path: string) => void };
+      }
+      const customWindow = window as CustomWindow;
+      if (customWindow.router) {
+        customWindow.router.navigate('/');
       } else {
         window.location.href = '/';
       }

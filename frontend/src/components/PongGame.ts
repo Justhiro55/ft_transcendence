@@ -13,9 +13,20 @@ interface PongGameConfig {
   showControls?: boolean;
   showResetButton?: boolean;
   gameId?: string;
-  onGameStateUpdate?: (gameState: any) => Promise<void>;
+  onGameStateUpdate?: (gameState: GameState) => Promise<void>;
   onGameScoreUpdate?: (playerId: number, newScore: number) => Promise<void>;
   onGameComplete?: (winnerId: number) => Promise<void>;
+}
+
+interface GameState {
+  players: Array<{ id: number; score: number }>;
+  ball: {
+    x: number;
+    y: number;
+    velocityX: number;
+    velocityY: number;
+  };
+  lastUpdate: string;
 }
 
 export class PongGame {
@@ -282,13 +293,13 @@ export class PongGame {
     }
 
     if (this.ballX < 0) {
-      this.rightScore++;
+      this.rightScore = Number(this.rightScore) + 1;
       this.resetBall();
       this.gameStarted = false;
       this.updateScore();
       this.handleScoreUpdate(this.config.player2Id, this.rightScore);
     } else if (this.ballX > canvasWidth) {
-      this.leftScore++;
+      this.leftScore = Number(this.leftScore) + 1;
       this.resetBall();
       this.gameStarted = false;
       this.updateScore();
@@ -298,7 +309,8 @@ export class PongGame {
 
   private async handleScoreUpdate(playerId?: number, newScore?: number): Promise<void> {
     try {
-      await this.syncScoreToBackend(playerId, newScore);
+      const numericScore = Number(newScore);
+      await this.syncScoreToBackend(playerId, numericScore);
       await this.syncGameStateToBackend();
       await this.checkWinCondition();
     } catch (error) {
@@ -307,18 +319,21 @@ export class PongGame {
   }
 
   private async checkWinCondition(): Promise<void> {
-    if (this.leftScore >= this.config.winningScore || this.rightScore >= this.config.winningScore) {
+    const leftScoreNum = Number(this.leftScore);
+    const rightScoreNum = Number(this.rightScore);
+
+    if (leftScoreNum >= this.config.winningScore || rightScoreNum >= this.config.winningScore) {
       this.gameActive = false;
       if (this.animationId !== null) {
         cancelAnimationFrame(this.animationId);
         this.animationId = null;
       }
 
-      const winnerId = this.leftScore > this.rightScore ?
+      const winnerId = leftScoreNum > rightScoreNum ?
         (this.config.player1Id || 0) :
         (this.config.player2Id || 0);
 
-      const winnerName = this.leftScore > this.rightScore ? this.config.player1Name : this.config.player2Name;
+      const winnerName = leftScoreNum > rightScoreNum ? this.config.player1Name : this.config.player2Name;
 
       this.showGameEndModal(winnerName);
 
@@ -342,16 +357,19 @@ export class PongGame {
     const leftScoreElement = document.getElementById('left-score');
     const rightScoreElement = document.getElementById('right-score');
 
+    const leftScoreNum = Number(this.leftScore);
+    const rightScoreNum = Number(this.rightScore);
+
     if (leftScoreElement) {
-      leftScoreElement.textContent = String(this.leftScore);
+      leftScoreElement.textContent = String(leftScoreNum);
     }
 
     if (rightScoreElement) {
-      rightScoreElement.textContent = String(this.rightScore);
+      rightScoreElement.textContent = String(rightScoreNum);
     }
 
     if (this.config.onScoreChange) {
-      this.config.onScoreChange(this.leftScore, this.rightScore);
+      this.config.onScoreChange(leftScoreNum, rightScoreNum);
     }
   }
 
@@ -407,10 +425,13 @@ export class PongGame {
       return;
     }
 
+    const leftScoreNum = Number(this.leftScore);
+    const rightScoreNum = Number(this.rightScore);
+
     const gameState = {
       players: [
-        { id: this.config.player1Id || 0, score: this.leftScore },
-        { id: this.config.player2Id || 0, score: this.rightScore }
+        { id: this.config.player1Id || 0, score: leftScoreNum },
+        { id: this.config.player2Id || 0, score: rightScoreNum }
       ],
       ball: {
         x: this.ballX,
@@ -446,7 +467,7 @@ export class PongGame {
 
     const scoreText = document.createElement('p');
     scoreText.className = 'text-lg text-gray-600 mb-6';
-    scoreText.textContent = `Final Score: ${this.leftScore} - ${this.rightScore}`;
+    scoreText.textContent = `Final Score: ${Number(this.leftScore)} - ${Number(this.rightScore)}`;
 
     const button = document.createElement('button');
     button.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
@@ -493,8 +514,8 @@ export class PongGame {
   }
 
   public setScores(player1Score: number, player2Score: number): void {
-    this.leftScore = player1Score;
-    this.rightScore = player2Score;
+    this.leftScore = Number(player1Score);
+    this.rightScore = Number(player2Score);
     this.updateScore();
   }
 

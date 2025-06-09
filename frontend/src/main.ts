@@ -9,7 +9,10 @@ async function initializeApp(): Promise<void> {
     }
 
     const router = Router.getInstance();
-    (window as any).router = router;
+    interface CustomWindow extends Window {
+      router?: unknown;
+    }
+    (window as CustomWindow).router = router;
   } catch (error) {
     console.error('Failed to initialize app:', error);
 
