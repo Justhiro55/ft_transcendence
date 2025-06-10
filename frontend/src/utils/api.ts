@@ -658,38 +658,32 @@ export class Api {
   }
 
   async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
-    try {
-      if (!UserStore.isAuthenticated()) {
-        throw new Error('You must be logged in to enroll in a tournament');
-      }
-
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
-        method: 'POST',
-        headers: this.getAuthHeaders(),
-        body: JSON.stringify({ alias: playerName }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: 'Unknown error' }));
-        const errorMessage = errorData.message || `Failed to enroll in tournament: ${response.status}`;
-
-        // 오류 메시지 내용을 확인하여 적절한 사용자 친화적 메시지 반환
-        if (errorMessage.includes('already taken') || response.status === 409) {
-          throw new Error('This player name is already taken. Please choose a different name.');
-        } else if (response.status === 400 && errorMessage.includes('must be 3-20 characters')) {
-          throw new Error('Invalid player name. Names must be 3-20 characters and contain only letters, numbers, and underscores.');
-        } else if (response.status === 403) {
-          throw new Error('You are already enrolled in this tournament.');
-        }
-
-        throw new Error(errorMessage);
-      }
-
-      return await response.json();
-    } catch (error) {
-      // Re-throw the error so the UI can display the specific message
-      throw error;
+    if (!UserStore.isAuthenticated()) {
+      throw new Error('You must be logged in to enroll in a tournament');
     }
+
+    const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify({ alias: playerName }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ message: 'Unknown error' }));
+      const errorMessage = errorData.message || `Failed to enroll in tournament: ${response.status}`;
+
+      if (errorMessage.includes('already taken') || response.status === 409) {
+        throw new Error('This player name is already taken. Please choose a different name.');
+      } else if (response.status === 400 && errorMessage.includes('must be 3-20 characters')) {
+        throw new Error('Invalid player name. Names must be 3-20 characters and contain only letters, numbers, and underscores.');
+      } else if (response.status === 403) {
+        throw new Error('You are already enrolled in this tournament.');
+      }
+
+      throw new Error(errorMessage);
+    }
+
+    return await response.json();
   }
 }
 

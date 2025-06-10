@@ -19,10 +19,6 @@ export class RegisterPage {
   }
 
   render(): HTMLElement {
-    // Force token validation before rendering
-    UserStore.debug();
-
-    // Redirect to home if already authenticated
     if (UserStore.isAuthenticated()) {
       window.location.href = '/';
       return this.element;
@@ -169,7 +165,6 @@ export class RegisterPage {
     const confirmPassword = formData.get('confirmPassword') as string;
     const termsAccepted = formData.get('terms') === 'on';
 
-    // Validate inputs
     if (!email || !password || !confirmPassword) {
       this.showError('❌ All fields are required');
       return;
@@ -197,7 +192,6 @@ export class RegisterPage {
     loadingSpinner.classList.remove('hidden');
 
     try {
-      // Call the API and ignore the response - we only care if it succeeds or throws
       await this.api.register(email, password);
 
       const successMessage = document.createElement('div');
@@ -205,7 +199,6 @@ export class RegisterPage {
       successMessage.textContent = '✅ Registration successful! Redirecting...';
       form.insertBefore(successMessage, form.firstChild);
 
-      // Verify the token was stored correctly
       if (import.meta.env.DEV) {
         console.log('Registration successful, checking token:', !!UserStore.getToken());
       }
@@ -216,7 +209,6 @@ export class RegisterPage {
     } catch (error) {
       console.error('Registration error:', error);
 
-      // Display the specific error message from the API
       if (error instanceof Error) {
         this.showError(`❌ ${error.message}`);
       } else {
@@ -234,7 +226,6 @@ export class RegisterPage {
       errorDiv.textContent = message;
       errorDiv.classList.remove('hidden');
 
-      // Auto-hide non-critical errors after 5 seconds
       if (!message.includes('required') && !message.includes('agree')) {
     setTimeout(() => {
         errorDiv.classList.add('hidden');

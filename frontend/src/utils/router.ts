@@ -32,17 +32,13 @@ export class Router {
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
   ];
-  private currentComponent: any | null = null;
+  private currentComponent: InstanceType<RouteComponent> | null = null;
   private isNavigating: boolean = false;
   private unsubscribe?: () => void;
 
   private constructor() {
-    // Force a token validation on router initialization
-    UserStore.debug();
 
-    // Subscribe to authentication state changes
     this.unsubscribe = UserStore.subscribe((state) => {
-      // Only handle navigation when authentication state changes
       const currentIsAuth = state.isAuthenticated;
       const path = window.location.pathname;
 
@@ -51,7 +47,6 @@ export class Router {
         console.log(`Current path: ${path}`);
       }
 
-      // If user is now authenticated and on auth pages, redirect to home
       if (currentIsAuth &&
           (path === '/auth/login' || path === '/auth/register')) {
         if (import.meta.env.DEV) {
@@ -59,7 +54,6 @@ export class Router {
         }
         this.redirectTo('/');
       }
-      // If user is now not authenticated and on protected route, redirect to login
       else if (!currentIsAuth) {
         const route = this.matchRoute(path);
         if (route.requiresAuth) {
@@ -85,7 +79,6 @@ export class Router {
     window.addEventListener('popstate', this.handleRoute.bind(this));
     document.addEventListener('click', this.handleLinkClick.bind(this));
 
-    // Add a small delay to initial route handling to ensure store is initialized
     setTimeout(() => {
       this.handleRoute();
     }, 100);

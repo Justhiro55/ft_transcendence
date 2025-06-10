@@ -19,10 +19,7 @@ export class LoginPage {
   }
 
   render(): HTMLElement {
-    // Force token validation before rendering
-    UserStore.debug();
 
-    // Redirect to home if already authenticated
     if (UserStore.isAuthenticated()) {
       window.location.href = '/';
       return this.element;
@@ -155,7 +152,6 @@ export class LoginPage {
     const loadingSpinner = document.getElementById('loadingSpinner') as HTMLElement;
     const errorMessage = document.getElementById('errorMessage') as HTMLElement;
 
-    // Validate input
     if (!email || !password) {
       this.showError('Email and password are required');
       return;
@@ -166,7 +162,6 @@ export class LoginPage {
     errorMessage.classList.add('hidden');
 
     try {
-      // Use the API service instead of direct fetch
       const loginResult = await this.api.login(email, password);
 
       if (loginResult) {
@@ -175,7 +170,6 @@ export class LoginPage {
         successMessage.textContent = '✅ Login successful! Redirecting...';
         form.insertBefore(successMessage, form.firstChild);
 
-        // Verify the token was stored correctly
         if (import.meta.env.DEV) {
           console.log('Login successful, checking token:', !!UserStore.getToken());
         }
@@ -200,7 +194,6 @@ export class LoginPage {
     errorMessage.textContent = `❌ ${message}`;
     errorMessage.classList.remove('hidden');
 
-    // Don't auto-hide critical errors
     if (!message.includes('Network error') && !message.includes('required')) {
       setTimeout(() => {
         errorMessage.classList.add('hidden');
