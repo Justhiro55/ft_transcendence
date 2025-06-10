@@ -1,14 +1,18 @@
 @layer utilities {
   .glass-effect {
-    @apply bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-20;
+    background-color: #fff;
+    opacity: 0.1;
+    backdrop-filter: blur(4px);
+    border: 1px solid #fff;
+    border-opacity: 0.2;
   }
 
   .gradient-primary {
-    background: linear-gradient(135deg, theme('colors.primary.600'), theme('colors.primary.800'));
+    background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-800));
   }
 
   .gradient-game {
-    background: linear-gradient(135deg, theme('colors.game.background'), theme('colors.secondary.900'));
+    background: linear-gradient(135deg, var(--color-game-background), var(--color-secondary-900));
   }
 
   .text-shadow-sm {
@@ -32,15 +36,31 @@
   }
 
   .hover-lift {
-    @apply transform transition-transform duration-200 hover:-translate-y-1;
+    transform: translateY(0);
+    transition: transform 0.2s;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-0.25rem);
   }
 
   .hover-scale {
-    @apply transform transition-transform duration-200 hover:scale-105;
+    transform: scale(1);
+    transition: transform 0.2s;
+  }
+
+  .hover-scale:hover {
+    transform: scale(1.05);
   }
 
   .focus-ring {
-    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    outline: none;
+    box-shadow: 0 0 0 2px #3b82f6, 0 0 0 4px #fff;
+    transition: box-shadow 0.2s;
+  }
+
+  .focus-ring:focus {
+    box-shadow: 0 0 0 2px #3b82f6, 0 0 0 4px #fff;
   }
 
   .truncate-2 {
@@ -83,10 +103,10 @@
   }
 
   .text-stroke {
-    -webkit-text-stroke: 1px theme('colors.secondary.900');
+    -webkit-text-stroke: 1px var(--color-secondary-900);
   }
 
   .text-stroke-white {
-    -webkit-text-stroke: 1px theme('colors.white');
+    -webkit-text-stroke: 1px var(--color-white);
   }
 }

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   root: '.',
@@ -24,4 +25,7 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: true,
   },
+  plugins: [
+    tailwindcss()
+  ]
 });
