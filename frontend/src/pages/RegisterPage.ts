@@ -1,17 +1,39 @@
-import { Api } from '../utils/api';
+import { Header } from '../components/Header.js';
+import { Footer } from '../components/Footer.js';
+import { api } from '../utils/api.js';
+import { UserStore } from '../store/UserStore.js';
 
 export class RegisterPage {
   private element: HTMLElement;
-  private api: Api;
+  private header: Header;
+  private footer: Footer;
+  private api: typeof api;
 
   constructor() {
     this.element = document.createElement('div');
-    this.element.className = 'min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900';
-    this.api = new Api();
+    this.element.className = 'flex flex-col min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900';
+
+    this.header = new Header();
+    this.footer = new Footer();
+    this.api = api;
   }
 
   render(): HTMLElement {
+    // Force token validation before rendering
+    UserStore.debug();
+
+    // Redirect to home if already authenticated
+    if (UserStore.isAuthenticated()) {
+      window.location.href = '/';
+      return this.element;
+    }
+
     this.element.innerHTML = '';
+
+    this.element.appendChild(this.header.render());
+
+    const main = document.createElement('main');
+    main.className = 'flex-grow flex items-center justify-center px-4 py-12';
 
     const container = document.createElement('div');
     container.className = 'bg-white/10 backdrop-blur-lg p-8 rounded-xl shadow-2xl border border-white/20 w-full max-w-md';
@@ -22,6 +44,11 @@ export class RegisterPage {
 
     const form = document.createElement('form');
     form.className = 'space-y-6';
+
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-3 rounded-lg mb-4 hidden';
+    errorDiv.id = 'error-message';
+    form.appendChild(errorDiv);
 
     const emailGroup = document.createElement('div');
     const emailLabel = document.createElement('label');
@@ -89,16 +116,20 @@ export class RegisterPage {
     submitButton.className = 'w-full bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 transform hover:scale-105 shadow-lg';
     submitButton.textContent = '🚀 Create Account';
 
-    const errorDiv = document.createElement('div');
-    errorDiv.className = 'text-red-300 text-sm text-center hidden';
-    errorDiv.id = 'error-message';
+    const loadingSpinner = document.createElement('div');
+    loadingSpinner.id = 'loadingSpinner';
+    loadingSpinner.className = 'hidden flex items-center justify-center py-3';
+    loadingSpinner.innerHTML = `
+      <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+      <span class="text-white">Creating account...</span>
+    `;
 
     form.appendChild(emailGroup);
     form.appendChild(passwordGroup);
     form.appendChild(confirmPasswordGroup);
     form.appendChild(termsGroup);
     form.appendChild(submitButton);
-    form.appendChild(errorDiv);
+    form.appendChild(loadingSpinner);
 
     const linkContainer = document.createElement('div');
     linkContainer.className = 'text-center mt-6';
@@ -118,7 +149,10 @@ export class RegisterPage {
     container.appendChild(title);
     container.appendChild(form);
     container.appendChild(linkContainer);
-    this.element.appendChild(container);
+    main.appendChild(container);
+
+    this.element.appendChild(main);
+    this.element.appendChild(this.footer.render());
 
     form.addEventListener('submit', this.handleSubmit.bind(this));
 
@@ -133,36 +167,64 @@ export class RegisterPage {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirmPassword') as string;
+    const termsAccepted = formData.get('terms') === 'on';
+
+    // Validate inputs
+    if (!email || !password || !confirmPassword) {
+      this.showError('❌ All fields are required');
+      return;
+    }
+
+    if (!termsAccepted) {
+      this.showError('❌ You must agree to the Terms of Service');
+      return;
+    }
 
     if (password !== confirmPassword) {
-      this.showError('Passwords do not match');
+      this.showError('❌ Passwords do not match');
       return;
     }
 
     if (password.length < 6) {
-      this.showError('Password must be at least 6 characters long');
+      this.showError('❌ Password must be at least 6 characters long');
       return;
     }
 
     const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-    submitButton.disabled = true;
-    submitButton.textContent = '⏳ Creating Account...';
+    const loadingSpinner = document.getElementById('loadingSpinner') as HTMLElement;
+
+    submitButton.style.display = 'none';
+    loadingSpinner.classList.remove('hidden');
 
     try {
-      const response = await this.api.register(email, password);
+      // Call the API and ignore the response - we only care if it succeeds or throws
+      await this.api.register(email, password);
 
-      if (response) {
-        localStorage.setItem('token', response.token);
-        window.location.href = '/';
-      } else {
-        this.showError('Registration failed. Please try again.');
+      const successMessage = document.createElement('div');
+      successMessage.className = 'bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg mb-4';
+      successMessage.textContent = '✅ Registration successful! Redirecting...';
+      form.insertBefore(successMessage, form.firstChild);
+
+      // Verify the token was stored correctly
+      if (import.meta.env.DEV) {
+        console.log('Registration successful, checking token:', !!UserStore.getToken());
       }
+
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1500);
     } catch (error) {
       console.error('Registration error:', error);
-      this.showError('An error occurred during registration.');
+
+      // Display the specific error message from the API
+      if (error instanceof Error) {
+        this.showError(`❌ ${error.message}`);
+      } else {
+        this.showError('❌ Registration failed. Please check your information and try again.');
+      }
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = '🚀 Create Account';
+      submitButton.style.display = 'block';
+      loadingSpinner.classList.add('hidden');
     }
   }
 
@@ -171,11 +233,17 @@ export class RegisterPage {
     if (errorDiv) {
       errorDiv.textContent = message;
       errorDiv.classList.remove('hidden');
+
+      // Auto-hide non-critical errors after 5 seconds
+      if (!message.includes('required') && !message.includes('agree')) {
     setTimeout(() => {
         errorDiv.classList.add('hidden');
     }, 5000);
+      }
     }
   }
 
-  destroy(): void {}
+  destroy(): void {
+    this.header.destroy();
+  }
 }

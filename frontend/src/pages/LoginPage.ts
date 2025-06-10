@@ -1,10 +1,13 @@
-import { Header } from '../components/Header';
-import { Footer } from '../components/Footer';
+import { Header } from '../components/Header.js';
+import { Footer } from '../components/Footer.js';
+import { UserStore } from '../store/UserStore.js';
+import { api } from '../utils/api.js';
 
 export class LoginPage {
   private element: HTMLElement;
   private header: Header;
   private footer: Footer;
+  private api: typeof api;
 
   constructor() {
     this.element = document.createElement('div');
@@ -12,9 +15,19 @@ export class LoginPage {
 
     this.header = new Header();
     this.footer = new Footer();
+    this.api = api;
   }
 
   render(): HTMLElement {
+    // Force token validation before rendering
+    UserStore.debug();
+
+    // Redirect to home if already authenticated
+    if (UserStore.isAuthenticated()) {
+      window.location.href = '/';
+      return this.element;
+    }
+
     this.element.innerHTML = '';
 
     this.element.appendChild(this.header.render());
@@ -108,7 +121,7 @@ export class LoginPage {
 
     const errorMessage = document.createElement('div');
     errorMessage.id = 'errorMessage';
-    errorMessage.className = 'hidden bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-3 rounded-lg';
+    errorMessage.className = 'hidden bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-3 rounded-lg mb-4';
 
     form.appendChild(errorMessage);
     form.appendChild(emailGroup);
@@ -142,36 +155,39 @@ export class LoginPage {
     const loadingSpinner = document.getElementById('loadingSpinner') as HTMLElement;
     const errorMessage = document.getElementById('errorMessage') as HTMLElement;
 
+    // Validate input
+    if (!email || !password) {
+      this.showError('Email and password are required');
+      return;
+    }
+
     submitButton.style.display = 'none';
     loadingSpinner.classList.remove('hidden');
     errorMessage.classList.add('hidden');
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || `https://localhost:${import.meta.env.VITE_BACKEND_PORT || 3000}/api`}/users/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      // Use the API service instead of direct fetch
+      const loginResult = await this.api.login(email, password);
 
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('token', data.token);
-
+      if (loginResult) {
         const successMessage = document.createElement('div');
         successMessage.className = 'bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg mb-4';
         successMessage.textContent = '✅ Login successful! Redirecting...';
         form.insertBefore(successMessage, form.firstChild);
 
+        // Verify the token was stored correctly
+        if (import.meta.env.DEV) {
+          console.log('Login successful, checking token:', !!UserStore.getToken());
+        }
+
         setTimeout(() => {
           window.location.href = '/';
         }, 1000);
       } else {
-        const errorData = await response.json();
-        this.showError(errorData.message || 'Login failed. Please check your credentials.');
+        this.showError('Login failed. Please check your credentials.');
       }
-    } catch {
+    } catch (error) {
+      console.error('Login error:', error);
       this.showError('Network error. Please try again.');
     } finally {
       submitButton.style.display = 'block';
@@ -184,10 +200,15 @@ export class LoginPage {
     errorMessage.textContent = `❌ ${message}`;
     errorMessage.classList.remove('hidden');
 
-    setTimeout(() => {
-      errorMessage.classList.add('hidden');
-    }, 5000);
+    // Don't auto-hide critical errors
+    if (!message.includes('Network error') && !message.includes('required')) {
+      setTimeout(() => {
+        errorMessage.classList.add('hidden');
+      }, 5000);
+    }
   }
 
-  destroy(): void {}
+  destroy(): void {
+    this.header.destroy();
+  }
 }

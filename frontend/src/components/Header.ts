@@ -1,9 +1,24 @@
+import { UserStore } from '../store/UserStore.js';
+import { api } from '../utils/api.js';
+
 export class Header {
   private element: HTMLElement;
+  private unsubscribe?: () => void;
+  private api: typeof api;
 
   constructor() {
     this.element = document.createElement('header');
     this.element.className = 'bg-gray-800 text-white py-4 shadow-lg';
+    this.api = api;
+
+    // Subscribe to user state changes to re-render header
+    this.unsubscribe = UserStore.subscribe(() => {
+      if (this.element.isConnected) {
+        const newElement = this.render();
+        this.element.replaceWith(newElement);
+        this.element = newElement;
+      }
+    });
   }
 
   render(): HTMLElement {
@@ -21,7 +36,7 @@ export class Header {
     const nav = document.createElement('nav');
     nav.className = 'flex gap-6 items-center';
 
-    const isAuthenticated = this.isAuthenticated();
+    const isAuthenticated = UserStore.isAuthenticated();
 
     let links: Array<{ text: string; href: string; onClick?: () => void; className?: string }> = [];
 
@@ -71,11 +86,13 @@ export class Header {
     });
 
     if (isAuthenticated) {
-      const userInfo = this.getUserInfo();
-      if (userInfo) {
+      const userState = UserStore.getState();
+      const user = userState.user;
+
+      if (user) {
         const userSpan = document.createElement('span');
         userSpan.className = 'text-sm text-gray-300 ml-4 bg-gray-700 px-3 py-1 rounded';
-        userSpan.textContent = `👋 ${userInfo.email}`;
+        userSpan.textContent = `👋 ${user.email || 'User'}`;
         nav.appendChild(userSpan);
       }
     }
@@ -87,42 +104,16 @@ export class Header {
     return this.element;
   }
 
-  private isAuthenticated(): boolean {
-    const token = localStorage.getItem('token');
-    if (!token) return false;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-
-      if (!payload.exp) {
-        return true;
-      }
-
-      const isValid = payload.exp > Date.now() / 1000;
-      if (!isValid) {
-        localStorage.removeItem('token');
-      }
-      return isValid;
-    } catch {
-      localStorage.removeItem('token');
-      return false;
-    }
-  }
-
-  private getUserInfo(): { id: string; name: string; avatarUrl?: string } | null {
-    const token = localStorage.getItem('token');
-    if (!token) return null;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload;
-    } catch {
-      return null;
-    }
-  }
-
   private handleLogout(): void {
-    localStorage.removeItem('token');
+    // Use the API for logout
+    this.api.logout();
+    // Redirect to home page
     window.location.href = '/';
+  }
+
+  destroy(): void {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+    }
   }
 }

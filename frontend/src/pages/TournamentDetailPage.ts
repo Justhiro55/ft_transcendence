@@ -408,18 +408,34 @@ export class TournamentDetailPage {
   }
 
   private async registerPlayer(alias: string): Promise<void> {
+    if (!alias || alias.trim() === '') {
+      this.showToast('Player name cannot be empty', 'error');
+      return;
+    }
+
+    if (alias.length < 3 || alias.length > 20) {
+      this.showToast('Player name must be between 3 and 20 characters', 'error');
+      return;
+    }
+
+    const validNameRegex = /^[A-Za-z0-9_]+$/;
+    if (!validNameRegex.test(alias)) {
+      this.showToast('Player name can only contain letters, numbers, and underscores', 'error');
+      return;
+    }
+
     try {
-      const player = await this.api.registerPlayerForTournament(this.tournamentId, alias);
-      if (player) {
-        this.showToast(`Player "${alias}" registered successfully!`, 'success');
-        await this.loadData();
-        this.render();
-      } else {
-        this.showToast('Failed to register player. Please try again.', 'error');
-      }
+      await this.api.enrollInTournament(this.tournamentId.toString(), alias);
+      this.showToast(`Player "${alias}" registered successfully!`, 'success');
+      await this.loadData();
+      this.render();
     } catch (error) {
       console.error('Error registering player:', error);
-      this.showToast('Error registering player: ' + (error as Error).message, 'error');
+      if (error instanceof Error) {
+        this.showToast(error.message, 'error');
+      } else {
+        this.showToast('Failed to register player. Please try a different name.', 'error');
+      }
     }
   }
 

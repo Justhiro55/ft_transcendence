@@ -1,14 +1,16 @@
-import { HomePage } from '../pages/HomePage';
-import { GamePage } from '../pages/GamePage';
-import { TournamentListPage } from '../pages/TournamentListPage';
-import { TournamentDetailPage } from '../pages/TournamentDetailPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
-import { LoginPage } from '../pages/LoginPage';
-import { RegisterPage } from '../pages/RegisterPage';
-import { ProfilePage } from '../pages/ProfilePage';
+import { HomePage } from '../pages/HomePage.js';
+import { LoginPage } from '../pages/LoginPage.js';
+import { RegisterPage } from '../pages/RegisterPage.js';
+import { GamePage } from '../pages/GamePage.js';
+import { TournamentListPage } from '../pages/TournamentListPage.js';
+import { TournamentDetailPage } from '../pages/TournamentDetailPage.js';
+import { ProfilePage } from '../pages/ProfilePage.js';
+import { NotFoundPage } from '../pages/NotFoundPage.js';
+import { UserStore } from '../store/UserStore.js';
 
 type RouteComponent = new (params?: Record<string, string>) => {
   render(): HTMLElement | Promise<HTMLElement>;
+  initialize?(): HTMLElement | Promise<HTMLElement>;
   destroy?(): void;
 };
 
@@ -30,10 +32,45 @@ export class Router {
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
   ];
-  private currentComponent: JSX.Element | null = null;
+  private currentComponent: any | null = null;
   private isNavigating: boolean = false;
+  private unsubscribe?: () => void;
 
   private constructor() {
+    // Force a token validation on router initialization
+    UserStore.debug();
+
+    // Subscribe to authentication state changes
+    this.unsubscribe = UserStore.subscribe((state) => {
+      // Only handle navigation when authentication state changes
+      const currentIsAuth = state.isAuthenticated;
+      const path = window.location.pathname;
+
+      if (import.meta.env.DEV) {
+        console.log(`Auth state changed: ${currentIsAuth ? 'Authenticated' : 'Not authenticated'}`);
+        console.log(`Current path: ${path}`);
+      }
+
+      // If user is now authenticated and on auth pages, redirect to home
+      if (currentIsAuth &&
+          (path === '/auth/login' || path === '/auth/register')) {
+        if (import.meta.env.DEV) {
+          console.log('Redirecting to home from auth page (now authenticated)');
+        }
+        this.redirectTo('/');
+      }
+      // If user is now not authenticated and on protected route, redirect to login
+      else if (!currentIsAuth) {
+        const route = this.matchRoute(path);
+        if (route.requiresAuth) {
+          if (import.meta.env.DEV) {
+            console.log('Redirecting to login (protected route, not authenticated)');
+          }
+          this.redirectTo('/auth/login');
+        }
+      }
+    });
+
     this.init();
   }
 
@@ -47,7 +84,11 @@ export class Router {
   private init(): void {
     window.addEventListener('popstate', this.handleRoute.bind(this));
     document.addEventListener('click', this.handleLinkClick.bind(this));
-    this.handleRoute();
+
+    // Add a small delay to initial route handling to ensure store is initialized
+    setTimeout(() => {
+      this.handleRoute();
+    }, 100);
   }
 
   private handleLinkClick(event: Event): void {
@@ -61,27 +102,6 @@ export class Router {
     }
   }
 
-  private isAuthenticated(): boolean {
-    const token = localStorage.getItem('token');
-    if (!token) return false;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      if (!payload.exp) {
-        return true;
-      }
-
-      const isValid = payload.exp > Date.now() / 1000;
-      if (!isValid) {
-        localStorage.removeItem('token');
-      }
-      return isValid;
-    } catch {
-      localStorage.removeItem('token');
-      return false;
-    }
-  }
-
   private handleRoute(): void {
     if (this.isNavigating) {
       return;
@@ -90,12 +110,18 @@ export class Router {
     const path = window.location.pathname;
     const route = this.matchRoute(path);
 
-    if (route.requiresAuth && !this.isAuthenticated()) {
+    if (route.requiresAuth && !UserStore.isAuthenticated()) {
+      if (import.meta.env.DEV) {
+        console.log(`Route ${path} requires auth but user not authenticated, redirecting to login`);
+      }
       this.redirectTo('/auth/login');
       return;
     }
 
-    if ((path === '/auth/login' || path === '/auth/register') && this.isAuthenticated()) {
+    if ((path === '/auth/login' || path === '/auth/register') && UserStore.isAuthenticated()) {
+      if (import.meta.env.DEV) {
+        console.log('User already authenticated, redirecting from auth page to home');
+      }
       this.redirectTo('/');
       return;
     }
@@ -210,5 +236,13 @@ export class Router {
 
   getCurrentPath(): string {
     return window.location.pathname;
+  }
+
+  destroy(): void {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+    }
+    window.removeEventListener('popstate', this.handleRoute.bind(this));
+    document.removeEventListener('click', this.handleLinkClick.bind(this));
   }
 }

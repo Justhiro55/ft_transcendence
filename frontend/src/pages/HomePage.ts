@@ -1,5 +1,6 @@
-import { Header } from '../components/Header';
-import { Footer } from '../components/Footer';
+import { Header } from '../components/Header.js';
+import { Footer } from '../components/Footer.js';
+import { UserStore } from '../store/UserStore.js';
 
 export class HomePage {
   private element: HTMLElement;
@@ -22,7 +23,7 @@ export class HomePage {
     const main = document.createElement('main');
     main.className = 'flex-grow';
 
-    const isAuthenticated = this.isAuthenticated();
+    const isAuthenticated = UserStore.isAuthenticated();
 
     if (isAuthenticated) {
       main.appendChild(this.renderAuthenticatedHome());
@@ -51,7 +52,7 @@ export class HomePage {
     gameIcon.textContent = '🏓';
 
     const title = document.createElement('h1');
-    title.className = 'text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent';
+    title.className = 'text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent inline-block';
     title.textContent = 'Pong Championship';
 
     const subtitle = document.createElement('p');
@@ -96,21 +97,16 @@ export class HomePage {
     featuresTitle.textContent = 'Game Features';
 
     const featuresGrid = document.createElement('div');
-    featuresGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-8';
+    featuresGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8';
 
     const features = [
-      {
-        icon: '⚡',
-        title: 'Real-time Multiplayer',
-        description: 'Play against players worldwide with lightning-fast real-time gameplay'
-      },
       {
         icon: '🏆',
         title: 'Tournaments',
         description: 'Compete in tournaments and climb the global leaderboards'
       },
       {
-        icon: '',
+        icon: '🎮',
         title: 'Practice Mode',
         description: 'Perfect your skills in practice sessions and training modes'
       }
@@ -215,44 +211,24 @@ export class HomePage {
     welcomeContainer.appendChild(welcomeTitle);
     welcomeContainer.appendChild(welcomeSubtitle);
     welcomeContainer.appendChild(actionsGrid);
+
+    // 빈 배경 섹션 추가 (Quick Tips 대신)
+    const emptySection = document.createElement('section');
+    emptySection.className = 'bg-white/5 backdrop-blur-sm py-40 px-4 rounded-lg max-w-6xl mx-auto mb-16';
+
     welcomeSection.appendChild(welcomeContainer);
+    welcomeSection.appendChild(emptySection);
     container.appendChild(welcomeSection);
 
     return container;
   }
 
   private isAuthenticated(): boolean {
-    const token = localStorage.getItem('token');
-    if (!token) return false;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-
-      if (!payload.exp) {
-        return true;
-      }
-
-      const isValid = payload.exp > Date.now() / 1000;
-      if (!isValid) {
-        localStorage.removeItem('token');
-      }
-      return isValid;
-    } catch {
-      localStorage.removeItem('token');
-      return false;
-    }
+    return UserStore.isAuthenticated();
   }
 
-  private getUserInfo(): { id: string; name: string; avatarUrl?: string } | null {
-    const token = localStorage.getItem('token');
-    if (!token) return null;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload;
-    } catch {
-      return null;
-    }
+  private getUserInfo(): { id?: string; email?: string; name?: string; avatarUrl?: string } | null {
+    return UserStore.getState().user;
   }
 
   destroy(): void {}

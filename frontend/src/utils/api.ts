@@ -1,3 +1,5 @@
+import { UserStore } from '../store/UserStore.js';
+
 interface Player {
   id: number;
   alias: string;
@@ -65,13 +67,15 @@ export class Api {
   }
 
   private getAuthHeaders(includeContentType: boolean = true): Record<string, string> {
-    const token = localStorage.getItem('token');
     const headers: Record<string, string> = {};
 
+    // Add content type header if needed
     if (includeContentType) {
       headers['Content-Type'] = 'application/json';
     }
 
+    // Add authorization header if authenticated
+    const token = UserStore.getToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
@@ -87,16 +91,36 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/users/login`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({ email, password }),
       });
 
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`Login failed: ${response.status} ${response.statusText}`, errorText);
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      return await response.json();
-    } catch {
+      const data = await response.json();
+
+      if (!data.token) {
+        console.error('Login response missing token:', data);
+        throw new Error('Login response missing token');
+      }
+
+      // Update UserStore on successful login
+      UserStore.login(data.token, {
+        id: data.user?.id,
+        email: data.user?.email,
+        name: data.user?.name,
+        avatarUrl: data.user?.avatarUrl
+      });
+
+      return data;
+    } catch (error) {
+      console.error('Login error:', error);
       return null;
     }
   }
@@ -105,38 +129,93 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/users/register`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({ email, password }),
       });
 
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`Registration failed: ${response.status} ${response.statusText}`, errorText);
+
+        // Handle specific error cases
+        if (response.status === 409) {
+          throw new Error('Email address is already in use. Please try a different email.');
+        } else if (response.status === 400) {
+          throw new Error('Invalid email or password format. Please check your input.');
+        }
+
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      return await response.json();
-    } catch {
-      return null;
+      const data = await response.json();
+
+      if (!data.token) {
+        console.error('Registration response missing token:', data);
+        throw new Error('Registration response missing token');
+      }
+
+      // Update UserStore on successful registration
+      UserStore.login(data.token, {
+        id: data.user?.id,
+        email: data.user?.email,
+        name: data.user?.name,
+        avatarUrl: data.user?.avatarUrl
+      });
+
+      return data;
+    } catch (error) {
+      console.error('Registration error:', error);
+      // Re-throw the error so the UI can display the specific message
+      throw error;
     }
+  }
+
+  // Logout method
+  logout(): void {
+    UserStore.logout();
   }
 
   async getUserProfile(): Promise<User | null> {
     try {
+      if (!UserStore.isAuthenticated()) {
+        console.warn('Attempting to get user profile while not authenticated');
+        return null;
+      }
+
+      const headers = this.getAuthOnlyHeaders();
+
+      if (import.meta.env.DEV) {
+        console.log('Fetching user profile with headers:', headers);
+      }
+
       const response = await fetch(`${this.baseUrl}/users/profile`, {
-        headers: this.getAuthOnlyHeaders(),
+        headers: headers,
       });
 
       if (!response.ok) {
+        if (response.status === 401) {
+          console.warn('Authentication failed when getting profile, logging out');
+          this.logout();
+        }
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
       return await response.json();
-    } catch {
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
       return null;
     }
   }
 
-  async updateUserProfile(data: Partial<User>): Promise<User | null> {
+  async updateUserProfile(data: { isTwoFactorEnabled?: boolean }): Promise<Record<string, unknown> | null> {
     try {
+      if (!UserStore.isAuthenticated()) {
+        console.warn('Attempting to update user profile while not authenticated');
+        return null;
+      }
+
       const response = await fetch(`${this.baseUrl}/users/profile`, {
         method: 'PUT',
         headers: this.getAuthHeaders(),
@@ -144,11 +223,28 @@ export class Api {
       });
 
       if (!response.ok) {
+        if (response.status === 401) {
+          console.warn('Authentication failed when updating profile, logging out');
+          this.logout();
+        }
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      return await response.json();
-    } catch {
+      const responseData = await response.json();
+
+      // If the response includes updated user info, update the store
+      if (responseData.user) {
+        UserStore.updateUserInfo({
+          id: responseData.user.id,
+          email: responseData.user.email,
+          name: responseData.user.name,
+          avatarUrl: responseData.user.avatarUrl
+        });
+      }
+
+      return responseData;
+    } catch (error) {
+      console.error('Error updating user profile:', error);
       return null;
     }
   }
@@ -156,8 +252,6 @@ export class Api {
   async getUserPlayers(): Promise<Player[]> {
     throw new Error('User players are deprecated. Players are now tournament-specific.');
   }
-
-
 
   async getAllPlayers(): Promise<Player[]> {
     throw new Error('Direct player listing is deprecated. Use getTournamentPlayers instead.');
@@ -560,6 +654,41 @@ export class Api {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
+    try {
+      if (!UserStore.isAuthenticated()) {
+        throw new Error('You must be logged in to enroll in a tournament');
+      }
+
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ alias: playerName }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Unknown error' }));
+        const errorMessage = errorData.message || `Failed to enroll in tournament: ${response.status}`;
+
+        // 오류 메시지 내용을 확인하여 적절한 사용자 친화적 메시지 반환
+        if (errorMessage.includes('already taken') || response.status === 409) {
+          throw new Error('This player name is already taken. Please choose a different name.');
+        } else if (response.status === 400 && errorMessage.includes('must be 3-20 characters')) {
+          throw new Error('Invalid player name. Names must be 3-20 characters and contain only letters, numbers, and underscores.');
+        } else if (response.status === 403) {
+          throw new Error('You are already enrolled in this tournament.');
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      return await response.json();
+    } catch (error) {
+      // Re-throw the error so the UI can display the specific message
+      throw error;
     }
   }
 }
