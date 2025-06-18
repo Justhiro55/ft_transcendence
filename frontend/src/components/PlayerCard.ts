@@ -1,5 +1,6 @@
 import { api } from '../utils/api';
 import { Router } from '../utils/router';
+import { Button } from './ui/Button';
 
 interface Player {
   id: number;
@@ -55,33 +56,29 @@ export class PlayerCard {
     const buttonGroup = document.createElement('div');
     buttonGroup.className = 'flex justify-between gap-2 mt-4';
 
-    const viewButton = document.createElement('button');
-    viewButton.className =
-      'px-3 py-1.5 text-xs font-medium text-center text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300';
-    viewButton.textContent = 'View';
-    viewButton.addEventListener('click', () => {
-      try {
-        this.router.navigate(`/players/${this.player.id}`);
-      } catch (error) {
-        console.error('Error navigating to player detail:', error);
-        window.location.href = `/players/${this.player.id}`;
+    const viewButton = Button({
+      text: 'View',
+      className: 'px-3 py-1.5 text-xs font-medium text-center text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300',
+      onClick: () => {
+        try {
+          this.router.navigate(`/players/${this.player.id}`);
+        } catch (error) {
+          console.error('Error navigating to player detail:', error);
+          window.location.href = `/players/${this.player.id}`;
+        }
       }
     });
 
-    const editButton = document.createElement('button');
-    editButton.className =
-      'px-3 py-1.5 text-xs font-medium text-center text-white bg-green-600 rounded-lg hover:bg-green-700 focus:ring-4 focus:outline-none focus:ring-green-300';
-    editButton.textContent = 'Edit';
-    editButton.addEventListener('click', () => {
-      this.showEditModal();
+    const editButton = Button({
+      text: 'Edit',
+      className: 'px-3 py-1.5 text-xs font-medium text-center text-white bg-green-600 rounded-lg hover:bg-green-700 focus:ring-4 focus:outline-none focus:ring-green-300',
+      onClick: () => this.showEditModal()
     });
 
-    const deleteButton = document.createElement('button');
-    deleteButton.className =
-      'px-3 py-1.5 text-xs font-medium text-center text-white bg-red-600 rounded-lg hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300';
-    deleteButton.textContent = 'Delete';
-    deleteButton.addEventListener('click', () => {
-      this.showDeleteModal();
+    const deleteButton = Button({
+      text: 'Delete',
+      className: 'px-3 py-1.5 text-xs font-medium text-center text-white bg-red-600 rounded-lg hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300',
+      onClick: () => this.showDeleteModal()
     });
 
     buttonGroup.appendChild(viewButton);
@@ -143,38 +140,39 @@ export class PlayerCard {
     const buttonGroup = document.createElement('div');
     buttonGroup.className = 'flex justify-center space-x-4';
 
-    const cancelButton = document.createElement('button');
-    cancelButton.type = 'button';
-    cancelButton.className =
-      'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500';
-    cancelButton.textContent = 'Cancel';
-    cancelButton.addEventListener('click', () => {
-      document.body.removeChild(modal);
+    const cancelButton = Button({
+      text: 'Cancel',
+      type: 'button',
+      className: 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500',
+      onClick: () => {
+        document.body.removeChild(modal);
+      }
     });
 
-    const deleteButton = document.createElement('button');
-    deleteButton.type = 'button';
-    deleteButton.className =
-      'px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500';
-    deleteButton.textContent = 'Delete';
-    deleteButton.addEventListener('click', async () => {
-      try {
-        const success = await api.deletePlayer(this.player.id);
-
-        if (success) {
-          document.body.removeChild(modal);
-          await this.refreshCallback();
-        } else {
-          alert('Failed to delete player. Please try again.');
-        }
-      } catch (error) {
-        alert('An error occurred while deleting the player.');
-        console.error(error);
+    const deleteModalButton = Button({
+      text: 'Delete',
+      type: 'button',
+      className: 'px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500',
+      onClick: () => {
+        void (async () => {
+          try {
+            const success = await api.deletePlayer(this.player.id);
+            if (success) {
+              document.body.removeChild(modal);
+              await this.refreshCallback();
+            } else {
+              alert('Failed to delete player. Please try again.');
+            }
+          } catch (error) {
+            alert('An error occurred while deleting the player.');
+            console.error(error);
+          }
+        })();
       }
     });
 
     buttonGroup.appendChild(cancelButton);
-    buttonGroup.appendChild(deleteButton);
+    buttonGroup.appendChild(deleteModalButton);
 
     modalContent.appendChild(modalHeader);
     modalContent.appendChild(messageContainer);
@@ -256,20 +254,42 @@ export class PlayerCard {
     const buttonGroup = document.createElement('div');
     buttonGroup.className = 'flex justify-end space-x-3 mt-6';
 
-    const cancelButton = document.createElement('button');
-    cancelButton.type = 'button';
-    cancelButton.className =
-      'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500';
-    cancelButton.textContent = 'Cancel';
-    cancelButton.addEventListener('click', () => {
-      document.body.removeChild(modal);
+    const cancelButton = Button({
+      text: 'Cancel',
+      type: 'button',
+      className: 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500',
+      onClick: () => {
+        document.body.removeChild(modal);
+      }
     });
 
-    const saveButton = document.createElement('button');
-    saveButton.type = 'submit';
-    saveButton.className =
-      'px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500';
-    saveButton.textContent = 'Save Changes';
+    const saveButton = Button({
+      text: 'Save Changes',
+      type: 'submit',
+      className: 'px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500',
+      onClick: e => {
+        e.preventDefault();
+        void (async () => {
+          const formData = new FormData(form);
+          const updatedPlayer = {
+            alias: formData.get('alias') as string,
+            isTwoFactorEnabled: formData.has('twoFactorEnabled'),
+          };
+          try {
+            const result = await api.updatePlayer(this.player.id, updatedPlayer);
+            if (result) {
+              document.body.removeChild(modal);
+              await this.refreshCallback();
+            } else {
+              alert('Failed to update player. Please try again.');
+            }
+          } catch (error) {
+            alert('An error occurred while updating the player.');
+            console.error(error);
+          }
+        })();
+      }
+    });
 
     buttonGroup.appendChild(cancelButton);
     buttonGroup.appendChild(saveButton);
@@ -277,30 +297,6 @@ export class PlayerCard {
     form.appendChild(aliasGroup);
     form.appendChild(twoFAGroup);
     form.appendChild(buttonGroup);
-
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-
-      const formData = new FormData(form);
-      const updatedPlayer = {
-        alias: formData.get('alias') as string,
-        isTwoFactorEnabled: formData.has('twoFactorEnabled'),
-      };
-
-      try {
-        const result = await api.updatePlayer(this.player.id, updatedPlayer);
-
-        if (result) {
-          document.body.removeChild(modal);
-          await this.refreshCallback();
-        } else {
-          alert('Failed to update player. Please try again.');
-        }
-      } catch (error) {
-        alert('An error occurred while updating the player.');
-        console.error(error);
-      }
-    });
 
     modalContent.appendChild(modalHeader);
     modalContent.appendChild(form);

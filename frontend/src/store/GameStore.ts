@@ -1,5 +1,4 @@
 import { Store } from './Store.js';
-import { StoreDebugger } from './StoreDebugger.js';
 
 // Game state interface
 export interface GameState {
@@ -37,17 +36,10 @@ const initialGameState: GameState = {
 // Game store class
 class GameStoreImpl {
   private store: Store<GameState>;
-  private debugger: StoreDebugger<GameState>;
 
   constructor() {
     // Store game state in session storage (resets when browser tab is closed)
     this.store = new Store<GameState>(initialGameState, 'session-game-state');
-    this.debugger = new StoreDebugger<GameState>(this.store, 'GameStore');
-
-    // Enable debugger in development environment only
-    if (import.meta.env.DEV) {
-      this.debugger.enable();
-    }
   }
 
   // Start game
@@ -107,10 +99,7 @@ class GameStoreImpl {
     return this.store.getState();
   }
 
-  // Print debug info
-  debug(): void {
-    this.debugger.printDebugInfo();
-  }
+  // debug(): void {}
 }
 
 // Singleton instance

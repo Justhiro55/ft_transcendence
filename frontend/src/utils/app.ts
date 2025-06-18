@@ -7,7 +7,7 @@ export class App {
     this.router = Router.getInstance();
   }
 
-  async init(): Promise<void> {
+  init() {
     interface CustomWindow extends Window {
       router?: unknown;
     }

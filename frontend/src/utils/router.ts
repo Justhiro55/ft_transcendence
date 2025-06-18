@@ -80,7 +80,7 @@ export class Router {
     document.addEventListener('click', this.handleLinkClick.bind(this));
 
     setTimeout(() => {
-      this.handleRoute();
+      void this.handleRoute();
     }, 100);
   }
 
@@ -119,7 +119,7 @@ export class Router {
       return;
     }
 
-    this.renderRoute(route);
+    void this.renderRoute(route);
   }
 
   private matchRoute(path: string): Route {
@@ -198,7 +198,7 @@ export class Router {
           `;
         }
       } else {
-        this.renderRoute({ path: '*', component: NotFoundPage });
+        void this.renderRoute({ path: '*', component: NotFoundPage });
       }
     }
   }
@@ -215,7 +215,7 @@ export class Router {
     window.history.replaceState({}, '', path);
     setTimeout(() => {
       this.isNavigating = false;
-      this.handleRoute();
+      void this.handleRoute();
     }, 0);
   }
 

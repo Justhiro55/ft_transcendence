@@ -1,7 +1,7 @@
 import './styles/index.css';
 import { Router } from './utils/router';
 
-async function initializeApp(): Promise<void> {
+function initializeApp(): void {
   try {
     const appElement = document.getElementById('app');
     if (!appElement) {
@@ -34,7 +34,9 @@ async function initializeApp(): Promise<void> {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initializeApp);
+  document.addEventListener('DOMContentLoaded', () => {
+    void initializeApp();
+  });
 } else {
   initializeApp();
 }

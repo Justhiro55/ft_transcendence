@@ -1,6 +1,8 @@
 import { Header } from '../components/Header.js';
 import { Footer } from '../components/Footer.js';
 import { PongGame } from '../components/PongGame.js';
+import { Section } from '../components/ui/Section.js';
+import { Text } from '../components/ui/Text.js';
 
 export class GamePage {
   private element: HTMLElement;
@@ -10,7 +12,7 @@ export class GamePage {
 
   constructor() {
     this.element = document.createElement('div');
-    this.element.className = 'flex flex-col min-h-screen';
+    this.element.className = 'flex flex-col min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900';
 
     this.header = new Header();
     this.footer = new Footer();
@@ -21,14 +23,12 @@ export class GamePage {
 
     this.element.appendChild(this.header.render());
 
-    const main = document.createElement('main');
-    main.className = 'flex-grow container mx-auto px-4 py-8';
-
-    const pageTitle = document.createElement('h1');
-    pageTitle.className = 'text-3xl font-bold mb-6';
-    pageTitle.textContent = 'Practice Mode';
-
-    main.appendChild(pageTitle);
+    const main = Section({
+      className: 'grow container mx-auto px-4 py-8',
+      children: [
+        Text({ as: 'h1', className: 'text-3xl font-bold mb-6 text-white', children: 'Practice Mode' })
+      ]
+    });
 
     this.pongGame = new PongGame({
       player1Name: 'Player 1',

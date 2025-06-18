@@ -1,4 +1,6 @@
 import { Api } from '../utils/api.js';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
 
 interface Tournament {
   id: number;
@@ -31,21 +33,24 @@ export class TournamentList {
     if (this.tournaments.length === 0) {
       return `
         <div class="text-center py-12">
-          <p class="text-gray-500 text-lg mb-4">No tournaments found</p>
-          <button id="create-tournament-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
-            Create First Tournament
-          </button>
+          <p class="text-gray-200 text-lg mb-4">No tournaments found</p>
+          ${Button({
+            text: 'Create First Tournament',
+            id: 'create-tournament-btn',
+            className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors'
+          }).outerHTML}
         </div>
       `;
     }
 
     return `
       <div class="space-y-4">
-        <div class="flex justify-between items-center">
-          <h2 class="text-2xl font-bold text-gray-800">All Tournaments</h2>
-          <button id="create-tournament-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
-            Create Tournament
-          </button>
+        <div class="flex justify-end items-center mb-4">
+          ${Button({
+            text: 'Create Tournament',
+            id: 'create-tournament-btn',
+            className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors'
+          }).outerHTML}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           ${this.tournaments.map(tournament => this.renderTournamentCard(tournament)).join('')}
@@ -66,8 +71,8 @@ export class TournamentList {
     const hasPlayers = 'players' in tournament && Array.isArray(tournament.players) && tournament.players.length > 0;
     const hasValidCreatedDate = createdDate !== null;
 
-    return `
-      <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+    return Card({
+      content: `
         <div class="flex justify-between items-start mb-4">
           <h3 class="text-xl font-semibold text-gray-800">${tournament.name}</h3>
           <span class="px-2 py-1 text-xs font-semibold rounded-full ${this.getStatusBadgeClass(tournament.status)}">
@@ -102,8 +107,8 @@ export class TournamentList {
             🗑️
           </button>
         </div>
-      </div>
-    `;
+      `
+    }).outerHTML;
   }
 
   private getStatusBadgeClass(status: string): string {
@@ -134,7 +139,7 @@ export class TournamentList {
       if (target.matches('#create-tournament-btn')) {
         event.preventDefault();
         event.stopPropagation();
-        this.handleCreateTournament();
+        void this.handleCreateTournament();
       } else if (target.matches('.view-tournament-btn')) {
         event.preventDefault();
         event.stopPropagation();
@@ -147,7 +152,7 @@ export class TournamentList {
         event.stopPropagation();
         const tournamentId = target.getAttribute('data-tournament-id');
         if (tournamentId) {
-          this.handleDeleteTournament(parseInt(tournamentId));
+          void this.handleDeleteTournament(parseInt(tournamentId));
         }
       }
     };

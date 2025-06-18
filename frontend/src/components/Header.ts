@@ -11,7 +11,6 @@ export class Header {
     this.element.className = 'bg-gray-800 text-white py-4 shadow-lg';
     this.api = api;
 
-    // Subscribe to user state changes to re-render header
     this.unsubscribe = UserStore.subscribe(() => {
       if (this.element.isConnected) {
         const newElement = this.render();

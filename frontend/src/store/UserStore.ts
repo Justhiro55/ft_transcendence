@@ -40,17 +40,18 @@ class UserStoreImpl {
         return;
       }
 
-      const payload = JSON.parse(atob(parts[1]));
+      const payload: unknown = JSON.parse(atob(parts[1]));
 
-      if (!payload.exp) {
-        return;
-      }
+      if (typeof payload === 'object' && payload && 'exp' in payload) {
+        const exp = payload.exp;
+        if (typeof exp === 'number') {
+          const currentTime = Math.floor(Date.now() / 1000);
+          const isValid = exp > currentTime;
 
-      const currentTime = Math.floor(Date.now() / 1000);
-      const isValid = payload.exp > currentTime;
-
-      if (!isValid) {
-        this.logout();
+          if (!isValid) {
+            this.logout();
+          }
+        }
       }
     } catch {
       this.logout();

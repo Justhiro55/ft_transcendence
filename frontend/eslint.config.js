@@ -5,12 +5,7 @@ import tseslint from 'typescript-eslint';
 import prettierConfig from 'eslint-config-prettier';
 
 export default tseslint.config(
-  // Base configurations
-  eslint.configs.recommended,
-  ...tseslint.configs.recommended,
-  prettierConfig,
-
-  // Global ignores
+  //
   {
     ignores: [
       '**/node_modules/**',
@@ -23,16 +18,16 @@ export default tseslint.config(
       '*.config.ts',
     ],
   },
-
-  // TypeScript files configuration
+  //
+  eslint.configs.recommended,
+  tseslint.configs.recommended,
+  tseslint.configs.recommendedTypeChecked,
+  //
   {
-    files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-        project: './tsconfig.json',
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -58,5 +53,12 @@ export default tseslint.config(
       'prefer-const': 'error',
       'no-var': 'error',
     },
-  }
+  },
+  //
+  {
+    files: ['**/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+  //
+  prettierConfig,
 );

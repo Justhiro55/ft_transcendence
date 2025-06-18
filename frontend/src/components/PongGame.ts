@@ -1,3 +1,5 @@
+import { Button } from './ui/Button';
+
 interface PongGameConfig {
   player1Name: string;
   player2Name: string;
@@ -18,7 +20,7 @@ interface PongGameConfig {
   onGameComplete?: (winnerId: number) => Promise<void>;
 }
 
-interface GameState {
+export interface GameState extends Record<string, unknown> {
   players: Array<{ id: number; score: number }>;
   ball: {
     x: number;
@@ -147,22 +149,25 @@ export class PongGame {
       const buttonGroup = document.createElement('div');
       buttonGroup.className = 'mt-6 flex justify-center gap-4';
 
-      const resetButton = document.createElement('button');
-      resetButton.className = 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200';
-      resetButton.textContent = 'Reset Game';
-      resetButton.addEventListener('click', async () => {
-        this.resetGame();
-        this.startGame();
+      const resetButton = Button({
+        text: 'Reset Game',
+        className: 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200',
+        onClick: () => {
+          this.resetGame();
+          this.startGame();
 
-        const statusElement = document.getElementById('game-status');
-        if (statusElement) {
-          statusElement.className = 'mt-4 text-center text-xl font-bold hidden';
-        }
+          const statusElement = document.getElementById('game-status');
+          if (statusElement) {
+            statusElement.className = 'mt-4 text-center text-xl font-bold hidden';
+          }
 
-        try {
-          await this.syncGameStateToBackend();
-        } catch (error) {
-          console.error('Failed to sync reset state to backend:', error);
+          void (async () => {
+            try {
+              await this.syncGameStateToBackend();
+            } catch (error) {
+              console.error('Failed to sync reset state to backend:', error);
+            }
+          })();
         }
       });
 
@@ -229,7 +234,7 @@ export class PongGame {
 
     this.updateScore();
 
-    this.syncGameStateToBackend();
+    void this.syncGameStateToBackend();
   }
 
   private gameLoop(): void {
@@ -306,13 +311,13 @@ export class PongGame {
       this.resetBall();
       this.gameStarted = false;
       this.updateScore();
-      this.handleScoreUpdate(this.config.player2Id, this.rightScore);
+      void this.handleScoreUpdate(this.config.player2Id, this.rightScore);
     } else if (this.ballX > canvasWidth) {
       this.leftScore = Number(this.leftScore) + 1;
       this.resetBall();
       this.gameStarted = false;
       this.updateScore();
-      this.handleScoreUpdate(this.config.player1Id, this.leftScore);
+      void this.handleScoreUpdate(this.config.player1Id, this.leftScore);
     }
   }
 
@@ -321,13 +326,13 @@ export class PongGame {
       const numericScore = Number(newScore);
       await this.syncScoreToBackend(playerId, numericScore);
       await this.syncGameStateToBackend();
-      await this.checkWinCondition();
+      this.checkWinCondition();
     } catch (error) {
       console.error('Failed to handle score update:', error);
     }
   }
 
-  private async checkWinCondition(): Promise<void> {
+  private checkWinCondition(): void {
     const leftScoreNum = Number(this.leftScore);
     const rightScoreNum = Number(this.rightScore);
 
@@ -345,8 +350,7 @@ export class PongGame {
       const winnerName = leftScoreNum > rightScoreNum ? this.config.player1Name : this.config.player2Name;
 
       this.showGameEndModal(winnerName);
-
-      await this.notifyGameComplete(winnerId);
+      void this.notifyGameComplete(winnerId);
     }
   }
 
@@ -378,7 +382,7 @@ export class PongGame {
     }
 
     if (this.config.onScoreChange) {
-      this.config.onScoreChange(leftScoreNum, rightScoreNum);
+      void this.config.onScoreChange(leftScoreNum, rightScoreNum);
     }
   }
 

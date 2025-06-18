@@ -39,6 +39,7 @@ services:
       - ./frontend/index.html:/app/index.html
       - ./frontend/tsconfig.json:/app/tsconfig.json
       - ./frontend/vite.config.ts:/app/vite.config.ts
+      - ./frontend/tailwind.config.js:/app/tailwind.config.js
       - frontend_assets:/app/public/assets
     environment:
       - NODE_ENV=development

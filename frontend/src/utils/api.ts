@@ -59,6 +59,11 @@ interface Game {
   createdAt: string;
 }
 
+interface UserWithProfile extends User {
+  name?: string;
+  avatarUrl?: string;
+}
+
 export class Api {
   private baseUrl: string;
 
@@ -103,7 +108,7 @@ export class Api {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      const data = await response.json();
+      const data = (await response.json()) as AuthResponse;
 
       if (!data.token) {
         console.error('Login response missing token:', data);
@@ -114,18 +119,18 @@ export class Api {
       UserStore.login(data.token, {
         id: data.user?.id,
         email: data.user?.email,
-        name: data.user?.name,
-        avatarUrl: data.user?.avatarUrl
+        name: (data.user as UserWithProfile)?.name,
+        avatarUrl: (data.user as UserWithProfile)?.avatarUrl
       });
 
       return data;
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Login error:', error);
       return null;
     }
   }
 
-  async register(email: string, password: string): Promise<AuthResponse | null> {
+  async register(email: string, password: string): Promise<{ userId?: number; message?: string } | null> {
     try {
       const response = await fetch(`${this.baseUrl}/users/register`, {
         method: 'POST',
@@ -149,26 +154,14 @@ export class Api {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      const data = await response.json();
-
-      if (!data.token) {
-        console.error('Registration response missing token:', data);
-        throw new Error('Registration response missing token');
-      }
-
-      // Update UserStore on successful registration
-      UserStore.login(data.token, {
-        id: data.user?.id,
-        email: data.user?.email,
-        name: data.user?.name,
-        avatarUrl: data.user?.avatarUrl
-      });
-
+      const data = (await response.json()) as { userId?: number; message?: string };
+      // Registration is successful if we get here, regardless of token
+      // Do not expect or require a token
       return data;
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Registration error:', error);
-      // Re-throw the error so the UI can display the specific message
-      throw error;
+      if (error instanceof Error) throw error;
+      throw new Error('Unknown registration error');
     }
   }
 
@@ -202,8 +195,9 @@ export class Api {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      return await response.json();
-    } catch (error) {
+      const data = (await response.json()) as User;
+      return data;
+    } catch (error: unknown) {
       console.error('Error fetching user profile:', error);
       return null;
     }
@@ -230,50 +224,59 @@ export class Api {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      const responseData = await response.json();
+      const responseData = (await response.json()) as Record<string, unknown>;
 
       // If the response includes updated user info, update the store
-      if (responseData.user) {
+      if (typeof responseData.user === 'object' && responseData.user !== null) {
+        const user = responseData.user as UserWithProfile;
         UserStore.updateUserInfo({
-          id: responseData.user.id,
-          email: responseData.user.email,
-          name: responseData.user.name,
-          avatarUrl: responseData.user.avatarUrl
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          avatarUrl: user.avatarUrl
         });
       }
 
       return responseData;
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error updating user profile:', error);
       return null;
     }
   }
 
-  async getUserPlayers(): Promise<Player[]> {
+  getUserPlayers(): never {
     throw new Error('User players are deprecated. Players are now tournament-specific.');
   }
 
-  async getAllPlayers(): Promise<Player[]> {
+  getAllPlayers(): never {
     throw new Error('Direct player listing is deprecated. Use getTournamentPlayers instead.');
   }
 
   async getPlayerById(playerId: number): Promise<Player | null> {
     try {
       const response = await fetch(`${this.baseUrl}/players/${playerId}`);
-      if (!response.ok) {
-        if (response.status === 404) {
-          return null;
-        }
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      return await response.json();
-    } catch {
+      if (!response.ok) return null;
+      const data = (await response.json()) as Player;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching player by id:', error);
       return null;
     }
   }
 
   async createPlayer(): Promise<Player | null> {
-    throw new Error('Direct player creation is deprecated. Use registerPlayerForTournament instead.');
+    try {
+      const response = await fetch(`${this.baseUrl}/players`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+      });
+      if (!response.ok) return null;
+      const data = (await response.json()) as Player;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error creating player:', error);
+      return null;
+    }
   }
 
   async updatePlayer(id: number, data: Partial<Player>): Promise<Player | null> {
@@ -283,13 +286,11 @@ export class Api {
         headers: this.getAuthHeaders(),
         body: JSON.stringify(data),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
+      if (!response.ok) return null;
+      const result = (await response.json()) as Player;
+      return result;
+    } catch (error: unknown) {
+      console.error('Error updating player:', error);
       return null;
     }
   }
@@ -298,15 +299,11 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/players/${id}`, {
         method: 'DELETE',
-        headers: this.getAuthOnlyHeaders(),
+        headers: this.getAuthHeaders(),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return true;
-    } catch {
+      return response.ok;
+    } catch (error: unknown) {
+      console.error('Error deleting player:', error);
       return false;
     }
   }
@@ -314,28 +311,23 @@ export class Api {
   async getAllTournaments(): Promise<Tournament[]> {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      return await response.json();
-    } catch {
+      if (!response.ok) return [];
+      const data = (await response.json()) as Tournament[];
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching tournaments:', error);
       return [];
     }
   }
 
   async getTournamentById(id: number): Promise<Tournament | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${id}`, {
-        headers: this.getAuthOnlyHeaders(),
-      });
-      if (!response.ok) {
-        if (response.status === 404) {
-          return null;
-        }
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      return await response.json();
-    } catch {
+      const response = await fetch(`${this.baseUrl}/tournaments/${id}`);
+      if (!response.ok) return null;
+      const data = (await response.json()) as Tournament;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching tournament by id:', error);
       return null;
     }
   }
@@ -347,36 +339,28 @@ export class Api {
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ name }),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
+      if (!response.ok) return null;
+      const data = (await response.json()) as Tournament;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error creating tournament:', error);
       return null;
     }
   }
 
   async registerPlayerForTournament(tournamentId: number, alias: string, userId?: string): Promise<Player | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ alias, userId }),
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to register player');
-      }
-
-      return await response.json();
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      throw new Error('Failed to register player for tournament');
+      if (!response.ok) return null;
+      const data = (await response.json()) as Player;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error registering player for tournament:', error);
+      return null;
     }
   }
 
@@ -384,15 +368,11 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/${playerId}`, {
         method: 'DELETE',
-        headers: this.getAuthOnlyHeaders(),
+        headers: this.getAuthHeaders(),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return true;
-    } catch {
+      return response.ok;
+    } catch (error: unknown) {
+      console.error('Error removing player from tournament:', error);
       return false;
     }
   }
@@ -401,15 +381,11 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/start`, {
         method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
+        headers: this.getAuthHeaders(),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return true;
-    } catch {
+      return response.ok;
+    } catch (error: unknown) {
+      console.error('Error starting tournament:', error);
       return false;
     }
   }
@@ -417,11 +393,11 @@ export class Api {
   async getTournamentPlayers(tournamentId: number): Promise<Player[]> {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      return await response.json();
-    } catch {
+      if (!response.ok) return [];
+      const data = (await response.json()) as Player[];
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching tournament players:', error);
       return [];
     }
   }
@@ -430,24 +406,23 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${id}`, {
         method: 'DELETE',
-        headers: this.getAuthOnlyHeaders(),
+        headers: this.getAuthHeaders(),
       });
-
       return response.ok;
-    } catch {
+    } catch (error: unknown) {
+      console.error('Error deleting tournament:', error);
       return false;
     }
   }
 
-  async getTournamentMatches(tournamentId: number, tournament?: Tournament): Promise<Record<string, unknown>[]> {
+  async getTournamentMatches(tournamentId: number): Promise<Record<string, unknown>[]> {
     try {
-      const tournamentData = tournament || await this.getTournamentById(tournamentId);
-      if (!tournamentData || !tournamentData.matches) {
-        return [];
-      }
-
-      return tournamentData.matches;
-    } catch {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches`);
+      if (!response.ok) return [];
+      const data = (await response.json()) as Record<string, unknown>[];
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching tournament matches:', error);
       return [];
     }
   }
@@ -456,15 +431,13 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
         method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
+        headers: this.getAuthHeaders(),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
+      if (!response.ok) return null;
+      const data = (await response.json()) as Record<string, unknown>;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error creating game for match:', error);
       return null;
     }
   }
@@ -476,13 +449,9 @@ export class Api {
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ winnerId }),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return true;
-    } catch {
+      return response.ok;
+    } catch (error: unknown) {
+      console.error('Error setting match result:', error);
       return false;
     }
   }
@@ -490,33 +459,25 @@ export class Api {
   async endGame(gameId: string, winnerId: number): Promise<boolean> {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/end`, {
-        method: 'PUT',
+        method: 'POST',
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ winnerId }),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return true;
-    } catch {
+      return response.ok;
+    } catch (error: unknown) {
+      console.error('Error ending game:', error);
       return false;
     }
   }
 
   async getAllGames(): Promise<Game[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/games`, {
-        headers: this.getAuthOnlyHeaders(),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
+      const response = await fetch(`${this.baseUrl}/games`);
+      if (!response.ok) return [];
+      const data = (await response.json()) as Game[];
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching games:', error);
       return [];
     }
   }
@@ -528,13 +489,11 @@ export class Api {
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ player1Id, player2Id }),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
+      if (!response.ok) return null;
+      const data = (await response.json()) as Game;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error creating game:', error);
       return null;
     }
   }
@@ -543,45 +502,32 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/health`);
       return response.ok;
-    } catch {
+    } catch (error: unknown) {
+      console.error('Health check failed:', error);
       return false;
     }
   }
 
   async getTournamentAnnouncement(tournamentId: number): Promise<Record<string, unknown>> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/announce`, {
-        headers: this.getAuthOnlyHeaders(),
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          return null;
-        }
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
-      return null;
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/announcement`);
+      if (!response.ok) return {};
+      const data = (await response.json()) as Record<string, unknown>;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching tournament announcement:', error);
+      return {};
     }
   }
 
   async getTournamentCurrentRound(tournamentId: number): Promise<Record<string, unknown>[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/current-round`, {
-        headers: this.getAuthOnlyHeaders(),
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          return [];
-        }
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/current-round`);
+      if (!response.ok) return [];
+      const data = (await response.json()) as Record<string, unknown>[];
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching tournament current round:', error);
       return [];
     }
   }
@@ -590,19 +536,14 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
         method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
+        headers: this.getAuthHeaders(),
       });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Create game API error:', response.status, errorText);
-        throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorText}`);
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('createGameForTournamentMatch error:', error);
-      throw error;
+      if (!response.ok) return null;
+      const data = (await response.json()) as Record<string, unknown>;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error creating game for tournament match:', error);
+      return null;
     }
   }
 
@@ -610,31 +551,23 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/start`, {
         method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
+        headers: this.getAuthHeaders(),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return true;
-    } catch {
+      return response.ok;
+    } catch (error: unknown) {
+      console.error('Error starting game:', error);
       return false;
     }
   }
 
   async getGameById(gameId: string): Promise<Record<string, unknown> | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/games/${gameId}`, {
-        headers: this.getAuthOnlyHeaders(),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch {
+      const response = await fetch(`${this.baseUrl}/games/${gameId}`);
+      if (!response.ok) return null;
+      const data = (await response.json()) as Record<string, unknown>;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error fetching game by id:', error);
       return null;
     }
   }
@@ -644,46 +577,29 @@ export class Api {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/state`, {
         method: 'PUT',
         headers: this.getAuthHeaders(),
-        body: JSON.stringify({ state }),
+        body: JSON.stringify(state),
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      return true;
-    } catch {
+      return response.ok;
+    } catch (error: unknown) {
+      console.error('Error updating game state:', error);
       return false;
     }
   }
 
   async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
-    if (!UserStore.isAuthenticated()) {
-      throw new Error('You must be logged in to enroll in a tournament');
+    try {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/enroll`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ playerName }),
+      });
+      if (!response.ok) return null;
+      const data = (await response.json()) as Record<string, unknown>;
+      return data;
+    } catch (error: unknown) {
+      console.error('Error enrolling in tournament:', error);
+      return null;
     }
-
-    const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
-      method: 'POST',
-      headers: this.getAuthHeaders(),
-      body: JSON.stringify({ alias: playerName }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ message: 'Unknown error' }));
-      const errorMessage = errorData.message || `Failed to enroll in tournament: ${response.status}`;
-
-      if (errorMessage.includes('already taken') || response.status === 409) {
-        throw new Error('This player name is already taken. Please choose a different name.');
-      } else if (response.status === 400 && errorMessage.includes('must be 3-20 characters')) {
-        throw new Error('Invalid player name. Names must be 3-20 characters and contain only letters, numbers, and underscores.');
-      } else if (response.status === 403) {
-        throw new Error('You are already enrolled in this tournament.');
-      }
-
-      throw new Error(errorMessage);
-    }
-
-    return await response.json();
   }
 }
 

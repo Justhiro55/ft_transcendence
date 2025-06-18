@@ -1,6 +1,13 @@
 import { Header } from '../components/Header.js';
 import { Footer } from '../components/Footer.js';
 import { UserStore } from '../store/UserStore.js';
+import { Text } from '../components/ui/Text.js';
+import { Icon } from '../components/ui/Icon.js';
+import { LinkButton } from '../components/ui/LinkButton.js';
+import { FeatureCard } from '../components/ui/FeatureCard.js';
+import { ActionCard } from '../components/ui/ActionCard.js';
+import { Section } from '../components/ui/Section.js';
+import { Container } from '../components/ui/Container.js';
 
 export class HomePage {
   private element: HTMLElement;
@@ -10,221 +17,91 @@ export class HomePage {
   constructor() {
     this.element = document.createElement('div');
     this.element.className = 'flex flex-col min-h-screen';
-
     this.header = new Header();
     this.footer = new Footer();
   }
 
   render(): HTMLElement {
     this.element.innerHTML = '';
-
     this.element.appendChild(this.header.render());
-
     const main = document.createElement('main');
-    main.className = 'flex-grow';
-
+    main.className = 'flex-1 min-h-0';
     const isAuthenticated = UserStore.isAuthenticated();
-
     if (isAuthenticated) {
       main.appendChild(this.renderAuthenticatedHome());
     } else {
       main.appendChild(this.renderUnauthenticatedHome());
     }
-
     this.element.appendChild(main);
     this.element.appendChild(this.footer.render());
-
     return this.element;
   }
 
   private renderUnauthenticatedHome(): HTMLElement {
+    const heroSection = this.renderHeroSection();
+    const featuresSection = this.renderFeaturesSection();
     const container = document.createElement('div');
-    container.className = 'bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 min-h-full';
-
-    const heroSection = document.createElement('section');
-    heroSection.className = 'text-white text-center py-20 px-4';
-
-    const heroContent = document.createElement('div');
-    heroContent.className = 'container mx-auto max-w-4xl';
-
-    const gameIcon = document.createElement('div');
-    gameIcon.className = 'text-8xl mb-8 animate-bounce';
-    gameIcon.textContent = '🏓';
-
-    const title = document.createElement('h1');
-    title.className = 'text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent inline-block';
-    title.textContent = 'Pong Championship';
-
-    const subtitle = document.createElement('p');
-    subtitle.className = 'text-2xl mb-8 text-gray-300';
-    subtitle.textContent = 'The ultimate online Pong experience awaits you';
-
-    const description = document.createElement('p');
-    description.className = 'text-lg mb-12 text-gray-400 max-w-2xl mx-auto leading-relaxed';
-    description.textContent = 'Challenge players from around the world, climb the leaderboards, and become the Pong champion. Experience the classic game with modern features and real-time multiplayer action.';
-
-    const ctaContainer = document.createElement('div');
-    ctaContainer.className = 'flex flex-col sm:flex-row gap-4 justify-center items-center';
-
-    const registerButton = document.createElement('a');
-    registerButton.href = '/auth/register';
-    registerButton.className = 'bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white font-bold py-4 px-8 rounded-lg transition duration-200 transform hover:scale-105 shadow-lg text-lg';
-    registerButton.textContent = '🚀 Start Playing Now';
-
-    const loginButton = document.createElement('a');
-    loginButton.href = '/auth/login';
-    loginButton.className = 'bg-white/10 hover:bg-white/20 text-white font-medium py-4 px-8 rounded-lg border border-white/20 transition duration-200 text-lg';
-    loginButton.textContent = '🔑 Already have an account?';
-
-    ctaContainer.appendChild(registerButton);
-    ctaContainer.appendChild(loginButton);
-
-    heroContent.appendChild(gameIcon);
-    heroContent.appendChild(title);
-    heroContent.appendChild(subtitle);
-    heroContent.appendChild(description);
-    heroContent.appendChild(ctaContainer);
-    heroSection.appendChild(heroContent);
-
-    const featuresSection = document.createElement('section');
-    featuresSection.className = 'py-20 px-4 bg-white/5';
-
-    const featuresContainer = document.createElement('div');
-    featuresContainer.className = 'container mx-auto max-w-6xl';
-
-    const featuresTitle = document.createElement('h2');
-    featuresTitle.className = 'text-4xl font-bold text-center text-white mb-16';
-    featuresTitle.textContent = 'Game Features';
-
-    const featuresGrid = document.createElement('div');
-    featuresGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8';
-
-    const features = [
-      {
-        icon: '🏆',
-        title: 'Tournaments',
-        description: 'Compete in tournaments and climb the global leaderboards'
-      },
-      {
-        icon: '🎮',
-        title: 'Practice Mode',
-        description: 'Perfect your skills in practice sessions and training modes'
-      }
-    ];
-
-    features.forEach(feature => {
-      const featureCard = document.createElement('div');
-      featureCard.className = 'bg-white/10 backdrop-blur-lg rounded-xl p-8 text-center border border-white/20 hover:bg-white/20 transition duration-200';
-
-      const featureIcon = document.createElement('div');
-      featureIcon.className = 'text-5xl mb-4';
-      featureIcon.textContent = feature.icon;
-
-      const featureTitle = document.createElement('h3');
-      featureTitle.className = 'text-xl font-bold text-white mb-4';
-      featureTitle.textContent = feature.title;
-
-      const featureDesc = document.createElement('p');
-      featureDesc.className = 'text-gray-300';
-      featureDesc.textContent = feature.description;
-
-      featureCard.appendChild(featureIcon);
-      featureCard.appendChild(featureTitle);
-      featureCard.appendChild(featureDesc);
-      featuresGrid.appendChild(featureCard);
-    });
-
-    featuresContainer.appendChild(featuresTitle);
-    featuresContainer.appendChild(featuresGrid);
-    featuresSection.appendChild(featuresContainer);
-
+    container.className = 'bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-screen';
     container.appendChild(heroSection);
     container.appendChild(featuresSection);
-
     return container;
+  }
+
+  private renderHeroSection(): HTMLElement {
+    const gameIcon = Icon({ icon: '🏓', className: 'text-8xl mb-8 animate-bounce' });
+    const title = Text({ as: 'h1', className: 'text-6xl font-bold mb-6 bg-linear-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent inline-block', children: 'Pong Championship' });
+    const subtitle = Text({ as: 'p', className: 'text-2xl mb-8 text-gray-300', children: 'The ultimate online Pong experience awaits you' });
+    const description = Text({ as: 'p', className: 'text-lg mb-12 text-gray-400 max-w-2xl mx-auto leading-relaxed', children: 'Challenge players from around the world, climb the leaderboards, and become the Pong champion. Experience the classic game with modern features and real-time multiplayer action.' });
+    const registerButton = LinkButton({ href: '/auth/register', className: 'block w-full text-center bg-white/10 hover:bg-white/20 text-white font-medium py-3 px-6 rounded-lg border border-white/10 transition duration-200', children: '🚀 Start Playing Now' });
+    const loginButton = LinkButton({ href: '/auth/login', className: 'block w-full text-center bg-white/10 hover:bg-white/20 text-white font-medium py-3 px-6 rounded-lg border border-white/10 transition duration-200', children: '🔑 Already have an account?' });
+    const ctaContainer = Container({ className: 'flex flex-col sm:flex-row gap-4 justify-center items-center', children: [registerButton, loginButton] });
+    const heroContent = Container({ className: 'container mx-auto max-w-4xl', children: [gameIcon, title, subtitle, description, ctaContainer] });
+    return Section({ className: 'text-white text-center py-20 px-4', children: [heroContent] });
+  }
+
+  private renderFeaturesSection(): HTMLElement {
+    const features = [
+      { icon: '🏆', title: 'Tournaments', description: 'Compete in tournaments and climb the global leaderboards' },
+      { icon: '🎮', title: 'Practice Mode', description: 'Perfect your skills in practice sessions and training modes' }
+    ];
+    const featuresTitle = Text({ as: 'h2', className: 'text-4xl font-bold text-center text-white mb-16', children: 'Game Features' });
+    const featuresGrid = Container({
+      className: 'grid grid-cols-1 md:grid-cols-2 gap-8',
+      children: features.map(f => FeatureCard(f))
+    });
+    const featuresContainer = Container({ className: 'container mx-auto max-w-6xl', children: [featuresTitle, featuresGrid] });
+    return Section({ className: 'py-20 px-4', children: [featuresContainer] });
   }
 
   private renderAuthenticatedHome(): HTMLElement {
+    const welcomeSection = this.renderWelcomeSection();
+    const actionsSection = this.renderActionsSection();
     const container = document.createElement('div');
-    container.className = 'bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-full';
-
-    const welcomeSection = document.createElement('section');
-    welcomeSection.className = 'text-white py-16 px-4';
-
-    const welcomeContainer = document.createElement('div');
-    welcomeContainer.className = 'container mx-auto max-w-6xl';
-
-    const userInfo = this.getUserInfo();
-    const userDisplayName = userInfo?.email || 'Player';
-
-    const welcomeTitle = document.createElement('h1');
-    welcomeTitle.className = 'text-5xl font-bold mb-4 text-center';
-    welcomeTitle.textContent = `Welcome back, ${userDisplayName}! 🎮`;
-
-    const welcomeSubtitle = document.createElement('p');
-    welcomeSubtitle.className = 'text-xl text-center text-gray-300 mb-12';
-    welcomeSubtitle.textContent = 'Ready to dominate the Pong arena?';
-
-    const actionsGrid = document.createElement('div');
-    actionsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 max-w-4xl mx-auto';
-
-    const actions = [
-      {
-        title: 'Practice',
-        description: 'Hone your skills in practice mode',
-        icon: '🎯',
-        href: '/game',
-        color: 'from-blue-600 to-blue-700'
-      },
-      {
-        title: 'Tournaments',
-        description: 'Join competitive tournaments',
-        icon: '🏆',
-        href: '/tournaments',
-        color: 'from-yellow-600 to-orange-600'
-      }
-    ];
-
-    actions.forEach(action => {
-      const actionCard = document.createElement('a');
-      actionCard.href = action.href;
-      actionCard.className = `bg-gradient-to-br ${action.color} hover:shadow-2xl text-white rounded-xl p-6 text-center transition duration-200 transform hover:scale-105 block`;
-
-      const actionIcon = document.createElement('div');
-      actionIcon.className = 'text-4xl mb-4';
-      actionIcon.textContent = action.icon;
-
-      const actionTitle = document.createElement('h3');
-      actionTitle.className = 'text-xl font-bold mb-2';
-      actionTitle.textContent = action.title;
-
-      const actionDesc = document.createElement('p');
-      actionDesc.className = 'text-sm opacity-90';
-      actionDesc.textContent = action.description;
-
-      actionCard.appendChild(actionIcon);
-      actionCard.appendChild(actionTitle);
-      actionCard.appendChild(actionDesc);
-      actionsGrid.appendChild(actionCard);
-    });
-
-    welcomeContainer.appendChild(welcomeTitle);
-    welcomeContainer.appendChild(welcomeSubtitle);
-    welcomeContainer.appendChild(actionsGrid);
-
-    // 빈 배경 섹션 추가 (Quick Tips 대신)
-    const emptySection = document.createElement('section');
-    emptySection.className = 'bg-white/5 backdrop-blur-sm py-40 px-4 rounded-lg max-w-6xl mx-auto mb-16';
-
-    welcomeSection.appendChild(welcomeContainer);
-    welcomeSection.appendChild(emptySection);
+    container.className = 'bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-screen';
     container.appendChild(welcomeSection);
-
+    container.appendChild(actionsSection);
     return container;
   }
 
-  private isAuthenticated(): boolean {
-    return UserStore.isAuthenticated();
+  private renderWelcomeSection(): HTMLElement {
+    const userInfo = this.getUserInfo();
+    const userDisplayName = userInfo?.email || 'Player';
+    const welcomeTitle = Text({ as: 'h1', className: 'text-5xl font-bold mb-4 text-center text-white', children: `Welcome back, ${userDisplayName}! 🎮` });
+    const welcomeSubtitle = Text({ as: 'p', className: 'text-xl text-center text-gray-300 mb-12', children: 'Ready to dominate the Pong arena?' });
+    const welcomeContainer = Container({ className: 'container mx-auto max-w-6xl', children: [welcomeTitle, welcomeSubtitle] });
+    return Section({ className: 'text-white py-16 px-4', children: [welcomeContainer] });
+  }
+
+  private renderActionsSection(): HTMLElement {
+    const actions = [
+      { title: 'Practice', description: 'Hone your skills in practice mode', icon: '🎯', href: '/game' },
+      { title: 'Tournaments', description: 'Join competitive tournaments', icon: '🏆', href: '/tournaments' }
+    ];
+    const actionsGrid = Container({
+      className: 'grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 max-w-4xl mx-auto',
+      children: actions.map(a => ActionCard(a))
+    });
+    return Section({ className: '', children: [actionsGrid] });
   }
 
   private getUserInfo(): { id?: string; email?: string; name?: string; avatarUrl?: string } | null {
