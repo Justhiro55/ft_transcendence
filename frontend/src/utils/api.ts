@@ -299,7 +299,7 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/players/${id}`, {
         method: 'DELETE',
-        headers: this.getAuthHeaders(),
+        headers: this.getAuthOnlyHeaders(),
       });
       return response.ok;
     } catch (error: unknown) {
@@ -368,7 +368,7 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/${playerId}`, {
         method: 'DELETE',
-        headers: this.getAuthHeaders(),
+        headers: this.getAuthOnlyHeaders(),
       });
       return response.ok;
     } catch (error: unknown) {
@@ -381,7 +381,7 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/start`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        headers: this.getAuthOnlyHeaders(),
       });
       return response.ok;
     } catch (error: unknown) {
@@ -406,7 +406,7 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${id}`, {
         method: 'DELETE',
-        headers: this.getAuthHeaders(),
+        headers: this.getAuthOnlyHeaders(),
       });
       return response.ok;
     } catch (error: unknown) {
@@ -431,7 +431,7 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        headers: this.getAuthOnlyHeaders(),
       });
       if (!response.ok) return null;
       const data = (await response.json()) as Record<string, unknown>;
@@ -510,7 +510,7 @@ export class Api {
 
   async getTournamentAnnouncement(tournamentId: number): Promise<Record<string, unknown>> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/announcement`);
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/announce`);
       if (!response.ok) return {};
       const data = (await response.json()) as Record<string, unknown>;
       return data;
@@ -536,7 +536,7 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        headers: this.getAuthOnlyHeaders(),
       });
       if (!response.ok) return null;
       const data = (await response.json()) as Record<string, unknown>;
@@ -551,7 +551,7 @@ export class Api {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/start`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        headers: this.getAuthOnlyHeaders(),
       });
       return response.ok;
     } catch (error: unknown) {
@@ -577,7 +577,7 @@ export class Api {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/state`, {
         method: 'PUT',
         headers: this.getAuthHeaders(),
-        body: JSON.stringify(state),
+        body: JSON.stringify({ state }),
       });
       return response.ok;
     } catch (error: unknown) {
@@ -588,10 +588,10 @@ export class Api {
 
   async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/enroll`, {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
-        body: JSON.stringify({ playerName }),
+        body: JSON.stringify({ alias: playerName }),
       });
       if (!response.ok) return null;
       const data = (await response.json()) as Record<string, unknown>;

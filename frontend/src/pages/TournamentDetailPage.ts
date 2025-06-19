@@ -290,7 +290,7 @@ export class TournamentDetailPage {
       const startButton = document.createElement('button');
       startButton.className = 'start-tournament-btn mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-200';
       startButton.textContent = `Start Tournament (${playerCount} players)`;
-      startButton.addEventListener('click', () => this.startTournament());
+              startButton.addEventListener('click', () => void this.startTournament());
       container.appendChild(infoSection);
       container.appendChild(startButton);
     }
@@ -320,7 +320,7 @@ export class TournamentDetailPage {
       const removeButton = document.createElement('button');
       removeButton.className = 'text-red-600 hover:text-red-800 text-sm';
       removeButton.textContent = 'Remove';
-      removeButton.addEventListener('click', () => this.handleRemovePlayer(player));
+      removeButton.addEventListener('click', () => void this.handleRemovePlayer(player));
       card.appendChild(playerInfo);
       card.appendChild(removeButton);
     } else {
@@ -348,7 +348,7 @@ export class TournamentDetailPage {
           onClick: () => {
             const alias = aliasInput.value.trim();
             if (alias) {
-              this.registerPlayer(alias);
+              void this.registerPlayer(alias);
               aliasInput.value = '';
             }
           }
@@ -357,7 +357,7 @@ export class TournamentDetailPage {
           if (e.key === 'Enter') {
             const alias = aliasInput.value.trim();
             if (alias) {
-              this.registerPlayer(alias);
+              void this.registerPlayer(alias);
               aliasInput.value = '';
             }
           }
@@ -371,7 +371,7 @@ export class TournamentDetailPage {
     return section;
   }
 
-  private registerPlayer(alias: string): void {
+  private async registerPlayer(alias: string): Promise<void> {
     if (!alias || alias.trim() === '') {
       this.showToast('Player name cannot be empty', 'error');
       return;
@@ -382,26 +382,58 @@ export class TournamentDetailPage {
       return;
     }
 
-    const validNameRegex = /^[A-Za-z0-9_]+$/;
+    const validNameRegex = /^[A-Za-z0-9_-]+$/;
     if (!validNameRegex.test(alias)) {
-      this.showToast('Player name can only contain letters, numbers, and underscores', 'error');
+      this.showToast('Player name can only contain letters, numbers, underscores, and hyphens', 'error');
       return;
     }
 
-    void this.api.enrollInTournament(this.tournamentId.toString(), alias);
-    this.showToast(`Player "${alias}" registered successfully!`, 'success');
-    void this.loadData();
-    void this.render();
+    try {
+      const result = await this.api.enrollInTournament(this.tournamentId.toString(), alias);
+      if (result && this.tournament) {
+        // 로컬 상태 업데이트
+        const newPlayer: Player = {
+          id: (result as { id: number }).id || Date.now(),
+          alias: alias
+        };
+
+        if (!this.tournament.players) {
+          this.tournament.players = [];
+        }
+        this.tournament.players.push(newPlayer);
+
+        this.showToast(`Player "${alias}" registered successfully!`, 'success');
+        this.renderSidebar();
+      } else {
+        this.showToast('Failed to register player', 'error');
+      }
+    } catch (error: unknown) {
+      console.error('Error registering player:', error);
+      this.showToast('Failed to register player', 'error');
+    }
   }
 
-  private handleRemovePlayer(player: Player): void {
-    void this.api.removePlayerFromTournament(this.tournamentId, player.id);
-    this.showToast(`Player "${player.alias}" removed successfully!`, 'success');
-    void this.loadData();
-    void this.render();
+  private async handleRemovePlayer(player: Player): Promise<void> {
+    try {
+      const success = await this.api.removePlayerFromTournament(this.tournamentId, player.id);
+      if (success && this.tournament) {
+        // 로컬 상태에서 플레이어 제거
+        if (this.tournament.players) {
+          this.tournament.players = this.tournament.players.filter(p => p.id !== player.id);
+        }
+
+        this.showToast(`Player "${player.alias}" removed successfully!`, 'success');
+        this.renderSidebar();
+      } else {
+        this.showToast('Failed to remove player', 'error');
+      }
+    } catch (error: unknown) {
+      console.error('Error removing player:', error);
+      this.showToast('Failed to remove player', 'error');
+    }
   }
 
-  private startTournament(): void {
+  private async startTournament(): Promise<void> {
     const playerCount = this.tournament?.players?.length || 0;
 
     if (!this.isValidTournamentSize(playerCount)) {
@@ -409,10 +441,19 @@ export class TournamentDetailPage {
       return;
     }
 
-    void this.api.startTournament(this.tournamentId);
-    this.showToast('Tournament started successfully!', 'success');
-    void this.loadData();
-    void this.render();
+    try {
+      const success = await this.api.startTournament(this.tournamentId);
+      if (success) {
+        this.showToast('Tournament started successfully!', 'success');
+        await this.loadData();
+        this.render();
+      } else {
+        this.showToast('Failed to start tournament', 'error');
+      }
+    } catch (error: unknown) {
+      console.error('Error starting tournament:', error);
+      this.showToast('Failed to start tournament', 'error');
+    }
   }
 
   private renderMatchesSection(): void {
@@ -524,7 +565,7 @@ export class TournamentDetailPage {
 
     if (this.tournament.status === 'completed') {
       if (this.tournament.winnerId) {
-        const winner = this.tournament.players?.find(p => p.id === this.tournament.winnerId);
+        const winner = this.tournament.players?.find(p => p.id === this.tournament!.winnerId);
         const winnerName = winner ? winner.alias : `Player #${this.tournament.winnerId}`;
         const winnerCard = Card({
           className: 'text-center p-6 bg-green-50 border-2 border-green-200 rounded-lg',
@@ -541,7 +582,7 @@ export class TournamentDetailPage {
       return;
     }
 
-    const matchToShow = this.announcement.currentMatches[0] || this.announcement.nextMatches[0];
+    const matchToShow = this.announcement?.currentMatches?.[0] || this.announcement?.nextMatches?.[0];
 
     if (matchToShow) {
       const matchCard = Card({
@@ -589,7 +630,7 @@ export class TournamentDetailPage {
         text: 'Start Game',
         className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition-colors w-full max-w-xs mt-4',
         onClick: () => {
-          this.handleStartGame(match, actionElement as HTMLButtonElement);
+          void this.handleStartGame(match, actionElement as HTMLButtonElement);
         }
       });
     } else if (match.status === 'in_progress') {
@@ -599,7 +640,7 @@ export class TournamentDetailPage {
           text: 'Join Game',
           className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition-colors w-full max-w-xs mt-4',
           onClick: () => {
-            this.startGame(gameId, match);
+            void this.startGame(gameId, match);
           }
         });
       } else {
@@ -711,98 +752,108 @@ export class TournamentDetailPage {
     const p1 = match.players[0];
     const p2 = match.players[1];
 
+    // 매치에서 기존 점수 가져오기
+    let p1InitialScore = 0;
+    let p2InitialScore = 0;
+
+    if (match.game?.state?.players) {
+      const gameState = match.game.state as GameState;
+      const p1Score = (gameState.players as Array<{ id: number; score: number | string }>).find(p => p.id === p1.id)?.score ?? 0;
+      const p2Score = (gameState.players as Array<{ id: number; score: number | string }>).find(p => p.id === p2.id)?.score ?? 0;
+
+      p1InitialScore = Number(p1Score);
+      p2InitialScore = Number(p2Score);
+    }
+
     this.pongGame = new PongGame({
       player1Name: p1.alias,
       player2Name: p2.alias,
       player1Color: 'blue',
       player2Color: 'red',
       winningScore: 5,
+      initialPlayer1Score: p1InitialScore,
+      initialPlayer2Score: p2InitialScore,
       player1Id: p1.id,
       player2Id: p2.id,
       showControls: true,
       showResetButton: false,
       gameId: gameId,
       onGameEnd: () => {
-        this.onGameEnd();
+        void this.onGameEnd();
       },
-      onGameComplete: (winnerId: number) => {
-        this.handleMatchResult(match.id, winnerId);
+      onGameComplete: async (winnerId: number) => {
+        await this.handleMatchResult(match.id, winnerId);
+        void this.onGameEnd();
       },
-      onGameStateUpdate: (gameState: GameState) => {
-        this.updateGameState(gameId, gameState);
+      onGameStateUpdate: async (gameState: GameState) => {
+        await this.updateGameState(gameId, gameState);
       }
     });
 
     this.render();
 
     setTimeout(() => {
-      this.pongGame.startGame();
+      this.pongGame?.startGame();
     }, 500);
-
-    setTimeout(() => {
-      if (match.game?.state?.players) {
-        const gameState = match.game.state as GameState;
-        const p1Score = (gameState.players as Array<{ id: number; score: number | string }>).find(p => p.id === p1.id)?.score ?? 0;
-        const p2Score = (gameState.players as Array<{ id: number; score: number | string }>).find(p => p.id === p2.id)?.score ?? 0;
-
-        const p1ScoreNum = Number(p1Score);
-        const p2ScoreNum = Number(p2Score);
-
-        if (this.pongGame) {
-          this.pongGame.setScores(p1ScoreNum, p2ScoreNum);
-
-          const leftScoreElement = document.getElementById('left-score');
-          const rightScoreElement = document.getElementById('right-score');
-
-          if (leftScoreElement && rightScoreElement) {
-            leftScoreElement.textContent = String(p1ScoreNum);
-            rightScoreElement.textContent = String(p2ScoreNum);
-          }
-        }
-      }
-    }, 200);
   }
 
-  private updateGameState(gameId: string, gameState: GameState): void {
-    void this.api.updateGameState(gameId, gameState);
+  private async updateGameState(gameId: string, gameState: GameState): Promise<void> {
+    await this.api.updateGameState(gameId, gameState);
   }
 
-  private handleStartGame(match: TournamentMatch, button: HTMLButtonElement): void {
+  private async handleStartGame(match: TournamentMatch, button: HTMLButtonElement): Promise<void> {
     if (!this.tournament) return;
 
     button.textContent = 'Starting...';
     button.disabled = true;
 
-    void this.api.createGameForTournamentMatch(this.tournament.id, match.id);
+    try {
+      const response = await this.api.createGameForTournamentMatch(this.tournament.id, match.id);
 
-    const gameId = (match.game as { id: string | undefined })?.id || match.gameId;
-    if (!gameId) {
-      console.error('No gameId found in response:', match.game);
-      this.showToast('Game created but no gameId in response', 'error');
+      if (!response) {
+        this.showToast('Failed to create game', 'error');
+        button.textContent = 'Start Game';
+        button.disabled = false;
+        return;
+      }
+
+      const gameId = (response.game as { id: string })?.id || (response.match as { gameId: string })?.gameId;
+
+      if (!gameId) {
+        console.error('No gameId found in response:', response);
+        this.showToast('Game created but no gameId in response', 'error');
+        button.textContent = 'Start Game';
+        button.disabled = false;
+        return;
+      }
+
+      await this.api.startGame(gameId);
+      void this.startGame(gameId, match);
+
+    } catch (error: unknown) {
+      console.error('Error creating/starting game:', error);
+      this.showToast('Failed to start game', 'error');
       button.textContent = 'Start Game';
       button.disabled = false;
-      return;
     }
-
-    void this.api.startGame(gameId);
-
-    void this.startGame(gameId, match);
   }
 
-  private handleMatchResult(matchId: string, winnerId: number): void {
-    void this.api.setMatchResult(this.tournamentId, matchId, winnerId);
+  private async handleMatchResult(matchId: string, winnerId: number): Promise<void> {
+    await this.api.setMatchResult(this.tournamentId, matchId, winnerId);
     this.showToast('Match result recorded!', 'success');
+    await this.loadData();
+    this.render();
   }
 
-  private onGameEnd(): void {
+  private async onGameEnd(): Promise<void> {
     this.showToast('Game ended! Returning to tournament...', 'info');
     this.isGameActive = false;
     if (this.pongGame) {
       this.pongGame.destroy();
       this.pongGame = null;
     }
-    void this.loadData();
-    void this.render();
+    await this.loadData();
+    this.render();
   }
 
   private confirmEndGame(): void {
@@ -857,10 +908,10 @@ export class TournamentDetailPage {
           this.pongGame.getPlayer2Id() || 0;
 
         if (this.currentMatch) {
-          this.handleMatchResult(this.currentMatch.id, winnerId);
+          void this.handleMatchResult(this.currentMatch.id, winnerId);
         }
 
-        this.onGameEnd();
+        void this.onGameEnd();
       }
     });
 

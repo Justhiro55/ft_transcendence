@@ -72,7 +72,7 @@ export class PongGame {
     this.ctx = context;
 
     this.setupEventListeners();
-    this.resetGame();
+    this.initializeGame();
   }
 
   render(): HTMLElement {
@@ -203,12 +203,39 @@ export class PongGame {
     this.keysPressed[e.key] = false;
   }
 
-  startGame(): void {
-    this.resetGame();
-    this.gameActive = true;
-    this.gameStarted = false;
-    this.lastUpdateTime = performance.now();
-    this.draw();
+    startGame(): void {
+    if (this.config.initialPlayer1Score !== undefined && this.config.initialPlayer2Score !== undefined) {
+      this.updateScore();
+      this.gameActive = true;
+      this.gameStarted = false;
+      this.lastUpdateTime = performance.now();
+      this.draw();
+    } else {
+      this.resetGame();
+      this.gameActive = true;
+      this.gameStarted = false;
+      this.lastUpdateTime = performance.now();
+      this.draw();
+    }
+  }
+
+  private initializeGame(): void {
+    const canvasWidth = this.canvas.width;
+    const canvasHeight = this.canvas.height;
+
+    this.leftPaddleY = canvasHeight / 2 - this.paddleHeight / 2;
+    this.rightPaddleY = canvasHeight / 2 - this.paddleHeight / 2;
+
+    this.ballX = canvasWidth / 2;
+    this.ballY = canvasHeight / 2;
+
+    this.ballSpeedX = 250;
+    this.ballSpeedY = 250;
+
+    this.leftScore = this.config.initialPlayer1Score !== undefined ? this.config.initialPlayer1Score : 0;
+    this.rightScore = this.config.initialPlayer2Score !== undefined ? this.config.initialPlayer2Score : 0;
+
+    this.updateScore();
   }
 
   public resetGame(): void {
@@ -229,11 +256,10 @@ export class PongGame {
     this.ballSpeedX = 250;
     this.ballSpeedY = 250;
 
-    this.leftScore = this.config.initialPlayer1Score !== undefined ? this.config.initialPlayer1Score : 0;
-    this.rightScore = this.config.initialPlayer2Score !== undefined ? this.config.initialPlayer2Score : 0;
+    this.leftScore = 0;
+    this.rightScore = 0;
 
     this.updateScore();
-
     void this.syncGameStateToBackend();
   }
 
