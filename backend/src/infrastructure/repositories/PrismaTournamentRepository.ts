@@ -177,13 +177,10 @@ export class PrismaTournamentRepository implements TournamentRepository {
           });
         }
 
-        // Clear Tournament winnerId to avoid foreign key constraint
         await tx.tournament.update({
           where: { id },
           data: { winnerId: null }
         });
-
-        // Clear TournamentMatch player references to avoid foreign key constraints
         await tx.tournamentMatch.updateMany({
           where: { tournamentId: id },
           data: {

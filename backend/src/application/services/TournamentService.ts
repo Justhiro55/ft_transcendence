@@ -463,7 +463,7 @@ export class TournamentService {
 
     const announcement = tournament.getMatchmakingAnnouncement();
 
-    // Enrich matches with player information
+
     const enrichMatches = async (matches: any[]) => {
       return Promise.all(matches.map(async (match) => {
         const players = await Promise.all(

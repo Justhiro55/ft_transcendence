@@ -74,12 +74,9 @@ export class Api {
   private getAuthHeaders(includeContentType: boolean = true): Record<string, string> {
     const headers: Record<string, string> = {};
 
-    // Add content type header if needed
     if (includeContentType) {
       headers['Content-Type'] = 'application/json';
     }
-
-    // Add authorization header if authenticated
     const token = UserStore.getToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
@@ -115,7 +112,7 @@ export class Api {
         throw new Error('Login response missing token');
       }
 
-      // Update UserStore on successful login
+
       UserStore.login(data.token, {
         id: data.user?.id,
         email: data.user?.email,
@@ -144,7 +141,7 @@ export class Api {
         const errorText = await response.text();
         console.error(`Registration failed: ${response.status} ${response.statusText}`, errorText);
 
-        // Handle specific error cases
+
         if (response.status === 409) {
           throw new Error('Email address is already in use. Please try a different email.');
         } else if (response.status === 400) {
@@ -155,8 +152,6 @@ export class Api {
       }
 
       const data = (await response.json()) as { userId?: number; message?: string };
-      // Registration is successful if we get here, regardless of token
-      // Do not expect or require a token
       return data;
     } catch (error: unknown) {
       console.error('Registration error:', error);
@@ -165,7 +160,6 @@ export class Api {
     }
   }
 
-  // Logout method
   logout(): void {
     UserStore.logout();
   }
@@ -180,7 +174,7 @@ export class Api {
       const headers = this.getAuthOnlyHeaders();
 
       if (import.meta.env.DEV) {
-        console.log('Fetching user profile with headers:', headers);
+
       }
 
       const response = await fetch(`${this.baseUrl}/users/profile`, {
@@ -226,7 +220,7 @@ export class Api {
 
       const responseData = (await response.json()) as Record<string, unknown>;
 
-      // If the response includes updated user info, update the store
+
       if (typeof responseData.user === 'object' && responseData.user !== null) {
         const user = responseData.user as UserWithProfile;
         UserStore.updateUserInfo({

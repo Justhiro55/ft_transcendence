@@ -124,7 +124,7 @@ export class LoginPage {
         successMessage.textContent = '✅ Login successful! Redirecting...';
         form.insertBefore(successMessage, form.firstChild);
         if (import.meta.env.DEV) {
-          console.log('Login successful, checking token:', !!UserStore.getToken());
+
         }
         setTimeout(() => {
           window.location.href = '/';

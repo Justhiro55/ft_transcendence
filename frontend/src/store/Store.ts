@@ -15,7 +15,7 @@ export class Store<T> {
   constructor(initialState: T, storageKey?: string) {
     this.storageKey = storageKey;
 
-    // Try to load state from local storage if storageKey is provided
+
     if (storageKey) {
       const savedState = this.loadFromStorage();
       this.state = savedState || initialState;
@@ -36,18 +36,12 @@ export class Store<T> {
    * @param stateOrUpdater - New state or updater function
    */
   setState(stateOrUpdater: Partial<T> | ((state: T) => Partial<T>)): void {
-    // Handle updater function
     const partialState = typeof stateOrUpdater === 'function'
       ? stateOrUpdater(this.state)
       : stateOrUpdater;
 
-    // Merge with current state
     this.state = { ...this.state, ...partialState };
-
-    // Persist to storage if needed
     this.saveToStorage();
-
-    // Notify listeners
     this.notifyListeners();
   }
 
@@ -69,7 +63,6 @@ export class Store<T> {
   subscribe(listener: (state: T) => void): () => void {
     this.listeners.push(listener);
 
-    // Return unsubscribe function
     return () => {
       this.listeners = this.listeners.filter(l => l !== listener);
     };

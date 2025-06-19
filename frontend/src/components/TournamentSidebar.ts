@@ -251,6 +251,6 @@ export class TournamentSidebar {
   }
 
   destroy(): void {
-    // Cleanup if needed
+
   }
 }

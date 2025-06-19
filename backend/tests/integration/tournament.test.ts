@@ -319,7 +319,7 @@ describe('Tournament API Endpoints', () => {
         expect(body.matches[0]).toHaveProperty('id');
         expect(body.matches[0]).toHaveProperty('players');
         expect(body.matches[0].players.length).toBe(2);
-        // Verify player structure
+
         expect(body.matches[0].players[0]).toHaveProperty('id');
         expect(body.matches[0].players[0]).toHaveProperty('alias');
       }
@@ -621,12 +621,7 @@ describe('Tournament API Endpoints', () => {
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
     });
 
-    // This check is for test robustness, not for logging. Keep it.
     if (nextMatchResponse.statusCode === 404) {
-      // This might happen if the matchmaking logic doesn't immediately produce a match.
-      // For a robust test, we should ensure a match is always produced or handle this case.
-      // For now, we'll skip the rest of the test if no match is found, but ideally,
-      // the setup should guarantee a match is available.
       return;
     }
 
@@ -641,7 +636,7 @@ describe('Tournament API Endpoints', () => {
       url: `/api/tournaments/${tournamentId}/matches/${nextMatch.match.id}/result`,
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       payload: {
-        winnerId: nextMatch.match.playerIds[0] // Use playerIds from the match object
+        winnerId: nextMatch.match.playerIds[0]
       }
     });
 

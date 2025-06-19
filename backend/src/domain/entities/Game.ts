@@ -69,10 +69,10 @@ export class GameEntity implements Game {
         score: 0,
       })),
       ball: {
-        x: 50, // center X position (percentage)
-        y: 50, // center Y position (percentage)
-        velocityX: Math.random() > 0.5 ? 1 : -1, // Random initial direction
-        velocityY: Math.random() > 0.5 ? 1 : -1, // Random initial direction
+              x: 50,
+      y: 50,
+      velocityX: Math.random() > 0.5 ? 1 : -1,
+      velocityY: Math.random() > 0.5 ? 1 : -1
       },
       lastUpdate: new Date()
     };

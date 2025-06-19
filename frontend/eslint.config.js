@@ -1,11 +1,8 @@
-// @ts-check
-
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettierConfig from 'eslint-config-prettier';
 
 export default tseslint.config(
-  //
   {
     ignores: [
       '**/node_modules/**',
@@ -18,11 +15,9 @@ export default tseslint.config(
       '*.config.ts',
     ],
   },
-  //
   eslint.configs.recommended,
   tseslint.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
-  //
   {
     languageOptions: {
       parser: tseslint.parser,
@@ -35,7 +30,6 @@ export default tseslint.config(
       '@typescript-eslint': tseslint.plugin,
     },
     rules: {
-      // TypeScript specific rules
       '@typescript-eslint/no-unused-vars': [
         'error',
         {
@@ -47,18 +41,15 @@ export default tseslint.config(
       '@typescript-eslint/explicit-module-boundary-types': 'off',
       '@typescript-eslint/no-explicit-any': 'warn',
 
-      // General rules
       'no-console': 'off',
       'no-debugger': 'error',
       'prefer-const': 'error',
       'no-var': 'error',
     },
   },
-  //
   {
     files: ['**/*.js'],
     extends: [tseslint.configs.disableTypeChecked],
   },
-  //
   prettierConfig,
 );

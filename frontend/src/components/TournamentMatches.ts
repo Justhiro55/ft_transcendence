@@ -279,6 +279,6 @@ export class TournamentMatches {
   }
 
   destroy(): void {
-    // Cleanup if needed
+
   }
 }

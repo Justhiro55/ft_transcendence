@@ -83,7 +83,7 @@ const start = async () => {
       credentials: true
     });
 
-    // await app.register(fastifyCompress);
+
 
     await app.register(fastifyRateLimit, {
       max: process.env.NODE_ENV === 'development' ? 1000 : 100,

@@ -104,9 +104,7 @@ export class Header {
   }
 
   private handleLogout(): void {
-    // Use the API for logout
     this.api.logout();
-    // Redirect to home page
     window.location.href = '/';
   }
 

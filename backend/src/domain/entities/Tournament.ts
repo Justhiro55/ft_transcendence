@@ -71,7 +71,7 @@ export class TournamentEntity implements Tournament {
     currentRound?: number;
     winnerId?: number;
   }) {
-    this.id = data.id || 0; // Will be set by database when inserted
+    this.id = data.id || 0;
     this.name = data.name;
     this.createdAt = data.createdAt || new Date();
     this.updatedAt = data.updatedAt || new Date();
