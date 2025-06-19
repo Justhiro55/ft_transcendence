@@ -593,12 +593,18 @@ export class Api {
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ alias: playerName }),
       });
-      if (!response.ok) return null;
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`Enroll failed: ${response.status} ${response.statusText}`, errorText);
+        throw new Error(errorText);
+      }
+
       const data = (await response.json()) as Record<string, unknown>;
       return data;
     } catch (error: unknown) {
       console.error('Error enrolling in tournament:', error);
-      return null;
+      throw error;
     }
   }
 }

@@ -2,6 +2,7 @@ import { Header } from '../components/Header.js';
 import { Footer } from '../components/Footer.js';
 import { TournamentList } from '../components/TournamentList.js';
 import { Text } from '../components/ui/Text.js';
+import { Api } from '../utils/api.js';
 
 export class TournamentListPage {
   private element: HTMLElement;
@@ -9,6 +10,7 @@ export class TournamentListPage {
   private footer: Footer;
   private tournamentList: TournamentList;
   private isInitialized: boolean = false;
+  private api: Api;
 
   constructor() {
     this.element = document.createElement('div');
@@ -16,6 +18,7 @@ export class TournamentListPage {
     this.header = new Header();
     this.footer = new Footer();
     this.tournamentList = new TournamentList();
+    this.api = new Api();
   }
 
   render(): HTMLElement {
@@ -23,8 +26,20 @@ export class TournamentListPage {
     this.element.appendChild(this.header.render());
     const main = document.createElement('main');
     main.className = 'grow container mx-auto px-4 py-8';
-    const pageTitle = Text({ as: 'h1', className: 'text-3xl font-bold mb-6 text-white', children: 'All Tournaments' });
-    main.appendChild(pageTitle);
+
+    const headerSection = document.createElement('div');
+    headerSection.className = 'flex justify-between items-center mb-6';
+
+    const pageTitle = Text({ as: 'h1', className: 'text-3xl font-bold text-white', children: 'All Tournaments' });
+
+    const addButton = document.createElement('button');
+    addButton.className = 'bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors';
+    addButton.textContent = '+ Create Tournament';
+    addButton.addEventListener('click', () => this.showCreateTournamentModal());
+
+    headerSection.appendChild(pageTitle);
+    headerSection.appendChild(addButton);
+    main.appendChild(headerSection);
     main.appendChild(this.renderTournamentListOrganism());
     this.element.appendChild(main);
     this.element.appendChild(this.footer.render());
@@ -50,5 +65,110 @@ export class TournamentListPage {
   destroy(): void {
     this.tournamentList.destroy();
     this.isInitialized = false;
+  }
+
+  private showCreateTournamentModal(): void {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+
+    const closeModal = () => {
+      document.body.removeChild(modal);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+      }
+    };
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    const modalContent = document.createElement('div');
+    modalContent.className = 'bg-white rounded-lg p-6 max-w-md mx-4 shadow-md border border-gray-200 text-gray-800';
+
+    const title = document.createElement('h3');
+    title.className = 'text-xl font-bold mb-4 text-gray-800';
+    title.textContent = 'Create New Tournament';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.placeholder = 'Tournament name';
+    nameInput.className = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4';
+
+    const buttonContainer = document.createElement('div');
+    buttonContainer.className = 'flex gap-4 justify-end';
+
+    const cancelButton = document.createElement('button');
+    cancelButton.className = 'bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-md transition-colors';
+    cancelButton.textContent = 'Cancel';
+    cancelButton.addEventListener('click', closeModal);
+
+    const createButton = document.createElement('button');
+    createButton.className = 'bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition-colors';
+    createButton.textContent = 'Create';
+    createButton.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      if (name) {
+        void this.createTournament(name);
+        closeModal();
+      }
+    });
+
+    nameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const name = nameInput.value.trim();
+        if (name) {
+          void this.createTournament(name);
+          closeModal();
+        }
+      }
+    });
+
+    buttonContainer.appendChild(cancelButton);
+    buttonContainer.appendChild(createButton);
+    modalContent.appendChild(title);
+    modalContent.appendChild(nameInput);
+    modalContent.appendChild(buttonContainer);
+    modal.appendChild(modalContent);
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.appendChild(modal);
+    nameInput.focus();
+  }
+
+  private async createTournament(name: string): Promise<void> {
+    try {
+      await this.api.createTournament(name);
+      this.showToast(`Tournament "${name}" created successfully!`, 'success');
+      await this.tournamentList.loadTournaments();
+      this.render();
+    } catch (error: unknown) {
+      console.error('Error creating tournament:', error);
+      this.showToast('Failed to create tournament', 'error');
+    }
+  }
+
+  private showToast(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
+    const existingToast = document.querySelector('.custom-toast');
+    if (existingToast) existingToast.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'custom-toast fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-md text-white';
+
+    switch (type) {
+      case 'success': toast.className += ' bg-green-500'; break;
+      case 'error': toast.className += ' bg-red-500'; break;
+      default: toast.className += ' bg-blue-500'; break;
+    }
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
   }
 }

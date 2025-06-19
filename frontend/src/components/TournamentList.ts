@@ -1,5 +1,4 @@
 import { Api } from '../utils/api.js';
-import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 
 interface Tournament {
@@ -34,24 +33,12 @@ export class TournamentList {
       return `
         <div class="text-center py-12">
           <p class="text-gray-200 text-lg mb-4">No tournaments found</p>
-          ${Button({
-            text: 'Create First Tournament',
-            id: 'create-tournament-btn',
-            className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors'
-          }).outerHTML}
         </div>
       `;
     }
 
     return `
       <div class="space-y-4">
-        <div class="flex justify-end items-center mb-4">
-          ${Button({
-            text: 'Create Tournament',
-            id: 'create-tournament-btn',
-            className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors'
-          }).outerHTML}
-        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           ${this.tournaments.map(tournament => this.renderTournamentCard(tournament)).join('')}
         </div>
@@ -136,11 +123,7 @@ export class TournamentList {
     this.clickHandler = (event: Event) => {
       const target = event.target as HTMLElement;
 
-      if (target.matches('#create-tournament-btn')) {
-        event.preventDefault();
-        event.stopPropagation();
-        void this.handleCreateTournament();
-      } else if (target.matches('.view-tournament-btn')) {
+      if (target.matches('.view-tournament-btn')) {
         event.preventDefault();
         event.stopPropagation();
         const tournamentId = target.getAttribute('data-tournament-id');
@@ -160,23 +143,7 @@ export class TournamentList {
     container.addEventListener('click', this.clickHandler);
   }
 
-  private async handleCreateTournament(): Promise<void> {
-    const name = prompt('Enter tournament name:');
-    if (!name?.trim()) return;
 
-    try {
-      const tournament = await this.api.createTournament(name.trim());
-
-      if (tournament) {
-        await this.loadTournaments();
-        this.rerenderList();
-      } else {
-        alert('Failed to create tournament');
-      }
-    } catch {
-      alert('Error creating tournament');
-    }
-  }
 
   private handleViewTournament(tournamentId: number): void {
     interface CustomWindow extends Window {

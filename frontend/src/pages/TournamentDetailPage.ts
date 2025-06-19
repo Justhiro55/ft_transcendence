@@ -391,7 +391,6 @@ export class TournamentDetailPage {
     try {
       const result = await this.api.enrollInTournament(this.tournamentId.toString(), alias);
       if (result && this.tournament) {
-        // 로컬 상태 업데이트
         const newPlayer: Player = {
           id: (result as { id: number }).id || Date.now(),
           alias: alias
@@ -409,7 +408,34 @@ export class TournamentDetailPage {
       }
     } catch (error: unknown) {
       console.error('Error registering player:', error);
-      this.showToast('Failed to register player', 'error');
+
+            let errorMessage = 'Failed to register player';
+
+      if (error instanceof Error) {
+        try {
+          const parsedError = JSON.parse(error.message) as Record<string, unknown>;
+          if (typeof parsedError.error === 'string') {
+            errorMessage = parsedError.error;
+          }
+        } catch {
+          if (error.message.includes('already taken')) {
+            errorMessage = `Alias "${alias}" is already taken in this tournament`;
+          } else {
+            errorMessage = error.message;
+          }
+        }
+      } else if (typeof error === 'string') {
+        try {
+          const parsedError = JSON.parse(error) as Record<string, unknown>;
+          if (typeof parsedError.error === 'string') {
+            errorMessage = parsedError.error;
+          }
+        } catch {
+          errorMessage = error;
+        }
+      }
+
+      this.showToast(errorMessage, 'error');
     }
   }
 
@@ -673,7 +699,7 @@ export class TournamentDetailPage {
       const backButton = Button({
         text: '← Exit Game',
         className: 'bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md font-bold transition duration-200',
-        onClick: () => this.exitGame()
+        onClick: () => void this.exitGame()
       });
 
       const resetButton = Button({
@@ -868,6 +894,12 @@ export class TournamentDetailPage {
     const modal = document.createElement('div');
     modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
 
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
     const modalContent = document.createElement('div');
     modalContent.className = 'bg-white rounded-lg p-6 max-w-md mx-4 text-center shadow-md border border-gray-200 text-gray-800';
 
@@ -886,15 +918,18 @@ export class TournamentDetailPage {
     const cancelButton = document.createElement('button');
     cancelButton.className = 'bg-gray-400 text-white font-bold py-2 px-3 rounded-md';
     cancelButton.textContent = 'Cancel';
-    cancelButton.addEventListener('click', () => {
-      document.body.removeChild(modal);
-    });
 
     const confirmButton = document.createElement('button');
     confirmButton.className = 'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-3 rounded-md transition-colors';
     confirmButton.textContent = 'End Game';
-    confirmButton.addEventListener('click', () => {
+
+    const closeModal = () => {
       document.body.removeChild(modal);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+
+    const handleConfirm = () => {
+      closeModal();
       if (this.pongGame) {
         const scores = this.pongGame.getScores();
 
@@ -913,7 +948,20 @@ export class TournamentDetailPage {
 
         void this.onGameEnd();
       }
-    });
+    };
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+      }
+    };
+
+    cancelButton.addEventListener('click', closeModal);
+    confirmButton.addEventListener('click', handleConfirm);
+
+    document.addEventListener('keydown', handleKeyDown);
 
     buttonContainer.appendChild(cancelButton);
     buttonContainer.appendChild(confirmButton);
@@ -923,14 +971,16 @@ export class TournamentDetailPage {
     modal.appendChild(modalContent);
 
     document.body.appendChild(modal);
+    confirmButton.focus();
   }
 
-  private exitGame(): void {
+  private async exitGame(): Promise<void> {
     if (this.pongGame) {
       this.pongGame.destroy();
       this.pongGame = null;
     }
     this.isGameActive = false;
+    await this.loadData();
     this.render();
   }
 
