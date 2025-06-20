@@ -2,21 +2,21 @@ import { PongGame } from './PongGame.js';
 import { Button } from './ui/Button.js';
 import { Card } from './ui/Card.js';
 import { Section } from './ui/Section.js';
+import { NotificationStore } from '../store/NotificationStore.js';
 
 export class GameContainer {
   private pongGame: PongGame | null = null;
   private onExitGame: () => Promise<void>;
   private onConfirmEndGame: () => void;
-  private showToast: (message: string, type: 'success' | 'error' | 'info') => void;
+  private notificationStore: NotificationStore;
 
   constructor(handlers: {
     onExitGame: () => Promise<void>;
     onConfirmEndGame: () => void;
-    showToast: (message: string, type: 'success' | 'error' | 'info') => void;
   }) {
     this.onExitGame = handlers.onExitGame;
     this.onConfirmEndGame = handlers.onConfirmEndGame;
-    this.showToast = handlers.showToast;
+    this.notificationStore = NotificationStore.getInstance();
   }
 
   setPongGame(pongGame: PongGame | null): void {
@@ -41,7 +41,7 @@ export class GameContainer {
           if (this.pongGame) {
             this.pongGame.resetGame();
             this.pongGame.startGame();
-            this.showToast('Game reset to 0-0!', 'info');
+            this.notificationStore.info('Game reset to 0-0!');
           }
         }
       });
@@ -53,7 +53,7 @@ export class GameContainer {
           if (this.pongGame) {
             const scores = this.pongGame.getScores();
             if (scores.left === scores.right) {
-              this.showToast('Cannot end game with a tie score! Continue playing to determine a winner.', 'error');
+              this.notificationStore.error('Cannot end game with a tie score! Continue playing to determine a winner.');
               return;
             }
           }

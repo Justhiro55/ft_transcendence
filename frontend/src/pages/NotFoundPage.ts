@@ -1,34 +1,35 @@
 import { Section } from '../components/ui/Section.js';
 import { Text } from '../components/ui/Text.js';
 import { Button } from '../components/ui/Button.js';
+import { Router } from '../utils/router.js';
 
 export class NotFoundPage {
-  constructor() {}
+  private router: Router;
+
+  constructor() {
+    this.router = Router.getInstance();
+  }
 
   public render(): HTMLElement {
     const title = Text({ as: 'h1', className: 'text-9xl font-bold text-gray-300 mb-4', children: '404' });
     const message = Text({ as: 'p', className: 'text-xl text-gray-600 mb-8', children: 'Oops! The page you are looking for could not be found.' });
-    const button = Button({
+    const homeButton = Button({
       text: '🏠 Go Home',
-      className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200',
-      onClick: () => {
-        interface CustomWindow extends Window {
-          router?: { navigate: (path: string) => void };
-        }
-        const customWindow = window as CustomWindow;
-        if (customWindow.router) {
-          customWindow.router.navigate('/');
-        } else {
-          window.location.href = '/';
-        }
-      }
+      className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200 mr-4',
+      onClick: () => this.router.navigate('/')
+    });
+
+    const backButton = Button({
+      text: '← Go Back',
+      className: 'bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200',
+      onClick: () => this.router.back()
     });
     return Section({
       className: 'min-h-screen bg-gray-100 flex items-center justify-center px-4',
       children: [
         Section({
           className: 'max-w-md w-full text-center',
-          children: [title, message, button]
+          children: [title, message, homeButton, backButton]
         })
       ]
     });

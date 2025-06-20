@@ -15,9 +15,14 @@ export class TournamentList {
   private tournaments: Tournament[] = [];
   private api: Api;
   private clickHandler: ((event: Event) => void) | null = null;
+  private onDeleteTournament?: (tournamentId: number, tournamentName: string) => void;
 
   constructor() {
     this.api = new Api();
+  }
+
+  setDeleteHandler(handler: (tournamentId: number, tournamentName: string) => void): void {
+    this.onDeleteTournament = handler;
   }
 
   async loadTournaments(): Promise<void> {
@@ -156,21 +161,8 @@ export class TournamentList {
     const tournament = this.tournaments.find(t => t.id === tournamentId);
     if (!tournament) return;
 
-    if (!confirm(`Are you sure you want to delete "${tournament.name}"?`)) {
-      return;
-    }
-
-    try {
-      const success = await this.api.deleteTournament(tournamentId);
-
-      if (success) {
-        await this.loadTournaments();
-        this.rerenderList();
-      } else {
-        alert('Failed to delete tournament');
-      }
-    } catch {
-      alert('Error deleting tournament');
+    if (this.onDeleteTournament) {
+      this.onDeleteTournament(tournamentId, tournament.name);
     }
   }
 

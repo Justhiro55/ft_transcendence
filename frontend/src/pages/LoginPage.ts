@@ -2,6 +2,7 @@ import { Header } from '../components/Header.js';
 import { Footer } from '../components/Footer.js';
 import { UserStore } from '../store/UserStore.js';
 import { api } from '../utils/api.js';
+import { Router } from '../utils/router.js';
 import { Text } from '../components/ui/Text.js';
 import { Input } from '../components/ui/Input.js';
 import { Button } from '../components/ui/Button.js';
@@ -16,6 +17,7 @@ export class LoginPage {
   private header: Header;
   private footer: Footer;
   private api: typeof api;
+  private router: Router;
 
   constructor() {
     this.element = document.createElement('div');
@@ -23,11 +25,12 @@ export class LoginPage {
     this.header = new Header();
     this.footer = new Footer();
     this.api = api;
+    this.router = Router.getInstance();
   }
 
   render(): HTMLElement {
     if (UserStore.isAuthenticated()) {
-      window.location.href = '/';
+      this.router.navigate('/');
       return this.element;
     }
     this.element.innerHTML = '';
@@ -127,7 +130,7 @@ export class LoginPage {
 
         }
         setTimeout(() => {
-          window.location.href = '/';
+          this.router.navigate('/');
         }, 1000);
       } else {
         this.showError('Login failed. Please check your credentials.');

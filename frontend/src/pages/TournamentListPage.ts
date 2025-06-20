@@ -3,6 +3,7 @@ import { Footer } from '../components/Footer.js';
 import { TournamentList } from '../components/TournamentList.js';
 import { Text } from '../components/ui/Text.js';
 import { Api } from '../utils/api.js';
+import { NotificationStore } from '../store/NotificationStore.js';
 
 export class TournamentListPage {
   private element: HTMLElement;
@@ -11,6 +12,7 @@ export class TournamentListPage {
   private tournamentList: TournamentList;
   private isInitialized: boolean = false;
   private api: Api;
+  private notificationStore: NotificationStore;
 
   constructor() {
     this.element = document.createElement('div');
@@ -19,6 +21,7 @@ export class TournamentListPage {
     this.footer = new Footer();
     this.tournamentList = new TournamentList();
     this.api = new Api();
+    this.notificationStore = NotificationStore.getInstance();
   }
 
   render(): HTMLElement {
@@ -44,6 +47,9 @@ export class TournamentListPage {
     this.element.appendChild(main);
     this.element.appendChild(this.footer.render());
     if (!this.isInitialized) {
+      this.tournamentList.setDeleteHandler((tournamentId: number, tournamentName: string) => {
+        this.showDeleteTournamentModal(tournamentId, tournamentName);
+      });
       this.tournamentList.setupEventListeners();
       this.isInitialized = true;
     }
@@ -146,29 +152,92 @@ export class TournamentListPage {
   private async createTournament(name: string): Promise<void> {
     try {
       await this.api.createTournament(name);
-      this.showToast(`Tournament "${name}" created successfully!`, 'success');
+      this.notificationStore.success(`Tournament "${name}" created successfully!`);
       await this.tournamentList.loadTournaments();
       this.render();
     } catch (error: unknown) {
       console.error('Error creating tournament:', error);
-      this.showToast('Failed to create tournament', 'error');
+      this.notificationStore.error('Failed to create tournament');
     }
   }
 
-  private showToast(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const existingToast = document.querySelector('.custom-toast');
-    if (existingToast) existingToast.remove();
+  showDeleteTournamentModal(tournamentId: number, tournamentName: string): void {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
 
-    const toast = document.createElement('div');
-    toast.className = 'custom-toast fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-md text-white';
+    const closeModal = () => {
+      document.body.removeChild(modal);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
 
-    switch (type) {
-      case 'success': toast.className += ' bg-green-500'; break;
-      case 'error': toast.className += ' bg-red-500'; break;
-      default: toast.className += ' bg-blue-500'; break;
-    }
-    toast.textContent = message;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+      }
+    };
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    const modalContent = document.createElement('div');
+    modalContent.className = 'bg-white rounded-lg p-6 max-w-md mx-4 shadow-md border border-gray-200 text-gray-800';
+
+    const title = document.createElement('h3');
+    title.className = 'text-xl font-bold mb-4 text-gray-800';
+    title.textContent = 'Delete Tournament';
+
+    const message = document.createElement('p');
+    message.className = 'text-gray-600 mb-6';
+    message.textContent = `Are you sure you want to delete "${tournamentName}"?`;
+
+    const buttonContainer = document.createElement('div');
+    buttonContainer.className = 'flex gap-4 justify-end';
+
+    const cancelButton = document.createElement('button');
+    cancelButton.className = 'bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-md transition-colors';
+    cancelButton.textContent = 'Cancel';
+    cancelButton.addEventListener('click', closeModal);
+
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition-colors';
+    deleteButton.textContent = 'OK';
+    deleteButton.addEventListener('click', () => {
+      void this.deleteTournament(tournamentId, tournamentName);
+      closeModal();
+    });
+
+    buttonContainer.appendChild(cancelButton);
+    buttonContainer.appendChild(deleteButton);
+    modalContent.appendChild(title);
+    modalContent.appendChild(message);
+    modalContent.appendChild(buttonContainer);
+    modal.appendChild(modalContent);
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.appendChild(modal);
+    deleteButton.focus();
   }
+
+  private async deleteTournament(tournamentId: number, tournamentName: string): Promise<void> {
+    try {
+      const success = await this.api.deleteTournament(tournamentId);
+      if (success) {
+        this.notificationStore.success(`Tournament "${tournamentName}" deleted successfully!`);
+        await this.tournamentList.loadTournaments();
+        this.render();
+      } else {
+        this.notificationStore.error('Failed to delete tournament');
+      }
+    } catch (error: unknown) {
+      console.error('Error deleting tournament:', error);
+      this.notificationStore.error('Failed to delete tournament');
+    }
+  }
+
+
 }

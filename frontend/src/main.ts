@@ -1,5 +1,8 @@
 import './styles/index.css';
 import { Router } from './utils/router';
+import { GlobalLoader } from './components/ui/GlobalLoader.js';
+import { ToastContainer } from './components/ui/ToastContainer.js';
+import { ErrorStore } from './store/ErrorStore.js';
 
 function initializeApp(): void {
   try {
@@ -7,6 +10,14 @@ function initializeApp(): void {
     if (!appElement) {
       throw new Error('App element not found');
     }
+
+    const globalLoader = new GlobalLoader();
+    globalLoader.mount();
+
+    const toastContainer = new ToastContainer();
+    toastContainer.mount();
+
+    const errorStore = ErrorStore.getInstance();
 
     const router = Router.getInstance();
     interface CustomWindow extends Window {

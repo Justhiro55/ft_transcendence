@@ -5,6 +5,7 @@ import { TournamentSidebar } from '../components/TournamentSidebar.js';
 import { TournamentMatches } from '../components/TournamentMatches.js';
 import { GameContainer } from '../components/GameContainer.js';
 import { Api } from '../utils/api.js';
+import { NotificationStore } from '../store/NotificationStore.js';
 import type { GameState } from '../components/PongGame.js';
 
 interface Player {
@@ -56,6 +57,7 @@ export class TournamentDetailPage {
   private allMatches: TournamentMatch[] = [];
   private pongGame: PongGame | null = null;
   private api: Api;
+  private notificationStore: NotificationStore;
   private isGameActive: boolean = false;
   private currentMatch: TournamentMatch | null = null;
   private readonly validTournamentSizes = [2, 4, 8, 16];
@@ -70,13 +72,13 @@ export class TournamentDetailPage {
     this.element.className = 'min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex flex-col';
 
     this.api = new Api();
+    this.notificationStore = NotificationStore.getInstance();
     this.header = new Header();
     this.footer = new Footer();
 
     this.gameContainer = new GameContainer({
       onExitGame: () => this.exitGame(),
-      onConfirmEndGame: () => this.confirmEndGame(),
-      showToast: (message: string, type: 'success' | 'error' | 'info') => this.showToast(message, type)
+      onConfirmEndGame: () => this.confirmEndGame()
     });
   }
 
@@ -202,18 +204,18 @@ export class TournamentDetailPage {
 
   private async registerPlayer(alias: string): Promise<void> {
     if (!alias || alias.trim() === '') {
-      this.showToast('Player name cannot be empty', 'error');
+      this.notificationStore.error('Player name cannot be empty');
       return;
     }
 
     if (alias.length < 3 || alias.length > 20) {
-      this.showToast('Player name must be between 3 and 20 characters', 'error');
+      this.notificationStore.error('Player name must be between 3 and 20 characters');
       return;
     }
 
     const validNameRegex = /^[A-Za-z0-9_-]+$/;
     if (!validNameRegex.test(alias)) {
-      this.showToast('Player name can only contain letters, numbers, underscores, and hyphens', 'error');
+      this.notificationStore.error('Player name can only contain letters, numbers, underscores, and hyphens');
       return;
     }
 
@@ -230,10 +232,10 @@ export class TournamentDetailPage {
         }
         this.tournament.players.push(newPlayer);
 
-        this.showToast(`Player "${alias}" registered successfully!`, 'success');
+        this.notificationStore.success(`Player "${alias}" registered successfully!`);
         this.render();
       } else {
-        this.showToast('Failed to register player', 'error');
+        this.notificationStore.error('Failed to register player');
       }
     } catch (error: unknown) {
       console.error('Error registering player:', error);
@@ -264,7 +266,7 @@ export class TournamentDetailPage {
         }
       }
 
-      this.showToast(errorMessage, 'error');
+      this.notificationStore.error(errorMessage);
     }
   }
 
@@ -276,14 +278,14 @@ export class TournamentDetailPage {
           this.tournament.players = this.tournament.players.filter(p => p.id !== player.id);
         }
 
-        this.showToast(`Player "${player.alias}" removed successfully!`, 'success');
+        this.notificationStore.success(`Player "${player.alias}" removed successfully!`);
         this.render();
       } else {
-        this.showToast('Failed to remove player', 'error');
+        this.notificationStore.error('Failed to remove player');
       }
     } catch (error: unknown) {
       console.error('Error removing player:', error);
-      this.showToast('Failed to remove player', 'error');
+      this.notificationStore.error('Failed to remove player');
     }
   }
 
@@ -291,22 +293,22 @@ export class TournamentDetailPage {
     const playerCount = this.tournament?.players?.length || 0;
 
     if (!this.isValidTournamentSize(playerCount)) {
-      this.showToast(`Invalid tournament size! Must be exactly ${this.validTournamentSizes.join(', ')} players. Current: ${playerCount}`, 'error');
+      this.notificationStore.error(`Invalid tournament size! Must be exactly ${this.validTournamentSizes.join(', ')} players. Current: ${playerCount}`);
       return;
     }
 
     try {
       const success = await this.api.startTournament(this.tournamentId);
       if (success) {
-        this.showToast('Tournament started successfully!', 'success');
+        this.notificationStore.success('Tournament started successfully!');
         await this.loadData();
         this.render();
       } else {
-        this.showToast('Failed to start tournament', 'error');
+        this.notificationStore.error('Failed to start tournament');
       }
     } catch (error: unknown) {
       console.error('Error starting tournament:', error);
-      this.showToast('Failed to start tournament', 'error');
+      this.notificationStore.error('Failed to start tournament');
     }
   }
 
@@ -375,7 +377,7 @@ export class TournamentDetailPage {
       const response = await this.api.createGameForTournamentMatch(this.tournament.id, match.id);
 
       if (!response) {
-        this.showToast('Failed to create game', 'error');
+        this.notificationStore.error('Failed to create game');
         button.textContent = 'Start Game';
         button.disabled = false;
         return;
@@ -385,7 +387,7 @@ export class TournamentDetailPage {
 
       if (!gameId) {
         console.error('No gameId found in response:', response);
-        this.showToast('Game created but no gameId in response', 'error');
+        this.notificationStore.error('Game created but no gameId in response');
         button.textContent = 'Start Game';
         button.disabled = false;
         return;
@@ -396,7 +398,7 @@ export class TournamentDetailPage {
 
     } catch (error: unknown) {
       console.error('Error creating/starting game:', error);
-      this.showToast('Failed to start game', 'error');
+      this.notificationStore.error('Failed to start game');
       button.textContent = 'Start Game';
       button.disabled = false;
     }
@@ -404,13 +406,13 @@ export class TournamentDetailPage {
 
   private async handleMatchResult(matchId: string, winnerId: number): Promise<void> {
     await this.api.setMatchResult(this.tournamentId, matchId, winnerId);
-    this.showToast('Match result recorded!', 'success');
+    this.notificationStore.success('Match result recorded!');
     await this.loadData();
     this.render();
   }
 
   private async onGameEnd(): Promise<void> {
-    this.showToast('Game ended! Returning to tournament...', 'info');
+    this.notificationStore.info('Game ended! Returning to tournament...');
     this.isGameActive = false;
     if (this.pongGame) {
       this.pongGame.destroy();
@@ -424,7 +426,7 @@ export class TournamentDetailPage {
     if (this.pongGame) {
       const scores = this.pongGame.getScores();
       if (scores.left === scores.right) {
-        this.showToast('Cannot end game with a tie score! Continue playing to determine a winner.', 'error');
+        this.notificationStore.error('Cannot end game with a tie score! Continue playing to determine a winner.');
         return;
       }
     }
@@ -472,7 +474,7 @@ export class TournamentDetailPage {
         const scores = this.pongGame.getScores();
 
         if (scores.left === scores.right) {
-          this.showToast('Error: Cannot determine winner with tied scores!', 'error');
+          this.notificationStore.error('Error: Cannot determine winner with tied scores!');
           return;
         }
 
@@ -529,20 +531,5 @@ export class TournamentDetailPage {
     if (this.tournamentMatches) this.tournamentMatches.destroy();
   }
 
-  private showToast(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const existingToast = document.querySelector('.custom-toast');
-    if (existingToast) existingToast.remove();
 
-    const toast = document.createElement('div');
-    toast.className = 'custom-toast fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-md text-white';
-
-    switch (type) {
-      case 'success': toast.className += ' bg-green-500'; break;
-      case 'error': toast.className += ' bg-red-500'; break;
-      default: toast.className += ' bg-blue-500'; break;
-    }
-    toast.textContent = message;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
-  }
 }

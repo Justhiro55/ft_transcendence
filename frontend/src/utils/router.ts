@@ -6,7 +6,9 @@ import { TournamentListPage } from '../pages/TournamentListPage.js';
 import { TournamentDetailPage } from '../pages/TournamentDetailPage.js';
 import { ProfilePage } from '../pages/ProfilePage.js';
 import { NotFoundPage } from '../pages/NotFoundPage.js';
+import { ErrorPage } from '../pages/ErrorPage.js';
 import { UserStore } from '../store/UserStore.js';
+import { NavigationProgress } from '../components/ui/NavigationProgress.js';
 
 type RouteComponent = new (params?: Record<string, string>) => {
   render(): HTMLElement | Promise<HTMLElement>;
@@ -35,8 +37,11 @@ export class Router {
   private currentComponent: InstanceType<RouteComponent> | null = null;
   private isNavigating: boolean = false;
   private unsubscribe?: () => void;
+  private navigationProgress: NavigationProgress;
 
   private constructor() {
+    this.navigationProgress = new NavigationProgress();
+    this.navigationProgress.mount();
 
     this.unsubscribe = UserStore.subscribe((state) => {
       const currentIsAuth = state.isAuthenticated;
@@ -161,6 +166,8 @@ export class Router {
   }
 
   private async renderRoute(route: Route): Promise<void> {
+    this.navigationProgress.start();
+
     if (this.currentComponent?.destroy) {
       this.currentComponent.destroy();
     }
@@ -180,25 +187,19 @@ export class Router {
         appElement.innerHTML = '';
         appElement.appendChild(element);
       }
+
+      this.navigationProgress.complete();
     } catch (error) {
       console.error('Error rendering route:', error);
-      if (route.component === NotFoundPage) {
-        const appElement = document.getElementById('app');
-        if (appElement) {
-          appElement.innerHTML = `
-            <div class="min-h-screen bg-red-100 flex items-center justify-center px-4">
-              <div class="max-w-md w-full text-center">
-                <h1 class="text-6xl font-bold text-red-500 mb-4">Error</h1>
-                <p class="text-xl text-red-700 mb-8">Something went wrong</p>
-                <button onclick="window.location.reload()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg">
-                  Reload Page
-                </button>
-              </div>
-            </div>
-          `;
-        }
-      } else {
-        void this.renderRoute({ path: '*', component: NotFoundPage });
+      this.navigationProgress.error();
+
+      const errorComponent = new ErrorPage({ error: error instanceof Error ? error.message : String(error) });
+      const errorElement = errorComponent.render();
+
+      const appElement = document.getElementById('app');
+      if (appElement) {
+        appElement.innerHTML = '';
+        appElement.appendChild(errorElement);
       }
     }
   }
