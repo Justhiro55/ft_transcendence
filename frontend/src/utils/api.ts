@@ -1,6 +1,4 @@
 import { UserStore } from '../store/UserStore.js';
-import { LoadingStore } from '../store/LoadingStore.js';
-import { ErrorStore, type ApiError } from '../store/ErrorStore.js';
 
 interface Player {
   id: number;
@@ -68,59 +66,12 @@ interface UserWithProfile extends User {
 
 export class Api {
   private baseUrl: string;
-  private loadingStore: LoadingStore;
-  private errorStore: ErrorStore;
 
   constructor() {
     this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost:${import.meta.env.VITE_BACKEND_PORT || 3000}/api`;
-    this.loadingStore = LoadingStore.getInstance();
-    this.errorStore = ErrorStore.getInstance();
   }
 
-  private async fetchWithLoading<T>(
-    url: string,
-    options: RequestInit,
-    loadingMessage?: string
-  ): Promise<T> {
-    this.loadingStore.setLoading(true, loadingMessage);
-    try {
-      const response = await fetch(url, options);
-      if (!response.ok) {
-        const errorText = await response.text();
-        let errorData: ApiError;
-        try {
-          const parsed = JSON.parse(errorText) as Record<string, unknown>;
-          errorData = {
-            message: (parsed.error as string) || (parsed.message as string) || errorText || 'Request failed',
-            status: response.status,
-            details: parsed
-          };
-        } catch {
-          errorData = {
-            message: errorText || `HTTP ${response.status}: ${response.statusText}`,
-            status: response.status
-          };
-        }
-        throw errorData;
-      }
-      const data = await response.json();
-      return data as T;
-    } catch (error: unknown) {
-      if (error && typeof error === 'object' && 'status' in error) {
-        throw error;
-      }
-      const apiError = this.errorStore.parseApiError(error);
-      throw apiError;
-    } finally {
-      this.loadingStore.setLoading(false);
-    }
-  }
 
-  private handleApiError(error: unknown, context: string): void {
-    const apiError = this.errorStore.parseApiError(error);
-    this.errorStore.logError(apiError, context);
-    this.errorStore.handleError(apiError);
-  }
 
   private getAuthHeaders(includeContentType: boolean = true): Record<string, string> {
     const headers: Record<string, string> = {};
@@ -224,9 +175,7 @@ export class Api {
 
       const headers = this.getAuthOnlyHeaders();
 
-      if (import.meta.env.DEV) {
 
-      }
 
       const response = await fetch(`${this.baseUrl}/users/profile`, {
         headers: headers,
