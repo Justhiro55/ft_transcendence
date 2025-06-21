@@ -2,42 +2,7 @@ import { Text } from '@shared/components/Text.js';
 import { Card } from '@shared/components/Card.js';
 import { Button } from '@shared/components/Button.js';
 import { Section } from '@shared/components/Section.js';
-
-interface Player {
-  id: number;
-  alias: string;
-}
-
-interface TournamentInfo {
-  id: number;
-  name: string;
-  status: string;
-  currentRound: number;
-  winnerId?: number;
-  players?: Player[];
-}
-
-interface TournamentMatch {
-  id: string;
-  round: number;
-  players: Player[];
-  winnerId?: number;
-  status: string;
-  nextMatchId?: string;
-  gameId?: string;
-  game?: {
-    id: string;
-    status: string;
-    state?: Record<string, unknown>;
-  };
-}
-
-interface AnnouncementData {
-  currentMatches: TournamentMatch[];
-  nextMatches: TournamentMatch[];
-  round: number;
-  totalRounds: number;
-}
+import type { Player, TournamentInfo, TournamentMatch, AnnouncementData } from '../types/index.js';
 
 export class TournamentMatches {
   private tournament: TournamentInfo;

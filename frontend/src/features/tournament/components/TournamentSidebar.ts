@@ -1,23 +1,7 @@
 import { Text } from '@shared/components/Text.js';
 import { Card } from '@shared/components/Card.js';
 import { Button } from '@shared/components/Button.js';
-
-interface Player {
-  id: number;
-  alias: string;
-  userId?: number;
-}
-
-interface TournamentInfo {
-  id: number;
-  name: string;
-  status: string;
-  currentRound: number;
-  winnerId?: number;
-  createdAt: string;
-  updatedAt: string;
-  players?: Player[];
-}
+import type { Player, TournamentInfo } from '../types/index.js';
 
 export class TournamentSidebar {
   private tournament: TournamentInfo;
