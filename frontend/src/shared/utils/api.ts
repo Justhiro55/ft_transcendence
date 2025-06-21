@@ -238,14 +238,6 @@ export class Api {
     }
   }
 
-  getUserPlayers(): never {
-    throw new Error('User players are deprecated. Players are now tournament-specific.');
-  }
-
-  getAllPlayers(): never {
-    throw new Error('Direct player listing is deprecated. Use getTournamentPlayers instead.');
-  }
-
   async getPlayerById(playerId: number): Promise<Player | null> {
     try {
       const response = await fetch(`${this.baseUrl}/players/${playerId}`);
@@ -342,21 +334,7 @@ export class Api {
     }
   }
 
-  async registerPlayerForTournament(tournamentId: number, alias: string, userId?: string): Promise<Player | null> {
-    try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`, {
-        method: 'POST',
-        headers: this.getAuthHeaders(),
-        body: JSON.stringify({ alias, userId }),
-      });
-      if (!response.ok) return null;
-      const data = (await response.json()) as Player;
-      return data;
-    } catch (error: unknown) {
-      console.error('Error registering player for tournament:', error);
-      return null;
-    }
-  }
+
 
   async removePlayerFromTournament(tournamentId: number, playerId: number): Promise<boolean> {
     try {
@@ -526,20 +504,7 @@ export class Api {
     }
   }
 
-  async createGameForTournamentMatch(tournamentId: number, matchId: string): Promise<Record<string, unknown> | null> {
-    try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
-        method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
-      });
-      if (!response.ok) return null;
-      const data = (await response.json()) as Record<string, unknown>;
-      return data;
-    } catch (error: unknown) {
-      console.error('Error creating game for tournament match:', error);
-      return null;
-    }
-  }
+
 
   async startGame(gameId: string): Promise<boolean> {
     try {

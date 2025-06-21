@@ -5,7 +5,7 @@ import type { GameState } from '@features/game/components/PongGame.js';
 export class TournamentService {
   async createGameForMatch(tournamentId: number, matchId: string): Promise<string | null> {
     try {
-      const response = await api.createGameForTournamentMatch(tournamentId, matchId);
+      const response = await api.createGameForMatch(tournamentId, matchId);
 
       if (!response) {
         return null;

@@ -2,8 +2,8 @@ import { api } from '@shared/utils/api.js';
 import type { Tournament, Player } from '../types/index.js';
 
 export class TournamentController {
-  async registerPlayer(tournamentId: number, alias: string): Promise<Player | null> {
-    return await api.registerPlayerForTournament(tournamentId, alias);
+  async registerPlayer(tournamentId: number, alias: string): Promise<Record<string, unknown> | null> {
+    return await api.enrollInTournament(tournamentId.toString(), alias);
   }
 
   async removePlayer(tournamentId: number, playerId: number): Promise<boolean> {
