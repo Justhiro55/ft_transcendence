@@ -13,6 +13,13 @@
     "isolatedModules": true,
     "noEmit": true,
 
+    "baseUrl": "./src",
+    "paths": {
+      "@app/*": ["app/*"],
+      "@features/*": ["features/*"],
+      "@shared/*": ["shared/*"]
+    },
+
     /* Linting */
     "strict": true,
     "noImplicitAny": true,
