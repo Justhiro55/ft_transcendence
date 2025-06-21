@@ -3,8 +3,7 @@
     background-color: #fff;
     opacity: 0.1;
     backdrop-filter: blur(4px);
-    border: 1px solid #fff;
-    border-opacity: 0.2;
+    border: 1px solid rgba(255, 255, 255, 0.2);
   }
 
   .gradient-primary {
@@ -68,6 +67,7 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .truncate-3 {
@@ -75,6 +75,7 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   .safe-top {

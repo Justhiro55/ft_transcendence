@@ -8,11 +8,23 @@ export class ErrorPage {
     this.router = Router.getInstance();
     if (params?.error) {
       try {
-        this.error = JSON.parse(decodeURIComponent(params.error));
+        const parsed: unknown = JSON.parse(decodeURIComponent(params.error));
+        if (this.isErrorLike(parsed)) {
+          this.error = new Error(parsed.message);
+        } else {
+          this.error = new Error(String(parsed));
+        }
       } catch {
         this.error = new Error(params.error);
       }
     }
+  }
+
+  private isErrorLike(value: unknown): value is { message: string } {
+    return typeof value === 'object' &&
+           value !== null &&
+           'message' in value &&
+           typeof (value as { message: unknown }).message === 'string';
   }
 
   render(): HTMLElement {

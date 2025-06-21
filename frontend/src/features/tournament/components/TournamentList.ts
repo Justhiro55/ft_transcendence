@@ -140,7 +140,7 @@ export class TournamentList {
         event.stopPropagation();
         const tournamentId = target.getAttribute('data-tournament-id');
         if (tournamentId) {
-          void this.handleDeleteTournament(parseInt(tournamentId));
+          this.handleDeleteTournament(parseInt(tournamentId));
         }
       }
     };
@@ -155,7 +155,7 @@ export class TournamentList {
     (window as CustomWindow).router?.navigate(`/tournament/${tournamentId}`);
   }
 
-  private async handleDeleteTournament(tournamentId: number): Promise<void> {
+  private handleDeleteTournament(tournamentId: number): void {
     const tournament = this.tournaments.find(t => t.id === tournamentId);
     if (!tournament) return;
 
@@ -164,12 +164,7 @@ export class TournamentList {
     }
   }
 
-  private rerenderList(): void {
-    const container = document.querySelector('#tournament-list-container');
-    if (container) {
-      container.innerHTML = this.render();
-    }
-  }
+
 
   destroy(): void {
     if (this.clickHandler) {

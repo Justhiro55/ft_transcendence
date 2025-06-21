@@ -126,9 +126,6 @@ export class LoginPage {
         successMessage.className = 'bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg mb-4';
         successMessage.textContent = '✅ Login successful! Redirecting...';
         form.insertBefore(successMessage, form.firstChild);
-        if (import.meta.env.DEV) {
-
-        }
         setTimeout(() => {
           this.router.navigate('/');
         }, 1000);

@@ -17,7 +17,7 @@ function initializeApp(): void {
     const toastContainer = new ToastContainer();
     toastContainer.mount();
 
-    const errorStore = ErrorStore.getInstance();
+    ErrorStore.getInstance();
 
     const router = Router.getInstance();
     interface CustomWindow extends Window {

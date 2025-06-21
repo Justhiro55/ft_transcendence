@@ -294,7 +294,7 @@
   }
 
   .match-card-compact.selected {
-    ring: 2px solid #3b82f6;
+    box-shadow: 0 0 0 2px #3b82f6;
   }
 
   .match-card-compact.next {
@@ -321,7 +321,7 @@
   }
 
   .game-card.active {
-    ring: 2px solid #3b82f6;
+    box-shadow: 0 0 0 2px #3b82f6;
     background-color: #dbeafe;
   }
 

@@ -163,7 +163,7 @@ export class ErrorStore {
             status: potentialApiError.status,
             code: potentialApiError.code,
             // Prefer existing details, otherwise include the original object for debugging
-            details: potentialApiError.details || error
+            details: potentialApiError.details || (error as Record<string, unknown>)
           };
         }
       }
