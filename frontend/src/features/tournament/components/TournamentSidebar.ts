@@ -26,6 +26,8 @@ export class TournamentSidebar {
   private onPlayerRemove: (player: Player) => Promise<void>;
   private onTournamentStart: () => Promise<void>;
   private onNavigateBack: () => void;
+  private currentSidebarElement: HTMLElement | null = null;
+  private playersSection: HTMLElement | null = null;
 
   constructor(
     tournament: TournamentInfo,
@@ -45,11 +47,43 @@ export class TournamentSidebar {
 
   updateTournament(tournament: TournamentInfo): void {
     this.tournament = tournament;
+
+    // 🔄 플레이어 섹션만 업데이트
+    if (this.playersSection && this.currentSidebarElement) {
+      const newPlayersSection = this.renderTournamentPlayersSection();
+      this.currentSidebarElement.replaceChild(newPlayersSection, this.playersSection);
+      this.playersSection = newPlayersSection;
+
+      // 플레이어 등록 섹션도 업데이트 (16명 미만일 때만 표시)
+      this.updateRegisterSection();
+    }
+  }
+
+  private updateRegisterSection(): void {
+    if (!this.currentSidebarElement) return;
+
+    // 기존 등록 섹션 제거
+    const existingRegisterSection = this.currentSidebarElement.querySelector('.register-section');
+    if (existingRegisterSection) {
+      existingRegisterSection.remove();
+    }
+
+    // 새 등록 섹션 추가 (조건에 맞으면)
+    if (this.tournament.status === 'registration') {
+      const currentPlayerCount = this.tournament?.players?.length || 0;
+      if (currentPlayerCount < 16) {
+        const registerPlayerSection = this.renderRegisterPlayerSection();
+        this.currentSidebarElement.appendChild(registerPlayerSection);
+      }
+    }
   }
 
   render(): HTMLElement {
     const sidebar = document.createElement('div');
     sidebar.className = 'w-80 bg-[#232946] bg-opacity-90 border-r border-gray-200 p-6 overflow-y-auto text-gray-100';
+
+    // 현재 사이드바 엘리먼트 참조 저장
+    this.currentSidebarElement = sidebar;
 
     const backButton = Button({
       text: '← Back to Tournaments',
@@ -74,11 +108,11 @@ export class TournamentSidebar {
       })()
     });
 
-    const tournamentPlayersSection = this.renderTournamentPlayersSection();
+    this.playersSection = this.renderTournamentPlayersSection();
 
     sidebar.appendChild(backButton);
     sidebar.appendChild(tournamentInfo);
-    sidebar.appendChild(tournamentPlayersSection);
+    sidebar.appendChild(this.playersSection);
 
     if (this.tournament.status === 'registration') {
       const currentPlayerCount = this.tournament?.players?.length || 0;
@@ -153,7 +187,7 @@ export class TournamentSidebar {
 
   private renderRegisterPlayerSection(): HTMLElement {
     const section = Card({
-      className: 'p-4 bg-white rounded-lg border border-gray-200 text-gray-800 shadow-md mt-6',
+      className: 'p-4 bg-white rounded-lg border border-gray-200 text-gray-800 shadow-md mt-6 register-section',
       content: (() => {
         const container = document.createElement('div');
         container.appendChild(Text({ as: 'h4', className: 'text-md font-semibold mb-3', children: 'Register New Player' }));

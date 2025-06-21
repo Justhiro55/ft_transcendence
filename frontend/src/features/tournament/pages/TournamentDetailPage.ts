@@ -221,19 +221,16 @@ export class TournamentDetailPage {
 
     try {
       const result = await this.api.enrollInTournament(this.tournamentId.toString(), alias);
-      if (result && this.tournament) {
-        const newPlayer: Player = {
-          id: (result as { id: number }).id || Date.now(),
-          alias: alias
-        };
-
-        if (!this.tournament.players) {
-          this.tournament.players = [];
-        }
-        this.tournament.players.push(newPlayer);
-
+      if (result) {
         this.notificationStore.success(`Player "${alias}" registered successfully!`);
-        this.render();
+
+        // 🔄 전체 토너먼트 데이터 다시 로드
+        await this.loadData();
+
+        // 🔄 UI 업데이트: 사이드바만 다시 렌더링
+        if (this.tournamentSidebar && this.tournament) {
+          this.tournamentSidebar.updateTournament(this.tournament);
+        }
       } else {
         this.notificationStore.error('Failed to register player');
       }
@@ -273,13 +270,16 @@ export class TournamentDetailPage {
   private async handleRemovePlayer(player: Player): Promise<void> {
     try {
       const success = await this.api.removePlayerFromTournament(this.tournamentId, player.id);
-      if (success && this.tournament) {
-        if (this.tournament.players) {
-          this.tournament.players = this.tournament.players.filter(p => p.id !== player.id);
-        }
-
+      if (success) {
         this.notificationStore.success(`Player "${player.alias}" removed successfully!`);
-        this.render();
+
+        // 🔄 전체 토너먼트 데이터 다시 로드
+        await this.loadData();
+
+        // 🔄 UI 업데이트: 사이드바만 다시 렌더링
+        if (this.tournamentSidebar && this.tournament) {
+          this.tournamentSidebar.updateTournament(this.tournament);
+        }
       } else {
         this.notificationStore.error('Failed to remove player');
       }
