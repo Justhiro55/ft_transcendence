@@ -8,7 +8,7 @@ export const LoginPageText = {
   signingInStatus: 'Signing in...',
   newToText: 'New to Pong Championship? ',
   createAccountLink: 'Create Account',
-  successMessage: '✅ Login successful! Redirecting...',
+  successMessage: 'Login successful! Redirecting...',
   loginFailedError: 'Login failed. Please check your credentials.',
   networkError: 'Network error. Please try again.',
   requiredFieldsError: 'Email and password are required',

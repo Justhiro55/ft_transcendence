@@ -3,7 +3,7 @@ export const ToastContainerClassnames = {
   toast: {
     base: 'flex items-center p-4 rounded-lg shadow-lg text-white font-medium transform transition-all duration-300 ease-in-out translate-x-full opacity-0',
     success: 'bg-green-600',
-    error: 'bg-red-600',
+    error: 'bg-red-400',
     warning: 'bg-yellow-600',
     info: 'bg-blue-600',
     visible: 'translate-x-0 opacity-100',

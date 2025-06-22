@@ -1,20 +1,22 @@
 import {
-  Header,
-  Footer,
   Text,
   Input,
   Button,
   Form,
   LoadingSpinner,
   FormGroup,
-  ErrorMessage,
   Section,
   Container,
-  LinkSection
+  LinkSection,
+  ActionCard,
+  ToastContainer
 } from '@shared/components/index.js';
+import { Page } from '@shared/components/layout/Page.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { api } from '@shared/utils/api.js';
+import { FormValidator } from '@shared/utils/validation.js';
 import { Router } from '@app/router.js';
+import { NotificationStore } from '@shared/store/NotificationStore.js';
 import {
   LoginPageText,
   LoginPageClassnames,
@@ -23,27 +25,20 @@ import {
 
 export class LoginPage {
   private element: HTMLElement;
-  private header: Header;
-  private footer: Footer;
+  private toastContainer: ToastContainer;
+  private notificationStore: NotificationStore;
   private api: typeof api;
   private router: Router;
 
   constructor() {
-    this.element = document.createElement('div');
-    this.element.className = LoginPageClassnames.pageContainer;
-    this.header = new Header();
-    this.footer = new Footer();
+    this.toastContainer = new ToastContainer();
+    this.notificationStore = NotificationStore.getInstance();
     this.api = api;
     this.router = Router.getInstance();
+    this.element = this.createPageElement();
   }
 
-  render(): HTMLElement {
-    if (UserStore.isAuthenticated()) {
-      this.router.navigate('/');
-      return this.element;
-    }
-    this.element.innerHTML = '';
-    this.element.appendChild(this.header.render());
+  private createPageElement(): HTMLElement {
     const main = Section({
       className: LoginPageClassnames.mainSection,
       children: [
@@ -53,19 +48,39 @@ export class LoginPage {
         })
       ]
     });
-    this.element.appendChild(main);
-    this.element.appendChild(this.footer.render());
+
+    return Page({
+      className: LoginPageClassnames.pageContainer,
+      children: [main],
+      onDestroy: () => this.destroy()
+    });
+  }
+
+  render(): HTMLElement {
+    if (UserStore.isAuthenticated()) {
+      this.router.navigate('/');
+      return this.element;
+    }
+
+    this.toastContainer.mount();
     return this.element;
   }
 
   private renderLoginContainer(): HTMLElement {
-    return Section({
-      className: LoginPageClassnames.loginContainer,
+    const formContent = Section({
+      className: 'space-y-6',
       children: [
         this.renderTitleSection(),
         this.renderLoginForm(),
         this.renderLinkSection()
       ]
+    });
+
+    return ActionCard({
+      title: '',
+      description: '',
+      className: `${LoginPageClassnames.loginContainer} max-w-md mx-auto`,
+      children: [formContent]
     });
   }
 
@@ -79,8 +94,6 @@ export class LoginPage {
   }
 
   private renderLoginForm(): HTMLElement {
-    const errorMessage = ErrorMessage({ id: LoginPageConfig.errorMessageId });
-
     const emailLabel = Text({
       as: 'label',
       className: LoginPageClassnames.emailLabel,
@@ -126,7 +139,6 @@ export class LoginPage {
       className: LoginPageClassnames.form,
       onSubmit: e => { void this.handleLogin(e); },
       children: [
-        errorMessage,
         emailGroup,
         passwordGroup,
         submitButton,
@@ -154,51 +166,67 @@ export class LoginPage {
     const formData = new FormData(form);
     const email = formData.get(LoginPageConfig.formInputs.email) as string;
     const password = formData.get(LoginPageConfig.formInputs.password) as string;
-    const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-    const loadingSpinner = document.getElementById(LoginPageConfig.loadingSpinnerId) as HTMLElement;
-    const errorMessage = document.getElementById(LoginPageConfig.errorMessageId) as HTMLElement;
 
-    if (!email || !password) {
-      this.showError(LoginPageText.requiredFieldsError);
+    const validationErrors = this.validateForm({ email, password });
+
+    if (validationErrors.length > 0) {
+      validationErrors.forEach(error => {
+        this.notificationStore.error(error);
+      });
       return;
     }
 
-    submitButton.style.display = 'none';
-    loadingSpinner.classList.remove('hidden');
-    errorMessage.classList.add('hidden');
+    this.setLoadingState(true);
 
     try {
       const loginResult = await this.api.login(email, password);
       if (loginResult) {
-        const successMessage = document.createElement('div');
-        successMessage.className = LoginPageClassnames.successMessage;
-        successMessage.textContent = LoginPageText.successMessage;
-        form.insertBefore(successMessage, form.firstChild);
+        this.notificationStore.success(LoginPageText.successMessage);
         setTimeout(() => {
           this.router.navigate('/');
         }, LoginPageConfig.redirectDelay);
       } else {
-        this.showError(LoginPageText.loginFailedError);
+        this.notificationStore.error(LoginPageText.loginFailedError);
       }
     } catch (error) {
       console.error('Login error:', error);
-      this.showError(LoginPageText.networkError);
+      this.notificationStore.error(LoginPageText.networkError);
     } finally {
+      this.setLoadingState(false);
+    }
+  }
+
+  private validateForm(data: { email: string; password: string }): string[] {
+    const errors: string[] = [];
+
+    const emailValidation = FormValidator.validateEmail(data.email);
+    if (!emailValidation.isValid) {
+      errors.push(emailValidation.message!);
+    }
+
+    const passwordValidation = FormValidator.validateRequired(data.password, 'Password');
+    if (!passwordValidation.isValid) {
+      errors.push(passwordValidation.message!);
+    }
+
+    return errors;
+  }
+
+  private setLoadingState(isLoading: boolean): void {
+    const submitButton = this.element.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const loadingSpinner = document.getElementById(LoginPageConfig.loadingSpinnerId) as HTMLElement;
+
+    if (isLoading) {
+      submitButton.style.display = 'none';
+      loadingSpinner.classList.remove('hidden');
+    } else {
       submitButton.style.display = 'block';
       loadingSpinner.classList.add('hidden');
     }
   }
 
-  private showError(message: string): void {
-    const errorMessage = document.getElementById(LoginPageConfig.errorMessageId) as HTMLElement;
-    errorMessage.textContent = `❌ ${message}`;
-    errorMessage.classList.remove('hidden');
-    if (!message.includes('Network error') && !message.includes('required')) {
-      setTimeout(() => {
-        errorMessage.classList.add('hidden');
-      }, LoginPageConfig.errorHideDelay);
-    }
+  destroy(): void {
+    this.toastContainer.destroy();
   }
-
-  destroy(): void {}
 }
+

@@ -1,6 +1,4 @@
 import {
-  Header,
-  Footer,
   Text,
   Icon,
   LinkButton,
@@ -9,34 +7,35 @@ import {
   Section,
   Container
 } from '@shared/components/index.js';
+import { Page } from '@shared/components/layout/Page.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { HomePageText, HomePageClassnames, HomePageConfig } from '../constants/HomePageConstants.js';
 
 export class HomePage {
   private element: HTMLElement;
-  private header: Header;
-  private footer: Footer;
 
   constructor() {
-    this.element = document.createElement('div');
-    this.element.className = HomePageClassnames.pageContainer;
-    this.header = new Header();
-    this.footer = new Footer();
+    this.element = this.createPageElement();
   }
 
-  render(): HTMLElement {
-    this.element.innerHTML = '';
-    this.element.appendChild(this.header.render());
+  private createPageElement(): HTMLElement {
+    const isAuthenticated = UserStore.isAuthenticated();
     const main = document.createElement('main');
     main.className = HomePageClassnames.mainContainer;
-    const isAuthenticated = UserStore.isAuthenticated();
+
     if (isAuthenticated) {
       main.appendChild(this.renderAuthenticatedHome());
     } else {
       main.appendChild(this.renderUnauthenticatedHome());
     }
-    this.element.appendChild(main);
-    this.element.appendChild(this.footer.render());
+
+    return Page({
+      className: HomePageClassnames.pageContainer,
+      children: [main]
+    });
+  }
+
+  render(): HTMLElement {
     return this.element;
   }
 

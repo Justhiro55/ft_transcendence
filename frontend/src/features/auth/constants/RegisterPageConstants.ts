@@ -11,12 +11,12 @@ export const RegisterPageText = {
   loadingText: 'Creating account...',
   alreadyHaveAccount: 'Already have an account? ',
   signInLink: 'Sign in here',
-  successMessage: '✅ Registration successful! Redirecting...',
-  allFieldsRequired: '❌ All fields are required',
-  termsRequired: '❌ You must agree to the Terms of Service',
-  passwordsMismatch: '❌ Passwords do not match',
-  passwordTooShort: '❌ Password must be at least 6 characters long',
-  registrationFailed: '❌ Registration failed. Please try again.',
+  successMessage: 'Registration successful! Redirecting...',
+  allFieldsRequired: 'All fields are required',
+  termsRequired: 'You must agree to the Terms of Service',
+  passwordsMismatch: 'Passwords do not match',
+  passwordTooShort: 'Password must be at least 6 characters long',
+  registrationFailed: 'Registration failed. Please try again.',
 };
 
 export const RegisterPageClassnames = {

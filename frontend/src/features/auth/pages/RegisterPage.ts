@@ -1,21 +1,24 @@
 import {
-  Header,
-  Footer,
   Text,
   Input,
   Button,
   Form,
   LoadingSpinner,
   FormGroup,
-  ErrorMessage,
+
   Section,
   Container,
   LinkSection,
-  CheckboxGroup
+  CheckboxGroup,
+  ActionCard,
+  ToastContainer
 } from '@shared/components/index.js';
+import { Page } from '@shared/components/layout/Page.js';
 import { api } from '@shared/utils/api.js';
+import { FormValidator } from '@shared/utils/validation.js';
 import { Router } from '@app/router.js';
 import { UserStore } from '@features/user/store/UserStore.js';
+import { NotificationStore } from '@shared/store/NotificationStore.js';
 import {
   RegisterPageText,
   RegisterPageClassnames,
@@ -24,27 +27,20 @@ import {
 
 export class RegisterPage {
   private element: HTMLElement;
-  private header: Header;
-  private footer: Footer;
+  private toastContainer: ToastContainer;
+  private notificationStore: NotificationStore;
   private api: typeof api;
   private router: Router;
 
   constructor() {
-    this.element = document.createElement('div');
-    this.element.className = RegisterPageClassnames.pageContainer;
-    this.header = new Header();
-    this.footer = new Footer();
+    this.toastContainer = new ToastContainer();
+    this.notificationStore = NotificationStore.getInstance();
     this.api = api;
     this.router = Router.getInstance();
+    this.element = this.createPageElement();
   }
 
-  render(): HTMLElement {
-    if (UserStore.isAuthenticated()) {
-      this.router.navigate('/');
-      return this.element;
-    }
-    this.element.innerHTML = '';
-    this.element.appendChild(this.header.render());
+  private createPageElement(): HTMLElement {
     const main = Section({
       className: RegisterPageClassnames.mainSection,
       children: [
@@ -54,19 +50,39 @@ export class RegisterPage {
         })
       ]
     });
-    this.element.appendChild(main);
-    this.element.appendChild(this.footer.render());
+
+    return Page({
+      className: RegisterPageClassnames.pageContainer,
+      children: [main],
+      onDestroy: () => this.destroy()
+    });
+  }
+
+  render(): HTMLElement {
+    if (UserStore.isAuthenticated()) {
+      this.router.navigate('/');
+      return this.element;
+    }
+
+    this.toastContainer.mount();
     return this.element;
   }
 
   private renderRegisterContainer(): HTMLElement {
-    return Section({
-      className: RegisterPageClassnames.registerContainer,
+    const formContent = Section({
+      className: 'space-y-6',
       children: [
         this.renderTitleSection(),
         this.renderRegisterForm(),
         this.renderLinkSection()
       ]
+    });
+
+    return ActionCard({
+      title: '',
+      description: '',
+      className: `${RegisterPageClassnames.registerContainer} max-w-md mx-auto`,
+      children: [formContent]
     });
   }
 
@@ -80,8 +96,6 @@ export class RegisterPage {
   }
 
   private renderRegisterForm(): HTMLElement {
-    const errorDiv = ErrorMessage({ id: RegisterPageConfig.errorMessageId });
-
     const emailLabel = Text({
       as: 'label',
       className: RegisterPageClassnames.emailLabel,
@@ -150,7 +164,6 @@ export class RegisterPage {
       className: RegisterPageClassnames.form,
       onSubmit: e => { void this.handleSubmit(e); },
       children: [
-        errorDiv,
         emailGroup,
         passwordGroup,
         confirmPasswordGroup,
@@ -178,64 +191,93 @@ export class RegisterPage {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
     const formData = new FormData(form);
+
     const email = formData.get(RegisterPageConfig.formInputs.email) as string;
     const password = formData.get(RegisterPageConfig.formInputs.password) as string;
     const confirmPassword = formData.get(RegisterPageConfig.formInputs.confirmPassword) as string;
     const termsAccepted = formData.get(RegisterPageConfig.formInputs.terms) === 'on';
 
-    if (!email || !password || !confirmPassword) {
-      this.showError(RegisterPageText.allFieldsRequired);
+    const validationErrors = this.validateForm({
+      email,
+      password,
+      confirmPassword,
+      termsAccepted
+    });
+
+    if (validationErrors.length > 0) {
+      validationErrors.forEach(error => {
+        this.notificationStore.error(error);
+      });
       return;
     }
 
-    if (!termsAccepted) {
-      this.showError(RegisterPageText.termsRequired);
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      this.showError(RegisterPageText.passwordsMismatch);
-      return;
-    }
-
-    if (password.length < RegisterPageConfig.minPasswordLength) {
-      this.showError(RegisterPageText.passwordTooShort);
-      return;
-    }
-
-    const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-    const loadingSpinner = document.getElementById(RegisterPageConfig.loadingSpinnerId) as HTMLElement;
-    submitButton.style.display = 'none';
-    loadingSpinner.classList.remove('hidden');
+    this.setLoadingState(true);
 
     try {
       await this.api.register(email, password);
-      const successMessage = document.createElement('div');
-      successMessage.className = RegisterPageClassnames.successMessage;
-      successMessage.textContent = RegisterPageText.successMessage;
-      form.insertBefore(successMessage, form.firstChild);
+      this.notificationStore.success(RegisterPageText.successMessage);
 
       setTimeout(() => {
         this.router.navigate(RegisterPageConfig.loginRoute);
       }, RegisterPageConfig.redirectDelay);
     } catch {
-      this.showError(RegisterPageText.registrationFailed);
+      this.notificationStore.error(RegisterPageText.registrationFailed);
     } finally {
-      const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-      const loadingSpinner = document.getElementById(RegisterPageConfig.loadingSpinnerId) as HTMLElement;
+      this.setLoadingState(false);
+    }
+  }
+
+  private validateForm(data: {
+    email: string;
+    password: string;
+    confirmPassword: string;
+    termsAccepted: boolean;
+  }): string[] {
+    const errors: string[] = [];
+
+    const emailValidation = FormValidator.validateEmail(data.email);
+    if (!emailValidation.isValid) {
+      errors.push(emailValidation.message!);
+    }
+
+    const passwordValidation = FormValidator.validatePassword(
+      data.password,
+      RegisterPageConfig.minPasswordLength
+    );
+    if (!passwordValidation.isValid) {
+      errors.push(passwordValidation.message!);
+    }
+
+    const passwordMatchValidation = FormValidator.validatePasswordMatch(
+      data.password,
+      data.confirmPassword
+    );
+    if (!passwordMatchValidation.isValid) {
+      errors.push(passwordMatchValidation.message!);
+    }
+
+    const termsValidation = FormValidator.validateTermsAcceptance(data.termsAccepted);
+    if (!termsValidation.isValid) {
+      errors.push(termsValidation.message!);
+    }
+
+    return errors;
+  }
+
+  private setLoadingState(isLoading: boolean): void {
+    const submitButton = this.element.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const loadingSpinner = document.getElementById(RegisterPageConfig.loadingSpinnerId) as HTMLElement;
+
+    if (isLoading) {
+      submitButton.style.display = 'none';
+      loadingSpinner.classList.remove('hidden');
+    } else {
       submitButton.style.display = 'block';
       loadingSpinner.classList.add('hidden');
     }
   }
 
-  private showError(message: string): void {
-    const errorDiv = document.getElementById(RegisterPageConfig.errorMessageId) as HTMLElement;
-    errorDiv.textContent = message;
-    errorDiv.classList.remove('hidden');
-    setTimeout(() => {
-      errorDiv.classList.add('hidden');
-    }, RegisterPageConfig.errorHideDelay);
+  destroy(): void {
+    this.toastContainer.destroy();
   }
-
-  destroy(): void {}
 }

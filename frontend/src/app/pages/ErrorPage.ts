@@ -22,6 +22,10 @@ export class ErrorPage {
     }
   }
 
+  setError(error: Error): void {
+    this.error = error;
+  }
+
   private isErrorLike(value: unknown): value is { message: string } {
     return typeof value === 'object' &&
            value !== null &&
