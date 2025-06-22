@@ -1,6 +1,10 @@
 import { Header } from './Header.js';
 import { Footer } from './Footer.js';
 
+interface PageElement extends HTMLElement {
+  _destroy?: () => void;
+}
+
 export interface PageProps {
   className?: string;
   children: HTMLElement[];
@@ -16,7 +20,7 @@ export function Page({
   includeFooter = true,
   onDestroy
 }: PageProps): HTMLElement {
-  const pageElement = document.createElement('div');
+  const pageElement = document.createElement('div') as PageElement;
   pageElement.className = `min-h-screen ${className}`.trim();
 
   if (includeHeader) {
@@ -32,7 +36,7 @@ export function Page({
   }
 
   if (onDestroy) {
-    (pageElement as any)._destroy = onDestroy;
+    pageElement._destroy = onDestroy;
   }
 
   return pageElement;

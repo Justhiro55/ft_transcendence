@@ -47,7 +47,7 @@ export const StatusBadgeClasses = {
 };
 
 export const StatusTexts = {
-  registration: 'Registration Open',
+  registration: 'Registration',
   inProgress: 'In Progress',
   completed: 'Completed',
   cancelled: 'Cancelled',

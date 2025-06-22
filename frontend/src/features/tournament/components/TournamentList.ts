@@ -1,5 +1,11 @@
 import { api } from '@shared/utils/api.js';
-import { Card } from '@shared/components/index.js';
+import { Card, Button, Text, Container } from '@shared/components/index.js';
+import {
+  TournamentListText,
+  TournamentListClassnames,
+  TournamentStatusBadgeClasses,
+  TournamentListConfig
+} from '../constants/index.js';
 
 interface Tournament {
   id: number;
@@ -16,6 +22,7 @@ export class TournamentList {
   private api: typeof api;
   private clickHandler: ((event: Event) => void) | null = null;
   private onDeleteTournament?: (tournamentId: number, tournamentName: string) => void;
+  private containerElement?: HTMLElement;
 
   constructor() {
     this.api = api;
@@ -23,6 +30,10 @@ export class TournamentList {
 
   setDeleteHandler(handler: (tournamentId: number, tournamentName: string) => void): void {
     this.onDeleteTournament = handler;
+  }
+
+  setContainer(container: HTMLElement): void {
+    this.containerElement = container;
   }
 
   async loadTournaments(): Promise<void> {
@@ -33,91 +44,137 @@ export class TournamentList {
     }
   }
 
-  render(): string {
+  render(): HTMLElement {
     if (this.tournaments.length === 0) {
-      return `
-        <div class="text-center py-12">
-          <p class="text-gray-200 text-lg mb-4">No tournaments found</p>
-        </div>
-      `;
+      const message = Text({
+        as: 'p',
+        className: TournamentListClassnames.emptyMessage,
+        children: TournamentListText.noTournamentsMessage
+      });
+
+      return Container({
+        className: TournamentListClassnames.emptyState,
+        children: [message]
+      });
     }
 
-    return `
-      <div class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          ${this.tournaments.map(tournament => this.renderTournamentCard(tournament)).join('')}
-        </div>
-      </div>
-    `;
+    const tournamentCards = this.tournaments.map(tournament => this.renderTournamentCard(tournament));
+
+    const grid = Container({
+      className: TournamentListClassnames.grid,
+      children: tournamentCards
+    });
+
+    return Container({
+      className: TournamentListClassnames.container,
+      children: [grid]
+    });
   }
 
-  private renderTournamentCard(tournament: Tournament): string {
+  private renderTournamentCard(tournament: Tournament): HTMLElement {
     const canDelete = true;
-    const createdDate = tournament.createdAt ?
-      (!isNaN(new Date(tournament.createdAt).getTime()) ?
-        new Date(tournament.createdAt).toLocaleDateString() :
-        null) :
-      null;
+    const createdDate = this.formatDate(tournament.createdAt);
 
     const hasValidRound = tournament.currentRound !== undefined && tournament.currentRound !== null;
     const hasPlayers = 'players' in tournament && Array.isArray(tournament.players) && tournament.players.length > 0;
     const hasValidCreatedDate = createdDate !== null;
 
+    const title = Text({
+      as: 'h3',
+      className: TournamentListClassnames.title,
+      children: tournament.name
+    });
+
+    const statusBadge = Text({
+      as: 'span',
+      className: `${TournamentListClassnames.statusBadge} ${this.getStatusBadgeClass(tournament.status)}`,
+      children: tournament.status.toUpperCase()
+    });
+
+    const header = Container({
+      className: TournamentListClassnames.header,
+      children: [title, statusBadge]
+    });
+
+    const detailsChildren: HTMLElement[] = [];
+
+    if (hasValidRound) {
+      const roundInfo = Text({
+        as: 'p',
+        children: `${TournamentListText.round} ${tournament.currentRound}`
+      });
+      detailsChildren.push(roundInfo);
+    }
+
+    if (hasPlayers) {
+      const playersInfo = Text({
+        as: 'p',
+        children: `${TournamentListText.players} ${(tournament as Tournament & { players: unknown[] }).players.length}`
+      });
+      detailsChildren.push(playersInfo);
+    }
+
+    if (hasValidCreatedDate) {
+      const createdInfo = Text({
+        as: 'p',
+        children: `${TournamentListText.created} ${createdDate}`
+      });
+      detailsChildren.push(createdInfo);
+    }
+
+    const details = Container({
+      className: TournamentListClassnames.details,
+      children: detailsChildren
+    });
+
+    const viewButton = Button({
+      text: TournamentListText.view,
+      className: TournamentListClassnames.viewButton,
+      type: 'button'
+    });
+    viewButton.setAttribute(TournamentListConfig.attributes.tournamentId, tournament.id.toString());
+
+    const deleteButton = Button({
+      text: TournamentListText.delete,
+      className: canDelete ? TournamentListClassnames.deleteButton : TournamentListClassnames.deleteButtonDisabled,
+      type: 'button'
+    });
+    deleteButton.setAttribute(TournamentListConfig.attributes.tournamentId, tournament.id.toString());
+
+    if (!canDelete) {
+      deleteButton.disabled = true;
+      deleteButton.title = TournamentListText.deleteTooltip;
+    }
+
+    const actions = Container({
+      className: TournamentListClassnames.actions,
+      children: [viewButton, deleteButton]
+    });
+
+    const cardContent = Container({
+      children: [header, details, actions]
+    });
+
     return Card({
-      content: `
-        <div class="flex justify-between items-start mb-4">
-          <h3 class="text-xl font-semibold text-gray-800">${tournament.name}</h3>
-          <span class="px-2 py-1 text-xs font-semibold rounded-full ${this.getStatusBadgeClass(tournament.status)}">
-            ${tournament.status.toUpperCase()}
-          </span>
-        </div>
-
-        <div class="text-sm text-gray-600 mb-4 space-y-1">
-          ${hasValidRound ? `<p>Round: ${tournament.currentRound}</p>` : ''}
-          ${hasPlayers ? `<p>Players: ${(tournament as Tournament & { players: unknown[] }).players.length}</p>` : ''}
-          ${hasValidCreatedDate ? `<p>Created: ${createdDate}</p>` : ''}
-        </div>
-
-        <div class="flex gap-2">
-          <button
-            type="button"
-            class="view-tournament-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded-md transition-colors"
-            data-tournament-id="${tournament.id}"
-          >
-            View
-          </button>
-
-          <button
-            type="button"
-            class="delete-tournament-btn ${canDelete ?
-              'bg-red-600 hover:bg-red-700 text-white' :
-              'bg-gray-400 text-white cursor-not-allowed'
-            } font-bold py-2 px-3 rounded-md ${canDelete ? 'transition-colors' : ''}"
-            data-tournament-id="${tournament.id}"
-            ${!canDelete ? 'disabled title="Cannot delete active or completed tournaments"' : ''}
-          >
-            🗑️
-          </button>
-        </div>
-      `
-    }).outerHTML;
+      content: cardContent.innerHTML
+    });
   }
 
   private getStatusBadgeClass(status: string): string {
-    switch (status) {
-      case 'registration':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'ongoing':
-        return 'bg-green-100 text-green-800';
-      case 'completed':
-        return 'bg-blue-100 text-blue-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
+    return TournamentStatusBadgeClasses[status as keyof typeof TournamentStatusBadgeClasses] || TournamentStatusBadgeClasses.default;
+  }
+
+  private formatDate(dateString: string): string | null {
+    if (!dateString) return null;
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return null;
     }
+    return date.toLocaleDateString();
   }
 
   setupEventListeners(): void {
-    const container = document.querySelector('#app');
+    const container = this.containerElement;
     if (!container) return;
 
     if (this.clickHandler) {
@@ -128,17 +185,17 @@ export class TournamentList {
     this.clickHandler = (event: Event) => {
       const target = event.target as HTMLElement;
 
-      if (target.matches('.view-tournament-btn')) {
+      if (target.matches(TournamentListConfig.selectors.viewButton)) {
         event.preventDefault();
         event.stopPropagation();
-        const tournamentId = target.getAttribute('data-tournament-id');
+        const tournamentId = target.getAttribute(TournamentListConfig.attributes.tournamentId);
         if (tournamentId) {
           this.handleViewTournament(parseInt(tournamentId));
         }
-      } else if (target.matches('.delete-tournament-btn') && !target.hasAttribute('disabled')) {
+      } else if (target.matches(TournamentListConfig.selectors.deleteButton) && !target.hasAttribute(TournamentListConfig.attributes.disabled)) {
         event.preventDefault();
         event.stopPropagation();
-        const tournamentId = target.getAttribute('data-tournament-id');
+        const tournamentId = target.getAttribute(TournamentListConfig.attributes.tournamentId);
         if (tournamentId) {
           this.handleDeleteTournament(parseInt(tournamentId));
         }
@@ -164,14 +221,9 @@ export class TournamentList {
     }
   }
 
-
-
   destroy(): void {
-    if (this.clickHandler) {
-      const container = document.querySelector('#app');
-      if (container) {
-        container.removeEventListener('click', this.clickHandler);
-      }
+    if (this.clickHandler && this.containerElement) {
+      this.containerElement.removeEventListener('click', this.clickHandler);
       this.clickHandler = null;
     }
   }

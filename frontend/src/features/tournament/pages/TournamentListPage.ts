@@ -1,23 +1,31 @@
-import { Header, Footer, Text } from '@shared/components/index.js';
+import { Header, Footer, Text, Container } from '@shared/components/index.js';
 import { TournamentList } from '../components/TournamentList.js';
 import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
+import {
+  TournamentListPageText,
+  TournamentListPageClassnames
+} from '../constants/index.js';
 
 export class TournamentListPage {
   private element: HTMLElement;
   private header: Header;
   private footer: Footer;
   private tournamentList: TournamentList;
+  private tournamentListContainer: HTMLElement;
   private isInitialized: boolean = false;
   private api: typeof api;
   private notificationStore: NotificationStore;
 
   constructor() {
     this.element = document.createElement('div');
-    this.element.className = 'flex flex-col min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900';
+    this.element.className = TournamentListPageClassnames.pageContainer;
     this.header = new Header();
     this.footer = new Footer();
     this.tournamentList = new TournamentList();
+    this.tournamentListContainer = Container({
+      children: []
+    });
     this.api = api;
     this.notificationStore = NotificationStore.getInstance();
   }
@@ -26,16 +34,20 @@ export class TournamentListPage {
     this.element.innerHTML = '';
     this.element.appendChild(this.header.render());
     const main = document.createElement('main');
-    main.className = 'grow container mx-auto px-4 py-8';
+    main.className = TournamentListPageClassnames.main;
 
     const headerSection = document.createElement('div');
-    headerSection.className = 'flex justify-between items-center mb-6';
+    headerSection.className = TournamentListPageClassnames.headerSection;
 
-    const pageTitle = Text({ as: 'h1', className: 'text-3xl font-bold text-white', children: 'All Tournaments' });
+    const pageTitle = Text({
+      as: 'h1',
+      className: TournamentListPageClassnames.pageTitle,
+      children: TournamentListPageText.pageTitle
+    });
 
     const addButton = document.createElement('button');
-    addButton.className = 'bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors';
-    addButton.textContent = '+ Create Tournament';
+    addButton.className = TournamentListPageClassnames.createButton;
+    addButton.textContent = TournamentListPageText.createButton;
     addButton.addEventListener('click', () => this.showCreateTournamentModal());
 
     headerSection.appendChild(pageTitle);
@@ -45,6 +57,7 @@ export class TournamentListPage {
     this.element.appendChild(main);
     this.element.appendChild(this.footer.render());
     if (!this.isInitialized) {
+      this.tournamentList.setContainer(this.tournamentListContainer);
       this.tournamentList.setDeleteHandler((tournamentId: number, tournamentName: string) => {
         this.showDeleteTournamentModal(tournamentId, tournamentName);
       });
@@ -55,10 +68,11 @@ export class TournamentListPage {
   }
 
   private renderTournamentListOrganism(): HTMLElement {
-    const listContainer = document.createElement('div');
-    listContainer.id = 'tournament-list-container';
-    listContainer.innerHTML = this.tournamentList.render();
-    return listContainer;
+    this.tournamentListContainer.innerHTML = '';
+    const renderedList = this.tournamentList.render();
+    this.tournamentListContainer.appendChild(renderedList);
+
+    return this.tournamentListContainer;
   }
 
   async initialize(): Promise<HTMLElement> {
@@ -73,7 +87,7 @@ export class TournamentListPage {
 
   private showCreateTournamentModal(): void {
     const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    modal.className = TournamentListPageClassnames.modal.overlay;
 
     const closeModal = () => {
       document.body.removeChild(modal);
@@ -147,12 +161,18 @@ export class TournamentListPage {
     nameInput.focus();
   }
 
+  private updateTournamentList(): void {
+    this.tournamentListContainer.innerHTML = '';
+    const renderedList = this.tournamentList.render();
+    this.tournamentListContainer.appendChild(renderedList);
+  }
+
   private async createTournament(name: string): Promise<void> {
     try {
       await this.api.createTournament(name);
       this.notificationStore.success(`Tournament "${name}" created successfully!`);
       await this.tournamentList.loadTournaments();
-      this.render();
+      this.updateTournamentList();
     } catch (error: unknown) {
       console.error('Error creating tournament:', error);
       this.notificationStore.error('Failed to create tournament');
@@ -227,7 +247,7 @@ export class TournamentListPage {
       if (success) {
         this.notificationStore.success(`Tournament "${tournamentName}" deleted successfully!`);
         await this.tournamentList.loadTournaments();
-        this.render();
+        this.updateTournamentList();
       } else {
         this.notificationStore.error('Failed to delete tournament');
       }
