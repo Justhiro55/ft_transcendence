@@ -87,7 +87,7 @@ export class PongGame {
     this.draw();
   }
 
-  resetGame(): void {
+  resetGame(startAfterReset = false): void {
     if (this.animationId !== null) {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
@@ -98,6 +98,14 @@ export class PongGame {
     this.rightScore = 0;
     this.updateScore();
     void this.syncGameStateToBackend();
+
+    if (startAfterReset) {
+      // Start game in ready state (without restoring initial scores)
+      this.gameActive = true;
+      this.gameStarted = false;
+      this.lastUpdateTime = performance.now();
+      this.draw();
+    }
   }
 
   destroy(): void {
@@ -132,6 +140,7 @@ export class PongGame {
     canvas.width = this.dimensions.width;
     canvas.height = this.dimensions.height;
     canvas.className = 'border border-gray-300 bg-black mx-auto block';
+    canvas.tabIndex = 0;
     return canvas;
   }
 

@@ -35,9 +35,14 @@ export class GameContainer {
       className: GameContainerClassnames.resetButton,
       onClick: () => {
         if (this.pongGame) {
-          this.pongGame.resetGame();
-          this.pongGame.startGame();
+          this.pongGame.resetGame(true);
           this.notificationStore.info(GameContainerText.resetNotification);
+
+          // Focus on the game canvas for immediate keyboard control
+          const canvas = document.querySelector('canvas');
+          if (canvas) {
+            canvas.focus();
+          }
         }
       }
     });
