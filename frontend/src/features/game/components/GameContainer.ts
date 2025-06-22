@@ -9,6 +9,7 @@ export class GameContainer {
   private onExitGame: () => Promise<void>;
   private onConfirmEndGame: () => void;
   private notificationStore: NotificationStore;
+  private updateButtonStateInterval: NodeJS.Timeout | null = null;
 
   constructor(handlers: {
     onExitGame: () => Promise<void>;
@@ -86,7 +87,11 @@ export class GameContainer {
           }
         }
       };
-      setInterval(updateEndButtonState, 1000);
+
+      if (this.updateButtonStateInterval !== null) {
+        clearInterval(this.updateButtonStateInterval);
+      }
+      this.updateButtonStateInterval = setInterval(updateEndButtonState, 1000);
       updateEndButtonState();
 
       gameContainer.appendChild(topButtonContainer);
@@ -102,6 +107,11 @@ export class GameContainer {
   }
 
   destroy(): void {
+    if (this.updateButtonStateInterval !== null) {
+      clearInterval(this.updateButtonStateInterval);
+      this.updateButtonStateInterval = null;
+    }
+
     if (this.pongGame) {
       this.pongGame.destroy();
       this.pongGame = null;

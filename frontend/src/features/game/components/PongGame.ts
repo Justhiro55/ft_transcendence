@@ -1,187 +1,143 @@
-import { Button } from '@shared/components/Button.js';
+import { GameEngine } from './GameEngine.js';
+import { GameRenderer } from './GameRenderer.js';
+import { GameUI } from './GameUI.js';
+import type { GameConfig, GameCallbacks, GameDimensions, GameState } from '../types/index.js';
+import { DEFAULT_GAME_CONFIG, GAME_CONSTANTS } from '../config/defaults.js';
 
-interface PongGameConfig {
-  player1Name: string;
-  player2Name: string;
-  player1Color: string;
-  player2Color: string;
-  winningScore: number;
-  initialPlayer1Score?: number;
-  initialPlayer2Score?: number;
-  player1Id?: number;
-  player2Id?: number;
-  onScoreChange?: (leftScore: number, rightScore: number) => void;
-  onGameEnd?: (leftScore: number, rightScore: number) => void;
-  showControls?: boolean;
-  showResetButton?: boolean;
-  gameId?: string;
-  onGameStateUpdate?: (gameState: GameState) => Promise<void>;
-  onGameScoreUpdate?: (playerId: number, newScore: number) => Promise<void>;
-  onGameComplete?: (winnerId: number) => Promise<void>;
-}
-
-export interface GameState extends Record<string, unknown> {
-  players: Array<{ id: number; score: number }>;
-  ball: {
-    x: number;
-    y: number;
-    velocityX: number;
-    velocityY: number;
-  };
-  lastUpdate: string;
-}
+interface PongGameConfig extends GameConfig, GameCallbacks {}
 
 export class PongGame {
   private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
+  private gameEngine: GameEngine;
+  private gameRenderer: GameRenderer;
+  private gameUI: GameUI;
   private animationId: number | null = null;
-
-  private paddleHeight = 100;
-  private paddleWidth = 10;
-  private ballRadius = 10;
-  private paddleSpeed = 400;
-
-  private leftPaddleY = 0;
-  private rightPaddleY = 0;
-  private ballX = 0;
-  private ballY = 0;
-  private ballSpeedX = 250;
-  private ballSpeedY = 250;
 
   private leftScore = 0;
   private rightScore = 0;
-
   private gameActive = false;
   private gameStarted = false;
-  private lastUpdateTime: number = 0;
+  private lastUpdateTime = 0;
 
   private keysPressed: Record<string, boolean> = {};
   private boundKeyDown = this.handleKeyDown.bind(this);
   private boundKeyUp = this.handleKeyUp.bind(this);
 
-  constructor(private config: PongGameConfig) {
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = 800;
-    this.canvas.height = 500;
-    this.canvas.className = 'border border-gray-300 bg-black mx-auto block';
+  private readonly config: PongGameConfig;
+  private readonly dimensions: GameDimensions;
 
-    const context = this.canvas.getContext('2d');
-    if (!context) {
-      throw new Error('Canvas context not available');
-    }
-    this.ctx = context;
+  constructor(config: PongGameConfig) {
+    this.config = { ...DEFAULT_GAME_CONFIG, ...config };
+
+    this.dimensions = {
+      width: this.config.canvasWidth || DEFAULT_GAME_CONFIG.canvasWidth!,
+      height: this.config.canvasHeight || DEFAULT_GAME_CONFIG.canvasHeight!,
+      paddleWidth: GAME_CONSTANTS.PADDLE_WIDTH,
+      paddleHeight: GAME_CONSTANTS.PADDLE_HEIGHT
+    };
+
+    this.canvas = this.createCanvas();
+    this.gameEngine = new GameEngine(
+      this.dimensions,
+      this.config.paddleSpeed || DEFAULT_GAME_CONFIG.paddleSpeed!,
+      this.config.ballSpeed || DEFAULT_GAME_CONFIG.ballSpeed!
+    );
+    this.gameRenderer = new GameRenderer(this.canvas, this.dimensions, this.config);
+    this.gameUI = new GameUI(this.config);
 
     this.setupEventListeners();
-    this.initializeGame();
+    this.initializeScores();
   }
 
   render(): HTMLElement {
-    const container = document.createElement('div');
-    container.className = 'bg-white rounded-lg shadow-md p-6';
+    const container = this.gameUI.createGameContainer();
 
-    const gameTitle = document.createElement('h2');
-    gameTitle.className = 'text-2xl font-bold mb-4';
-    gameTitle.textContent = 'Pong Game';
-
-    const playersTitle = document.createElement('div');
-    playersTitle.className = 'flex justify-between items-center mb-4 text-lg font-semibold';
-
-    const player1Element = document.createElement('div');
-    player1Element.className = `text-${this.config.player1Color}-600`;
-    player1Element.textContent = this.config.player1Name;
-
-    const vsElement = document.createElement('div');
-    vsElement.textContent = 'VS';
-
-    const player2Element = document.createElement('div');
-    player2Element.className = `text-${this.config.player2Color}-600`;
-    player2Element.textContent = this.config.player2Name;
-
-    playersTitle.appendChild(player1Element);
-    playersTitle.appendChild(vsElement);
-    playersTitle.appendChild(player2Element);
-
-    const scoreDisplay = document.createElement('div');
-    scoreDisplay.className = 'flex justify-center gap-8 mb-4 text-2xl font-bold';
-
-    const leftScoreElement = document.createElement('div');
-    leftScoreElement.id = 'left-score';
-    leftScoreElement.className = `text-${this.config.player1Color}-600`;
-    leftScoreElement.textContent = '0';
-
-    const scoreSeparator = document.createElement('div');
-    scoreSeparator.textContent = '-';
-
-    const rightScoreElement = document.createElement('div');
-    rightScoreElement.id = 'right-score';
-    rightScoreElement.className = `text-${this.config.player2Color}-600`;
-    rightScoreElement.textContent = '0';
-
-    scoreDisplay.appendChild(leftScoreElement);
-    scoreDisplay.appendChild(scoreSeparator);
-    scoreDisplay.appendChild(rightScoreElement);
-
-    container.appendChild(gameTitle);
-    container.appendChild(playersTitle);
-    container.appendChild(scoreDisplay);
+    container.appendChild(this.gameUI.createGameTitle());
+    container.appendChild(this.gameUI.createPlayersDisplay());
+    container.appendChild(this.gameUI.createScoreDisplay());
     container.appendChild(this.canvas);
 
-    if (this.config.showControls) {
-      const controls = document.createElement('div');
-      controls.className = 'mt-4 p-3 bg-gray-100 rounded-md text-center';
-      controls.innerHTML = `
-        <p class="text-gray-700">
-          <span class="text-${this.config.player1Color}-600 font-semibold">${this.config.player1Name}</span>: W (up), S (down) |
-          <span class="text-${this.config.player2Color}-600 font-semibold">${this.config.player2Name}</span>: Arrow Up, Arrow Down
-        </p>
-        <p class="text-gray-700 mt-1">First to ${this.config.winningScore} points wins!</p>
-      `;
+    const controls = this.gameUI.createControlsInfo();
+    if (controls) {
       container.appendChild(controls);
     }
 
-    const statusContainer = document.createElement('div');
-    statusContainer.id = 'game-status';
-    statusContainer.className = 'mt-4 text-center text-xl font-bold hidden';
+    container.appendChild(this.gameUI.createStatusContainer());
 
-    container.appendChild(statusContainer);
-
-    if (this.config.showResetButton) {
-      const buttonGroup = document.createElement('div');
-      buttonGroup.className = 'mt-6 flex justify-center gap-4';
-
-      const resetButton = Button({
-        text: 'Reset Game',
-        className: 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200',
-        onClick: () => {
-          this.resetGame();
-          this.startGame();
-
-          const statusElement = document.getElementById('game-status');
-          if (statusElement) {
-            statusElement.className = 'mt-4 text-center text-xl font-bold hidden';
-          }
-
-          void (async () => {
-            try {
-              await this.syncGameStateToBackend();
-            } catch (error) {
-              console.error('Failed to sync reset state to backend:', error);
-            }
-          })();
-        }
-      });
-
-      buttonGroup.appendChild(resetButton);
-      container.appendChild(buttonGroup);
+    const resetButton = this.gameUI.createResetButton(() => this.handleReset());
+    if (resetButton) {
+      container.appendChild(resetButton);
     }
 
     return container;
   }
 
+  startGame(): void {
+    if (this.config.initialPlayer1Score !== undefined && this.config.initialPlayer2Score !== undefined) {
+      this.leftScore = this.config.initialPlayer1Score;
+      this.rightScore = this.config.initialPlayer2Score;
+      this.updateScore();
+    } else {
+      this.resetGame();
+    }
+
+    this.gameActive = true;
+    this.gameStarted = false;
+    this.lastUpdateTime = performance.now();
+    this.draw();
+  }
+
+  resetGame(): void {
+    if (this.animationId !== null) {
+      cancelAnimationFrame(this.animationId);
+      this.animationId = null;
+    }
+
+    this.gameEngine.reset();
+    this.leftScore = 0;
+    this.rightScore = 0;
+    this.updateScore();
+    void this.syncGameStateToBackend();
+  }
+
+  destroy(): void {
+    if (this.animationId !== null) {
+      cancelAnimationFrame(this.animationId);
+    }
+
+    document.removeEventListener('keydown', this.boundKeyDown);
+    document.removeEventListener('keyup', this.boundKeyUp);
+  }
+
+  getScores(): { left: number; right: number } {
+    return { left: this.leftScore, right: this.rightScore };
+  }
+
+  setScores(player1Score: number, player2Score: number): void {
+    this.leftScore = Number(player1Score);
+    this.rightScore = Number(player2Score);
+    this.updateScore();
+  }
+
+  getPlayer1Id(): number | undefined {
+    return this.config.player1Id;
+  }
+
+  getPlayer2Id(): number | undefined {
+    return this.config.player2Id;
+  }
+
+  private createCanvas(): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = this.dimensions.width;
+    canvas.height = this.dimensions.height;
+    canvas.className = 'border border-gray-300 bg-black mx-auto block';
+    return canvas;
+  }
+
   private setupEventListeners(): void {
     document.removeEventListener('keydown', this.boundKeyDown);
     document.removeEventListener('keyup', this.boundKeyUp);
-
     document.addEventListener('keydown', this.boundKeyDown);
     document.addEventListener('keyup', this.boundKeyUp);
   }
@@ -203,64 +159,15 @@ export class PongGame {
     this.keysPressed[e.key] = false;
   }
 
-    startGame(): void {
-    if (this.config.initialPlayer1Score !== undefined && this.config.initialPlayer2Score !== undefined) {
-      this.updateScore();
-      this.gameActive = true;
-      this.gameStarted = false;
-      this.lastUpdateTime = performance.now();
-      this.draw();
-    } else {
-      this.resetGame();
-      this.gameActive = true;
-      this.gameStarted = false;
-      this.lastUpdateTime = performance.now();
-      this.draw();
-    }
-  }
-
-  private initializeGame(): void {
-    const canvasWidth = this.canvas.width;
-    const canvasHeight = this.canvas.height;
-
-    this.leftPaddleY = canvasHeight / 2 - this.paddleHeight / 2;
-    this.rightPaddleY = canvasHeight / 2 - this.paddleHeight / 2;
-
-    this.ballX = canvasWidth / 2;
-    this.ballY = canvasHeight / 2;
-
-    this.ballSpeedX = 250;
-    this.ballSpeedY = 250;
-
-    this.leftScore = this.config.initialPlayer1Score !== undefined ? this.config.initialPlayer1Score : 0;
-    this.rightScore = this.config.initialPlayer2Score !== undefined ? this.config.initialPlayer2Score : 0;
-
+  private initializeScores(): void {
+    this.leftScore = this.config.initialPlayer1Score ?? 0;
+    this.rightScore = this.config.initialPlayer2Score ?? 0;
     this.updateScore();
   }
 
-  public resetGame(): void {
-    if (this.animationId !== null) {
-      cancelAnimationFrame(this.animationId);
-      this.animationId = null;
-    }
-
-    const canvasWidth = this.canvas.width;
-    const canvasHeight = this.canvas.height;
-
-    this.leftPaddleY = canvasHeight / 2 - this.paddleHeight / 2;
-    this.rightPaddleY = canvasHeight / 2 - this.paddleHeight / 2;
-
-    this.ballX = canvasWidth / 2;
-    this.ballY = canvasHeight / 2;
-
-    this.ballSpeedX = 250;
-    this.ballSpeedY = 250;
-
-    this.leftScore = 0;
-    this.rightScore = 0;
-
-    this.updateScore();
-    void this.syncGameStateToBackend();
+  private handleReset(): void {
+    this.resetGame();
+    this.startGame();
   }
 
   private gameLoop(): void {
@@ -276,75 +183,35 @@ export class PongGame {
     let deltaTime = (currentTime - this.lastUpdateTime) / 1000;
     this.lastUpdateTime = currentTime;
 
-    if (deltaTime > 0.1) {
-        deltaTime = 0.1;
+    if (deltaTime > GAME_CONSTANTS.MAX_DELTA_TIME) {
+      deltaTime = GAME_CONSTANTS.MAX_DELTA_TIME;
     }
 
-    const canvasWidth = this.canvas.width;
-    const canvasHeight = this.canvas.height;
-
-    const paddleMovement = this.paddleSpeed * deltaTime;
-    if (this.keysPressed['w'] || this.keysPressed['W']) {
-      this.leftPaddleY = Math.max(0, this.leftPaddleY - paddleMovement);
-    }
-    if (this.keysPressed['s'] || this.keysPressed['S']) {
-      this.leftPaddleY = Math.min(canvasHeight - this.paddleHeight, this.leftPaddleY + paddleMovement);
-    }
-
-    if (this.keysPressed['ArrowUp']) {
-      this.rightPaddleY = Math.max(0, this.rightPaddleY - paddleMovement);
-    }
-    if (this.keysPressed['ArrowDown']) {
-      this.rightPaddleY = Math.min(canvasHeight - this.paddleHeight, this.rightPaddleY + paddleMovement);
-    }
+    this.gameEngine.updatePaddles(this.keysPressed, deltaTime);
 
     if (!this.gameStarted) return;
 
-    const previousBallX = this.ballX;
-    const previousBallY = this.ballY;
+    const scoreResult = this.gameEngine.updateBall(deltaTime);
 
-    this.ballX += this.ballSpeedX * deltaTime;
-    this.ballY += this.ballSpeedY * deltaTime;
-
-    if (this.ballY - this.ballRadius < 0) {
-      this.ballY = this.ballRadius;
-      this.ballSpeedY = -this.ballSpeedY;
-    } else if (this.ballY + this.ballRadius > canvasHeight) {
-      this.ballY = canvasHeight - this.ballRadius;
-      this.ballSpeedY = -this.ballSpeedY;
-    }
-
-    if ((this.ballX - this.ballRadius <= this.paddleWidth && previousBallX - this.ballRadius > this.paddleWidth) &&
-        ((this.ballY >= this.leftPaddleY && this.ballY <= this.leftPaddleY + this.paddleHeight) ||
-         (previousBallY >= this.leftPaddleY && previousBallY <= this.leftPaddleY + this.paddleHeight) ||
-         (this.ballY < this.leftPaddleY && previousBallY > this.leftPaddleY + this.paddleHeight) ||
-         (this.ballY > this.leftPaddleY + this.paddleHeight && previousBallY < this.leftPaddleY))) {
-      this.ballX = this.paddleWidth + this.ballRadius;
-      this.ballSpeedX = Math.abs(this.ballSpeedX);
-    }
-
-    if ((this.ballX + this.ballRadius >= canvasWidth - this.paddleWidth && previousBallX + this.ballRadius < canvasWidth - this.paddleWidth) &&
-        ((this.ballY >= this.rightPaddleY && this.ballY <= this.rightPaddleY + this.paddleHeight) ||
-         (previousBallY >= this.rightPaddleY && previousBallY <= this.rightPaddleY + this.paddleHeight) ||
-         (this.ballY < this.rightPaddleY && previousBallY > this.rightPaddleY + this.paddleHeight) ||
-         (this.ballY > this.rightPaddleY + this.paddleHeight && previousBallY < this.rightPaddleY))) {
-      this.ballX = canvasWidth - this.paddleWidth - this.ballRadius;
-      this.ballSpeedX = -Math.abs(this.ballSpeedX);
-    }
-
-    if (this.ballX < 0) {
-      this.rightScore = Number(this.rightScore) + 1;
-      this.resetBall();
-      this.gameStarted = false;
-      this.updateScore();
-      void this.handleScoreUpdate(this.config.player2Id, this.rightScore);
-    } else if (this.ballX > canvasWidth) {
-      this.leftScore = Number(this.leftScore) + 1;
-      this.resetBall();
+    if (scoreResult === 'left') {
+      this.leftScore++;
       this.gameStarted = false;
       this.updateScore();
       void this.handleScoreUpdate(this.config.player1Id, this.leftScore);
+    } else if (scoreResult === 'right') {
+      this.rightScore++;
+      this.gameStarted = false;
+      this.updateScore();
+      void this.handleScoreUpdate(this.config.player2Id, this.rightScore);
     }
+  }
+
+  private draw(): void {
+    const ball = this.gameEngine.getBall();
+    const leftPaddle = this.gameEngine.getLeftPaddle();
+    const rightPaddle = this.gameEngine.getRightPaddle();
+
+    this.gameRenderer.render(ball, leftPaddle, rightPaddle, this.gameStarted, this.gameActive);
   }
 
   private async handleScoreUpdate(playerId?: number, newScore?: number): Promise<void> {
@@ -359,92 +226,43 @@ export class PongGame {
   }
 
   private checkWinCondition(): void {
-    const leftScoreNum = Number(this.leftScore);
-    const rightScoreNum = Number(this.rightScore);
+    const winningScore = this.config.winningScore || DEFAULT_GAME_CONFIG.winningScore!;
 
-    if (leftScoreNum >= this.config.winningScore || rightScoreNum >= this.config.winningScore) {
+    if (this.leftScore >= winningScore || this.rightScore >= winningScore) {
       this.gameActive = false;
       if (this.animationId !== null) {
         cancelAnimationFrame(this.animationId);
         this.animationId = null;
       }
 
-      const winnerId = leftScoreNum > rightScoreNum ?
-        (this.config.player1Id || 0) :
-        (this.config.player2Id || 0);
+      const isLeftWinner = this.leftScore > this.rightScore;
+      const winnerId = isLeftWinner ?
+        (this.config.player1Id ?? 0) :
+        (this.config.player2Id ?? 0);
 
-      const winnerName = leftScoreNum > rightScoreNum ? this.config.player1Name : this.config.player2Name;
+      const winnerName = isLeftWinner ?
+        (this.config.player1Name || 'Player 1') :
+        (this.config.player2Name || 'Player 2');
 
       this.showGameEndModal(winnerName);
       void this.notifyGameComplete(winnerId);
     }
   }
 
-  private resetBall(): void {
-    const canvasWidth = this.canvas.width;
-    const canvasHeight = this.canvas.height;
-
-    this.ballX = canvasWidth / 2;
-    this.ballY = canvasHeight / 2;
-
-    const baseSpeed = 250;
-    this.ballSpeedX = (Math.random() > 0.5 ? 1 : -1) * baseSpeed;
-    this.ballSpeedY = (Math.random() > 0.5 ? 1 : -1) * baseSpeed;
-  }
-
   private updateScore(): void {
-    const leftScoreElement = document.getElementById('left-score');
-    const rightScoreElement = document.getElementById('right-score');
-
-    const leftScoreNum = Number(this.leftScore);
-    const rightScoreNum = Number(this.rightScore);
-
-    if (leftScoreElement) {
-      leftScoreElement.textContent = String(leftScoreNum);
-    }
-
-    if (rightScoreElement) {
-      rightScoreElement.textContent = String(rightScoreNum);
-    }
-
-    if (this.config.onScoreChange) {
-      void this.config.onScoreChange(leftScoreNum, rightScoreNum);
-    }
+    this.gameUI.updateScore(this.leftScore, this.rightScore);
+    this.config.onScoreChange?.(this.leftScore, this.rightScore);
   }
 
-  private draw(): void {
-    const canvasWidth = this.canvas.width;
-    const canvasHeight = this.canvas.height;
+  private showGameEndModal(winnerName: string): void {
+    const modal = this.gameUI.createGameEndModal(
+      winnerName,
+      this.leftScore,
+      this.rightScore,
+      () => this.config.onGameEnd?.(this.leftScore, this.rightScore)
+    );
 
-    this.ctx.fillStyle = 'black';
-    this.ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-    this.ctx.beginPath();
-    this.ctx.setLineDash([10, 15]);
-    this.ctx.moveTo(canvasWidth / 2, 0);
-    this.ctx.lineTo(canvasWidth / 2, canvasHeight);
-    this.ctx.strokeStyle = 'white';
-    this.ctx.stroke();
-    this.ctx.setLineDash([]);
-
-    this.ctx.fillStyle = this.config.player1Color === 'red' ? 'red' : 'white';
-    this.ctx.fillRect(0, this.leftPaddleY, this.paddleWidth, this.paddleHeight);
-
-    this.ctx.fillStyle = this.config.player2Color === 'blue' ? 'blue' : 'white';
-    this.ctx.fillRect(canvasWidth - this.paddleWidth, this.rightPaddleY, this.paddleWidth, this.paddleHeight);
-
-    this.ctx.beginPath();
-    this.ctx.arc(this.ballX, this.ballY, this.ballRadius, 0, Math.PI * 2);
-    this.ctx.fillStyle = 'white';
-    this.ctx.fill();
-    this.ctx.closePath();
-
-    if (!this.gameStarted && this.gameActive) {
-      this.ctx.fillStyle = 'white';
-      this.ctx.font = 'bold 24px Arial';
-      this.ctx.textAlign = 'center';
-      this.ctx.fillText('Press Enter to Start', canvasWidth / 2, canvasHeight / 2 - 50);
-    }
+    document.body.appendChild(modal);
   }
 
   private async syncScoreToBackend(playerId?: number, newScore?: number): Promise<void> {
@@ -464,19 +282,20 @@ export class PongGame {
       return;
     }
 
-    const leftScoreNum = Number(this.leftScore);
-    const rightScoreNum = Number(this.rightScore);
-
-    const gameState = {
+    const gameState: GameState = {
       players: [
-        { id: this.config.player1Id || 0, score: leftScoreNum },
-        { id: this.config.player2Id || 0, score: rightScoreNum }
+        { id: this.config.player1Id || 0, score: this.leftScore },
+        { id: this.config.player2Id || 0, score: this.rightScore }
       ],
       ball: {
-        x: this.ballX,
-        y: this.ballY,
-        velocityX: this.ballSpeedX,
-        velocityY: this.ballSpeedY
+        x: this.gameEngine.getBall().x,
+        y: this.gameEngine.getBall().y,
+        velocityX: this.gameEngine.getBall().speedX,
+        velocityY: this.gameEngine.getBall().speedY
+      },
+      paddles: {
+        left: this.gameEngine.getLeftPaddle().y,
+        right: this.gameEngine.getRightPaddle().y
       },
       lastUpdate: new Date().toISOString()
     };
@@ -486,45 +305,6 @@ export class PongGame {
     } catch (error) {
       console.error('Failed to sync game state to backend:', error);
     }
-  }
-
-  private showGameEndModal(winnerName: string): void {
-    const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
-    modal.id = 'game-end-modal';
-
-    const modalContent = document.createElement('div');
-    modalContent.className = 'bg-white rounded-lg p-8 max-w-md mx-4 text-center shadow-2xl';
-
-    const title = document.createElement('h2');
-    title.className = 'text-3xl font-bold mb-4 text-green-600';
-    title.textContent = '🎉 Game Complete!';
-
-    const winnerText = document.createElement('p');
-    winnerText.className = 'text-xl mb-2';
-    winnerText.textContent = `${winnerName} Wins!`;
-
-    const scoreText = document.createElement('p');
-    scoreText.className = 'text-lg text-gray-600 mb-6';
-    scoreText.textContent = `Final Score: ${Number(this.leftScore)} - ${Number(this.rightScore)}`;
-
-    const button = document.createElement('button');
-    button.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
-    button.textContent = 'Return to Tournament';
-    button.addEventListener('click', () => {
-      document.body.removeChild(modal);
-      if (this.config.onGameEnd) {
-        this.config.onGameEnd(this.leftScore, this.rightScore);
-      }
-    });
-
-    modalContent.appendChild(title);
-    modalContent.appendChild(winnerText);
-    modalContent.appendChild(scoreText);
-    modalContent.appendChild(button);
-    modal.appendChild(modalContent);
-
-    document.body.appendChild(modal);
   }
 
   private async notifyGameComplete(winnerId: number): Promise<void> {
@@ -537,32 +317,5 @@ export class PongGame {
     } catch (error) {
       console.error('Failed to notify game completion:', error);
     }
-  }
-
-  getScores(): { left: number; right: number } {
-    return { left: this.leftScore, right: this.rightScore };
-  }
-
-  destroy(): void {
-    if (this.animationId !== null) {
-      cancelAnimationFrame(this.animationId);
-    }
-
-    document.removeEventListener('keydown', this.boundKeyDown);
-    document.removeEventListener('keyup', this.boundKeyUp);
-  }
-
-  public setScores(player1Score: number, player2Score: number): void {
-    this.leftScore = Number(player1Score);
-    this.rightScore = Number(player2Score);
-    this.updateScore();
-  }
-
-  public getPlayer1Id(): number | undefined {
-    return this.config.player1Id;
-  }
-
-  public getPlayer2Id(): number | undefined {
-    return this.config.player2Id;
   }
 }

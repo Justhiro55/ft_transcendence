@@ -1,7 +1,6 @@
 import { Store } from '@shared/store/Store.js';
 
-
-export interface GameState {
+export interface GameStoreState {
   gameId: string | null;
   isPlaying: boolean;
   players: {
@@ -20,8 +19,7 @@ export interface GameState {
   };
 }
 
-
-const initialGameState: GameState = {
+const initialGameState: GameStoreState = {
   gameId: null,
   isPlaying: false,
   players: [],
@@ -34,13 +32,13 @@ const initialGameState: GameState = {
 };
 
 class GameStoreImpl {
-  private store: Store<GameState>;
+  private store: Store<GameStoreState>;
 
   constructor() {
-    this.store = new Store<GameState>(initialGameState, 'session-game-state');
+    this.store = new Store<GameStoreState>(initialGameState, 'session-game-state');
   }
 
-  startGame(gameId: string, players: GameState['players']): void {
+  startGame(gameId: string, players: GameStoreState['players']): void {
     this.store.setState({
       gameId,
       isPlaying: true,
@@ -74,18 +72,18 @@ class GameStoreImpl {
     });
   }
 
-  updateSettings(settings: Partial<GameState['settings']>): void {
+  updateSettings(settings: Partial<GameStoreState['settings']>): void {
     const currentSettings = this.store.getState().settings;
     this.store.setState({
       settings: { ...currentSettings, ...settings }
     });
   }
 
-  subscribe(listener: (state: GameState) => void): () => void {
+  subscribe(listener: (state: GameStoreState) => void): () => void {
     return this.store.subscribe(listener);
   }
 
-  getState(): GameState {
+  getState(): GameStoreState {
     return this.store.getState();
   }
 }
