@@ -8,7 +8,7 @@ import { ProfilePage } from '@features/user/pages/ProfilePage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 import { ErrorPage } from './pages/ErrorPage.js';
 import { UserStore } from '@features/user/store/UserStore.js';
-import { NavigationProgress } from '@shared/components/NavigationProgress.js';
+import { NavigationProgress } from '@shared/components/index.js';
 
 type RouteComponent = new (params?: Record<string, string>) => {
   render(): HTMLElement | Promise<HTMLElement>;

@@ -1,4 +1,8 @@
-import { LoadingStore } from '../store/LoadingStore.js';
+import { LoadingStore } from '../../store/LoadingStore.js';
+import {
+  GlobalLoaderText,
+  GlobalLoaderClassnames
+} from '../constants/GlobalLoaderConstants.js';
 
 export class GlobalLoader {
   private element: HTMLElement;
@@ -14,18 +18,18 @@ export class GlobalLoader {
   private createElement(): HTMLElement {
     const overlay = document.createElement('div');
     overlay.id = 'global-loader';
-    overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] hidden';
+    overlay.className = GlobalLoaderClassnames.overlay;
 
     const content = document.createElement('div');
-    content.className = 'bg-white rounded-lg p-8 max-w-sm mx-4 text-center shadow-xl';
+    content.className = GlobalLoaderClassnames.content;
 
     const spinner = document.createElement('div');
-    spinner.className = 'inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent mb-4';
+    spinner.className = GlobalLoaderClassnames.spinner;
 
     const message = document.createElement('p');
     message.id = 'loading-message';
-    message.className = 'text-gray-700 font-medium';
-    message.textContent = 'Loading...';
+    message.className = GlobalLoaderClassnames.message;
+    message.textContent = GlobalLoaderText.defaultMessage;
 
     content.appendChild(spinner);
     content.appendChild(message);
@@ -39,7 +43,7 @@ export class GlobalLoader {
       const messageElement = this.element.querySelector('#loading-message') as HTMLElement;
 
       if (state.isLoading) {
-        messageElement.textContent = state.message || 'Loading...';
+        messageElement.textContent = state.message || GlobalLoaderText.defaultMessage;
         this.element.classList.remove('hidden');
       } else {
         this.element.classList.add('hidden');

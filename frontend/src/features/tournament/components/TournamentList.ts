@@ -1,5 +1,5 @@
 import { api } from '@shared/utils/api.js';
-import { Card } from '@shared/components/Card.js';
+import { Card } from '@shared/components/index.js';
 
 interface Tournament {
   id: number;

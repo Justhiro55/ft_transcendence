@@ -1,16 +1,18 @@
-import { Header } from '@shared/components/Header.js';
-import { Footer } from '@shared/components/Footer.js';
+import {
+  Header,
+  Footer,
+  Text,
+  Input,
+  Button,
+  Checkbox,
+  LoadingSpinner,
+  FormGroup,
+  ErrorMessage,
+  Section,
+  Container
+} from '@shared/components/index.js';
 import { api } from '@shared/utils/api.js';
 import { UserStore } from '../store/UserStore.js';
-import { Text } from '@shared/components/Text.js';
-import { Input } from '@shared/components/Input.js';
-import { Button } from '@shared/components/Button.js';
-import { Checkbox } from '@shared/components/Checkbox.js';
-import { Spinner } from '@shared/components/Spinner.js';
-import { FormGroup } from '@shared/components/FormGroup.js';
-import { ErrorMessage } from '@shared/components/ErrorMessage.js';
-import { Section } from '@shared/components/Section.js';
-import { Container } from '@shared/components/Container.js';
 
 export class ProfilePage {
   private element: HTMLElement;
@@ -65,12 +67,13 @@ export class ProfilePage {
   }
 
   private renderLoadingIndicator(): HTMLElement {
-    const loading = document.createElement('div');
-    loading.id = 'profile-loading';
-    loading.className = 'flex items-center justify-center p-8';
-    loading.appendChild(Spinner({ className: 'h-12 w-12 border-b-2 border-white' }));
-    loading.appendChild(Text({ as: 'span', className: 'ml-3 text-xl text-white', children: 'Loading profile...' }));
-    return loading;
+    return LoadingSpinner({
+      id: 'profile-loading',
+      text: 'Loading profile...',
+      className: 'flex items-center justify-center p-8',
+      textClassName: 'ml-3 text-xl text-white',
+      spinnerClassName: 'h-12 w-12 border-b-2 border-white'
+    });
   }
 
   private renderErrorSection(): HTMLElement {

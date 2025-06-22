@@ -1,4 +1,4 @@
-import { Button } from '@shared/components/Button.js';
+import { Button } from '@shared/components/index.js';
 import type { GameConfig } from '../types/index.js';
 
 export class GameUI {

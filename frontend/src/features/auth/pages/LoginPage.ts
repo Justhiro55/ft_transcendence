@@ -1,16 +1,25 @@
-import { Header } from '@shared/components/Header.js';
-import { Footer } from '@shared/components/Footer.js';
+import {
+  Header,
+  Footer,
+  Text,
+  Input,
+  Button,
+  Form,
+  LoadingSpinner,
+  FormGroup,
+  ErrorMessage,
+  Section,
+  Container,
+  LinkSection
+} from '@shared/components/index.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { api } from '@shared/utils/api.js';
 import { Router } from '@app/router.js';
-import { Text } from '@shared/components/Text.js';
-import { Input } from '@shared/components/Input.js';
-import { Button } from '@shared/components/Button.js';
-import { Spinner } from '@shared/components/Spinner.js';
-import { FormGroup } from '@shared/components/FormGroup.js';
-import { ErrorMessage } from '@shared/components/ErrorMessage.js';
-import { Section } from '@shared/components/Section.js';
-import { Container } from '@shared/components/Container.js';
+import {
+  LoginPageText,
+  LoginPageClassnames,
+  LoginPageConfig
+} from '../constants/LoginPageConstants.js';
 
 export class LoginPage {
   private element: HTMLElement;
@@ -21,7 +30,7 @@ export class LoginPage {
 
   constructor() {
     this.element = document.createElement('div');
-    this.element.className = 'flex flex-col min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900';
+    this.element.className = LoginPageClassnames.pageContainer;
     this.header = new Header();
     this.footer = new Footer();
     this.api = api;
@@ -36,7 +45,7 @@ export class LoginPage {
     this.element.innerHTML = '';
     this.element.appendChild(this.header.render());
     const main = Section({
-      className: 'grow flex items-center justify-center px-4 py-12',
+      className: LoginPageClassnames.mainSection,
       children: [
         Container({
           className: '',
@@ -51,7 +60,7 @@ export class LoginPage {
 
   private renderLoginContainer(): HTMLElement {
     return Section({
-      className: 'bg-[#232946] bg-opacity-90 p-8 rounded-xl shadow-2xl border border-white/20 w-full max-w-md',
+      className: LoginPageClassnames.loginContainer,
       children: [
         this.renderTitleSection(),
         this.renderLoginForm(),
@@ -61,80 +70,119 @@ export class LoginPage {
   }
 
   private renderTitleSection(): HTMLElement {
-    const title = Text({ as: 'h1', className: 'text-3xl font-bold text-white text-center mb-8', children: '🏓 Welcome Back' });
+    const title = Text({
+      as: 'h1',
+      className: LoginPageClassnames.title,
+      children: LoginPageText.title
+    });
     return title;
   }
 
   private renderLoginForm(): HTMLElement {
-    const form = document.createElement('form');
-    form.className = 'space-y-6';
-    const errorMessage = ErrorMessage({ id: 'errorMessage' });
-    const emailLabel = Text({ as: 'label', className: 'block text-sm font-medium text-gray-200 mb-2', children: 'Email Address' });
-    const emailInput = Input({ type: 'email', name: 'email', required: true, placeholder: 'Enter your email', className: 'w-full px-4 py-3 bg-[#232b36] border border-[#3a4250] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#3a4250] focus:ring-0 transition duration-200' });
+    const errorMessage = ErrorMessage({ id: LoginPageConfig.errorMessageId });
+
+    const emailLabel = Text({
+      as: 'label',
+      className: LoginPageClassnames.emailLabel,
+      children: LoginPageText.emailLabel
+    });
+    const emailInput = Input({
+      type: 'email',
+      name: LoginPageConfig.formInputs.email,
+      required: true,
+      placeholder: LoginPageText.emailPlaceholder,
+      className: LoginPageClassnames.emailInput
+    });
     const emailGroup = FormGroup({ label: emailLabel, input: emailInput });
-    const passwordLabel = Text({ as: 'label', className: 'block text-sm font-medium text-gray-200 mb-2', children: 'Password' });
-    const passwordInput = Input({ type: 'password', name: 'password', required: true, placeholder: 'Enter your password', className: 'w-full px-4 py-3 bg-[#232b36] border border-[#3a4250] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#3a4250] focus:ring-0 transition duration-200' });
+
+    const passwordLabel = Text({
+      as: 'label',
+      className: LoginPageClassnames.passwordLabel,
+      children: LoginPageText.passwordLabel
+    });
+    const passwordInput = Input({
+      type: 'password',
+      name: LoginPageConfig.formInputs.password,
+      required: true,
+      placeholder: LoginPageText.passwordPlaceholder,
+      className: LoginPageClassnames.passwordInput
+    });
     const passwordGroup = FormGroup({ label: passwordLabel, input: passwordInput });
-    const submitButton = Button({ text: 'Sign In', type: 'submit', className: 'block w-full text-center bg-white/10 hover:bg-white/20 text-white font-medium py-3 px-6 rounded-lg border border-white/10 transition duration-200' });
-    const loadingSpinner = document.createElement('div');
-    loadingSpinner.id = 'loadingSpinner';
-    loadingSpinner.className = 'hidden flex items-center justify-center py-3';
-    loadingSpinner.appendChild(Spinner({}));
-    loadingSpinner.appendChild(Text({ as: 'span', className: 'text-white ml-2', children: 'Signing in...' }));
-    form.appendChild(errorMessage);
-    form.appendChild(emailGroup);
-    form.appendChild(passwordGroup);
-    form.appendChild(submitButton);
-    form.appendChild(loadingSpinner);
-    form.addEventListener('submit', e => { void this.handleLogin(e); });
+
+    const submitButton = Button({
+      text: LoginPageText.signInButton,
+      type: 'submit',
+      className: LoginPageClassnames.submitButton
+    });
+
+    const loadingSpinner = LoadingSpinner({
+      id: LoginPageConfig.loadingSpinnerId,
+      text: LoginPageText.signingInStatus,
+      className: LoginPageClassnames.loadingSpinner,
+      textClassName: LoginPageClassnames.loadingText
+    });
+
+    const form = Form({
+      className: LoginPageClassnames.form,
+      onSubmit: e => { void this.handleLogin(e); },
+      children: [
+        errorMessage,
+        emailGroup,
+        passwordGroup,
+        submitButton,
+        loadingSpinner
+      ]
+    });
+
     return form;
   }
 
   private renderLinkSection(): HTMLElement {
-    const linkContainer = document.createElement('div');
-    linkContainer.className = 'text-center mt-6';
-    const linkText = Text({ as: 'span', className: 'text-gray-300', children: 'New to Pong Championship? ' });
-    const registerLink = document.createElement('a');
-    registerLink.href = '/auth/register';
-    registerLink.className = 'text-green-400 hover:text-green-300 font-medium transition duration-200';
-    registerLink.textContent = 'Create Account';
-    linkContainer.appendChild(linkText);
-    linkContainer.appendChild(registerLink);
-    return linkContainer;
+    return LinkSection({
+      text: LoginPageText.newToText,
+      linkText: LoginPageText.createAccountLink,
+      linkHref: '/auth/register',
+      className: LoginPageClassnames.linkSection,
+      textClassName: LoginPageClassnames.linkText,
+      linkClassName: LoginPageClassnames.registerLink
+    });
   }
 
   private async handleLogin(event: Event): Promise<void> {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
     const formData = new FormData(form);
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
+    const email = formData.get(LoginPageConfig.formInputs.email) as string;
+    const password = formData.get(LoginPageConfig.formInputs.password) as string;
     const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-    const loadingSpinner = document.getElementById('loadingSpinner') as HTMLElement;
-    const errorMessage = document.getElementById('errorMessage') as HTMLElement;
+    const loadingSpinner = document.getElementById(LoginPageConfig.loadingSpinnerId) as HTMLElement;
+    const errorMessage = document.getElementById(LoginPageConfig.errorMessageId) as HTMLElement;
+
     if (!email || !password) {
-      this.showError('Email and password are required');
+      this.showError(LoginPageText.requiredFieldsError);
       return;
     }
+
     submitButton.style.display = 'none';
     loadingSpinner.classList.remove('hidden');
     errorMessage.classList.add('hidden');
+
     try {
       const loginResult = await this.api.login(email, password);
       if (loginResult) {
         const successMessage = document.createElement('div');
-        successMessage.className = 'bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg mb-4';
-        successMessage.textContent = '✅ Login successful! Redirecting...';
+        successMessage.className = LoginPageClassnames.successMessage;
+        successMessage.textContent = LoginPageText.successMessage;
         form.insertBefore(successMessage, form.firstChild);
         setTimeout(() => {
           this.router.navigate('/');
-        }, 1000);
+        }, LoginPageConfig.redirectDelay);
       } else {
-        this.showError('Login failed. Please check your credentials.');
+        this.showError(LoginPageText.loginFailedError);
       }
     } catch (error) {
       console.error('Login error:', error);
-      this.showError('Network error. Please try again.');
+      this.showError(LoginPageText.networkError);
     } finally {
       submitButton.style.display = 'block';
       loadingSpinner.classList.add('hidden');
@@ -142,13 +190,13 @@ export class LoginPage {
   }
 
   private showError(message: string): void {
-    const errorMessage = document.getElementById('errorMessage') as HTMLElement;
+    const errorMessage = document.getElementById(LoginPageConfig.errorMessageId) as HTMLElement;
     errorMessage.textContent = `❌ ${message}`;
     errorMessage.classList.remove('hidden');
     if (!message.includes('Network error') && !message.includes('required')) {
       setTimeout(() => {
         errorMessage.classList.add('hidden');
-      }, 5000);
+      }, LoginPageConfig.errorHideDelay);
     }
   }
 

@@ -1,17 +1,26 @@
-import { Header } from '@shared/components/Header.js';
-import { Footer } from '@shared/components/Footer.js';
+import {
+  Header,
+  Footer,
+  Text,
+  Input,
+  Button,
+  Form,
+  LoadingSpinner,
+  FormGroup,
+  ErrorMessage,
+  Section,
+  Container,
+  LinkSection,
+  CheckboxGroup
+} from '@shared/components/index.js';
 import { api } from '@shared/utils/api.js';
 import { Router } from '@app/router.js';
 import { UserStore } from '@features/user/store/UserStore.js';
-import { Text } from '@shared/components/Text.js';
-import { Input } from '@shared/components/Input.js';
-import { Button } from '@shared/components/Button.js';
-import { Checkbox } from '@shared/components/Checkbox.js';
-import { Spinner } from '@shared/components/Spinner.js';
-import { FormGroup } from '@shared/components/FormGroup.js';
-import { ErrorMessage } from '@shared/components/ErrorMessage.js';
-import { Section } from '@shared/components/Section.js';
-import { Container } from '@shared/components/Container.js';
+import {
+  RegisterPageText,
+  RegisterPageClassnames,
+  RegisterPageConfig
+} from '../constants/RegisterPageConstants.js';
 
 export class RegisterPage {
   private element: HTMLElement;
@@ -22,7 +31,7 @@ export class RegisterPage {
 
   constructor() {
     this.element = document.createElement('div');
-    this.element.className = 'flex flex-col min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900';
+    this.element.className = RegisterPageClassnames.pageContainer;
     this.header = new Header();
     this.footer = new Footer();
     this.api = api;
@@ -37,7 +46,7 @@ export class RegisterPage {
     this.element.innerHTML = '';
     this.element.appendChild(this.header.render());
     const main = Section({
-      className: 'grow flex items-center justify-center px-4 py-12',
+      className: RegisterPageClassnames.mainSection,
       children: [
         Container({
           className: '',
@@ -52,7 +61,7 @@ export class RegisterPage {
 
   private renderRegisterContainer(): HTMLElement {
     return Section({
-      className: 'bg-[#232946] bg-opacity-90 p-8 rounded-xl shadow-2xl border border-white/20 w-full max-w-md',
+      className: RegisterPageClassnames.registerContainer,
       children: [
         this.renderTitleSection(),
         this.renderRegisterForm(),
@@ -62,113 +71,170 @@ export class RegisterPage {
   }
 
   private renderTitleSection(): HTMLElement {
-    const title = Text({ as: 'h1', className: 'text-3xl font-bold text-white text-center mb-8', children: '🏓 Join the Championship' });
+    const title = Text({
+      as: 'h1',
+      className: RegisterPageClassnames.title,
+      children: RegisterPageText.title
+    });
     return title;
   }
 
   private renderRegisterForm(): HTMLElement {
-    const form = document.createElement('form');
-    form.className = 'space-y-6';
-    const errorDiv = ErrorMessage({ id: 'error-message' });
-    form.appendChild(errorDiv);
-    const emailLabel = Text({ as: 'label', className: 'block text-sm font-medium text-gray-200 mb-2', children: 'Email Address' });
-    const emailInput = Input({ type: 'email', name: 'email', required: true, placeholder: 'Enter your email', className: 'w-full px-4 py-3 bg-[#232b36] border border-[#3a4250] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#3a4250] focus:ring-0 transition duration-200' });
+    const errorDiv = ErrorMessage({ id: RegisterPageConfig.errorMessageId });
+
+    const emailLabel = Text({
+      as: 'label',
+      className: RegisterPageClassnames.emailLabel,
+      children: RegisterPageText.emailLabel
+    });
+    const emailInput = Input({
+      type: 'email',
+      name: RegisterPageConfig.formInputs.email,
+      required: true,
+      placeholder: RegisterPageText.emailPlaceholder,
+      className: RegisterPageClassnames.emailInput
+    });
     const emailGroup = FormGroup({ label: emailLabel, input: emailInput });
-    const passwordLabel = Text({ as: 'label', className: 'block text-sm font-medium text-gray-200 mb-2', children: 'Password' });
-    const passwordInput = Input({ type: 'password', name: 'password', required: true, placeholder: 'Create a secure password', className: 'w-full px-4 py-3 bg-[#232b36] border border-[#3a4250] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#3a4250] focus:ring-0 transition duration-200' });
+
+    const passwordLabel = Text({
+      as: 'label',
+      className: RegisterPageClassnames.passwordLabel,
+      children: RegisterPageText.passwordLabel
+    });
+    const passwordInput = Input({
+      type: 'password',
+      name: RegisterPageConfig.formInputs.password,
+      required: true,
+      placeholder: RegisterPageText.passwordPlaceholder,
+      className: RegisterPageClassnames.passwordInput
+    });
     const passwordGroup = FormGroup({ label: passwordLabel, input: passwordInput });
-    const confirmPasswordLabel = Text({ as: 'label', className: 'block text-sm font-medium text-gray-200 mb-2', children: 'Confirm Password' });
-    const confirmPasswordInput = Input({ type: 'password', name: 'confirmPassword', required: true, placeholder: 'Confirm your password', className: 'w-full px-4 py-3 bg-[#232b36] border border-[#3a4250] rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#3a4250] focus:ring-0 transition duration-200' });
+
+    const confirmPasswordLabel = Text({
+      as: 'label',
+      className: RegisterPageClassnames.confirmPasswordLabel,
+      children: RegisterPageText.confirmPasswordLabel
+    });
+    const confirmPasswordInput = Input({
+      type: 'password',
+      name: RegisterPageConfig.formInputs.confirmPassword,
+      required: true,
+      placeholder: RegisterPageText.confirmPasswordPlaceholder,
+      className: RegisterPageClassnames.confirmPasswordInput
+    });
     const confirmPasswordGroup = FormGroup({ label: confirmPasswordLabel, input: confirmPasswordInput });
-    const termsCheckbox = Checkbox({ name: 'terms', required: true, className: 'h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded' });
-    const termsLabel = Text({ as: 'label', className: 'ml-2 block text-sm text-gray-200', children: 'I agree to the Terms of Service and Privacy Policy' });
-    const termsGroup = document.createElement('div');
-    termsGroup.className = 'flex items-center';
-    termsGroup.appendChild(termsCheckbox);
-    termsGroup.appendChild(termsLabel);
-    const submitButton = Button({ text: '🚀 Create Account', type: 'submit', className: 'block w-full text-center bg-white/10 hover:bg-white/20 text-white font-medium py-3 px-6 rounded-lg border border-white/10 transition duration-200' });
-    const loadingSpinner = document.createElement('div');
-    loadingSpinner.id = 'loadingSpinner';
-    loadingSpinner.className = 'hidden flex items-center justify-center py-3';
-    loadingSpinner.appendChild(Spinner({}));
-    loadingSpinner.appendChild(Text({ as: 'span', className: 'text-white ml-2', children: 'Creating account...' }));
-    form.appendChild(emailGroup);
-    form.appendChild(passwordGroup);
-    form.appendChild(confirmPasswordGroup);
-    form.appendChild(termsGroup);
-    form.appendChild(submitButton);
-    form.appendChild(loadingSpinner);
-    form.addEventListener('submit', e => { void this.handleSubmit(e); });
+
+    const termsGroup = CheckboxGroup({
+      name: RegisterPageConfig.formInputs.terms,
+      labelText: RegisterPageText.termsLabel,
+      required: true,
+      className: RegisterPageClassnames.termsGroup,
+      checkboxClassName: RegisterPageClassnames.termsCheckbox,
+      labelClassName: RegisterPageClassnames.termsLabel
+    });
+
+    const submitButton = Button({
+      text: RegisterPageText.submitButton,
+      type: 'submit',
+      className: RegisterPageClassnames.submitButton
+    });
+
+    const loadingSpinner = LoadingSpinner({
+      id: RegisterPageConfig.loadingSpinnerId,
+      text: RegisterPageText.loadingText,
+      className: RegisterPageClassnames.loadingSpinner,
+      textClassName: RegisterPageClassnames.loadingText
+    });
+
+    const form = Form({
+      className: RegisterPageClassnames.form,
+      onSubmit: e => { void this.handleSubmit(e); },
+      children: [
+        errorDiv,
+        emailGroup,
+        passwordGroup,
+        confirmPasswordGroup,
+        termsGroup,
+        submitButton,
+        loadingSpinner
+      ]
+    });
+
     return form;
   }
 
   private renderLinkSection(): HTMLElement {
-    const linkContainer = document.createElement('div');
-    linkContainer.className = 'text-center mt-6';
-    const linkText = Text({ as: 'span', className: 'text-gray-300', children: 'Already have an account? ' });
-    const loginLink = document.createElement('a');
-    loginLink.href = '/auth/login';
-    loginLink.className = 'text-green-400 hover:text-green-300 font-medium transition duration-200';
-    loginLink.textContent = 'Sign in here';
-    linkContainer.appendChild(linkText);
-    linkContainer.appendChild(loginLink);
-    return linkContainer;
+    return LinkSection({
+      text: RegisterPageText.alreadyHaveAccount,
+      linkText: RegisterPageText.signInLink,
+      linkHref: RegisterPageConfig.loginRoute,
+      className: RegisterPageClassnames.linkSection,
+      textClassName: RegisterPageClassnames.linkText,
+      linkClassName: RegisterPageClassnames.loginLink
+    });
   }
 
   private async handleSubmit(event: Event): Promise<void> {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
     const formData = new FormData(form);
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-    const confirmPassword = formData.get('confirmPassword') as string;
-    const termsAccepted = formData.get('terms') === 'on';
+    const email = formData.get(RegisterPageConfig.formInputs.email) as string;
+    const password = formData.get(RegisterPageConfig.formInputs.password) as string;
+    const confirmPassword = formData.get(RegisterPageConfig.formInputs.confirmPassword) as string;
+    const termsAccepted = formData.get(RegisterPageConfig.formInputs.terms) === 'on';
+
     if (!email || !password || !confirmPassword) {
-      this.showError('❌ All fields are required');
+      this.showError(RegisterPageText.allFieldsRequired);
       return;
     }
+
     if (!termsAccepted) {
-      this.showError('❌ You must agree to the Terms of Service');
+      this.showError(RegisterPageText.termsRequired);
       return;
     }
+
     if (password !== confirmPassword) {
-      this.showError('❌ Passwords do not match');
+      this.showError(RegisterPageText.passwordsMismatch);
       return;
     }
-    if (password.length < 6) {
-      this.showError('❌ Password must be at least 6 characters long');
+
+    if (password.length < RegisterPageConfig.minPasswordLength) {
+      this.showError(RegisterPageText.passwordTooShort);
       return;
     }
+
     const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-    const loadingSpinner = document.getElementById('loadingSpinner') as HTMLElement;
+    const loadingSpinner = document.getElementById(RegisterPageConfig.loadingSpinnerId) as HTMLElement;
     submitButton.style.display = 'none';
     loadingSpinner.classList.remove('hidden');
+
     try {
       await this.api.register(email, password);
       const successMessage = document.createElement('div');
-      successMessage.className = 'bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg mb-4';
-      successMessage.textContent = '✅ Registration successful! Redirecting...';
+      successMessage.className = RegisterPageClassnames.successMessage;
+      successMessage.textContent = RegisterPageText.successMessage;
       form.insertBefore(successMessage, form.firstChild);
+
       setTimeout(() => {
-        this.router.navigate('/auth/login');
-      }, 1200);
+        this.router.navigate(RegisterPageConfig.loginRoute);
+      }, RegisterPageConfig.redirectDelay);
     } catch {
-      this.showError('❌ Registration failed. Please try again.');
+      this.showError(RegisterPageText.registrationFailed);
     } finally {
       const submitButton = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-      const loadingSpinner = document.getElementById('loadingSpinner') as HTMLElement;
+      const loadingSpinner = document.getElementById(RegisterPageConfig.loadingSpinnerId) as HTMLElement;
       submitButton.style.display = 'block';
       loadingSpinner.classList.add('hidden');
     }
   }
 
   private showError(message: string): void {
-    const errorDiv = document.getElementById('error-message') as HTMLElement;
+    const errorDiv = document.getElementById(RegisterPageConfig.errorMessageId) as HTMLElement;
     errorDiv.textContent = message;
     errorDiv.classList.remove('hidden');
     setTimeout(() => {
       errorDiv.classList.add('hidden');
-    }, 5000);
+    }, RegisterPageConfig.errorHideDelay);
   }
 
   destroy(): void {}

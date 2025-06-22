@@ -1,4 +1,9 @@
-import { NotificationStore } from '../store/NotificationStore.js';
+import { NotificationStore } from '../../store/NotificationStore.js';
+import {
+  ToastContainerClassnames,
+  ToastContainerText,
+  ToastContainerConfig
+} from '../constants/ToastContainerConstants.js';
 
 interface Notification {
   id: string;
@@ -22,7 +27,7 @@ export class ToastContainer {
   private createElement(): HTMLElement {
     const container = document.createElement('div');
     container.id = 'toast-container';
-    container.className = 'fixed top-4 right-4 z-[9998] space-y-2 max-w-sm';
+    container.className = ToastContainerClassnames.container;
     return container;
   }
 
@@ -30,33 +35,19 @@ export class ToastContainer {
     const toast = document.createElement('div');
     toast.id = `toast-${notification.id}`;
 
-    const baseClasses = 'flex items-center p-4 rounded-lg shadow-lg text-white font-medium transform transition-all duration-300 ease-in-out translate-x-full opacity-0';
-
-    const typeClasses = {
-      success: 'bg-green-600',
-      error: 'bg-red-600',
-      warning: 'bg-yellow-600',
-      info: 'bg-blue-600'
-    };
-
-    toast.className = `${baseClasses} ${typeClasses[notification.type]}`;
+    toast.className = `${ToastContainerClassnames.toast.base} ${ToastContainerClassnames.toast[notification.type]}`;
 
     const icon = document.createElement('span');
-    icon.className = 'mr-3 text-lg';
-    icon.textContent = {
-      success: '✅',
-      error: '❌',
-      warning: '⚠️',
-      info: 'ℹ️'
-    }[notification.type];
+    icon.className = ToastContainerClassnames.icon;
+    icon.textContent = ToastContainerText.icons[notification.type];
 
     const message = document.createElement('span');
-    message.className = 'flex-1';
+    message.className = ToastContainerClassnames.message;
     message.textContent = notification.message;
 
     const closeButton = document.createElement('button');
-    closeButton.className = 'ml-3 text-white hover:text-gray-200 transition-colors';
-    closeButton.innerHTML = '✕';
+    closeButton.className = ToastContainerClassnames.closeButton;
+    closeButton.innerHTML = ToastContainerText.closeButton;
     closeButton.onclick = () => {
       this.removeToast(notification.id);
     };
@@ -66,9 +57,9 @@ export class ToastContainer {
     toast.appendChild(closeButton);
 
     setTimeout(() => {
-      toast.classList.remove('translate-x-full', 'opacity-0');
-      toast.classList.add('translate-x-0', 'opacity-100');
-    }, 10);
+      toast.classList.remove(...ToastContainerClassnames.toast.hidden.split(' '));
+      toast.classList.add(...ToastContainerClassnames.toast.visible.split(' '));
+    }, ToastContainerConfig.animationDelay);
 
     return toast;
   }
@@ -99,12 +90,12 @@ export class ToastContainer {
   }
 
   private removeToastElement(toastElement: HTMLElement): void {
-    toastElement.classList.add('translate-x-full', 'opacity-0');
+    toastElement.classList.add(...ToastContainerClassnames.toast.hidden.split(' '));
     setTimeout(() => {
       if (toastElement.parentNode) {
         toastElement.parentNode.removeChild(toastElement);
       }
-    }, 300);
+    }, ToastContainerConfig.removeDelay);
   }
 
   mount(): void {

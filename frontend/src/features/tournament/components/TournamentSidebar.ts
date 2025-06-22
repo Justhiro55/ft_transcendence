@@ -1,11 +1,16 @@
-import { Text } from '@shared/components/Text.js';
-import { Card } from '@shared/components/Card.js';
-import { Button } from '@shared/components/Button.js';
+import { Text, Card, Button } from '@shared/components/index.js';
+import {
+  TournamentSidebarText,
+  TournamentSidebarClassnames,
+  TournamentSidebarConfig,
+  StatusBadgeClasses,
+  StatusTexts
+} from '../constants/TournamentSidebarConstants.js';
 import type { Player, TournamentInfo } from '../types/index.js';
 
 export class TournamentSidebar {
   private tournament: TournamentInfo;
-  private readonly validTournamentSizes = [2, 4, 8, 16];
+  private readonly validTournamentSizes = TournamentSidebarConfig.validTournamentSizes;
   private onPlayerRegister: (alias: string) => Promise<void>;
   private onPlayerRemove: (player: Player) => Promise<void>;
   private onTournamentStart: () => Promise<void>;
@@ -32,13 +37,11 @@ export class TournamentSidebar {
   updateTournament(tournament: TournamentInfo): void {
     this.tournament = tournament;
 
-    // 🔄 플레이어 섹션만 업데이트
     if (this.playersSection && this.currentSidebarElement) {
       const newPlayersSection = this.renderTournamentPlayersSection();
       this.currentSidebarElement.replaceChild(newPlayersSection, this.playersSection);
       this.playersSection = newPlayersSection;
 
-      // 플레이어 등록 섹션도 업데이트 (16명 미만일 때만 표시)
       this.updateRegisterSection();
     }
   }
@@ -46,16 +49,14 @@ export class TournamentSidebar {
   private updateRegisterSection(): void {
     if (!this.currentSidebarElement) return;
 
-    // 기존 등록 섹션 제거
     const existingRegisterSection = this.currentSidebarElement.querySelector('.register-section');
     if (existingRegisterSection) {
       existingRegisterSection.remove();
     }
 
-    // 새 등록 섹션 추가 (조건에 맞으면)
     if (this.tournament.status === 'registration') {
       const currentPlayerCount = this.tournament?.players?.length || 0;
-      if (currentPlayerCount < 16) {
+      if (currentPlayerCount < TournamentSidebarConfig.maxPlayers) {
         const registerPlayerSection = this.renderRegisterPlayerSection();
         this.currentSidebarElement.appendChild(registerPlayerSection);
       }
@@ -64,30 +65,41 @@ export class TournamentSidebar {
 
   render(): HTMLElement {
     const sidebar = document.createElement('div');
-    sidebar.className = 'w-80 bg-[#232946] bg-opacity-90 border-r border-gray-200 p-6 overflow-y-auto text-gray-100';
+    sidebar.className = TournamentSidebarClassnames.sidebar;
 
-    // 현재 사이드바 엘리먼트 참조 저장
     this.currentSidebarElement = sidebar;
 
     const backButton = Button({
-      text: '← Back to Tournaments',
-      className: 'mb-4 text-white hover:text-blue-300 flex items-center',
+      text: TournamentSidebarText.backToTournaments,
+      className: TournamentSidebarClassnames.backButton,
       onClick: this.onNavigateBack
     });
 
     const tournamentInfo = Card({
-      className: 'mb-6 p-4 bg-white rounded-lg border border-gray-200 text-gray-800 shadow-md',
+      className: TournamentSidebarClassnames.tournamentCard,
       content: (() => {
         const container = document.createElement('div');
-        container.appendChild(Text({ as: 'h2', className: 'text-xl font-bold mb-2', children: this.tournament.name }));
+        container.appendChild(Text({
+          as: 'h2',
+          className: TournamentSidebarClassnames.tournamentTitle,
+          children: this.tournament.name
+        }));
+
         const statusRow = document.createElement('div');
-        statusRow.className = 'flex items-center gap-2 mb-2';
+        statusRow.className = TournamentSidebarClassnames.statusRow;
+
         const statusBadge = document.createElement('span');
-        statusBadge.className = `px-2 py-1 rounded-full text-xs font-medium ${this.getStatusBadgeClass(this.tournament.status)}`;
+        statusBadge.className = `${TournamentSidebarClassnames.statusBadge} ${this.getStatusBadgeClass(this.tournament.status)}`;
         statusBadge.textContent = this.getStatusText(this.tournament.status);
         statusRow.appendChild(statusBadge);
         container.appendChild(statusRow);
-        container.appendChild(Text({ as: 'p', className: 'text-gray-600 text-sm', children: `Round: ${this.tournament.currentRound || 'Not started'}` }));
+
+        container.appendChild(Text({
+          as: 'p',
+          className: TournamentSidebarClassnames.roundText,
+          children: `${TournamentSidebarText.roundPrefix}${this.tournament.currentRound || TournamentSidebarText.notStarted}`
+        }));
+
         return container;
       })()
     });
@@ -100,7 +112,7 @@ export class TournamentSidebar {
 
     if (this.tournament.status === 'registration') {
       const currentPlayerCount = this.tournament?.players?.length || 0;
-      if (currentPlayerCount < 16) {
+      if (currentPlayerCount < TournamentSidebarConfig.maxPlayers) {
         const registerPlayerSection = this.renderRegisterPlayerSection();
         sidebar.appendChild(registerPlayerSection);
       }
@@ -112,25 +124,36 @@ export class TournamentSidebar {
   private renderTournamentPlayersSection(): HTMLElement {
     const players = this.tournament?.players || [];
     const section = Card({
-      className: 'mb-6',
+      className: TournamentSidebarClassnames.playersSection,
       content: (() => {
         const container = document.createElement('div');
-        container.appendChild(Text({ as: 'h3', className: 'text-lg font-semibold mb-3 text-white', children: `Players (${players.length})` }));
+        container.appendChild(Text({
+          as: 'h3',
+          className: TournamentSidebarClassnames.playersTitle,
+          children: `${TournamentSidebarText.playersTitle} (${players.length})`
+        }));
+
         if (players.length === 0) {
-          const emptyMessage = Text({ as: 'p', className: 'text-gray-700 text-sm bg-white rounded-lg p-3 border border-gray-200 shadow-sm', children: 'No players registered yet.' });
+          const emptyMessage = Text({
+            as: 'p',
+            className: TournamentSidebarClassnames.emptyMessage,
+            children: TournamentSidebarText.noPlayersMessage
+          });
           container.appendChild(emptyMessage);
         } else {
           const playersContainer = document.createElement('div');
-          playersContainer.className = 'flex flex-col gap-2';
+          playersContainer.className = TournamentSidebarClassnames.playersContainer;
           players.forEach(player => {
             const playerCard = this.renderTournamentPlayerCard(player);
             playersContainer.appendChild(playerCard);
           });
           container.appendChild(playersContainer);
         }
+
         if (this.tournament?.status === 'registration') {
           container.appendChild(this.renderTournamentSizeValidation(players.length));
         }
+
         return container;
       })()
     });
@@ -139,17 +162,17 @@ export class TournamentSidebar {
 
   private renderTournamentPlayerCard(player: Player): HTMLElement {
     const card = document.createElement('div');
-    card.className = 'flex justify-between items-center p-2 bg-white rounded-lg border border-gray-200 text-gray-800 shadow-md';
+    card.className = TournamentSidebarClassnames.playerCard;
 
     const playerInfo = document.createElement('div');
-    playerInfo.className = 'flex items-center';
+    playerInfo.className = TournamentSidebarClassnames.playerInfo;
 
     const playerInitial = document.createElement('div');
-    playerInitial.className = 'w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3';
+    playerInitial.className = TournamentSidebarClassnames.playerInitial;
     playerInitial.textContent = player.alias.charAt(0).toUpperCase();
 
     const playerName = document.createElement('span');
-    playerName.className = 'font-medium';
+    playerName.className = TournamentSidebarClassnames.playerName;
     playerName.textContent = player.alias;
 
     playerInfo.appendChild(playerInitial);
@@ -157,8 +180,8 @@ export class TournamentSidebar {
 
     if (this.tournament?.status === 'registration') {
       const removeButton = document.createElement('button');
-      removeButton.className = 'text-red-600 hover:text-red-800 text-sm';
-      removeButton.textContent = 'Remove';
+      removeButton.className = TournamentSidebarClassnames.removeButton;
+      removeButton.textContent = TournamentSidebarText.removeButton;
       removeButton.addEventListener('click', () => void this.onPlayerRemove(player));
       card.appendChild(playerInfo);
       card.appendChild(removeButton);
@@ -171,19 +194,26 @@ export class TournamentSidebar {
 
   private renderRegisterPlayerSection(): HTMLElement {
     const section = Card({
-      className: 'p-4 bg-white rounded-lg border border-gray-200 text-gray-800 shadow-md mt-6 register-section',
+      className: TournamentSidebarClassnames.registerSection,
       content: (() => {
         const container = document.createElement('div');
-        container.appendChild(Text({ as: 'h4', className: 'text-md font-semibold mb-3', children: 'Register New Player' }));
+        container.appendChild(Text({
+          as: 'h4',
+          className: TournamentSidebarClassnames.registerTitle,
+          children: TournamentSidebarText.registerNewPlayer
+        }));
+
         const inputGroup = document.createElement('div');
-        inputGroup.className = 'space-y-3';
+        inputGroup.className = TournamentSidebarClassnames.inputGroup;
+
         const aliasInput = document.createElement('input');
         aliasInput.type = 'text';
-        aliasInput.placeholder = 'Player alias';
-        aliasInput.className = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800';
+        aliasInput.placeholder = TournamentSidebarText.playerAlias;
+        aliasInput.className = TournamentSidebarClassnames.aliasInput;
+
         const registerButton = Button({
-          text: 'Register Player',
-          className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition-colors',
+          text: TournamentSidebarText.registerPlayer,
+          className: TournamentSidebarClassnames.registerButton,
           onClick: () => {
             const alias = aliasInput.value.trim();
             if (alias) {
@@ -192,6 +222,7 @@ export class TournamentSidebar {
             }
           }
         });
+
         aliasInput.addEventListener('keypress', (e) => {
           if (e.key === 'Enter') {
             const alias = aliasInput.value.trim();
@@ -201,6 +232,7 @@ export class TournamentSidebar {
             }
           }
         });
+
         inputGroup.appendChild(aliasInput);
         inputGroup.appendChild(registerButton);
         container.appendChild(inputGroup);
@@ -257,18 +289,36 @@ export class TournamentSidebar {
 
   private getStatusBadgeClass(status: string): string {
     switch (status) {
-      case 'registration': return 'bg-yellow-100 text-yellow-800';
-      case 'ongoing': return 'bg-blue-100 text-blue-800';
-      case 'completed': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'registration':
+        return StatusBadgeClasses.registration;
+      case 'inProgress':
+        return StatusBadgeClasses.inProgress;
+      case 'completed':
+        return StatusBadgeClasses.completed;
+      case 'cancelled':
+        return StatusBadgeClasses.cancelled;
+      default:
+        return StatusBadgeClasses.registration;
     }
   }
 
   private getStatusText(status: string): string {
-    return status.charAt(0).toUpperCase() + status.slice(1);
+    switch (status) {
+      case 'registration':
+        return StatusTexts.registration;
+      case 'inProgress':
+        return StatusTexts.inProgress;
+      case 'completed':
+        return StatusTexts.completed;
+      case 'cancelled':
+        return StatusTexts.cancelled;
+      default:
+        return StatusTexts.registration;
+    }
   }
 
   destroy(): void {
-
+    this.currentSidebarElement = null;
+    this.playersSection = null;
   }
 }

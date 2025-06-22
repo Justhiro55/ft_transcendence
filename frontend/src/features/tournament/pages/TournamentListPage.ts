@@ -1,7 +1,5 @@
-import { Header } from '@shared/components/Header.js';
-import { Footer } from '@shared/components/Footer.js';
+import { Header, Footer, Text } from '@shared/components/index.js';
 import { TournamentList } from '../components/TournamentList.js';
-import { Text } from '@shared/components/Text.js';
 import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
 

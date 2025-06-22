@@ -1,8 +1,5 @@
-import { Header } from '@shared/components/Header.js';
-import { Footer } from '@shared/components/Footer.js';
+import { Header, Footer, Section, Text } from '@shared/components/index.js';
 import { PongGame } from '../components/PongGame.js';
-import { Section } from '@shared/components/Section.js';
-import { Text } from '@shared/components/Text.js';
 
 export class GamePage {
   private element: HTMLElement;

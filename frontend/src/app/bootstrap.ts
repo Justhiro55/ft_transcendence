@@ -1,8 +1,6 @@
 import { LoadingStore } from '@shared/store/LoadingStore.js';
-import { GlobalLoader } from '@shared/components/GlobalLoader.js';
-import { ToastContainer } from '@shared/components/ToastContainer.js';
+import { GlobalLoader, ToastContainer, NavigationProgress } from '@shared/components/index.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
-import { NavigationProgress } from '@shared/components/NavigationProgress.js';
 
 export class Bootstrap {
   private globalLoader: GlobalLoader;

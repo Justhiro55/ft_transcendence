@@ -2,7 +2,6 @@ import { Store } from '@shared/store/Store.js';
 import type {
   TournamentDetailState,
   TournamentDetailActions,
-  TournamentInfo,
   Player,
   TournamentMatch,
   AnnouncementData
@@ -193,7 +192,7 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     }
   }
 
-  startGame(gameId: string, match: TournamentMatch): void {
+  startGame(_gameId: string, match: TournamentMatch): void {
     this.setState({
       isGameActive: true,
       currentMatch: match
@@ -212,7 +211,7 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     }
   }
 
-  async updateGameState(gameId: string, gameState: any): Promise<void> {
+  async updateGameState(gameId: string, gameState: Record<string, unknown>): Promise<void> {
     await api.updateGameState(gameId, gameState);
   }
 

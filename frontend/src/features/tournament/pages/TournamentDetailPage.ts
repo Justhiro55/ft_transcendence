@@ -1,5 +1,4 @@
-import { Header } from '@shared/components/Header.js';
-import { Footer } from '@shared/components/Footer.js';
+import { Header, Footer } from '@shared/components/index.js';
 import { GameContainer } from '@features/game/components/GameContainer.js';
 import { TournamentSidebar } from '../components/TournamentSidebar.js';
 import { TournamentMatches } from '../components/TournamentMatches.js';
@@ -54,7 +53,7 @@ export class TournamentDetailPage {
     });
   }
 
-        private render(): HTMLElement {
+  public render(): HTMLElement {
     const state = this.tournamentStore.getCurrentState();
 
     if (state.loading) {

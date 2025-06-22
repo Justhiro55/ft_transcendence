@@ -1,5 +1,10 @@
 import { UserStore } from '@features/user/store/UserStore.js';
 import { api } from '@shared/utils/api.js';
+import {
+  HeaderText,
+  HeaderClassnames,
+  HeaderRoutes
+} from '../constants/HeaderConstants.js';
 
 export class Header {
   private element: HTMLElement;
@@ -8,7 +13,7 @@ export class Header {
 
   constructor() {
     this.element = document.createElement('header');
-    this.element.className = 'bg-gray-800 text-white py-4 shadow-lg';
+    this.element.className = HeaderClassnames.header;
     this.api = api;
 
     this.unsubscribe = UserStore.subscribe(() => {
@@ -24,16 +29,15 @@ export class Header {
     this.element.innerHTML = '';
 
     const container = document.createElement('div');
-    container.className =
-      'container mx-auto px-4 flex justify-between items-center';
+    container.className = HeaderClassnames.container;
 
     const logo = document.createElement('a');
-    logo.href = '/';
-    logo.className = 'text-2xl font-bold text-blue-400 hover:text-blue-300 transition duration-200';
-    logo.textContent = '🏓 Pong Championship';
+    logo.href = HeaderRoutes.home;
+    logo.className = HeaderClassnames.logo;
+    logo.textContent = HeaderText.logo;
 
     const nav = document.createElement('nav');
-    nav.className = 'flex gap-6 items-center';
+    nav.className = HeaderClassnames.nav;
 
     const isAuthenticated = UserStore.isAuthenticated();
 
@@ -41,29 +45,29 @@ export class Header {
 
     if (isAuthenticated) {
       links = [
-        { text: 'Home', href: '/' },
-        { text: 'Practice', href: '/game' },
-        { text: 'Tournaments', href: '/tournaments' },
-        { text: 'My Profile', href: '/profile' },
+        { text: HeaderText.home, href: HeaderRoutes.home },
+        { text: HeaderText.practice, href: HeaderRoutes.practice },
+        { text: HeaderText.tournaments, href: HeaderRoutes.tournaments },
+        { text: HeaderText.profile, href: HeaderRoutes.profile },
         {
-          text: 'Logout',
+          text: HeaderText.logout,
           href: '#',
           onClick: this.handleLogout.bind(this),
-          className: 'bg-red-600 hover:bg-red-700 px-3 py-1 rounded transition duration-200'
+          className: HeaderClassnames.logoutButton
         },
       ];
     } else {
       links = [
-        { text: 'Home', href: '/' },
+        { text: HeaderText.home, href: HeaderRoutes.home },
         {
-          text: 'Login',
-          href: '/auth/login',
-          className: 'bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded transition duration-200'
+          text: HeaderText.login,
+          href: HeaderRoutes.login,
+          className: HeaderClassnames.loginButton
         },
         {
-          text: 'Register',
-          href: '/auth/register',
-          className: 'bg-green-600 hover:bg-green-700 px-4 py-2 rounded transition duration-200'
+          text: HeaderText.register,
+          href: HeaderRoutes.register,
+          className: HeaderClassnames.registerButton
         },
       ];
     }
@@ -71,7 +75,7 @@ export class Header {
     links.forEach(link => {
       const a = document.createElement('a');
       a.href = link.href;
-      a.className = link.className || 'hover:text-blue-300 transition duration-200 font-medium';
+      a.className = link.className || HeaderClassnames.navLink;
       a.textContent = link.text;
 
       if (link.onClick) {
@@ -90,8 +94,8 @@ export class Header {
 
       if (user) {
         const userSpan = document.createElement('span');
-        userSpan.className = 'text-sm text-gray-300 ml-4 bg-gray-700 px-3 py-1 rounded';
-        userSpan.textContent = `👋 ${user.email || 'User'}`;
+        userSpan.className = HeaderClassnames.userInfo;
+        userSpan.textContent = `${HeaderText.userGreeting}${user.email || HeaderText.defaultUser}`;
         nav.appendChild(userSpan);
       }
     }
@@ -105,7 +109,7 @@ export class Header {
 
   private handleLogout(): void {
     this.api.logout();
-    window.location.href = '/';
+    window.location.href = HeaderRoutes.home;
   }
 
   destroy(): void {

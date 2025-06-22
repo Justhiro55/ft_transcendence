@@ -1,7 +1,6 @@
 import '../shared/styles/index.css';
 import { Router } from './router.js';
-import { GlobalLoader } from '@shared/components/GlobalLoader.js';
-import { ToastContainer } from '@shared/components/ToastContainer.js';
+import { GlobalLoader, ToastContainer } from '@shared/components/index.js';
 import { ErrorStore } from '@shared/store/ErrorStore.js';
 
 function initializeApp(): void {

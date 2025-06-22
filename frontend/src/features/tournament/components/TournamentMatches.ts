@@ -1,8 +1,5 @@
-import { Text } from '@shared/components/Text.js';
-import { Card } from '@shared/components/Card.js';
-import { Button } from '@shared/components/Button.js';
-import { Section } from '@shared/components/Section.js';
-import type { Player, TournamentInfo, TournamentMatch, AnnouncementData } from '../types/index.js';
+import { Text, Card, Button, Section } from '@shared/components/index.js';
+import type { TournamentInfo, TournamentMatch, AnnouncementData } from '../types/index.js';
 
 export class TournamentMatches {
   private tournament: TournamentInfo;

@@ -1,20 +1,22 @@
+import { FooterText, FooterClassnames } from '../constants/FooterConstants.js';
+
 export class Footer {
   private element: HTMLElement;
 
   constructor() {
     this.element = document.createElement('footer');
-    this.element.className = 'bg-gray-800 text-white py-4 mt-auto';
+    this.element.className = FooterClassnames.footer;
   }
 
   render(): HTMLElement {
     this.element.innerHTML = '';
 
     const container = document.createElement('div');
-    container.className = 'container mx-auto px-4 text-center';
+    container.className = FooterClassnames.container;
 
     const copyright = document.createElement('p');
-    copyright.className = 'text-sm';
-    copyright.textContent = `© ${new Date().getFullYear()} Pong Game. All rights reserved.`;
+    copyright.className = FooterClassnames.copyright;
+    copyright.textContent = FooterText.copyright.replace('2024', new Date().getFullYear().toString());
 
     container.appendChild(copyright);
     this.element.appendChild(container);

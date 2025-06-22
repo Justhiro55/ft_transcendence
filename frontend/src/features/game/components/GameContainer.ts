@@ -1,7 +1,5 @@
 import { PongGame } from './PongGame.js';
-import { Button } from '@shared/components/Button.js';
-import { Card } from '@shared/components/Card.js';
-import { Section } from '@shared/components/Section.js';
+import { Button, Card, Section } from '@shared/components/index.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
 
 export class GameContainer {

@@ -1,3 +1,5 @@
+import { NavigationProgressClassnames } from '../constants/DefaultStyleConstants.js';
+
 export class NavigationProgress {
   private element: HTMLElement;
   private progressBar: HTMLElement;
@@ -10,10 +12,10 @@ export class NavigationProgress {
   private createElement(): HTMLElement {
     const container = document.createElement('div');
     container.id = 'navigation-progress';
-    container.className = 'fixed top-0 left-0 w-full h-1 z-[9999] hidden';
+    container.className = NavigationProgressClassnames.container;
 
     const progressBar = document.createElement('div');
-    progressBar.className = 'progress-bar h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300 ease-out';
+    progressBar.className = NavigationProgressClassnames.progressBar;
     progressBar.style.width = '0%';
 
     container.appendChild(progressBar);

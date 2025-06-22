@@ -1,6 +1,10 @@
 import { api } from '@shared/utils/api.js';
-import { Button } from '@shared/components/Button.js';
-import { Input } from '@shared/components/Input.js';
+import { Button, Input } from '@shared/components/index.js';
+import {
+  PlayerFormText,
+  PlayerFormClassnames,
+  PlayerFormConfig
+} from '../constants/PlayerFormConstants.js';
 
 export class PlayerForm {
   private element: HTMLFormElement;
@@ -8,7 +12,7 @@ export class PlayerForm {
 
   constructor(refreshCallback: () => Promise<void>) {
     this.element = document.createElement('form');
-    this.element.className = 'space-y-4';
+    this.element.className = PlayerFormClassnames.form;
     this.refreshCallback = refreshCallback;
   }
 
@@ -16,43 +20,43 @@ export class PlayerForm {
     this.element.innerHTML = '';
 
     const title = document.createElement('h2');
-    title.className = 'text-xl font-semibold mb-4';
-    title.textContent = 'Add New Player';
+    title.className = PlayerFormClassnames.title;
+    title.textContent = PlayerFormText.title;
 
     const formGroup = document.createElement('div');
-    formGroup.className = 'flex flex-col md:flex-row gap-4';
+    formGroup.className = PlayerFormClassnames.formGroup;
 
     const inputWrapper = document.createElement('div');
-    inputWrapper.className = 'grow';
+    inputWrapper.className = PlayerFormClassnames.inputWrapper;
 
     const label = document.createElement('label');
-    label.htmlFor = 'playerAlias';
-    label.className = 'block text-sm font-medium text-gray-700 mb-1';
-    label.textContent = 'Player Alias';
+    label.htmlFor = PlayerFormConfig.inputId;
+    label.className = PlayerFormClassnames.label;
+    label.textContent = PlayerFormText.label;
 
     const input = Input({
-      type: 'text',
-      id: 'playerAlias',
-      name: 'alias',
-      className: 'w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-4 py-2 border',
-      placeholder: 'Enter player alias (3-20 characters)',
+      type: PlayerFormConfig.inputType,
+      id: PlayerFormConfig.inputId,
+      name: PlayerFormConfig.inputName,
+      className: PlayerFormClassnames.input,
+      placeholder: PlayerFormText.placeholder,
       required: true,
-      pattern: '[a-zA-Z0-9_-]{3,20}',
-      title: 'Alias must be 3-20 characters and contain only letters, numbers, underscores and hyphens'
+      pattern: PlayerFormConfig.validationPattern,
+      title: PlayerFormText.validationTitle
     });
 
     const errorText = document.createElement('p');
-    errorText.className = 'text-red-500 text-sm mt-1 hidden';
-    errorText.id = 'aliasError';
+    errorText.className = PlayerFormClassnames.error;
+    errorText.id = PlayerFormConfig.errorId;
 
     inputWrapper.appendChild(label);
     inputWrapper.appendChild(input);
     inputWrapper.appendChild(errorText);
 
     const submitButton = Button({
-      text: 'Add Player',
+      text: PlayerFormText.button,
       type: 'submit',
-      className: 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-200 self-end md:self-auto'
+      className: PlayerFormClassnames.submitButton
     });
 
     formGroup.appendChild(inputWrapper);
@@ -71,7 +75,7 @@ export class PlayerForm {
       void (async () => {
         e.preventDefault();
 
-        const errorText = document.getElementById('aliasError');
+        const errorText = document.getElementById(PlayerFormConfig.errorId);
         if (!errorText) return;
 
         try {
@@ -81,14 +85,14 @@ export class PlayerForm {
             this.element.reset();
             await this.refreshCallback();
           } else {
-            errorText.textContent = 'Failed to create player. Please try again.';
+            errorText.textContent = PlayerFormText.errorDefault;
             errorText.classList.remove('hidden');
           }
         } catch (error: unknown) {
           errorText.textContent =
             error instanceof Error
               ? error.message
-              : 'Failed to create player. Please try again.';
+              : PlayerFormText.errorDefault;
           errorText.classList.remove('hidden');
         }
       })();
