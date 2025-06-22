@@ -1,4 +1,5 @@
 interface ContainerProps {
+  id?: string;
   className?: string;
   children: HTMLElement[];
 }

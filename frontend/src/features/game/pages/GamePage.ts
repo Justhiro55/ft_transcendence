@@ -1,5 +1,6 @@
-import { Header, Footer, Section, Text } from '@shared/components/index.js';
+import { Header, Footer, Section, Text, Container } from '@shared/components/index.js';
 import { PongGame } from '../components/PongGame.js';
+import { GamePageClassnames, GamePageConfig, GamePageText } from '../constants/index.js';
 
 export class GamePage {
   private element: HTMLElement;
@@ -8,43 +9,30 @@ export class GamePage {
   private pongGame: PongGame | null = null;
 
   constructor() {
-    this.element = document.createElement('div');
-    this.element.className = 'flex flex-col min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900';
-
     this.header = new Header();
     this.footer = new Footer();
+    this.element = Container({
+      className: GamePageClassnames.pageContainer,
+      children: [this.header.render(), this.createMainContent(), this.footer.render()]
+    });
   }
 
-  render(): HTMLElement {
-    this.element.innerHTML = '';
-
-    this.element.appendChild(this.header.render());
-
+  private createMainContent(): HTMLElement {
     const main = Section({
-      className: 'grow container mx-auto px-4 py-8',
-      children: [
-        Text({ as: 'h1', className: 'text-3xl font-bold mb-6 text-white', children: 'Practice Mode' })
-      ]
+      className: GamePageClassnames.mainSection,
+      children: [Text({ as: 'h1', className: GamePageClassnames.title, children: GamePageText.title })]
     });
 
-    this.pongGame = new PongGame({
-      player1Name: 'Player 1',
-      player2Name: 'Player 2',
-      player1Color: 'white',
-      player2Color: 'white',
-      winningScore: 99,
-      showControls: true,
-      showResetButton: true
-    });
+    this.pongGame = new PongGame(GamePageConfig);
 
     const gameContainer = this.pongGame.render();
     main.appendChild(gameContainer);
-
     this.pongGame.startGame();
 
-    this.element.appendChild(main);
-    this.element.appendChild(this.footer.render());
+    return main;
+  }
 
+  render(): HTMLElement {
     return this.element;
   }
 

@@ -1,6 +1,7 @@
 import { PongGame } from './PongGame.js';
-import { Button, Card, Section } from '@shared/components/index.js';
+import { Button, Card, Section, Container } from '@shared/components/index.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
+import { GameContainerText, GameContainerClassnames, GameContainerConfig } from '../constants/index.js';
 
 export class GameContainer {
   private pongGame: PongGame | null = null;
@@ -23,85 +24,87 @@ export class GameContainer {
   }
 
   render(): HTMLElement {
-    const gameContainer = document.createElement('div');
-    gameContainer.className = 'flex-1 flex flex-col items-center justify-center p-4';
+    const backButton = Button({
+      text: GameContainerText.exitButton,
+      className: GameContainerClassnames.exitButton,
+      onClick: () => void this.onExitGame()
+    });
 
-    if (this.pongGame) {
-      const backButton = Button({
-        text: '← Exit Game',
-        className: 'bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md font-bold transition duration-200',
-        onClick: () => void this.onExitGame()
-      });
-
-      const resetButton = Button({
-        text: '🔄 Reset Game',
-        className: 'bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-md font-bold transition duration-200',
-        onClick: () => {
-          if (this.pongGame) {
-            this.pongGame.resetGame();
-            this.pongGame.startGame();
-            this.notificationStore.info('Game reset to 0-0!');
-          }
+    const resetButton = Button({
+      text: GameContainerText.resetButton,
+      className: GameContainerClassnames.resetButton,
+      onClick: () => {
+        if (this.pongGame) {
+          this.pongGame.resetGame();
+          this.pongGame.startGame();
+          this.notificationStore.info(GameContainerText.resetNotification);
         }
-      });
+      }
+    });
 
-      const endButton = Button({
-        text: '🏁 End Game',
-        className: 'bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md font-bold transition duration-200',
-        onClick: () => {
-          if (this.pongGame) {
-            const scores = this.pongGame.getScores();
-            if (scores.left === scores.right) {
-              this.notificationStore.error('Cannot end game with a tie score! Continue playing to determine a winner.');
-              return;
-            }
-          }
-          this.onConfirmEndGame();
-        }
-      });
-
-      const gameControlsContainer = Section({
-        className: 'flex gap-2',
-        children: [resetButton, endButton]
-      });
-
-      const topButtonContainer = Section({
-        className: 'w-full max-w-4xl flex justify-between items-center mb-4',
-        children: [backButton, gameControlsContainer]
-      });
-
-      const updateEndButtonState = () => {
+    const endButton = Button({
+      text: GameContainerText.endButton,
+      className: GameContainerClassnames.endButton,
+      onClick: () => {
         if (this.pongGame) {
           const scores = this.pongGame.getScores();
-          const isTied = scores.left === scores.right;
-
-          endButton.disabled = isTied;
-          if (isTied) {
-            endButton.className = 'bg-gray-400 text-gray-600 px-4 py-2 rounded-md font-bold cursor-not-allowed';
-            endButton.title = 'Cannot end game with a tie score';
-          } else {
-            endButton.className = 'bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md font-bold transition duration-200';
-            endButton.title = 'End game with current scores';
+          if (scores.left === scores.right) {
+            this.notificationStore.error(GameContainerText.tieErrorNotification);
+            return;
           }
         }
-      };
-
-      if (this.updateButtonStateInterval !== null) {
-        clearInterval(this.updateButtonStateInterval);
+        this.onConfirmEndGame();
       }
-      this.updateButtonStateInterval = setInterval(updateEndButtonState, 1000);
-      updateEndButtonState();
+    });
 
-      gameContainer.appendChild(topButtonContainer);
+    const gameControlsContainer = Section({
+      className: GameContainerClassnames.controlsContainer,
+      children: [resetButton, endButton]
+    });
 
-      const gameElement = Card({
-        className: 'w-full max-w-4xl',
-        content: this.pongGame.render()
+    const topButtonContainer = Section({
+      className: GameContainerClassnames.topButtonContainer,
+      children: [backButton, gameControlsContainer]
+    });
+
+    const updateEndButtonState = () => {
+      if (this.pongGame) {
+        const scores = this.pongGame.getScores();
+        const isTied = scores.left === scores.right;
+
+        endButton.disabled = isTied;
+        if (isTied) {
+          endButton.className = GameContainerClassnames.endButtonDisabled;
+          endButton.title = GameContainerText.endButtonDisabledTitle;
+        } else {
+          endButton.className = GameContainerClassnames.endButton;
+          endButton.title = GameContainerText.endButtonTitle;
+        }
+      }
+    };
+
+    if (this.updateButtonStateInterval !== null) {
+      clearInterval(this.updateButtonStateInterval);
+    }
+    this.updateButtonStateInterval = setInterval(updateEndButtonState, GameContainerConfig.updateInterval);
+    updateEndButtonState();
+
+    if (!this.pongGame) {
+      return Container({
+        className: GameContainerClassnames.container,
+        children: []
       });
-      gameContainer.appendChild(gameElement);
     }
 
-    return gameContainer;
+    const gameElement = Card({
+      className: GameContainerClassnames.gameCard,
+      content: this.pongGame.render()
+    });
+
+    return Container({
+      className: GameContainerClassnames.container,
+      children: [topButtonContainer, gameElement]
+    });
   }
 
   destroy(): void {

@@ -1,4 +1,5 @@
 import type { GameDimensions, BallState, PaddleState, GameConfig } from '../types/index.js';
+import { GameRenderColors, GameRenderStyles, GameRenderText, GameRenderConfig } from '../constants/index.js';
 
 export class GameRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -41,25 +42,25 @@ export class GameRenderer {
   }
 
   private clearCanvas(): void {
-    this.ctx.fillStyle = 'black';
+    this.ctx.fillStyle = GameRenderColors.background;
     this.ctx.fillRect(0, 0, this.dimensions.width, this.dimensions.height);
   }
 
   private drawCenterLine(): void {
     this.ctx.beginPath();
-    this.ctx.setLineDash([10, 15]);
+    this.ctx.setLineDash(GameRenderStyles.centerLineDash);
     this.ctx.moveTo(this.dimensions.width / 2, 0);
     this.ctx.lineTo(this.dimensions.width / 2, this.dimensions.height);
-    this.ctx.strokeStyle = 'white';
+    this.ctx.strokeStyle = GameRenderColors.centerLine;
     this.ctx.stroke();
     this.ctx.setLineDash([]);
   }
 
   private drawPaddles(leftPaddle: PaddleState, rightPaddle: PaddleState): void {
-    this.ctx.fillStyle = this.colors.player1 === 'red' ? 'red' : 'white';
+    this.ctx.fillStyle = this.colors.player1 === 'red' ? GameRenderColors.paddleRed : GameRenderColors.paddleDefault;
     this.ctx.fillRect(0, leftPaddle.y, this.dimensions.paddleWidth, this.dimensions.paddleHeight);
 
-    this.ctx.fillStyle = this.colors.player2 === 'blue' ? 'blue' : 'white';
+    this.ctx.fillStyle = this.colors.player2 === 'blue' ? GameRenderColors.paddleBlue : GameRenderColors.paddleDefault;
     this.ctx.fillRect(
       this.dimensions.width - this.dimensions.paddleWidth,
       rightPaddle.y,
@@ -71,19 +72,19 @@ export class GameRenderer {
   private drawBall(ball: BallState): void {
     this.ctx.beginPath();
     this.ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-    this.ctx.fillStyle = 'white';
+    this.ctx.fillStyle = GameRenderColors.ball;
     this.ctx.fill();
     this.ctx.closePath();
   }
 
   private drawStartMessage(): void {
-    this.ctx.fillStyle = 'white';
-    this.ctx.font = 'bold 24px Arial';
-    this.ctx.textAlign = 'center';
+    this.ctx.fillStyle = GameRenderColors.text;
+    this.ctx.font = GameRenderStyles.font;
+    this.ctx.textAlign = GameRenderStyles.textAlign;
     this.ctx.fillText(
-      'Press Enter to Start',
+      GameRenderText.startMessage,
       this.dimensions.width / 2,
-      this.dimensions.height / 2 - 50
+      this.dimensions.height / 2 + GameRenderConfig.positions.startMessageYOffset
     );
   }
 }

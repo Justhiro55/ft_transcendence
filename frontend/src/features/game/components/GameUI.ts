@@ -1,70 +1,87 @@
-import { Button } from '@shared/components/index.js';
+import { Button, Text, Modal, Section, Container } from '@shared/components/index.js';
 import type { GameConfig } from '../types/index.js';
+import {
+  GameUIClassnames,
+  GameModalClassnames,
+  GameUIText,
+  GameInputText
+} from '../constants/index.js';
 
 export class GameUI {
   private config: GameConfig;
+  private gameContainer?: HTMLElement;
+  private leftScoreElement?: HTMLElement;
+  private rightScoreElement?: HTMLElement;
+  private statusContainer?: HTMLElement;
 
   constructor(config: GameConfig) {
     this.config = config;
   }
 
+  private getPlayerTextColorClass(color: string): string {
+    return `text-${color}-600`;
+  }
+
   createGameContainer(): HTMLElement {
-    const container = document.createElement('div');
-    container.className = 'bg-white rounded-lg shadow-md p-6';
-    return container;
+    this.gameContainer = Container({
+      className: GameUIClassnames.container,
+      children: []
+    });
+    return this.gameContainer;
   }
 
   createGameTitle(): HTMLElement {
-    const gameTitle = document.createElement('h2');
-    gameTitle.className = 'text-2xl font-bold mb-4';
-    gameTitle.textContent = 'Pong Game';
-    return gameTitle;
+    return Text({
+      as: 'h2',
+      className: GameUIClassnames.title,
+      children: GameUIText.title
+    });
   }
 
   createPlayersDisplay(): HTMLElement {
-    const playersTitle = document.createElement('div');
-    playersTitle.className = 'flex justify-between items-center mb-4 text-lg font-semibold';
-
-    const player1Element = document.createElement('div');
-    player1Element.className = `text-${this.config.player1Color}-600`;
-    player1Element.textContent = this.config.player1Name;
-
-    const vsElement = document.createElement('div');
-    vsElement.textContent = 'VS';
-
-    const player2Element = document.createElement('div');
-    player2Element.className = `text-${this.config.player2Color}-600`;
-    player2Element.textContent = this.config.player2Name;
-
-    playersTitle.appendChild(player1Element);
-    playersTitle.appendChild(vsElement);
-    playersTitle.appendChild(player2Element);
-
-    return playersTitle;
+    return Section({
+      className: GameUIClassnames.playersDisplay,
+      children: [
+        Text({
+          as: 'span',
+          className: this.getPlayerTextColorClass(this.config.player1Color),
+          children: this.config.player1Name
+        }),
+        Text({
+          as: 'span',
+          children: ` ${GameUIText.vs} `
+        }),
+        Text({
+          as: 'span',
+          className: this.getPlayerTextColorClass(this.config.player2Color),
+          children: this.config.player2Name
+        })
+      ]
+    });
   }
 
   createScoreDisplay(): HTMLElement {
-    const scoreDisplay = document.createElement('div');
-    scoreDisplay.className = 'flex justify-center gap-8 mb-4 text-2xl font-bold';
+    this.leftScoreElement = Text({
+      as: 'div',
+      className: this.getPlayerTextColorClass(this.config.player1Color),
+      children: GameUIText.initialScore
+    });
 
-    const leftScoreElement = document.createElement('div');
-    leftScoreElement.id = 'left-score';
-    leftScoreElement.className = `text-${this.config.player1Color}-600`;
-    leftScoreElement.textContent = '0';
+    const scoreSeparator = Text({
+      as: 'div',
+      children: GameUIText.separator
+    });
 
-    const scoreSeparator = document.createElement('div');
-    scoreSeparator.textContent = '-';
+    this.rightScoreElement = Text({
+      as: 'div',
+      className: this.getPlayerTextColorClass(this.config.player2Color),
+      children: GameUIText.initialScore
+    });
 
-    const rightScoreElement = document.createElement('div');
-    rightScoreElement.id = 'right-score';
-    rightScoreElement.className = `text-${this.config.player2Color}-600`;
-    rightScoreElement.textContent = '0';
-
-    scoreDisplay.appendChild(leftScoreElement);
-    scoreDisplay.appendChild(scoreSeparator);
-    scoreDisplay.appendChild(rightScoreElement);
-
-    return scoreDisplay;
+    return Section({
+      className: GameUIClassnames.scoreDisplay,
+      children: [this.leftScoreElement, scoreSeparator, this.rightScoreElement]
+    });
   }
 
   createControlsInfo(): HTMLElement | null {
@@ -72,23 +89,46 @@ export class GameUI {
       return null;
     }
 
-    const controls = document.createElement('div');
-    controls.className = 'mt-4 p-3 bg-gray-100 rounded-md text-center';
-    controls.innerHTML = `
-      <p class="text-gray-700">
-        <span class="text-${this.config.player1Color}-600 font-semibold">${this.config.player1Name}</span>: W (up), S (down) |
-        <span class="text-${this.config.player2Color}-600 font-semibold">${this.config.player2Name}</span>: Arrow Up, Arrow Down
-      </p>
-      <p class="text-gray-700 mt-1">First to ${this.config.winningScore} points wins!</p>
-    `;
-    return controls;
+    const player1Info = Text({
+      as: 'span',
+      className: `${this.getPlayerTextColorClass(this.config.player1Color)} font-semibold`,
+      children: this.config.player1Name
+    });
+
+    const player2Info = Text({
+      as: 'span',
+      className: `${this.getPlayerTextColorClass(this.config.player2Color)} font-semibold`,
+      children: this.config.player2Name
+    });
+
+    const controlsTextContainer = Section({
+      className: GameUIClassnames.controlsText,
+      children: [
+        player1Info,
+        Text({ as: 'span', children: `: ${GameInputText.player1Description} | ` }),
+        player2Info,
+        Text({ as: 'span', children: `: ${GameInputText.player2Description}` })
+      ]
+    });
+
+    const winningScoreText = Text({
+      as: 'p',
+      className: `${GameUIClassnames.controlsText} mt-1`,
+      children: `First to ${this.config.winningScore} points wins!`
+    });
+
+    return Section({
+      className: GameUIClassnames.controlsInfo,
+      children: [controlsTextContainer, winningScoreText]
+    });
   }
 
   createStatusContainer(): HTMLElement {
-    const statusContainer = document.createElement('div');
-    statusContainer.id = 'game-status';
-    statusContainer.className = 'mt-4 text-center text-xl font-bold hidden';
-    return statusContainer;
+    this.statusContainer = Container({
+      className: GameUIClassnames.statusContainer,
+      children: []
+    });
+    return this.statusContainer;
   }
 
   createResetButton(onReset: () => void): HTMLElement | null {
@@ -96,75 +136,77 @@ export class GameUI {
       return null;
     }
 
-    const buttonGroup = document.createElement('div');
-    buttonGroup.className = 'mt-6 flex justify-center gap-4';
-
-    const resetButton = Button({
-      text: 'Reset Game',
-      className: 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-md transition duration-200',
-      onClick: () => {
-        onReset();
-        this.hideGameStatus();
-      }
+    return Section({
+      className: GameUIClassnames.buttonGroup,
+      children: [
+        Button({
+          text: GameUIText.resetButton,
+          className: GameUIClassnames.resetButton,
+          onClick: () => {
+            onReset();
+            this.hideGameStatus();
+          }
+        })
+      ]
     });
-
-    buttonGroup.appendChild(resetButton);
-    return buttonGroup;
   }
 
-  createGameEndModal(winnerName: string, leftScore: number, rightScore: number, onReturn: () => void): HTMLElement {
-    const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
-    modal.id = 'game-end-modal';
+  createGameEndModal(
+    winnerName: string,
+    leftScore: number,
+    rightScore: number,
+    onReturn: () => void
+  ): HTMLElement {
+    const modalId = 'game-end-modal';
 
-    const modalContent = document.createElement('div');
-    modalContent.className = 'bg-white rounded-lg p-8 max-w-md mx-4 text-center shadow-2xl';
-
-    const title = document.createElement('h2');
-    title.className = 'text-3xl font-bold mb-4 text-green-600';
-    title.textContent = '🎉 Game Complete!';
-
-    const winnerText = document.createElement('p');
-    winnerText.className = 'text-xl mb-2';
-    winnerText.textContent = `${winnerName} Wins!`;
-
-    const scoreText = document.createElement('p');
-    scoreText.className = 'text-lg text-gray-600 mb-6';
-    scoreText.textContent = `Final Score: ${leftScore} - ${rightScore}`;
-
-    const button = document.createElement('button');
-    button.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200';
-    button.textContent = 'Return to Tournament';
-    button.addEventListener('click', () => {
-      document.body.removeChild(modal);
+    const removeModal = () => {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        document.body.removeChild(modal);
+      }
       onReturn();
+    };
+
+    const winnerText = Text({
+      as: 'p',
+      className: GameModalClassnames.winnerText,
+      children: `${winnerName}${GameUIText.winsSuffix}`
     });
 
-    modalContent.appendChild(title);
-    modalContent.appendChild(winnerText);
-    modalContent.appendChild(scoreText);
-    modalContent.appendChild(button);
-    modal.appendChild(modalContent);
+    const scoreText = Text({
+      as: 'p',
+      className: GameModalClassnames.scoreText,
+      children: `${GameUIText.finalScorePrefix}${leftScore} ${GameUIText.separator} ${rightScore}`
+    });
 
-    return modal;
+    const returnButton = Button({
+      text: GameUIText.returnButton,
+      className: GameModalClassnames.button,
+      onClick: removeModal
+    });
+
+    return Modal({
+      title: GameUIText.gameComplete,
+      id: modalId,
+      contentClassName: GameModalClassnames.content,
+      titleClassName: GameModalClassnames.title,
+      children: [winnerText, scoreText, returnButton],
+      onBackdropClick: removeModal
+    });
   }
 
   updateScore(leftScore: number, rightScore: number): void {
-    const leftScoreElement = document.getElementById('left-score');
-    const rightScoreElement = document.getElementById('right-score');
-
-    if (leftScoreElement) {
-      leftScoreElement.textContent = String(leftScore);
+    if (this.leftScoreElement) {
+      this.leftScoreElement.textContent = String(leftScore);
     }
-    if (rightScoreElement) {
-      rightScoreElement.textContent = String(rightScore);
+    if (this.rightScoreElement) {
+      this.rightScoreElement.textContent = String(rightScore);
     }
   }
 
   private hideGameStatus(): void {
-    const statusElement = document.getElementById('game-status');
-    if (statusElement) {
-      statusElement.className = 'mt-4 text-center text-xl font-bold hidden';
+    if (this.statusContainer) {
+      this.statusContainer.className = GameUIClassnames.statusContainer;
     }
   }
 }

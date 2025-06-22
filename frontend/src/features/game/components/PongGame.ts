@@ -2,7 +2,7 @@ import { GameEngine } from './GameEngine.js';
 import { GameRenderer } from './GameRenderer.js';
 import { GameUI } from './GameUI.js';
 import type { GameConfig, GameCallbacks, GameDimensions, GameState } from '../types/index.js';
-import { DEFAULT_GAME_CONFIG, GAME_CONSTANTS } from '../config/defaults.js';
+import { DefaultGameConfig, GameConstants, GameInputKeys } from '../constants/index.js';
 
 interface PongGameConfig extends GameConfig, GameCallbacks {}
 
@@ -27,20 +27,20 @@ export class PongGame {
   private readonly dimensions: GameDimensions;
 
   constructor(config: PongGameConfig) {
-    this.config = { ...DEFAULT_GAME_CONFIG, ...config };
+    this.config = { ...DefaultGameConfig, ...config };
 
     this.dimensions = {
-      width: this.config.canvasWidth || DEFAULT_GAME_CONFIG.canvasWidth!,
-      height: this.config.canvasHeight || DEFAULT_GAME_CONFIG.canvasHeight!,
-      paddleWidth: GAME_CONSTANTS.PADDLE_WIDTH,
-      paddleHeight: GAME_CONSTANTS.PADDLE_HEIGHT
+              width: this.config.canvasWidth || DefaultGameConfig.canvasWidth!,
+        height: this.config.canvasHeight || DefaultGameConfig.canvasHeight!,
+              paddleWidth: GameConstants.paddleWidth,
+        paddleHeight: GameConstants.paddleHeight
     };
 
     this.canvas = this.createCanvas();
     this.gameEngine = new GameEngine(
       this.dimensions,
-      this.config.paddleSpeed || DEFAULT_GAME_CONFIG.paddleSpeed!,
-      this.config.ballSpeed || DEFAULT_GAME_CONFIG.ballSpeed!
+              this.config.paddleSpeed || DefaultGameConfig.paddleSpeed!,
+        this.config.ballSpeed || DefaultGameConfig.ballSpeed!
     );
     this.gameRenderer = new GameRenderer(this.canvas, this.dimensions, this.config);
     this.gameUI = new GameUI(this.config);
@@ -143,11 +143,11 @@ export class PongGame {
   }
 
   private handleKeyDown(e: KeyboardEvent): void {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    if (GameInputKeys.preventDefault.includes(e.key)) {
       e.preventDefault();
     }
 
-    if (e.key === 'Enter' && !this.gameStarted && this.gameActive) {
+    if (GameInputKeys.startGame.includes(e.key) && !this.gameStarted && this.gameActive) {
       this.gameStarted = true;
       this.gameLoop();
     }
@@ -183,8 +183,8 @@ export class PongGame {
     let deltaTime = (currentTime - this.lastUpdateTime) / 1000;
     this.lastUpdateTime = currentTime;
 
-    if (deltaTime > GAME_CONSTANTS.MAX_DELTA_TIME) {
-      deltaTime = GAME_CONSTANTS.MAX_DELTA_TIME;
+    if (deltaTime > GameConstants.maxDeltaTime) {
+      deltaTime = GameConstants.maxDeltaTime;
     }
 
     this.gameEngine.updatePaddles(this.keysPressed, deltaTime);
@@ -226,7 +226,7 @@ export class PongGame {
   }
 
   private checkWinCondition(): void {
-    const winningScore = this.config.winningScore || DEFAULT_GAME_CONFIG.winningScore!;
+    const winningScore = this.config.winningScore || DefaultGameConfig.winningScore!;
 
     if (this.leftScore >= winningScore || this.rightScore >= winningScore) {
       this.gameActive = false;

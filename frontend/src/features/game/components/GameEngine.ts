@@ -1,5 +1,5 @@
 import type { GameDimensions, BallState, PaddleState } from '../types/index.js';
-import { GAME_CONSTANTS } from '../config/defaults.js';
+import { GameConstants } from '../constants/index.js';
 
 export class GameEngine {
   private dimensions: GameDimensions;
@@ -17,7 +17,7 @@ export class GameEngine {
       y: dimensions.height / 2,
       speedX: ballSpeed,
       speedY: ballSpeed,
-      radius: GAME_CONSTANTS.BALL_RADIUS
+      radius: GameConstants.ballRadius
     };
 
     this.leftPaddle = {
