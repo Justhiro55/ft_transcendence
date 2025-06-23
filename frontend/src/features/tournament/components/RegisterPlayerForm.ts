@@ -1,4 +1,4 @@
-import { Text, Card, Button, Container } from '@shared/components/index.js';
+import { Text, Card, Button, Container, Input } from '@shared/components/index.js';
 import { TournamentSidebarClassnames, TournamentSidebarText } from '../constants/TournamentSidebarConstants.js';
 
 interface RegisterPlayerFormProps {
@@ -6,10 +6,11 @@ interface RegisterPlayerFormProps {
 }
 
 export function RegisterPlayerForm({ onRegister }: RegisterPlayerFormProps): HTMLElement {
-  const aliasInput = document.createElement('input');
-  aliasInput.type = 'text';
-  aliasInput.placeholder = TournamentSidebarText.playerAlias;
-  aliasInput.className = TournamentSidebarClassnames.aliasInput;
+  const aliasInput = Input({
+    type: 'text',
+    placeholder: TournamentSidebarText.playerAlias,
+    className: TournamentSidebarClassnames.aliasInput
+  });
 
   const handleRegister = () => {
     const alias = aliasInput.value.trim();

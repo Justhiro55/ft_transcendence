@@ -1,6 +1,6 @@
 import type { Player } from '../types/index.js';
 import { TournamentSidebarClassnames, TournamentSidebarText } from '../constants/TournamentSidebarConstants.js';
-import { Container } from '@shared/components/index.js';
+import { Container, Text, Button } from '@shared/components/index.js';
 
 interface PlayerCardProps {
   player: Player;
@@ -9,13 +9,17 @@ interface PlayerCardProps {
 }
 
 export function PlayerCard({ player, showRemoveButton = false, onRemove }: PlayerCardProps): HTMLElement {
-  const playerInitial = document.createElement('div');
-  playerInitial.className = TournamentSidebarClassnames.playerInitial;
-  playerInitial.textContent = player.alias.charAt(0).toUpperCase();
+  const playerInitial = Text({
+    as: 'div',
+    className: TournamentSidebarClassnames.playerInitial,
+    children: player.alias.charAt(0).toUpperCase(),
+  });
 
-  const playerName = document.createElement('span');
-  playerName.className = TournamentSidebarClassnames.playerName;
-  playerName.textContent = player.alias;
+  const playerName = Text({
+    as: 'span',
+    className: TournamentSidebarClassnames.playerName,
+    children: player.alias,
+  });
 
   const playerInfo = Container({
     className: TournamentSidebarClassnames.playerInfo,
@@ -25,10 +29,11 @@ export function PlayerCard({ player, showRemoveButton = false, onRemove }: Playe
   const children = [playerInfo];
 
   if (showRemoveButton && onRemove) {
-    const removeButton = document.createElement('button');
-    removeButton.className = TournamentSidebarClassnames.removeButton;
-    removeButton.textContent = TournamentSidebarText.removeButton;
-    removeButton.addEventListener('click', () => onRemove(player));
+    const removeButton = Button({
+      className: TournamentSidebarClassnames.removeButton,
+      text: TournamentSidebarText.removeButton,
+      onClick: () => onRemove(player),
+    });
     children.push(removeButton);
   }
 
