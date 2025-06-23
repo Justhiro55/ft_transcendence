@@ -1,11 +1,12 @@
 import { api } from '@shared/utils/api.js';
 import { Card, Button, Text, Container } from '@shared/components/index.js';
+import { Badge } from '@shared/components/ui/Badge.js';
 import {
   TournamentListText,
   TournamentListClassnames,
-  TournamentStatusBadgeClasses,
   TournamentListConfig
 } from '../constants/index.js';
+import { getTournamentStatusText, getTournamentStatusColor } from '@shared/utils/tournamentStatus.js';
 
 interface Tournament {
   id: number;
@@ -85,10 +86,9 @@ export class TournamentList {
       children: tournament.name
     });
 
-    const statusBadge = Text({
-      as: 'span',
-      className: `${TournamentListClassnames.statusBadge} ${this.getStatusBadgeClass(tournament.status)}`,
-      children: tournament.status.toUpperCase()
+    const statusBadge = Badge({
+      text: getTournamentStatusText(tournament.status),
+      color: getTournamentStatusColor(tournament.status)
     });
 
     const header = Container({
@@ -96,7 +96,7 @@ export class TournamentList {
       children: [title, statusBadge]
     });
 
-    const detailsChildren: HTMLElement[] = [];
+    const detailsChildren = [] as HTMLElement[];
 
     if (hasValidRound) {
       const roundInfo = Text({
@@ -160,9 +160,7 @@ export class TournamentList {
     });
   }
 
-  private getStatusBadgeClass(status: string): string {
-    return TournamentStatusBadgeClasses[status as keyof typeof TournamentStatusBadgeClasses] || TournamentStatusBadgeClasses.default;
-  }
+
 
   private formatDate(dateString: string): string | null {
     if (!dateString) return null;

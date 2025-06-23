@@ -199,15 +199,17 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     });
   }
 
-  async endGame(): Promise<void> {
+  async endGame(skipReload: boolean = false): Promise<void> {
     this.setState({
       isGameActive: false,
       currentMatch: null
     });
 
-    const currentState = this.getState();
-    if (currentState.tournament) {
-      await this.loadTournament(currentState.tournament.id);
+    if (!skipReload) {
+      const currentState = this.getState();
+      if (currentState.tournament) {
+        await this.loadTournament(currentState.tournament.id);
+      }
     }
   }
 

@@ -1,9 +1,10 @@
 import { Text, Card, Button, Section, ErrorMessage } from '@shared/components/index.js';
+import { Badge } from '@shared/components/ui/Badge.js';
 import {
-  MatchStatusClasses,
   TournamentMatchesClassnames,
   TournamentMatchesText,
 } from '../constants/index.js';
+import { getMatchStatusText, getMatchStatusColor } from '@shared/utils/tournamentStatus.js';
 import type { TournamentInfo, TournamentMatch, AnnouncementData } from '../types/index.js';
 
 export class TournamentMatches {
@@ -155,10 +156,9 @@ export class TournamentMatches {
       if (p2 && match.winnerId === p2.id) p2Span.appendChild(winnerSpan);
     }
 
-    const statusBadge = Text({
-      as: 'div',
-      className: `${TournamentMatchesClassnames.readOnlyStatusBadge} ${this.getMatchStatusClass(match.status)}`,
-      children: match.status.replace('_', ' ')
+    const statusBadge = Badge({
+      text: getMatchStatusText(match.status),
+      color: getMatchStatusColor(match.status)
     });
 
     const children: HTMLElement[] = [roundInfo, playersDiv];
@@ -189,10 +189,9 @@ export class TournamentMatches {
       });
     }
 
-    const statusBadge = Text({
-      as: 'span',
-      className: `${TournamentMatchesClassnames.currentStatusBadge} ${this.getMatchStatusClass(match.status)}`,
-      children: match.status
+    const statusBadge = Badge({
+      text: getMatchStatusText(match.status),
+      color: getMatchStatusColor(match.status)
     });
 
     let actionElement: HTMLElement | null = null;
@@ -242,9 +241,7 @@ export class TournamentMatches {
     return TournamentMatchesText.emptyMatchesPending;
   }
 
-  private getMatchStatusClass(status: string): string {
-    return MatchStatusClasses[status.toLowerCase() as keyof typeof MatchStatusClasses] ?? MatchStatusClasses.default;
-  }
+
 
   destroy(): void {
 

@@ -7,7 +7,7 @@ import { TournamentService } from '../services/TournamentService.js';
 import { GameManager } from '../services/GameManager.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
 import type { TournamentMatch, Player } from '../types/index.js';
-import type { GameState } from '@features/game/components/PongGame.js';
+import type { GameState } from '@features/game/types/index.js';
 
 export class TournamentDetailPage {
   private element: HTMLElement;
@@ -191,14 +191,19 @@ export class TournamentDetailPage {
   private handleJoinGame(gameId: string, match: TournamentMatch): void {
     this.tournamentStore.startGame(gameId, match);
 
-    const pongGame = this.gameManager.createGame(match, gameId, {
-      onGameEnd: () => this.handleGameEnd(),
+    this.gameManager.createGame(match, gameId, {
+      onGameEnd: async () => await this.handleGameEnd(),
       onGameComplete: async (winnerId: number) => {
-        await this.tournamentStore.setMatchResult(match.id, winnerId);
-        this.handleGameEnd();
+        try {
+          await this.tournamentStore.setMatchResult(match.id, winnerId);
+          await this.handleGameEndAfterMatchResult();
+        } catch (error) {
+          console.error('Error handling game completion:', error);
+          await this.handleGameEnd();
+        }
       },
       onGameStateUpdate: async (gameState: GameState) => {
-        await this.tournamentStore.updateGameState(gameId, gameState);
+        await this.tournamentStore.updateGameState(gameId, gameState as unknown as Record<string, unknown>);
       }
     });
 
@@ -208,10 +213,16 @@ export class TournamentDetailPage {
     }, 100);
   }
 
-  private handleGameEnd(): void {
+  private async handleGameEnd(): Promise<void> {
     this.notificationStore.info('Game ended! Returning to tournament...');
     this.gameManager.destroy();
-    void this.tournamentStore.endGame();
+    await this.tournamentStore.endGame();
+  }
+
+  private async handleGameEndAfterMatchResult(): Promise<void> {
+    this.notificationStore.info('Game ended! Returning to tournament...');
+    this.gameManager.destroy();
+    await this.tournamentStore.endGame(true);
   }
 
   private handleConfirmEndGame(): void {
@@ -266,7 +277,7 @@ export class TournamentDetailPage {
         void this.tournamentStore.setMatchResult(state.currentMatch.id, winnerId);
       }
 
-      this.handleGameEnd();
+      void this.handleGameEnd();
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
