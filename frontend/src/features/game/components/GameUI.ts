@@ -155,16 +155,16 @@ export class GameUI {
     winnerName: string,
     leftScore: number,
     rightScore: number,
-    onReturn: () => void
+    onReturn: () => void | Promise<void>
   ): HTMLElement {
     const modalId = 'game-end-modal';
 
-    const removeModal = () => {
+    const removeModal = async () => {
       const modal = document.getElementById(modalId);
       if (modal) {
         document.body.removeChild(modal);
       }
-      onReturn();
+      await onReturn();
     };
 
     const winnerText = Text({
@@ -182,7 +182,7 @@ export class GameUI {
     const returnButton = Button({
       text: GameUIText.returnButton,
       className: GameModalClassnames.button,
-      onClick: removeModal
+      onClick: () => void removeModal()
     });
 
     return Modal({
@@ -191,7 +191,7 @@ export class GameUI {
       contentClassName: GameModalClassnames.content,
       titleClassName: GameModalClassnames.title,
       children: [winnerText, scoreText, returnButton],
-      onBackdropClick: removeModal
+      onBackdropClick: () => void removeModal()
     });
   }
 

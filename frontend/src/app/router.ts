@@ -121,7 +121,7 @@ export class Router {
       return;
     }
 
-    void this.renderRoute(route);
+    this.renderRoute(route);
   }
 
   private matchRoute(path: string): Route {
@@ -162,7 +162,7 @@ export class Router {
     return { matches: true, params };
   }
 
-  private async renderRoute(route: Route): Promise<void> {
+  private renderRoute(route: Route): void {
     this.navigationProgress.start();
 
     if (this.currentComponent) {

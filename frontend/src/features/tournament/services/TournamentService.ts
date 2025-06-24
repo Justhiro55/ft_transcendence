@@ -1,6 +1,6 @@
 import { api } from '@shared/utils/api.js';
 import type { TournamentMatch } from '../types/index.js';
-import type { GameState } from '@features/game/components/PongGame.js';
+import type { GameState } from '@features/game/types/index.js';
 
 export class TournamentService {
   async createGameForMatch(tournamentId: number, matchId: string): Promise<string | null> {

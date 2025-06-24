@@ -37,10 +37,9 @@ export class App {
   private renderError(error: Error): void {
     const appElement = document.getElementById('app');
     if (appElement) {
-      const errorPage = new ErrorPage();
-      errorPage.setError(error);
+      const errorPage = new ErrorPage({ error });
       appElement.innerHTML = '';
-      appElement.appendChild(errorPage.render());
+      errorPage.mount(appElement);
     }
   }
 }

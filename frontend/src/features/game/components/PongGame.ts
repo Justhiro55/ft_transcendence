@@ -65,7 +65,7 @@ export class PongGame {
       initialPlayer2Score: this.config.initialPlayer2Score
     });
 
-    this.unsubscribeFromStore = GameStore.subscribe((state) => {
+    this.unsubscribeFromStore = GameStore.subscribe((_state) => {
       const storeScores = GameStore.getScores();
       if (storeScores.left !== this.leftScore || storeScores.right !== this.rightScore) {
         this.leftScore = storeScores.left;

@@ -13,7 +13,7 @@ export abstract class BasePage {
    * This can be called to refresh the component without a full remount.
    * @param data Optional data to update the component with.
    */
-  abstract update(data?: any): void;
+  abstract update(data?: unknown): void;
 
   /**
    * Cleans up the component before it's removed from the DOM.
