@@ -22,7 +22,8 @@ export const RegisterPageText = {
 export const RegisterPageClassnames = {
   pageContainer: 'flex flex-col min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900',
   mainSection: 'grow flex items-center justify-center px-4 py-12',
-  registerContainer: 'bg-[#232946] bg-opacity-90 p-8 rounded-xl shadow-2xl border border-white/20 w-full max-w-md',
+  registerContainer: 'bg-[#232946] bg-opacity-90 p-8 rounded-xl shadow-2xl border border-white/20 w-full max-w-md mx-auto',
+  formContent: 'space-y-6',
   title: 'text-3xl font-bold text-white text-center mb-8',
   form: 'space-y-6',
   emailLabel: 'block text-sm font-medium text-gray-200 mb-2',

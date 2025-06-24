@@ -1,23 +1,24 @@
 export const LoginPageText = {
-  title: '🏓 Welcome Back',
+  title: '🏓 Welcome Back!',
   emailLabel: 'Email Address',
   emailPlaceholder: 'Enter your email',
   passwordLabel: 'Password',
   passwordPlaceholder: 'Enter your password',
-  signInButton: 'Sign In',
+  signInButton: '🚀 Sign In',
   signingInStatus: 'Signing in...',
-  newToText: 'New to Pong Championship? ',
-  createAccountLink: 'Create Account',
+  newToText: "Don't have an account? ",
+  createAccountLink: 'Create one now',
   successMessage: 'Login successful! Redirecting...',
+  allFieldsRequiredError: 'Please fill in all fields.',
   loginFailedError: 'Login failed. Please check your credentials.',
-  networkError: 'Network error. Please try again.',
-  requiredFieldsError: 'Email and password are required',
+  networkError: 'A network error occurred. Please try again later.',
 };
 
 export const LoginPageClassnames = {
   pageContainer: 'flex flex-col min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900',
   mainSection: 'grow flex items-center justify-center px-4 py-12',
-  loginContainer: 'bg-[#232946] bg-opacity-90 p-8 rounded-xl shadow-2xl border border-white/20 w-full max-w-md',
+  loginContainer: 'bg-[#232946] bg-opacity-90 p-8 rounded-xl shadow-2xl border border-white/20 w-full max-w-md mx-auto',
+  formContent: 'space-y-6',
   title: 'text-3xl font-bold text-white text-center mb-8',
   form: 'space-y-6',
   emailLabel: 'block text-sm font-medium text-gray-200 mb-2',
@@ -30,14 +31,11 @@ export const LoginPageClassnames = {
   linkSection: 'text-center mt-6',
   linkText: 'text-gray-300',
   registerLink: 'text-green-400 hover:text-green-300 font-medium transition duration-200',
-  successMessage: 'bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg mb-4',
 };
 
 export const LoginPageConfig = {
-  redirectDelay: 1000,
-  errorHideDelay: 5000,
+  redirectDelay: 1200,
   loadingSpinnerId: 'loadingSpinner',
-  errorMessageId: 'errorMessage',
   formInputs: {
     email: 'email',
     password: 'password',

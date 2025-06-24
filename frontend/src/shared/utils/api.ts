@@ -3,12 +3,19 @@ import { UserStore } from '@features/user/store/UserStore.js';
 interface Player {
   id: number;
   alias: string;
+  status: string;
+  createdAt: string;
 }
 
 interface User {
   id: string;
   email: string;
   isTwoFactorEnabled: boolean;
+}
+
+interface UserWithProfile extends User {
+  name?: string;
+  avatarUrl?: string;
 }
 
 interface AuthResponse {
@@ -59,19 +66,20 @@ interface Game {
   createdAt: string;
 }
 
-interface UserWithProfile extends User {
-  name?: string;
-  avatarUrl?: string;
-}
-
 export class Api {
+  private static instance: Api;
   private baseUrl: string;
 
-  constructor() {
+  private constructor() {
     this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost:${import.meta.env.VITE_BACKEND_PORT || 3000}/api`;
   }
 
-
+  public static getInstance(): Api {
+    if (!Api.instance) {
+      Api.instance = new Api();
+    }
+    return Api.instance;
+  }
 
   private getAuthHeaders(includeContentType: boolean = true): Record<string, string> {
     const headers: Record<string, string> = {};
@@ -114,7 +122,6 @@ export class Api {
         throw new Error('Login response missing token');
       }
 
-
       UserStore.login(data.token, {
         id: data.user?.id,
         email: data.user?.email,
@@ -142,7 +149,6 @@ export class Api {
       if (!response.ok) {
         const errorText = await response.text();
         console.error(`Registration failed: ${response.status} ${response.statusText}`, errorText);
-
 
         if (response.status === 409) {
           throw new Error('Email address is already in use. Please try a different email.');
@@ -174,8 +180,6 @@ export class Api {
       }
 
       const headers = this.getAuthOnlyHeaders();
-
-
 
       const response = await fetch(`${this.baseUrl}/users/profile`, {
         headers: headers,
@@ -218,18 +222,14 @@ export class Api {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      const responseData = (await response.json()) as Record<string, unknown>;
+      const responseData = (await response.json()) as { user: UserWithProfile };
 
-
-      if (typeof responseData.user === 'object' && responseData.user !== null) {
-        const user = responseData.user as UserWithProfile;
-        UserStore.updateUserInfo({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          avatarUrl: user.avatarUrl
-        });
-      }
+      UserStore.updateUserInfo({
+        id: responseData.user.id,
+        email: responseData.user.email,
+        name: responseData.user.name,
+        avatarUrl: responseData.user.avatarUrl
+      });
 
       return responseData;
     } catch (error: unknown) {
@@ -333,8 +333,6 @@ export class Api {
       return null;
     }
   }
-
-
 
   async removePlayerFromTournament(tournamentId: number, playerId: number): Promise<boolean> {
     try {
@@ -504,8 +502,6 @@ export class Api {
     }
   }
 
-
-
   async startGame(gameId: string): Promise<boolean> {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/start`, {
@@ -547,7 +543,7 @@ export class Api {
 
   async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
+      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ alias: playerName }),
@@ -559,13 +555,12 @@ export class Api {
         throw new Error(errorText);
       }
 
-      const data = (await response.json()) as Record<string, unknown>;
-      return data;
+      return (await response.json()) as Record<string, unknown>;
     } catch (error: unknown) {
       console.error('Error enrolling in tournament:', error);
-      throw error;
+      return null;
     }
   }
 }
 
-export const api = new Api();
+export const api: Api = Api.getInstance();

@@ -1,20 +1,16 @@
-import {
-  Text,
-  Input,
-  Button,
-  Form,
-  LoadingSpinner,
-  FormGroup,
-
-  Section,
-  Container,
-  LinkSection,
-  CheckboxGroup,
-  ActionCard,
-  ToastContainer
-} from '@shared/components/index.js';
+import { Text } from '@shared/components/ui/Text.js';
+import { Input } from '@shared/components/ui/Input.js';
+import { Button } from '@shared/components/ui/Button.js';
+import { Form } from '@shared/components/form/Form.js';
+import { LoadingSpinner } from '@shared/components/feedback/LoadingSpinner.js';
+import { FormGroup } from '@shared/components/form/FormGroup.js';
+import { Section } from '@shared/components/layout/Section.js';
+import { Container } from '@shared/components/layout/Container.js';
+import { LinkSection } from '@shared/components/navigation/LinkSection.js';
+import { CheckboxGroup } from '@shared/components/form/CheckboxGroup.js';
+import { ActionCard } from '@shared/components/cards/ActionCard.js';
+import { ToastContainer } from '@shared/components/feedback/ToastContainer.js';
 import { Page } from '@shared/components/layout/Page.js';
-import { api } from '@shared/utils/api.js';
 import { FormValidator } from '@shared/utils/validation.js';
 import { Router } from '@app/router.js';
 import { UserStore } from '@features/user/store/UserStore.js';
@@ -24,18 +20,18 @@ import {
   RegisterPageClassnames,
   RegisterPageConfig
 } from '../constants/RegisterPageConstants.js';
+import { authStore, AuthState } from '../store/AuthStore.js';
 
 export class RegisterPage {
   private element: HTMLElement;
   private toastContainer: ToastContainer;
   private notificationStore: NotificationStore;
-  private api: typeof api;
   private router: Router;
+  private unsubscribe: (() => void) | null = null;
 
   constructor() {
     this.toastContainer = new ToastContainer();
     this.notificationStore = NotificationStore.getInstance();
-    this.api = api;
     this.router = Router.getInstance();
     this.element = this.createPageElement();
   }
@@ -65,12 +61,14 @@ export class RegisterPage {
     }
 
     this.toastContainer.mount();
+    this.unsubscribe = authStore.subscribe(state => this.update(state));
+    this.update(authStore.getState());
     return this.element;
   }
 
   private renderRegisterContainer(): HTMLElement {
     const formContent = Section({
-      className: 'space-y-6',
+      className: RegisterPageClassnames.formContent,
       children: [
         this.renderTitleSection(),
         this.renderRegisterForm(),
@@ -81,7 +79,7 @@ export class RegisterPage {
     return ActionCard({
       title: '',
       description: '',
-      className: `${RegisterPageClassnames.registerContainer} max-w-md mx-auto`,
+      className: RegisterPageClassnames.registerContainer,
       children: [formContent]
     });
   }
@@ -211,20 +209,7 @@ export class RegisterPage {
       return;
     }
 
-    this.setLoadingState(true);
-
-    try {
-      await this.api.register(email, password);
-      this.notificationStore.success(RegisterPageText.successMessage);
-
-      setTimeout(() => {
-        this.router.navigate(RegisterPageConfig.loginRoute);
-      }, RegisterPageConfig.redirectDelay);
-    } catch {
-      this.notificationStore.error(RegisterPageText.registrationFailed);
-    } finally {
-      this.setLoadingState(false);
-    }
+    await authStore.register(email, password);
   }
 
   private validateForm(data: {
@@ -264,20 +249,32 @@ export class RegisterPage {
     return errors;
   }
 
-  private setLoadingState(isLoading: boolean): void {
+  private update(state: AuthState): void {
     const submitButton = this.element.querySelector('button[type="submit"]') as HTMLButtonElement;
     const loadingSpinner = document.getElementById(RegisterPageConfig.loadingSpinnerId) as HTMLElement;
 
-    if (isLoading) {
-      submitButton.style.display = 'none';
-      loadingSpinner.classList.remove('hidden');
-    } else {
-      submitButton.style.display = 'block';
-      loadingSpinner.classList.add('hidden');
+    if (submitButton && loadingSpinner) {
+        if (state.isLoading) {
+        submitButton.style.display = 'none';
+        loadingSpinner.classList.remove('hidden');
+        } else {
+        submitButton.style.display = 'block';
+        loadingSpinner.classList.add('hidden');
+        }
+    }
+
+    if (state.success) {
+      setTimeout(() => {
+        this.router.navigate(RegisterPageConfig.loginRoute);
+      }, RegisterPageConfig.redirectDelay);
     }
   }
 
   destroy(): void {
     this.toastContainer.destroy();
+    if (this.unsubscribe) {
+      this.unsubscribe();
+    }
+    authStore.resetState();
   }
 }

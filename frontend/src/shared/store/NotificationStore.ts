@@ -1,3 +1,5 @@
+import { Store } from './Store.js';
+
 type NotificationType = 'success' | 'error' | 'info' | 'warning';
 
 interface Notification {
@@ -8,12 +10,20 @@ interface Notification {
   autoClose?: boolean;
 }
 
-type NotificationSubscriber = (notifications: Notification[]) => void;
+interface NotificationState {
+  notifications: Notification[];
+}
 
-export class NotificationStore {
+const initialState: NotificationState = {
+  notifications: [],
+};
+
+export class NotificationStore extends Store<NotificationState> {
   private static instance: NotificationStore;
-  private notifications: Notification[] = [];
-  private subscribers: NotificationSubscriber[] = [];
+
+  private constructor() {
+    super(initialState);
+  }
 
   static getInstance(): NotificationStore {
     if (!NotificationStore.instance) {
@@ -22,56 +32,11 @@ export class NotificationStore {
     return NotificationStore.instance;
   }
 
-  addNotification(
-    message: string,
-    type: NotificationType = 'info',
-    duration: number = 5000,
-    autoClose: boolean = true
-  ): string {
+  addNotification(message: string, type: 'success' | 'error' = 'success', duration = 3000): string {
     const id = `notification-${Date.now()}-${Math.random()}`;
-    const notification: Notification = {
-      id,
-      type,
-      message,
-      duration,
-      autoClose
-    };
-
-    this.notifications.push(notification);
-    this.notifySubscribers();
-
-    if (autoClose && duration > 0) {
-      setTimeout(() => {
-        this.removeNotification(id);
-      }, duration);
-    }
-
+    const newNotification: Notification = { id, message, type, duration };
+    this.setState({ notifications: [...this.state.notifications, newNotification] });
     return id;
-  }
-
-  removeNotification(id: string): void {
-    this.notifications = this.notifications.filter(n => n.id !== id);
-    this.notifySubscribers();
-  }
-
-  clearAll(): void {
-    this.notifications = [];
-    this.notifySubscribers();
-  }
-
-  getNotifications(): Notification[] {
-    return [...this.notifications];
-  }
-
-  subscribe(callback: NotificationSubscriber): () => void {
-    this.subscribers.push(callback);
-    return () => {
-      this.subscribers = this.subscribers.filter(sub => sub !== callback);
-    };
-  }
-
-  private notifySubscribers(): void {
-    this.subscribers.forEach(callback => callback([...this.notifications]));
   }
 
   success(message: string, duration?: number): string {
@@ -82,11 +47,17 @@ export class NotificationStore {
     return this.addNotification(message, 'error', duration);
   }
 
-  info(message: string, duration?: number): string {
-    return this.addNotification(message, 'info', duration);
+  removeNotification(id: string): void {
+    this.setState({
+      notifications: this.state.notifications.filter(n => n.id !== id),
+    });
   }
 
-  warning(message: string, duration?: number): string {
-    return this.addNotification(message, 'warning', duration);
+  clearAll(): void {
+    this.setState({ notifications: [] });
+  }
+
+  getNotifications(): Notification[] {
+    return [...this.state.notifications];
   }
 }

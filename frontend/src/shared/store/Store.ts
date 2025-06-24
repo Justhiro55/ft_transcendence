@@ -2,9 +2,11 @@
  * Generic store class for managing state
  * Supports local storage persistence
  */
+type Listener<T> = (state: T) => void;
+
 export class Store<T> {
-  private state: T;
-  private listeners: Array<(state: T) => void> = [];
+  protected state: T;
+  private listeners: Set<Listener<T>> = new Set();
   private readonly storageKey?: string;
 
   /**
@@ -14,7 +16,6 @@ export class Store<T> {
    */
   constructor(initialState: T, storageKey?: string) {
     this.storageKey = storageKey;
-
 
     if (storageKey) {
       const savedState = this.loadFromStorage();
@@ -60,11 +61,11 @@ export class Store<T> {
    * @param listener - Callback function
    * @returns Unsubscribe function
    */
-  subscribe(listener: (state: T) => void): () => void {
-    this.listeners.push(listener);
-
+  subscribe(listener: Listener<T>): () => void {
+    this.listeners.add(listener);
+    // Provide an unsubscribe function
     return () => {
-      this.listeners = this.listeners.filter(l => l !== listener);
+      this.listeners.delete(listener);
     };
   }
 
@@ -72,13 +73,13 @@ export class Store<T> {
    * Notify all listeners of state change
    */
   private notifyListeners(): void {
-    this.listeners.forEach(listener => {
+    for (const listener of this.listeners) {
       try {
         listener(this.state);
       } catch (error) {
         console.error('Error in store listener:', error);
       }
-    });
+    }
   }
 
   /**
