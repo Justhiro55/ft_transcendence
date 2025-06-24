@@ -42,10 +42,10 @@ class AuthStore extends Store<AuthState> {
         this.notificationStore.error(error);
       }
     } catch (error) {
-      const networkError = LoginPageText.networkError;
+      const errorMessage = error instanceof Error ? error.message : LoginPageText.networkError;
       console.error('Login error:', error);
-      this.setState({ isLoading: false, error: networkError });
-      this.notificationStore.error(networkError);
+      this.setState({ isLoading: false, error: errorMessage });
+      this.notificationStore.error(errorMessage);
     }
   }
 
@@ -56,10 +56,10 @@ class AuthStore extends Store<AuthState> {
       this.setState({ isLoading: false, success: RegisterPageText.successMessage });
       this.notificationStore.success(RegisterPageText.successMessage);
     } catch (error) {
-      const registrationError = RegisterPageText.registrationFailed;
+      const errorMessage = error instanceof Error ? error.message : RegisterPageText.registrationFailed;
       console.error('Registration error:', error);
-      this.setState({ isLoading: false, error: registrationError });
-      this.notificationStore.error(registrationError);
+      this.setState({ isLoading: false, error: errorMessage });
+      this.notificationStore.error(errorMessage);
     }
   }
 

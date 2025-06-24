@@ -201,7 +201,7 @@ export class Api {
     }
   }
 
-  async updateUserProfile(data: { isTwoFactorEnabled?: boolean }): Promise<Record<string, unknown> | null> {
+  async updateUserProfile(data: { isTwoFactorEnabled?: boolean }): Promise<User | null> {
     try {
       if (!UserStore.isAuthenticated()) {
         console.warn('Attempting to update user profile while not authenticated');
@@ -222,13 +222,13 @@ export class Api {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
 
-      const responseData = (await response.json()) as { user: UserWithProfile };
+      const responseData = (await response.json()) as UserWithProfile;
 
       UserStore.updateUserInfo({
-        id: responseData.user.id,
-        email: responseData.user.email,
-        name: responseData.user.name,
-        avatarUrl: responseData.user.avatarUrl
+        id: responseData.id,
+        email: responseData.email,
+        name: responseData.name,
+        avatarUrl: responseData.avatarUrl,
       });
 
       return responseData;
