@@ -10,9 +10,10 @@ interface InputProps {
   value?: string;
   onInput?: (e: Event) => void;
   ariaLabel?: string;
+  autofocus?: boolean;
 }
 
-export function Input({ type, id, name, className, placeholder, required, pattern, title, value, onInput, ariaLabel }: InputProps): HTMLInputElement {
+export function Input({ type, id, name, className, placeholder, required, pattern, title, value, onInput, ariaLabel, autofocus }: InputProps): HTMLInputElement {
   const input = document.createElement('input');
   input.type = type;
   if (id) input.id = id;
@@ -25,5 +26,6 @@ export function Input({ type, id, name, className, placeholder, required, patter
   if (value !== undefined) input.value = value;
   if (onInput) input.addEventListener('input', onInput);
   if (ariaLabel) input.setAttribute('aria-label', ariaLabel);
+  if (autofocus) input.autofocus = true;
   return input;
 }

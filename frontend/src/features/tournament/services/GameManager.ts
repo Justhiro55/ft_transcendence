@@ -1,5 +1,5 @@
 import { PongGame } from '@features/game/components/PongGame.js';
-import type { GameState } from '@features/game/components/PongGame.js';
+import type { GameState } from '@features/game/types/index.js';
 import type { TournamentMatch } from '../types/index.js';
 import { TournamentService } from './TournamentService.js';
 
@@ -15,8 +15,7 @@ export class GameManager {
     match: TournamentMatch,
     gameId: string,
     callbacks: {
-      onGameEnd: () => void;
-      onGameComplete: (winnerId: number) => Promise<void>;
+      onGameEnd: (winnerId: number) => Promise<void>;
       onGameStateUpdate: (gameState: GameState) => Promise<void>;
     }
   ): PongGame {
@@ -38,7 +37,6 @@ export class GameManager {
       showResetButton: false,
       gameId: gameId,
       onGameEnd: callbacks.onGameEnd,
-      onGameComplete: callbacks.onGameComplete,
       onGameStateUpdate: callbacks.onGameStateUpdate
     });
 

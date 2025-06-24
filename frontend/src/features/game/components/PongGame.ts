@@ -4,7 +4,16 @@ import { GameUI } from './GameUI.js';
 import type { GameConfig, GameCallbacks, GameDimensions, GameState } from '../types/index.js';
 import { DefaultGameConfig, GameConstants, GameInputKeys } from '../constants/index.js';
 
-interface PongGameConfig extends GameConfig, GameCallbacks {}
+interface GameEndCallback {
+  (winnerId: number): void | Promise<void>;
+}
+
+interface PongGameConfig extends GameConfig {
+  onGameEnd?: GameEndCallback;
+  onScoreChange?: (leftScore: number, rightScore: number) => void;
+  onGameScoreUpdate?: (playerId: number, newScore: number) => Promise<void>;
+  onGameStateUpdate?: (state: GameState) => Promise<void>;
+}
 
 export class PongGame {
   private canvas: HTMLCanvasElement;
@@ -253,8 +262,7 @@ export class PongGame {
         (this.config.player1Name || 'Player 1') :
         (this.config.player2Name || 'Player 2');
 
-      this.showGameEndModal(winnerName);
-      void this.notifyGameComplete(winnerId);
+      this.showGameEndModal(winnerName, winnerId);
     }
   }
 
@@ -263,12 +271,12 @@ export class PongGame {
     this.config.onScoreChange?.(this.leftScore, this.rightScore);
   }
 
-  private showGameEndModal(winnerName: string): void {
+  private showGameEndModal(winnerName: string, winnerId: number): void {
     const modal = this.gameUI.createGameEndModal(
       winnerName,
       this.leftScore,
       this.rightScore,
-      () => this.config.onGameEnd?.(this.leftScore, this.rightScore)
+      () => this.config.onGameEnd?.(winnerId)
     );
 
     document.body.appendChild(modal);
@@ -313,18 +321,6 @@ export class PongGame {
       await this.config.onGameStateUpdate(gameState);
     } catch (error) {
       console.error('Failed to sync game state to backend:', error);
-    }
-  }
-
-  private async notifyGameComplete(winnerId: number): Promise<void> {
-    if (!this.config.gameId || !this.config.onGameComplete) {
-      return;
-    }
-
-    try {
-      await this.config.onGameComplete(winnerId);
-    } catch (error) {
-      console.error('Failed to notify game completion:', error);
     }
   }
 }

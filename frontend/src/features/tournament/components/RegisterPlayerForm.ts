@@ -9,7 +9,8 @@ export function RegisterPlayerForm({ onRegister }: RegisterPlayerFormProps): HTM
   const aliasInput = Input({
     type: 'text',
     placeholder: TournamentSidebarText.playerAlias,
-    className: TournamentSidebarClassnames.aliasInput
+    className: TournamentSidebarClassnames.aliasInput,
+    autofocus: true
   });
 
   const handleRegister = () => {
@@ -50,5 +51,8 @@ export function RegisterPlayerForm({ onRegister }: RegisterPlayerFormProps): HTM
       ]
     })
   });
+
+  setTimeout(() => aliasInput.focus(), 0);
+
   return section;
 }

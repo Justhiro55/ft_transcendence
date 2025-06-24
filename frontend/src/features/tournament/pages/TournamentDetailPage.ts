@@ -171,16 +171,12 @@ export class TournamentDetailPage {
     tournamentStore.startGame(gameId, match);
 
     this.gameManager.createGame(match, gameId, {
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
-      onGameEnd: async () => {
-        await this.handleGameEnd();
-      },
-      onGameComplete: async (winnerId: number) => {
+      onGameEnd: async (winnerId: number) => {
         try {
           await tournamentStore.setMatchResult(match.id, winnerId);
-          await this.handleGameEndAfterMatchResult();
         } catch (error) {
-          console.error('Error handling game completion:', error);
+          console.error('Error recording match result:', error);
+        } finally {
           await this.handleGameEnd();
         }
       },
@@ -199,12 +195,6 @@ export class TournamentDetailPage {
     this.notificationStore.info(TournamentDetailPageConstants.MESSAGES.GAME_ENDED);
     this.gameManager.destroy();
     await tournamentStore.endGame();
-  }
-
-  private async handleGameEndAfterMatchResult(): Promise<void> {
-    this.notificationStore.info(TournamentDetailPageConstants.MESSAGES.GAME_ENDED);
-    this.gameManager.destroy();
-    await tournamentStore.endGame(true);
   }
 
   private handleConfirmEndGame(): void {
