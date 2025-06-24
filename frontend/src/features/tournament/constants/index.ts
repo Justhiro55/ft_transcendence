@@ -23,3 +23,6 @@ export {
 } from './TournamentSidebarConstants.js';
 
 export * from './TournamentSizeValidationConstants.js';
+
+export { TournamentDetailPageConstants } from './TournamentDetailPageConstants.js';
+export { EndGameModalConstants } from './EndGameModalConstants.js';
