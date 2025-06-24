@@ -1,5 +1,5 @@
 import { Card } from './Card.js';
-import { FEATURE_CARD_CLASSES } from './constants/CardConstants.js';
+import { featureCardClasses } from './constants/CardConstants.js';
 
 interface FeatureCardProps {
   title: string;
@@ -19,21 +19,21 @@ export function FeatureCard({
   className
 }: FeatureCardProps): HTMLElement {
   const contentDiv = document.createElement('div');
-  contentDiv.className = FEATURE_CARD_CLASSES.content;
+  contentDiv.className = featureCardClasses.content;
 
   if (icon) {
     const iconElement = document.createElement('div');
-    iconElement.className = FEATURE_CARD_CLASSES.icon;
+    iconElement.className = featureCardClasses.icon;
     iconElement.textContent = icon;
     contentDiv.appendChild(iconElement);
   }
 
   const titleElement = document.createElement('h3');
-  titleElement.className = FEATURE_CARD_CLASSES.title;
+  titleElement.className = featureCardClasses.title;
   titleElement.textContent = title;
 
   const descriptionElement = document.createElement('p');
-  descriptionElement.className = FEATURE_CARD_CLASSES.description;
+  descriptionElement.className = featureCardClasses.description;
   descriptionElement.textContent = description;
 
   contentDiv.appendChild(titleElement);

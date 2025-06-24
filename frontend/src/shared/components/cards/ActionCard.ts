@@ -1,3 +1,5 @@
+import { actionCardClasses } from './constants/CardConstants.js';
+
 interface ActionCardProps {
   title: string;
   description: string;
@@ -22,25 +24,22 @@ export function ActionCard({
     containerElement.href = href;
   }
 
-  // Use the original ActionCard styling
-  const defaultClasses = 'bg-[#232946] bg-opacity-90 rounded-xl p-6 text-white border border-white/10 shadow-none transition-all duration-300 hover:bg-white/20 hover:scale-105 cursor-pointer block';
-
-  containerElement.className = className || defaultClasses;
+  containerElement.className = className || actionCardClasses.base;
 
   if (icon) {
     const iconElement = document.createElement('div');
-    iconElement.className = 'text-4xl mb-4';
+    iconElement.className = actionCardClasses.icon;
     iconElement.textContent = icon;
     containerElement.appendChild(iconElement);
   }
 
   const titleElement = document.createElement('h3');
-  titleElement.className = 'text-xl font-bold mb-2 text-white';
+  titleElement.className = actionCardClasses.title;
   titleElement.textContent = title;
   containerElement.appendChild(titleElement);
 
   const descriptionElement = document.createElement('p');
-  descriptionElement.className = 'text-indigo-100';
+  descriptionElement.className = actionCardClasses.description;
   descriptionElement.textContent = description;
   containerElement.appendChild(descriptionElement);
 

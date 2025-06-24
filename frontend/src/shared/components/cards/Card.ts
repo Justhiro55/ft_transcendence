@@ -1,7 +1,7 @@
 import {
-  CARD_DEFAULT_BG_COLOR,
-  CARD_DEFAULT_BORDER_COLOR,
-  CARD_BASE_CLASSES,
+  cardDefaultBgColor,
+  cardDefaultBorderColor,
+  cardBaseClasses,
 } from './constants/CardConstants.js';
 
 interface CardProps {
@@ -25,7 +25,7 @@ export function Card({
   if (className) {
     cardElement.className = className;
   } else {
-    const classes = [CARD_BASE_CLASSES, CARD_DEFAULT_BG_COLOR, CARD_DEFAULT_BORDER_COLOR];
+    const classes = [cardBaseClasses, cardDefaultBgColor, cardDefaultBorderColor];
     if (bgColor) classes[1] = bgColor;
     if (borderColor) classes[2] = borderColor;
     cardElement.className = classes.join(' ');

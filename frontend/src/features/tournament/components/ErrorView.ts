@@ -8,7 +8,7 @@ export class ErrorView {
 
   constructor() {
     this.element = document.createElement('div');
-    this.element.className = TournamentDetailPageConstants.CSS_CLASSES.CONTAINER;
+    this.element.className = TournamentDetailPageConstants.cssClasses.container;
     this.header = new Header();
     this.footer = new Footer();
   }
@@ -17,12 +17,12 @@ export class ErrorView {
     this.element.innerHTML = '';
 
     const container = Container({
-      className: TournamentDetailPageConstants.CSS_CLASSES.CONTAINER,
+      className: TournamentDetailPageConstants.cssClasses.container,
       children: [
         this.header.render(),
         (() => {
           const main = document.createElement('main');
-          main.className = TournamentDetailPageConstants.CSS_CLASSES.LOADING_MAIN;
+          main.className = TournamentDetailPageConstants.cssClasses.loadingMain;
           main.textContent = errorMessage;
           return main;
         })(),

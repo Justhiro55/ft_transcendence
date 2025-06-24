@@ -31,9 +31,9 @@ export class TournamentDetailPage {
   private unsubscribe: (() => void) | null = null;
 
   constructor(params?: Record<string, string>) {
-    this.tournamentId = params?.id ? parseInt(params.id) : TournamentDetailPageConstants.DEFAULT_VALUES.TOURNAMENT_ID;
+    this.tournamentId = params?.id ? parseInt(params.id) : TournamentDetailPageConstants.defaultValues.tournamentId;
     this.element = document.createElement('div');
-    this.element.className = TournamentDetailPageConstants.CSS_CLASSES.CONTAINER;
+    this.element.className = TournamentDetailPageConstants.cssClasses.container;
 
     this.tournamentService = new TournamentService();
     this.gameManager = new GameManager();
@@ -70,14 +70,14 @@ export class TournamentDetailPage {
     }
 
     if (state.error || !state.tournament) {
-      return this.errorView.render(state.error || TournamentDetailPageConstants.MESSAGES.TOURNAMENT_NOT_FOUND);
+      return this.errorView.render(state.error || TournamentDetailPageConstants.messages.tournamentNotFound);
     }
 
     this.element.innerHTML = '';
     this.element.appendChild(this.header.render());
 
     const main = document.createElement('main');
-    main.className = TournamentDetailPageConstants.CSS_CLASSES.MAIN;
+    main.className = TournamentDetailPageConstants.cssClasses.main;
 
     if (state.isGameActive) {
       this.renderGameView(main);
@@ -132,7 +132,7 @@ export class TournamentDetailPage {
     main.appendChild(this.tournamentSidebar.render());
 
     const rightContent = Container({
-      className: TournamentDetailPageConstants.CSS_CLASSES.RIGHT_CONTENT,
+      className: TournamentDetailPageConstants.cssClasses.rightContent,
       children: [
         this.tournamentMatches.renderMatchesSection(),
         this.tournamentMatches.renderCurrentMatchSection()
@@ -146,23 +146,23 @@ export class TournamentDetailPage {
     const state = tournamentStore.getState();
     if (!state.tournament) return;
 
-    button.textContent = TournamentDetailPageConstants.MESSAGES.BUTTON_STARTING;
+    button.textContent = TournamentDetailPageConstants.messages.buttonStarting;
     button.disabled = true;
 
     try {
       const gameId = await this.tournamentService.createGameForMatch(state.tournament.id, match.id);
 
       if (!gameId) {
-        this.notificationStore.error(TournamentDetailPageConstants.MESSAGES.FAILED_CREATE_GAME);
+        this.notificationStore.error(TournamentDetailPageConstants.messages.failedCreateGame);
         return;
       }
 
       this.handleJoinGame(gameId, match);
     } catch (error: unknown) {
       console.error('Error creating/starting game:', error);
-      this.notificationStore.error(TournamentDetailPageConstants.MESSAGES.FAILED_START_GAME);
+      this.notificationStore.error(TournamentDetailPageConstants.messages.failedStartGame);
     } finally {
-      button.textContent = TournamentDetailPageConstants.MESSAGES.BUTTON_START_GAME;
+      button.textContent = TournamentDetailPageConstants.messages.buttonStartGame;
       button.disabled = false;
     }
   }
@@ -188,11 +188,11 @@ export class TournamentDetailPage {
     setTimeout(() => {
       this.gameManager.startGame();
       this.render();
-    }, TournamentDetailPageConstants.TIMING.GAME_START_DELAY);
+    }, TournamentDetailPageConstants.timing.gameStartDelay);
   }
 
   private async handleGameEnd(): Promise<void> {
-    this.notificationStore.info(TournamentDetailPageConstants.MESSAGES.GAME_ENDED);
+    this.notificationStore.info(TournamentDetailPageConstants.messages.gameEnded);
     this.gameManager.destroy();
     await tournamentStore.endGame();
   }
@@ -201,7 +201,7 @@ export class TournamentDetailPage {
     const validation = this.gameManager.validateGameEnd();
 
     if (!validation.isValid) {
-      this.notificationStore.error(validation.error || TournamentDetailPageConstants.MESSAGES.CANNOT_END_GAME);
+      this.notificationStore.error(validation.error || TournamentDetailPageConstants.messages.cannotEndGame);
       return;
     }
 

@@ -5,14 +5,14 @@ export class GameLoadingView {
 
   constructor() {
     this.element = document.createElement('div');
-    this.element.className = TournamentDetailPageConstants.CSS_CLASSES.GAME_LOADING;
+    this.element.className = TournamentDetailPageConstants.cssClasses.gameLoading;
   }
 
   render(): HTMLElement {
     this.element.innerHTML = `
-      <div class="${TournamentDetailPageConstants.CSS_CLASSES.GAME_LOADING_CONTENT}">
-        <div class="${TournamentDetailPageConstants.CSS_CLASSES.GAME_LOADING_TITLE}">${TournamentDetailPageConstants.MESSAGES.GAME_STARTING}</div>
-        <div class="${TournamentDetailPageConstants.CSS_CLASSES.GAME_LOADING_SUBTITLE}">${TournamentDetailPageConstants.MESSAGES.GAME_LOADING_SUBTITLE}</div>
+      <div class="${TournamentDetailPageConstants.cssClasses.gameLoadingContent}">
+        <div class="${TournamentDetailPageConstants.cssClasses.gameLoadingTitle}">${TournamentDetailPageConstants.messages.gameStarting}</div>
+        <div class="${TournamentDetailPageConstants.cssClasses.gameLoadingSubtitle}">${TournamentDetailPageConstants.messages.gameLoadingSubtitle}</div>
       </div>
     `;
 
