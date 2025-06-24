@@ -1,44 +1,116 @@
-import { Header, Footer, Section, Text, Container } from '@shared/components/index.js';
+import { Page } from '@shared/components/layout/Page.js';
+import { Container } from '@shared/components/layout/Container.js';
+import { Section } from '@shared/components/layout/Section.js';
+import { Text } from '@shared/components/ui/Text.js';
 import { PongGame } from '../components/PongGame.js';
-import { GamePageClassnames, GamePageConfig, GamePageText } from '../constants/index.js';
+import { GameStore } from '../store/GameStore.js';
+import type { DefaultPongConfig, PongGameConfig } from '../types/index.js';
+import {
+  GamePageClassnames,
+  GamePageText,
+  GamePageConfig,
+} from '../constants/GamePageConstants.js';
 
 export class GamePage {
-  private element: HTMLElement;
-  private header: Header;
-  private footer: Footer;
+  private page: HTMLElement;
   private pongGame: PongGame | null = null;
+  private gameContainer: HTMLElement | null = null;
+  private unsubscribe: (() => void) | null = null;
 
   constructor() {
-    this.header = new Header();
-    this.footer = new Footer();
-    this.element = Container({
-      className: GamePageClassnames.pageContainer,
-      children: [this.header.render(), this.createMainContent(), this.footer.render()]
-    });
+    this.page = this.createPage();
+    this.initializeGame();
+    this.subscribeToStore();
   }
 
-  private createMainContent(): HTMLElement {
+  render() {
+    return this.page;
+  }
+
+  private createPage() {
     const main = Section({
       className: GamePageClassnames.mainSection,
-      children: [Text({ as: 'h1', className: GamePageClassnames.title, children: GamePageText.title })]
+      children: [
+        Container({
+          children: [
+            Text({
+              as: 'h1',
+              children: GamePageText.title,
+              className: GamePageClassnames.title,
+            }),
+            Text({
+              as: 'p',
+              children: GamePageText.subtitle,
+              className: GamePageClassnames.subtitle,
+            }),
+            this.createGameContainer(),
+          ],
+        }),
+      ],
     });
 
-    this.pongGame = new PongGame(GamePageConfig);
+    return Page({
+      className: GamePageClassnames.pageContainer,
+      children: [main],
+      onDestroy: () => this.destroy(),
+    });
+  }
 
-    const gameContainer = this.pongGame.render();
-    main.appendChild(gameContainer);
+  private createGameContainer(): HTMLElement {
+    const el = Container({
+      className: GamePageClassnames.gameContainer,
+      children: [],
+    });
+    el.id = GamePageConfig.gameContainerId;
+    this.gameContainer = el;
+    return el;
+  }
+
+  private initializeGame() {
+    if (!this.gameContainer) {
+      console.error('Game container not found');
+      return;
+    }
+
+    const plainDefaultConfig = JSON.parse(
+      JSON.stringify(GamePageConfig.defaultPongConfig),
+    ) as DefaultPongConfig;
+
+    const gameConfig: PongGameConfig = {
+      ...plainDefaultConfig,
+      gameId: `game-${Date.now()}`,
+      onGameEnd: winnerId => {
+        console.log(`Game ended. Winner: ${winnerId}`);
+      },
+      onScoreChange: (leftScore: number, rightScore: number) => {
+        GameStore.updateScore(plainDefaultConfig.player1Id, leftScore);
+        GameStore.updateScore(plainDefaultConfig.player2Id, rightScore);
+      },
+    };
+
+    this.pongGame = new PongGame(gameConfig);
+    this.gameContainer.appendChild(this.pongGame.render());
     this.pongGame.startGame();
-
-    return main;
   }
 
-  render(): HTMLElement {
-    return this.element;
+  private subscribeToStore() {
+    this.unsubscribe = GameStore.subscribe(() => this.update());
   }
 
-  destroy(): void {
+  private update() {
+    if (!this.pongGame) return;
+    const scores = GameStore.getScores();
+    this.pongGame.setScores(scores.left, scores.right);
+  }
+
+  public destroy() {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
     if (this.pongGame) {
       this.pongGame.destroy();
+      this.pongGame = null;
     }
   }
 }

@@ -34,10 +34,21 @@ export interface GameState {
 
 export interface GameCallbacks {
   onScoreChange?: (leftScore: number, rightScore: number) => void;
-  onGameEnd?: (leftScore: number, rightScore: number) => void;
+  onGameEnd?: (leftScore: number, rightScore: number) => void | Promise<void>;
   onGameStateUpdate?: (gameState: GameState) => Promise<void>;
   onGameScoreUpdate?: (playerId: number, newScore: number) => Promise<void>;
   onGameComplete?: (winnerId: number) => Promise<void>;
+}
+
+interface GameEndCallback {
+  (winnerId: number): void | Promise<void>;
+}
+
+export interface PongGameConfig extends GameConfig, GameCallbacks {
+  onGameEnd?: GameEndCallback;
+  onScoreChange?: (leftScore: number, rightScore: number) => void;
+  onGameScoreUpdate?: (playerId: number, newScore: number) => Promise<void>;
+  onGameStateUpdate?: (state: GameState) => Promise<void>;
 }
 
 export interface PaddleState {
@@ -58,4 +69,20 @@ export interface GameDimensions {
   height: number;
   paddleWidth: number;
   paddleHeight: number;
+}
+
+export interface DefaultPongConfig {
+  canvasWidth: number;
+  canvasHeight: number;
+  paddleSpeed: number;
+  ballSpeed: number;
+  player1Name: string;
+  player2Name: string;
+  player1Color: string;
+  player2Color: string;
+  winningScore: number;
+  showControls: boolean;
+  showResetButton: boolean;
+  player1Id: number;
+  player2Id: number;
 }

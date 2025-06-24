@@ -1,19 +1,9 @@
 import { GameEngine } from './GameEngine.js';
 import { GameRenderer } from './GameRenderer.js';
 import { GameUI } from './GameUI.js';
-import type { GameConfig, GameCallbacks, GameDimensions, GameState } from '../types/index.js';
+import { GameStore } from '../store/GameStore.js';
+import type { GameDimensions, GameState, PongGameConfig } from '../types/index.js';
 import { DefaultGameConfig, GameConstants, GameInputKeys } from '../constants/index.js';
-
-interface GameEndCallback {
-  (winnerId: number): void | Promise<void>;
-}
-
-interface PongGameConfig extends GameConfig {
-  onGameEnd?: GameEndCallback;
-  onScoreChange?: (leftScore: number, rightScore: number) => void;
-  onGameScoreUpdate?: (playerId: number, newScore: number) => Promise<void>;
-  onGameStateUpdate?: (state: GameState) => Promise<void>;
-}
 
 export class PongGame {
   private canvas: HTMLCanvasElement;
@@ -34,6 +24,8 @@ export class PongGame {
 
   private readonly config: PongGameConfig;
   private readonly dimensions: GameDimensions;
+
+  private unsubscribeFromStore: (() => void) | null = null;
 
   constructor(config: PongGameConfig) {
     this.config = { ...DefaultGameConfig, ...config };
@@ -56,6 +48,31 @@ export class PongGame {
 
     this.setupEventListeners();
     this.initializeScores();
+    this.initializeStore();
+  }
+
+  private initializeStore(): void {
+    GameStore.initializeGame({
+      gameId: this.config.gameId,
+      player1Id: this.config.player1Id!,
+      player2Id: this.config.player2Id!,
+      player1Name: this.config.player1Name || 'Player 1',
+      player2Name: this.config.player2Name || 'Player 2',
+      player1Color: this.config.player1Color,
+      player2Color: this.config.player2Color,
+      winningScore: this.config.winningScore,
+      initialPlayer1Score: this.config.initialPlayer1Score,
+      initialPlayer2Score: this.config.initialPlayer2Score
+    });
+
+    this.unsubscribeFromStore = GameStore.subscribe((state) => {
+      const storeScores = GameStore.getScores();
+      if (storeScores.left !== this.leftScore || storeScores.right !== this.rightScore) {
+        this.leftScore = storeScores.left;
+        this.rightScore = storeScores.right;
+        this.updateScore();
+      }
+    });
   }
 
   render(): HTMLElement {
@@ -93,6 +110,10 @@ export class PongGame {
     this.gameActive = true;
     this.gameStarted = false;
     this.lastUpdateTime = performance.now();
+
+    GameStore.setGameActive(true);
+    GameStore.setGameStarted(false);
+
     this.draw();
   }
 
@@ -106,13 +127,19 @@ export class PongGame {
     this.leftScore = 0;
     this.rightScore = 0;
     this.updateScore();
+
+    GameStore.resetGame();
+
     void this.syncGameStateToBackend();
 
     if (startAfterReset) {
-      // Start game in ready state (without restoring initial scores)
       this.gameActive = true;
       this.gameStarted = false;
       this.lastUpdateTime = performance.now();
+
+      GameStore.setGameActive(true);
+      GameStore.setGameStarted(false);
+
       this.draw();
     }
   }
@@ -124,6 +151,13 @@ export class PongGame {
 
     document.removeEventListener('keydown', this.boundKeyDown);
     document.removeEventListener('keyup', this.boundKeyUp);
+
+    if (this.unsubscribeFromStore) {
+      this.unsubscribeFromStore();
+      this.unsubscribeFromStore = null;
+    }
+
+    GameStore.endGame();
   }
 
   getScores(): { left: number; right: number } {
@@ -131,9 +165,23 @@ export class PongGame {
   }
 
   setScores(player1Score: number, player2Score: number): void {
-    this.leftScore = Number(player1Score);
-    this.rightScore = Number(player2Score);
-    this.updateScore();
+    const p1s = Number(player1Score);
+    const p2s = Number(player2Score);
+
+    if (this.leftScore === p1s && this.rightScore === p2s) {
+      return;
+    }
+
+    this.leftScore = p1s;
+    this.rightScore = p2s;
+    this.gameUI.updateScore(this.leftScore, this.rightScore);
+
+    if (this.config.player1Id) {
+      GameStore.updateScore(this.config.player1Id, this.leftScore);
+    }
+    if (this.config.player2Id) {
+      GameStore.updateScore(this.config.player2Id, this.rightScore);
+    }
   }
 
   getPlayer1Id(): number | undefined {
@@ -167,6 +215,9 @@ export class PongGame {
 
     if (GameInputKeys.startGame.includes(e.key) && !this.gameStarted && this.gameActive) {
       this.gameStarted = true;
+
+      GameStore.setGameStarted(true);
+
       this.gameLoop();
     }
 
@@ -215,13 +266,36 @@ export class PongGame {
       this.leftScore++;
       this.gameStarted = false;
       this.updateScore();
+
+      // Sync with store
+      if (this.config.player1Id) {
+        GameStore.updateScore(this.config.player1Id, this.leftScore);
+      }
+      GameStore.setGameStarted(false);
+
       void this.handleScoreUpdate(this.config.player1Id, this.leftScore);
     } else if (scoreResult === 'right') {
       this.rightScore++;
       this.gameStarted = false;
       this.updateScore();
+
+      // Sync with store
+      if (this.config.player2Id) {
+        GameStore.updateScore(this.config.player2Id, this.rightScore);
+      }
+      GameStore.setGameStarted(false);
+
       void this.handleScoreUpdate(this.config.player2Id, this.rightScore);
     }
+
+    // Sync ball and paddle positions with store
+    const ball = this.gameEngine.getBall();
+    const leftPaddle = this.gameEngine.getLeftPaddle();
+    const rightPaddle = this.gameEngine.getRightPaddle();
+
+    GameStore.updateBallPosition(ball.x, ball.y, ball.speedX, ball.speedY);
+    GameStore.updatePaddlePosition('left', leftPaddle.y);
+    GameStore.updatePaddlePosition('right', rightPaddle.y);
   }
 
   private draw(): void {
@@ -240,6 +314,7 @@ export class PongGame {
       this.checkWinCondition();
     } catch (error) {
       console.error('Failed to handle score update:', error);
+      GameStore.setError('Failed to update score');
     }
   }
 
@@ -248,6 +323,11 @@ export class PongGame {
 
     if (this.leftScore >= winningScore || this.rightScore >= winningScore) {
       this.gameActive = false;
+
+      // Sync with store
+      GameStore.setGameActive(false);
+      GameStore.endGame();
+
       if (this.animationId !== null) {
         cancelAnimationFrame(this.animationId);
         this.animationId = null;
@@ -291,6 +371,8 @@ export class PongGame {
       await this.config.onGameScoreUpdate(playerId, newScore || 0);
     } catch (error) {
       console.error('Failed to sync score to backend:', error);
+      GameStore.setError('Failed to sync score to server');
+      throw error;
     }
   }
 
@@ -321,6 +403,8 @@ export class PongGame {
       await this.config.onGameStateUpdate(gameState);
     } catch (error) {
       console.error('Failed to sync game state to backend:', error);
+      GameStore.setError('Failed to sync game state to server');
+      throw error;
     }
   }
 }
