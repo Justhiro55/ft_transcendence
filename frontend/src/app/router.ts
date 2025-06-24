@@ -44,13 +44,10 @@ export class Router {
       const currentIsAuth = state.isAuthenticated;
       const path = window.location.pathname;
 
-      if (import.meta.env.DEV) {
-        console.log(`Auth state changed: ${currentIsAuth ? 'Authenticated' : 'Not authenticated'}`);
-        console.log(`Current path: ${path}`);
-      }
-
-      if (currentIsAuth &&
-          (path === '/auth/login' || path === '/auth/register')) {
+      if (
+        currentIsAuth &&
+        (path === '/auth/login' || path === '/auth/register')
+      ) {
         if (import.meta.env.DEV) {
           console.log('Redirecting to home from auth page (now authenticated)');
         }
