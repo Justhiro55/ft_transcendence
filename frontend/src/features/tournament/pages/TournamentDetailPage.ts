@@ -6,28 +6,17 @@ import { LoadingView } from '../components/LoadingView.js';
 import { ErrorView } from '../components/ErrorView.js';
 import { GameLoadingView } from '../components/GameLoadingView.js';
 import { EndGameModal, type EndGameModalOptions } from '../components/EndGameModal.js';
-import { TournamentStore } from '../store/TournamentStore.js';
+import { tournamentStore } from '../store/TournamentStore.js';
 import { TournamentService } from '../services/TournamentService.js';
 import { GameManager } from '../services/GameManager.js';
-import { NotificationStore } from '@shared/store/NotificationStore.js';
+import { NotificationStore } from '../../../shared/store/NotificationStore.js';
 import { TournamentDetailPageConstants } from '../constants/TournamentDetailPageConstants.js';
-import type { TournamentMatch, Player, TournamentInfo, AnnouncementData } from '../types/index.js';
+import type { TournamentMatch, Player, TournamentState } from '../types/index.js';
 import type { GameState } from '@features/game/types/index.js';
-
-interface TournamentState {
-  loading: boolean;
-  error: string | null;
-  tournament: TournamentInfo | null;
-  isGameActive: boolean;
-  announcement: AnnouncementData | null;
-  allMatches: TournamentMatch[];
-  currentMatch: TournamentMatch | null;
-}
 
 export class TournamentDetailPage {
   private element: HTMLElement;
   private tournamentId: number;
-  private tournamentStore: TournamentStore;
   private tournamentService: TournamentService;
   private gameManager: GameManager;
   private notificationStore: NotificationStore;
@@ -39,13 +28,13 @@ export class TournamentDetailPage {
   private gameLoadingView: GameLoadingView;
   private header: Header;
   private footer: Footer;
+  private unsubscribe: (() => void) | null = null;
 
   constructor(params?: Record<string, string>) {
     this.tournamentId = params?.id ? parseInt(params.id) : TournamentDetailPageConstants.DEFAULT_VALUES.TOURNAMENT_ID;
     this.element = document.createElement('div');
     this.element.className = TournamentDetailPageConstants.CSS_CLASSES.CONTAINER;
 
-    this.tournamentStore = new TournamentStore();
     this.tournamentService = new TournamentService();
     this.gameManager = new GameManager();
     this.notificationStore = NotificationStore.getInstance();
@@ -59,23 +48,22 @@ export class TournamentDetailPage {
       onExitGame: () => this.handleExitGame(),
       onConfirmEndGame: () => this.handleConfirmEndGame()
     });
-
-    this.setupStoreSubscription();
   }
 
   async initialize(): Promise<HTMLElement> {
-    await this.tournamentStore.loadTournament(this.tournamentId);
+    this.setupStoreSubscription();
+    await tournamentStore.loadTournament(this.tournamentId);
     return this.render();
   }
 
   private setupStoreSubscription(): void {
-    this.tournamentStore.subscribe(() => {
+    this.unsubscribe = tournamentStore.subscribe((_state: TournamentState) => {
       this.render();
     });
   }
 
   public render(): HTMLElement {
-    const state = this.tournamentStore.getCurrentState() as TournamentState;
+    const state = tournamentStore.getState();
 
     if (state.loading) {
       return this.loadingView.render();
@@ -118,9 +106,9 @@ export class TournamentDetailPage {
 
     if (!this.tournamentSidebar) {
       this.tournamentSidebar = new TournamentSidebar(state.tournament, {
-        onPlayerRegister: (alias: string) => this.tournamentStore.registerPlayer(alias),
-        onPlayerRemove: (player: Player) => this.tournamentStore.removePlayer(player),
-        onTournamentStart: () => this.tournamentStore.startTournament(),
+        onPlayerRegister: (alias: string) => tournamentStore.registerPlayer(alias),
+        onPlayerRemove: (player: Player) => tournamentStore.removePlayer(player),
+        onTournamentStart: () => tournamentStore.startTournament(),
         onNavigateBack: this.handleNavigateBack
       });
     } else {
@@ -155,7 +143,7 @@ export class TournamentDetailPage {
   }
 
   private async handleStartGame(match: TournamentMatch, button: HTMLButtonElement): Promise<void> {
-    const state = this.tournamentStore.getState() as TournamentState;
+    const state = tournamentStore.getState();
     if (!state.tournament) return;
 
     button.textContent = TournamentDetailPageConstants.MESSAGES.BUTTON_STARTING;
@@ -180,7 +168,7 @@ export class TournamentDetailPage {
   }
 
   private handleJoinGame(gameId: string, match: TournamentMatch): void {
-    this.tournamentStore.startGame(gameId, match);
+    tournamentStore.startGame(gameId, match);
 
     this.gameManager.createGame(match, gameId, {
       // eslint-disable-next-line @typescript-eslint/no-misused-promises
@@ -189,7 +177,7 @@ export class TournamentDetailPage {
       },
       onGameComplete: async (winnerId: number) => {
         try {
-          await this.tournamentStore.setMatchResult(match.id, winnerId);
+          await tournamentStore.setMatchResult(match.id, winnerId);
           await this.handleGameEndAfterMatchResult();
         } catch (error) {
           console.error('Error handling game completion:', error);
@@ -197,7 +185,7 @@ export class TournamentDetailPage {
         }
       },
       onGameStateUpdate: async (gameState: GameState) => {
-        await this.tournamentStore.updateGameState(gameId, gameState as unknown as Record<string, unknown>);
+        await tournamentStore.updateGameState(gameId, gameState as unknown as Record<string, unknown>);
       }
     });
 
@@ -210,13 +198,13 @@ export class TournamentDetailPage {
   private async handleGameEnd(): Promise<void> {
     this.notificationStore.info(TournamentDetailPageConstants.MESSAGES.GAME_ENDED);
     this.gameManager.destroy();
-    await this.tournamentStore.endGame();
+    await tournamentStore.endGame();
   }
 
   private async handleGameEndAfterMatchResult(): Promise<void> {
     this.notificationStore.info(TournamentDetailPageConstants.MESSAGES.GAME_ENDED);
     this.gameManager.destroy();
-    await this.tournamentStore.endGame(true);
+    await tournamentStore.endGame(true);
   }
 
   private handleConfirmEndGame(): void {
@@ -232,7 +220,7 @@ export class TournamentDetailPage {
 
   private showEndGameConfirmation(): void {
     const scores = this.gameManager.getScores();
-    const state = this.tournamentStore.getState() as TournamentState;
+    const state = tournamentStore.getState();
 
     const modalOptions: EndGameModalOptions = {
       leftScore: scores.left,
@@ -240,7 +228,7 @@ export class TournamentDetailPage {
       onConfirm: () => {
         const winnerId = this.gameManager.determineWinner();
         if (winnerId && state.currentMatch) {
-          void this.tournamentStore.setMatchResult(state.currentMatch.id, winnerId);
+          void tournamentStore.setMatchResult(state.currentMatch.id, winnerId);
         }
         void this.handleGameEnd();
       }
@@ -252,7 +240,7 @@ export class TournamentDetailPage {
 
   private async handleExitGame(): Promise<void> {
     this.gameManager.destroy();
-    await this.tournamentStore.endGame();
+    await tournamentStore.endGame();
   }
 
   private handleNavigateBack = (): void => {
@@ -270,5 +258,14 @@ export class TournamentDetailPage {
     this.loadingView.destroy();
     this.errorView.destroy();
     this.gameLoadingView.destroy();
+
+    // Unsubscribe from store
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
+
+    // Reset detail state when leaving page
+    tournamentStore.resetDetailState();
   }
 }

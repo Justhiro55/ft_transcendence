@@ -287,7 +287,7 @@ export class PongGame {
   }
 
   private async syncGameStateToBackend(): Promise<void> {
-    if (!this.config.gameId || !this.config.onGameStateUpdate) {
+    if (!this.config.gameId || !this.config.onGameStateUpdate || !this.gameActive) {
       return;
     }
 

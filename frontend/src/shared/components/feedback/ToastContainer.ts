@@ -17,6 +17,7 @@ export class ToastContainer {
   private element: HTMLElement;
   private notificationStore: NotificationStore;
   private unsubscribe?: () => void;
+  private autoHideTimers: Map<string, NodeJS.Timeout> = new Map();
 
   constructor() {
     this.notificationStore = NotificationStore.getInstance();
@@ -61,11 +62,21 @@ export class ToastContainer {
       toast.classList.add(...ToastContainerClassnames.toast.visible.split(' '));
     }, ToastContainerConfig.animationDelay);
 
+    // Auto-hide timer
+    const duration = notification.duration || ToastContainerConfig.autoHideDuration;
+    if (notification.autoClose !== false) {
+      const timer = setTimeout(() => {
+        this.removeToast(notification.id);
+      }, duration);
+      this.autoHideTimers.set(notification.id, timer);
+    }
+
     return toast;
   }
 
   private subscribe(): void {
-    this.unsubscribe = this.notificationStore.subscribe((notifications) => {
+    this.unsubscribe = this.notificationStore.subscribe((state) => {
+      const notifications = state.notifications;
       const existingToasts = Array.from(this.element.children);
       const existingIds = existingToasts.map(toast => toast.id.replace('toast-', ''));
 
@@ -86,10 +97,24 @@ export class ToastContainer {
   }
 
   private removeToast(id: string): void {
+    // Clear the auto-hide timer if it exists
+    const timer = this.autoHideTimers.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      this.autoHideTimers.delete(id);
+    }
     this.notificationStore.removeNotification(id);
   }
 
   private removeToastElement(toastElement: HTMLElement): void {
+    const id = toastElement.id.replace('toast-', '');
+    // Clear the auto-hide timer if it exists
+    const timer = this.autoHideTimers.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      this.autoHideTimers.delete(id);
+    }
+
     toastElement.classList.add(...ToastContainerClassnames.toast.hidden.split(' '));
     setTimeout(() => {
       if (toastElement.parentNode) {
@@ -105,6 +130,10 @@ export class ToastContainer {
   }
 
   destroy(): void {
+    // Clear all auto-hide timers
+    this.autoHideTimers.forEach(timer => clearTimeout(timer));
+    this.autoHideTimers.clear();
+
     if (this.unsubscribe) {
       this.unsubscribe();
     }

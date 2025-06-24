@@ -32,7 +32,7 @@ export class NotificationStore extends Store<NotificationState> {
     return NotificationStore.instance;
   }
 
-  addNotification(message: string, type: 'success' | 'error' = 'success', duration = 3000): string {
+  addNotification(message: string, type: 'success' | 'error' | 'info' = 'success', duration = 3000): string {
     const id = `notification-${Date.now()}-${Math.random()}`;
     const newNotification: Notification = { id, message, type, duration };
     this.setState({ notifications: [...this.state.notifications, newNotification] });
@@ -45,6 +45,10 @@ export class NotificationStore extends Store<NotificationState> {
 
   error(message: string, duration?: number): string {
     return this.addNotification(message, 'error', duration);
+  }
+
+  info(message: string, duration?: number): string {
+    return this.addNotification(message, 'info', duration);
   }
 
   removeNotification(id: string): void {

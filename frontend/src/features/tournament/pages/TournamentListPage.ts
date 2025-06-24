@@ -1,7 +1,8 @@
 import { Header, Footer, Text, Container } from '@shared/components/index.js';
 import { TournamentList } from '../components/TournamentList.js';
-import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
+import { tournamentStore } from '../store/TournamentStore.js';
+import type { TournamentState } from '../types/index.js';
 import {
   TournamentListPageText,
   TournamentListPageClassnames
@@ -14,8 +15,8 @@ export class TournamentListPage {
   private tournamentList: TournamentList;
   private tournamentListContainer: HTMLElement;
   private isInitialized: boolean = false;
-  private api: typeof api;
   private notificationStore: NotificationStore;
+  private unsubscribe: (() => void) | null = null;
 
   constructor() {
     this.element = document.createElement('div');
@@ -26,7 +27,6 @@ export class TournamentListPage {
     this.tournamentListContainer = Container({
       children: []
     });
-    this.api = api;
     this.notificationStore = NotificationStore.getInstance();
   }
 
@@ -56,15 +56,21 @@ export class TournamentListPage {
     main.appendChild(this.renderTournamentListOrganism());
     this.element.appendChild(main);
     this.element.appendChild(this.footer.render());
+
     if (!this.isInitialized) {
+      this.setupEventListeners();
+      this.isInitialized = true;
+    }
+
+    return this.element;
+  }
+
+  private setupEventListeners(): void {
       this.tournamentList.setContainer(this.tournamentListContainer);
       this.tournamentList.setDeleteHandler((tournamentId: number, tournamentName: string) => {
         this.showDeleteTournamentModal(tournamentId, tournamentName);
       });
       this.tournamentList.setupEventListeners();
-      this.isInitialized = true;
-    }
-    return this.element;
   }
 
   private renderTournamentListOrganism(): HTMLElement {
@@ -76,13 +82,37 @@ export class TournamentListPage {
   }
 
   async initialize(): Promise<HTMLElement> {
-    await this.tournamentList.loadTournaments();
+    // Subscribe to store state changes
+    this.unsubscribe = tournamentStore.subscribe((state: TournamentState) => this.updateTournamentList(state));
+
+    // Load tournaments using store action
+    await tournamentStore.loadTournaments();
+
     return this.render();
+  }
+
+  private updateTournamentList(state: TournamentState): void {
+    // Update the TournamentList component with new data
+    this.tournamentList.tournaments = state.tournaments;
+
+    // Re-render the tournament list
+    this.tournamentListContainer.innerHTML = '';
+    const renderedList = this.tournamentList.render();
+    this.tournamentListContainer.appendChild(renderedList);
   }
 
   destroy(): void {
     this.tournamentList.destroy();
     this.isInitialized = false;
+
+    // Unsubscribe from store
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
+
+    // Reset store list state when leaving page
+    tournamentStore.resetListState();
   }
 
   private showCreateTournamentModal(): void {
@@ -161,22 +191,9 @@ export class TournamentListPage {
     nameInput.focus();
   }
 
-  private updateTournamentList(): void {
-    this.tournamentListContainer.innerHTML = '';
-    const renderedList = this.tournamentList.render();
-    this.tournamentListContainer.appendChild(renderedList);
-  }
-
   private async createTournament(name: string): Promise<void> {
-    try {
-      await this.api.createTournament(name);
-      this.notificationStore.success(`Tournament "${name}" created successfully!`);
-      await this.tournamentList.loadTournaments();
-      this.updateTournamentList();
-    } catch (error: unknown) {
-      console.error('Error creating tournament:', error);
-      this.notificationStore.error('Failed to create tournament');
-    }
+    // Use store action instead of direct API call
+    await tournamentStore.createTournament(name);
   }
 
   showDeleteTournamentModal(tournamentId: number, tournamentName: string): void {
@@ -241,21 +258,8 @@ export class TournamentListPage {
     deleteButton.focus();
   }
 
-  private async deleteTournament(tournamentId: number, tournamentName: string): Promise<void> {
-    try {
-      const success = await this.api.deleteTournament(tournamentId);
-      if (success) {
-        this.notificationStore.success(`Tournament "${tournamentName}" deleted successfully!`);
-        await this.tournamentList.loadTournaments();
-        this.updateTournamentList();
-      } else {
-        this.notificationStore.error('Failed to delete tournament');
-      }
-    } catch (error: unknown) {
-      console.error('Error deleting tournament:', error);
-      this.notificationStore.error('Failed to delete tournament');
+  private async deleteTournament(tournamentId: number, _tournamentName: string): Promise<void> {
+    // Use store action instead of direct API call
+    await tournamentStore.deleteTournament(tournamentId);
     }
-  }
-
-
 }

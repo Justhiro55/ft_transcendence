@@ -542,24 +542,19 @@ export class Api {
   }
 
   async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
-    try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`, {
-        method: 'POST',
-        headers: this.getAuthHeaders(),
-        body: JSON.stringify({ alias: playerName }),
-      });
+    const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify({ alias: playerName }),
+    });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`Enroll failed: ${response.status} ${response.statusText}`, errorText);
-        throw new Error(errorText);
-      }
-
-      return (await response.json()) as Record<string, unknown>;
-    } catch (error: unknown) {
-      console.error('Error enrolling in tournament:', error);
-      return null;
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`Enroll failed: ${response.status} ${response.statusText}`, errorText);
+      throw new Error(errorText);
     }
+
+    return (await response.json()) as Record<string, unknown>;
   }
 }
 

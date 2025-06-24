@@ -1,7 +1,8 @@
 import { Store } from '@shared/store/Store.js';
 import type {
+  TournamentState,
+  TournamentActions,
   TournamentDetailState,
-  TournamentDetailActions,
   Player,
   TournamentMatch,
   AnnouncementData
@@ -9,26 +10,108 @@ import type {
 import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
 
-export class TournamentStore extends Store<TournamentDetailState> implements TournamentDetailActions {
+// Enhanced TournamentStore following auth pattern
+export class TournamentStore extends Store<TournamentState> implements TournamentActions {
   private notificationStore: NotificationStore;
   private readonly validTournamentSizes = [2, 4, 8, 16];
 
   constructor() {
     super({
+      // List state
+      tournaments: [],
+      listLoading: false,
+      listError: null,
+
+      // Detail state
       tournament: null,
       announcement: null,
       allMatches: [],
       isGameActive: false,
       currentMatch: null,
       loading: false,
-      error: null
+      error: null,
+
+      // Common state
+      success: null
     });
     this.notificationStore = NotificationStore.getInstance();
   }
 
-  getCurrentState(): TournamentDetailState {
-    return super.getState();
+  // =============================================================================
+  // LIST ACTIONS
+  // =============================================================================
+
+  async loadTournaments(): Promise<void> {
+    this.setState({ listLoading: true, listError: null });
+
+    try {
+      const tournaments = await api.getAllTournaments();
+      this.setState({
+        tournaments: tournaments || [],
+        listLoading: false,
+        listError: null
+      });
+    } catch (error) {
+      console.error('Error loading tournaments:', error);
+      this.setState({
+        tournaments: [],
+        listLoading: false,
+        listError: 'Failed to load tournaments'
+      });
+    }
   }
+
+  async createTournament(name: string): Promise<void> {
+    if (!name.trim()) {
+      this.notificationStore.error('Tournament name cannot be empty');
+      return;
+    }
+
+    this.setState({ listLoading: true, listError: null });
+
+    try {
+      await api.createTournament(name);
+      this.setState({ success: `Tournament "${name}" created successfully!` });
+      this.notificationStore.success(`Tournament "${name}" created successfully!`);
+
+      // Reload tournaments list
+      await this.loadTournaments();
+    } catch (error) {
+      console.error('Error creating tournament:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to create tournament';
+      this.setState({ listError: errorMessage, listLoading: false });
+      this.notificationStore.error(errorMessage);
+    }
+  }
+
+  async deleteTournament(tournamentId: number): Promise<void> {
+    this.setState({ listLoading: true, listError: null });
+
+    try {
+      const success = await api.deleteTournament(tournamentId);
+      if (success) {
+        const tournament = this.getState().tournaments.find(t => t.id === tournamentId);
+        const tournamentName = tournament?.name || `Tournament #${tournamentId}`;
+
+        this.setState({ success: `Tournament "${tournamentName}" deleted successfully!` });
+        this.notificationStore.success(`Tournament "${tournamentName}" deleted successfully!`);
+
+        // Reload tournaments list
+        await this.loadTournaments();
+      } else {
+        throw new Error('Failed to delete tournament');
+      }
+    } catch (error) {
+      console.error('Error deleting tournament:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to delete tournament';
+      this.setState({ listError: errorMessage, listLoading: false });
+      this.notificationStore.error(errorMessage);
+    }
+  }
+
+  // =============================================================================
+  // DETAIL ACTIONS (Enhanced from existing)
+  // =============================================================================
 
   async loadTournament(tournamentId: number): Promise<void> {
     this.setState({ loading: true, error: null });
@@ -68,7 +151,8 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
         tournament: tournamentData,
         announcement,
         allMatches,
-        loading: false
+        loading: false,
+        error: null
       });
     } catch (error) {
       console.error('Error loading tournament data:', error);
@@ -99,27 +183,29 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     return true;
   }
 
-  private handleApiError(error: unknown, defaultMessage: string, alias?: string): void {
+  private handleApiError(error: unknown, defaultMessage: string, _alias?: string): void {
     let errorMessage = defaultMessage;
 
     if (error instanceof Error) {
       try {
+        // Try to parse the error message as JSON
         const parsedError = JSON.parse(error.message) as Record<string, unknown>;
         if (typeof parsedError.error === 'string') {
           errorMessage = parsedError.error;
+        } else if (typeof parsedError.message === 'string') {
+          errorMessage = parsedError.message;
         }
       } catch {
-        if (error.message.includes('already taken') && alias) {
-          errorMessage = `Alias "${alias}" is already taken in this tournament`;
-        } else {
-          errorMessage = error.message;
-        }
+        // If JSON parsing fails, use the error message directly
+        errorMessage = error.message;
       }
     } else if (typeof error === 'string') {
       try {
         const parsedError = JSON.parse(error) as Record<string, unknown>;
         if (typeof parsedError.error === 'string') {
           errorMessage = parsedError.error;
+        } else if (typeof parsedError.message === 'string') {
+          errorMessage = parsedError.message;
         }
       } catch {
         errorMessage = error;
@@ -138,6 +224,7 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     try {
       const result = await api.enrollInTournament(currentState.tournament.id.toString(), alias);
       if (result) {
+        this.setState({ success: `Player "${alias}" registered successfully!` });
         this.notificationStore.success(`Player "${alias}" registered successfully!`);
         await this.loadTournament(currentState.tournament.id);
       } else {
@@ -156,6 +243,7 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     try {
       const success = await api.removePlayerFromTournament(currentState.tournament.id, player.id);
       if (success) {
+        this.setState({ success: `Player "${player.alias}" removed successfully!` });
         this.notificationStore.success(`Player "${player.alias}" removed successfully!`);
         await this.loadTournament(currentState.tournament.id);
       } else {
@@ -181,6 +269,7 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     try {
       const success = await api.startTournament(currentState.tournament.id);
       if (success) {
+        this.setState({ success: 'Tournament started successfully!' });
         this.notificationStore.success('Tournament started successfully!');
         await this.loadTournament(currentState.tournament.id);
       } else {
@@ -191,6 +280,10 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
       this.notificationStore.error('Failed to start tournament');
     }
   }
+
+  // =============================================================================
+  // GAME ACTIONS
+  // =============================================================================
 
   startGame(_gameId: string, match: TournamentMatch): void {
     this.setState({
@@ -222,7 +315,77 @@ export class TournamentStore extends Store<TournamentDetailState> implements Tou
     if (!currentState.tournament) return;
 
     await api.setMatchResult(currentState.tournament.id, matchId, winnerId);
+    this.setState({ success: 'Match result recorded!' });
     this.notificationStore.success('Match result recorded!');
     await this.loadTournament(currentState.tournament.id);
   }
+
+  // =============================================================================
+  // UTILITY ACTIONS
+  // =============================================================================
+
+  resetState(): void {
+    this.setState({
+      tournaments: [],
+      listLoading: false,
+      listError: null,
+      tournament: null,
+      announcement: null,
+      allMatches: [],
+      isGameActive: false,
+      currentMatch: null,
+      loading: false,
+      error: null,
+      success: null
+    });
+  }
+
+  resetListState(): void {
+    this.setState({
+      tournaments: [],
+      listLoading: false,
+      listError: null,
+      success: null
+    });
+  }
+
+  resetDetailState(): void {
+    this.setState({
+      tournament: null,
+      announcement: null,
+      allMatches: [],
+      isGameActive: false,
+      currentMatch: null,
+      loading: false,
+      error: null,
+      success: null
+    });
+  }
+
+  clearErrors(): void {
+    this.setState({
+      listError: null,
+      error: null
+    });
+  }
+
+  // =============================================================================
+  // BACKWARD COMPATIBILITY METHODS
+  // =============================================================================
+
+  getCurrentState(): TournamentDetailState {
+    const state = this.getState();
+    return {
+      tournament: state.tournament,
+      announcement: state.announcement,
+      allMatches: state.allMatches,
+      isGameActive: state.isGameActive,
+      currentMatch: state.currentMatch,
+      loading: state.loading,
+      error: state.error
+    };
+  }
 }
+
+// Create singleton instance following auth pattern
+export const tournamentStore = new TournamentStore();

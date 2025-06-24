@@ -25,7 +25,7 @@ export const ToastContainerText = {
 } as const;
 
 export const ToastContainerConfig = {
-  autoHideDuration: 5000,
+  autoHideDuration: 3000,
   zIndex: 9998,
   animationDelay: 10,
   removeDelay: 300

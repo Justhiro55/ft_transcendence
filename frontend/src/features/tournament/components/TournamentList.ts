@@ -1,4 +1,3 @@
-import { api } from '@shared/utils/api.js';
 import { Card, Button, Text, Container } from '@shared/components/index.js';
 import { Badge } from '@shared/components/ui/Badge.js';
 import {
@@ -19,14 +18,13 @@ interface Tournament {
 }
 
 export class TournamentList {
-  private tournaments: Tournament[] = [];
-  private api: typeof api;
+  public tournaments: Tournament[] = [];
   private clickHandler: ((event: Event) => void) | null = null;
   private onDeleteTournament?: (tournamentId: number, tournamentName: string) => void;
   private containerElement?: HTMLElement;
 
   constructor() {
-    this.api = api;
+    // Remove direct API dependency - data will be provided externally
   }
 
   setDeleteHandler(handler: (tournamentId: number, tournamentName: string) => void): void {
@@ -37,13 +35,14 @@ export class TournamentList {
     this.containerElement = container;
   }
 
-  async loadTournaments(): Promise<void> {
-    try {
-      this.tournaments = await this.api.getAllTournaments();
-    } catch {
-      this.tournaments = [];
-    }
-  }
+  // Remove loadTournaments method - data will be provided externally
+  // async loadTournaments(): Promise<void> {
+  //   try {
+  //     this.tournaments = await this.api.getAllTournaments();
+  //   } catch {
+  //     this.tournaments = [];
+  //   }
+  // }
 
   render(): HTMLElement {
     if (this.tournaments.length === 0) {
@@ -159,8 +158,6 @@ export class TournamentList {
       content: cardContent.innerHTML
     });
   }
-
-
 
   private formatDate(dateString: string): string | null {
     if (!dateString) return null;
