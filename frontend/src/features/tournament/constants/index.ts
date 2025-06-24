@@ -1,14 +1,4 @@
 export {
-  TournamentListText,
-  TournamentListClassnames,
-  TournamentListConfig,
-  TournamentStatusBadgeClasses,
-  TournamentListPageText,
-  TournamentListPageClassnames,
-  TournamentListPageConfig,
-} from './TournamentListConstants.js';
-
-export {
   TournamentMatchesText,
   TournamentMatchesClassnames,
   MatchStatusClasses

@@ -3,29 +3,23 @@ import { Badge } from '@shared/components/ui/Badge.js';
 import {
   TournamentListText,
   TournamentListClassnames,
-  TournamentListConfig
-} from '../constants/index.js';
+  TournamentListConfig,
+  TournamentListTextType,
+  TournamentListClassnamesType,
+  TournamentListConfigType
+} from '../constants/TournamentListPageConstants.js';
 import { getTournamentStatusText, getTournamentStatusColor } from '@shared/utils/tournamentStatus.js';
-
-interface Tournament {
-  id: number;
-  name: string;
-  status: string;
-  currentRound: number;
-  winnerId?: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { TournamentInfo } from '../types/index.js';
 
 export class TournamentList {
-  public tournaments: Tournament[] = [];
+  public tournaments: TournamentInfo[] = [];
   private clickHandler: ((event: Event) => void) | null = null;
   private onDeleteTournament?: (tournamentId: number, tournamentName: string) => void;
   private containerElement?: HTMLElement;
 
-  constructor() {
-    // Remove direct API dependency - data will be provided externally
-  }
+  private readonly text: TournamentListTextType = TournamentListText;
+  private readonly classnames: TournamentListClassnamesType = TournamentListClassnames;
+  private readonly config: TournamentListConfigType = TournamentListConfig;
 
   setDeleteHandler(handler: (tournamentId: number, tournamentName: string) => void): void {
     this.onDeleteTournament = handler;
@@ -35,25 +29,16 @@ export class TournamentList {
     this.containerElement = container;
   }
 
-  // Remove loadTournaments method - data will be provided externally
-  // async loadTournaments(): Promise<void> {
-  //   try {
-  //     this.tournaments = await this.api.getAllTournaments();
-  //   } catch {
-  //     this.tournaments = [];
-  //   }
-  // }
-
   render(): HTMLElement {
     if (this.tournaments.length === 0) {
       const message = Text({
         as: 'p',
-        className: TournamentListClassnames.emptyMessage,
-        children: TournamentListText.noTournamentsMessage
+        className: this.classnames.emptyMessage,
+        children: this.text.noTournamentsMessage
       });
 
       return Container({
-        className: TournamentListClassnames.emptyState,
+        className: this.classnames.emptyState,
         children: [message]
       });
     }
@@ -61,27 +46,27 @@ export class TournamentList {
     const tournamentCards = this.tournaments.map(tournament => this.renderTournamentCard(tournament));
 
     const grid = Container({
-      className: TournamentListClassnames.grid,
+      className: this.classnames.grid,
       children: tournamentCards
     });
 
     return Container({
-      className: TournamentListClassnames.container,
+      className: this.classnames.container,
       children: [grid]
     });
   }
 
-  private renderTournamentCard(tournament: Tournament): HTMLElement {
+  private renderTournamentCard(tournament: TournamentInfo): HTMLElement {
     const canDelete = true;
     const createdDate = this.formatDate(tournament.createdAt);
 
     const hasValidRound = tournament.currentRound !== undefined && tournament.currentRound !== null;
-    const hasPlayers = 'players' in tournament && Array.isArray(tournament.players) && tournament.players.length > 0;
+    const hasPlayers = Array.isArray(tournament.players) && tournament.players.length > 0;
     const hasValidCreatedDate = createdDate !== null;
 
     const title = Text({
       as: 'h3',
-      className: TournamentListClassnames.title,
+      className: this.classnames.title,
       children: tournament.name
     });
 
@@ -91,7 +76,7 @@ export class TournamentList {
     });
 
     const header = Container({
-      className: TournamentListClassnames.header,
+      className: this.classnames.header,
       children: [title, statusBadge]
     });
 
@@ -100,7 +85,7 @@ export class TournamentList {
     if (hasValidRound) {
       const roundInfo = Text({
         as: 'p',
-        children: `${TournamentListText.round} ${tournament.currentRound}`
+        children: `${this.text.round} ${tournament.currentRound}`
       });
       detailsChildren.push(roundInfo);
     }
@@ -108,7 +93,7 @@ export class TournamentList {
     if (hasPlayers) {
       const playersInfo = Text({
         as: 'p',
-        children: `${TournamentListText.players} ${(tournament as Tournament & { players: unknown[] }).players.length}`
+        children: `${this.text.players} ${tournament.players!.length}`
       });
       detailsChildren.push(playersInfo);
     }
@@ -116,37 +101,37 @@ export class TournamentList {
     if (hasValidCreatedDate) {
       const createdInfo = Text({
         as: 'p',
-        children: `${TournamentListText.created} ${createdDate}`
+        children: `${this.text.created} ${createdDate}`
       });
       detailsChildren.push(createdInfo);
     }
 
     const details = Container({
-      className: TournamentListClassnames.details,
+      className: this.classnames.details,
       children: detailsChildren
     });
 
     const viewButton = Button({
-      text: TournamentListText.view,
-      className: TournamentListClassnames.viewButton,
+      text: this.text.view,
+      className: this.classnames.viewButton,
       type: 'button'
     });
-    viewButton.setAttribute(TournamentListConfig.attributes.tournamentId, tournament.id.toString());
+    viewButton.setAttribute(this.config.dataTournamentId, tournament.id.toString());
 
     const deleteButton = Button({
-      text: TournamentListText.delete,
-      className: canDelete ? TournamentListClassnames.deleteButton : TournamentListClassnames.deleteButtonDisabled,
+      text: this.text.delete,
+      className: canDelete ? this.classnames.deleteButton : this.classnames.deleteButtonDisabled,
       type: 'button'
     });
-    deleteButton.setAttribute(TournamentListConfig.attributes.tournamentId, tournament.id.toString());
+    deleteButton.setAttribute(this.config.dataTournamentId, tournament.id.toString());
 
     if (!canDelete) {
       deleteButton.disabled = true;
-      deleteButton.title = TournamentListText.deleteTooltip;
+      deleteButton.title = this.text.deleteTooltip;
     }
 
     const actions = Container({
-      className: TournamentListClassnames.actions,
+      className: this.classnames.actions,
       children: [viewButton, deleteButton]
     });
 
@@ -180,17 +165,17 @@ export class TournamentList {
     this.clickHandler = (event: Event) => {
       const target = event.target as HTMLElement;
 
-      if (target.matches(TournamentListConfig.selectors.viewButton)) {
+      if (target.matches(this.config.viewBtnSelector)) {
         event.preventDefault();
         event.stopPropagation();
-        const tournamentId = target.getAttribute(TournamentListConfig.attributes.tournamentId);
+        const tournamentId = target.getAttribute(this.config.dataTournamentId);
         if (tournamentId) {
           this.handleViewTournament(parseInt(tournamentId));
         }
-      } else if (target.matches(TournamentListConfig.selectors.deleteButton) && !target.hasAttribute(TournamentListConfig.attributes.disabled)) {
+      } else if (target.matches(this.config.deleteBtnSelector) && target.hasAttribute(this.config.dataTournamentId)) {
         event.preventDefault();
         event.stopPropagation();
-        const tournamentId = target.getAttribute(TournamentListConfig.attributes.tournamentId);
+        const tournamentId = target.getAttribute(this.config.dataTournamentId);
         if (tournamentId) {
           this.handleDeleteTournament(parseInt(tournamentId));
         }

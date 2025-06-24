@@ -197,7 +197,7 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
         }
       } catch {
         // If JSON parsing fails, use the error message directly
-        errorMessage = error.message;
+          errorMessage = error.message;
       }
     } else if (typeof error === 'string') {
       try {
