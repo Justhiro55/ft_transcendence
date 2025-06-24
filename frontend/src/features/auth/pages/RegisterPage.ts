@@ -15,6 +15,7 @@ import { FormValidator } from '@shared/utils/validation.js';
 import { Router } from '@app/router.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
+import { BasePage } from '@app/pages/BasePage.js';
 import {
   RegisterPageText,
   RegisterPageClassnames,
@@ -22,14 +23,14 @@ import {
 } from '../constants/RegisterPageConstants.js';
 import { authStore, AuthState } from '../store/AuthStore.js';
 
-export class RegisterPage {
-  private element: HTMLElement;
+export class RegisterPage extends BasePage {
   private toastContainer: ToastContainer;
   private notificationStore: NotificationStore;
   private router: Router;
   private unsubscribe: (() => void) | null = null;
 
   constructor() {
+    super();
     this.toastContainer = new ToastContainer();
     this.notificationStore = NotificationStore.getInstance();
     this.router = Router.getInstance();
@@ -50,20 +51,24 @@ export class RegisterPage {
     return Page({
       className: RegisterPageClassnames.pageContainer,
       children: [main],
-      onDestroy: () => this.destroy()
+      onDestroy: () => this.unmount()
     });
   }
 
-  render(): HTMLElement {
+  mount(target: HTMLElement): void {
     if (UserStore.isAuthenticated()) {
       this.router.navigate('/');
-      return this.element;
+      return;
     }
+
+    if (!this.element) {
+      this.element = this.createPageElement();
+    }
+    target.appendChild(this.element);
 
     this.toastContainer.mount();
     this.unsubscribe = authStore.subscribe(state => this.update(state));
     this.update(authStore.getState());
-    return this.element;
   }
 
   private renderRegisterContainer(): HTMLElement {
@@ -160,7 +165,9 @@ export class RegisterPage {
 
     const form = Form({
       className: RegisterPageClassnames.form,
-      onSubmit: e => { void this.handleSubmit(e); },
+      onSubmit: e => {
+        void this.handleSubmit(e);
+      },
       children: [
         emailGroup,
         passwordGroup,
@@ -249,18 +256,20 @@ export class RegisterPage {
     return errors;
   }
 
-  private update(state: AuthState): void {
-    const submitButton = this.element.querySelector('button[type="submit"]') as HTMLButtonElement;
-    const loadingSpinner = document.getElementById(RegisterPageConfig.loadingSpinnerId) as HTMLElement;
+  update(state: AuthState): void {
+    const submitButton = this.element?.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const loadingSpinner = this.element?.querySelector(
+      `#${RegisterPageConfig.loadingSpinnerId}`
+    ) as HTMLElement;
 
     if (submitButton && loadingSpinner) {
-        if (state.isLoading) {
+      if (state.isLoading) {
         submitButton.style.display = 'none';
         loadingSpinner.classList.remove('hidden');
-        } else {
+      } else {
         submitButton.style.display = 'block';
         loadingSpinner.classList.add('hidden');
-        }
+      }
     }
 
     if (state.success) {
@@ -270,11 +279,13 @@ export class RegisterPage {
     }
   }
 
-  destroy(): void {
+  unmount(): void {
     this.toastContainer.destroy();
     if (this.unsubscribe) {
       this.unsubscribe();
     }
     authStore.resetState();
+    this.element?.remove();
+    this.element = null;
   }
 }

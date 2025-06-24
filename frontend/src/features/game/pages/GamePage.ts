@@ -10,24 +10,47 @@ import {
   GamePageText,
   GamePageConfig,
 } from '../constants/GamePageConstants.js';
+import { BasePage } from '@app/pages/BasePage.js';
 
-export class GamePage {
-  private page: HTMLElement;
+export class GamePage extends BasePage {
   private pongGame: PongGame | null = null;
   private gameContainer: HTMLElement | null = null;
   private unsubscribe: (() => void) | null = null;
 
   constructor() {
-    this.page = this.createPage();
+    super();
+  }
+
+  mount(target: HTMLElement): void {
+    if (!this.element) {
+      this.element = this.createPageElement();
+    }
+    target.appendChild(this.element);
+
     this.initializeGame();
     this.subscribeToStore();
   }
 
-  render() {
-    return this.page;
+  update(): void {
+    if (!this.pongGame) return;
+    const scores = GameStore.getScores();
+    this.pongGame.setScores(scores.left, scores.right);
   }
 
-  private createPage() {
+  unmount(): void {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
+    if (this.pongGame) {
+      this.pongGame.destroy();
+      this.pongGame = null;
+    }
+    this.element?.remove();
+    this.element = null;
+  }
+
+  private createPageElement() {
     const main = Section({
       className: GamePageClassnames.mainSection,
       children: [
@@ -52,7 +75,7 @@ export class GamePage {
     return Page({
       className: GamePageClassnames.pageContainer,
       children: [main],
-      onDestroy: () => this.destroy(),
+      onDestroy: () => this.unmount(),
     });
   }
 
@@ -95,22 +118,5 @@ export class GamePage {
 
   private subscribeToStore() {
     this.unsubscribe = GameStore.subscribe(() => this.update());
-  }
-
-  private update() {
-    if (!this.pongGame) return;
-    const scores = GameStore.getScores();
-    this.pongGame.setScores(scores.left, scores.right);
-  }
-
-  public destroy() {
-    if (this.unsubscribe) {
-      this.unsubscribe();
-      this.unsubscribe = null;
-    }
-    if (this.pongGame) {
-      this.pongGame.destroy();
-      this.pongGame = null;
-    }
   }
 }

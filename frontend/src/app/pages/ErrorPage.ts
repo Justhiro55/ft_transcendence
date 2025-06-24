@@ -1,29 +1,49 @@
 import { Router } from '../router.js';
 import { ErrorPageText, ErrorPageClassnames, ErrorPageConfig } from '../constants/ErrorPageConstants.js';
 import { Text, Button, Container } from '@shared/components/index.js';
+import { BasePage } from './BasePage.js';
 
-export class ErrorPage {
+export class ErrorPage extends BasePage {
   private error?: Error;
   private router: Router;
 
-  constructor(params?: Record<string, string>) {
+  constructor(params?: { error?: string | Error }) {
+    super();
     this.router = Router.getInstance();
-    if (params?.error) {
-      try {
-        const parsed: unknown = JSON.parse(decodeURIComponent(params.error));
-        if (this.isErrorLike(parsed)) {
-          this.error = new Error(parsed.message);
-        } else {
-          this.error = new Error(String(parsed));
+
+    const errorParam = params?.error;
+    if (errorParam) {
+      if (errorParam instanceof Error) {
+        this.error = errorParam;
+      } else {
+        try {
+          const parsed: unknown = JSON.parse(decodeURIComponent(errorParam));
+          if (this.isErrorLike(parsed)) {
+            this.error = new Error(parsed.message);
+          } else {
+            this.error = new Error(String(parsed));
+          }
+        } catch {
+          this.error = new Error(errorParam);
         }
-      } catch {
-        this.error = new Error(params.error);
       }
     }
   }
 
-  setError(error: Error): void {
-    this.error = error;
+  mount(target: HTMLElement): void {
+    if (!this.element) {
+      this.element = this.createPageElement();
+    }
+    target.appendChild(this.element);
+  }
+
+  update(): void {
+    // Not needed for this static page
+  }
+
+  unmount(): void {
+    this.element?.remove();
+    this.element = null;
   }
 
   private isErrorLike(value: unknown): value is { message: string } {
@@ -33,7 +53,7 @@ export class ErrorPage {
            typeof (value as Record<string, unknown>).message === 'string';
   }
 
-  render(): HTMLElement {
+  private createPageElement(): HTMLElement {
     const title = Text({
       as: 'h1',
       className: ErrorPageClassnames.title,

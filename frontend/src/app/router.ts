@@ -9,12 +9,9 @@ import { NotFoundPage } from './pages/NotFoundPage.js';
 import { ErrorPage } from './pages/ErrorPage.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { NavigationProgress } from '@shared/components/index.js';
+import { BasePage } from './pages/BasePage.js';
 
-type RouteComponent = new (params?: Record<string, string>) => {
-  render(): HTMLElement | Promise<HTMLElement>;
-  initialize?(): HTMLElement | Promise<HTMLElement>;
-  destroy?(): void;
-};
+type RouteComponent = new (params?: Record<string, string>) => BasePage;
 
 type Route = {
   path: string;
@@ -34,7 +31,7 @@ export class Router {
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
   ];
-  private currentComponent: InstanceType<RouteComponent> | null = null;
+  private currentComponent: BasePage | null = null;
   private isNavigating: boolean = false;
   private unsubscribe?: () => void;
   private navigationProgress: NavigationProgress;
@@ -168,25 +165,17 @@ export class Router {
   private async renderRoute(route: Route): Promise<void> {
     this.navigationProgress.start();
 
-    if (this.currentComponent?.destroy) {
-      this.currentComponent.destroy();
+    if (this.currentComponent) {
+      this.currentComponent.unmount();
     }
 
     try {
-      this.currentComponent = new route.component(route.params);
-
-      let element: HTMLElement;
-      if (this.currentComponent.initialize && typeof this.currentComponent.initialize === 'function') {
-        element = await this.currentComponent.initialize();
-      } else {
-        element = await this.currentComponent.render();
-      }
-
       const appElement = document.getElementById('app');
-      if (appElement) {
-        appElement.innerHTML = '';
-        appElement.appendChild(element);
+      if (!appElement) {
+        throw new Error("Root element '#app' not found");
       }
+      this.currentComponent = new route.component(route.params);
+      this.currentComponent.mount(appElement);
 
       this.navigationProgress.complete();
     } catch (error) {
@@ -194,12 +183,10 @@ export class Router {
       this.navigationProgress.error();
 
       const errorComponent = new ErrorPage({ error: error instanceof Error ? error.message : String(error) });
-      const errorElement = errorComponent.render();
-
       const appElement = document.getElementById('app');
       if (appElement) {
         appElement.innerHTML = '';
-        appElement.appendChild(errorElement);
+        errorComponent.mount(appElement);
       }
     }
   }

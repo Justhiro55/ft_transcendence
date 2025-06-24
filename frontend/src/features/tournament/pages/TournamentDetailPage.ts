@@ -13,9 +13,9 @@ import { NotificationStore } from '../../../shared/store/NotificationStore.js';
 import { TournamentDetailPageConstants } from '../constants/TournamentDetailPageConstants.js';
 import type { TournamentMatch, Player, TournamentState } from '../types/index.js';
 import type { GameState } from '@features/game/types/index.js';
+import { BasePage } from '@app/pages/BasePage.js';
 
-export class TournamentDetailPage {
-  private element: HTMLElement;
+export class TournamentDetailPage extends BasePage {
   private tournamentId: number;
   private tournamentService: TournamentService;
   private gameManager: GameManager;
@@ -31,10 +31,8 @@ export class TournamentDetailPage {
   private unsubscribe: (() => void) | null = null;
 
   constructor(params?: Record<string, string>) {
+    super();
     this.tournamentId = params?.id ? parseInt(params.id) : TournamentDetailPageConstants.defaultValues.tournamentId;
-    this.element = document.createElement('div');
-    this.element.className = TournamentDetailPageConstants.cssClasses.container;
-
     this.tournamentService = new TournamentService();
     this.gameManager = new GameManager();
     this.notificationStore = NotificationStore.getInstance();
@@ -50,31 +48,68 @@ export class TournamentDetailPage {
     });
   }
 
-  async initialize(): Promise<HTMLElement> {
+  mount(target: HTMLElement): void {
+    if (!this.element) {
+      this.element = this.createPageElement();
+    }
+    target.appendChild(this.element);
     this.setupStoreSubscription();
-    await tournamentStore.loadTournament(this.tournamentId);
-    return this.render();
+    void tournamentStore.loadTournament(this.tournamentId);
+  }
+
+  unmount(): void {
+    this.gameManager.destroy();
+    if (this.gameContainer) this.gameContainer.destroy();
+    if (this.tournamentSidebar) this.tournamentSidebar.destroy();
+    if (this.tournamentMatches) this.tournamentMatches.destroy();
+    this.loadingView.destroy();
+    this.errorView.destroy();
+    this.gameLoadingView.destroy();
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
+    tournamentStore.resetDetailState();
+    this.element?.remove();
+    this.element = null;
   }
 
   private setupStoreSubscription(): void {
-    this.unsubscribe = tournamentStore.subscribe((_state: TournamentState) => {
-      this.render();
+    this.unsubscribe = tournamentStore.subscribe((state: TournamentState) => {
+      this.update(state);
     });
   }
 
-  public render(): HTMLElement {
-    const state = tournamentStore.getState();
+  update(state: TournamentState): void {
+    if (!this.element) return;
 
     if (state.loading) {
-      return this.loadingView.render();
+      this.element.innerHTML = '';
+      this.element.appendChild(this.loadingView.render());
+      return;
     }
 
     if (state.error || !state.tournament) {
-      return this.errorView.render(state.error || TournamentDetailPageConstants.messages.tournamentNotFound);
+      this.element.innerHTML = '';
+      this.element.appendChild(this.errorView.render(state.error || TournamentDetailPageConstants.messages.tournamentNotFound));
+      return;
     }
 
-    this.element.innerHTML = '';
-    this.element.appendChild(this.header.render());
+    const newElement = this.createPageElement(state);
+    this.element.replaceWith(newElement);
+    this.element = newElement;
+  }
+
+  private createPageElement(state?: TournamentState): HTMLElement {
+    const pageContainer = document.createElement('div');
+    pageContainer.className = TournamentDetailPageConstants.cssClasses.container;
+
+    if (!state) {
+      pageContainer.appendChild(this.loadingView.render());
+      return pageContainer;
+    }
+
+    pageContainer.appendChild(this.header.render());
 
     const main = document.createElement('main');
     main.className = TournamentDetailPageConstants.cssClasses.main;
@@ -85,10 +120,10 @@ export class TournamentDetailPage {
       this.renderTournamentView(main, state);
     }
 
-    this.element.appendChild(main);
-    this.element.appendChild(this.footer.render());
+    pageContainer.appendChild(main);
+    pageContainer.appendChild(this.footer.render());
 
-    return this.element;
+    return pageContainer;
   }
 
   private renderGameView(main: HTMLElement): void {
@@ -187,7 +222,7 @@ export class TournamentDetailPage {
 
     setTimeout(() => {
       this.gameManager.startGame();
-      this.render();
+      this.update(tournamentStore.getState());
     }, TournamentDetailPageConstants.timing.gameStartDelay);
   }
 
@@ -195,6 +230,7 @@ export class TournamentDetailPage {
     this.notificationStore.info(TournamentDetailPageConstants.messages.gameEnded);
     this.gameManager.destroy();
     await tournamentStore.endGame();
+    this.update(tournamentStore.getState());
   }
 
   private handleConfirmEndGame(): void {
@@ -218,9 +254,12 @@ export class TournamentDetailPage {
       onConfirm: () => {
         const winnerId = this.gameManager.determineWinner();
         if (winnerId && state.currentMatch) {
-          void tournamentStore.setMatchResult(state.currentMatch.id, winnerId);
+          void tournamentStore.setMatchResult(state.currentMatch.id, winnerId).then(() => {
+            void this.handleGameEnd();
+          });
+        } else {
+          void this.handleGameEnd();
         }
-        void this.handleGameEnd();
       }
     };
 
@@ -231,6 +270,7 @@ export class TournamentDetailPage {
   private async handleExitGame(): Promise<void> {
     this.gameManager.destroy();
     await tournamentStore.endGame();
+    this.update(tournamentStore.getState());
   }
 
   private handleNavigateBack = (): void => {
@@ -239,23 +279,4 @@ export class TournamentDetailPage {
     }
     (window as CustomWindow).router?.navigate('/tournaments');
   };
-
-  destroy(): void {
-    this.gameManager.destroy();
-    if (this.gameContainer) this.gameContainer.destroy();
-    if (this.tournamentSidebar) this.tournamentSidebar.destroy();
-    if (this.tournamentMatches) this.tournamentMatches.destroy();
-    this.loadingView.destroy();
-    this.errorView.destroy();
-    this.gameLoadingView.destroy();
-
-    // Unsubscribe from store
-    if (this.unsubscribe) {
-      this.unsubscribe();
-      this.unsubscribe = null;
-    }
-
-    // Reset detail state when leaving page
-    tournamentStore.resetDetailState();
-  }
 }

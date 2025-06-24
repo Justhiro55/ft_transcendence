@@ -1,26 +1,58 @@
 import { Header, Footer, Section, Container, Text } from '@shared/components/index.js';
 import { UserStore, type UserState } from '../store/UserStore.js';
 import { renderLoadingIndicator, renderErrorSection, renderProfileForm } from '../components/ProfileUI.js';
+import { BasePage } from '@app/pages/BasePage.js';
 
-export class ProfilePage {
-  private element: HTMLElement;
+export class ProfilePage extends BasePage {
   private header: Header;
   private footer: Footer;
-  private unsubscribe: () => void;
+  private unsubscribe: (() => void) | null = null;
 
   constructor() {
-    this.element = document.createElement('div');
-    this.element.className = 'flex flex-col min-h-screen';
+    super();
     this.header = new Header();
     this.footer = new Footer();
-    this.unsubscribe = UserStore.subscribe(() => this.render());
   }
 
-  render(): HTMLElement {
-    const state = UserStore.getState();
+  mount(target: HTMLElement): void {
+    if (!this.element) {
+      this.element = this.createPageElement(UserStore.getState());
+    }
+    target.appendChild(this.element);
 
-    this.element.innerHTML = '';
-    this.element.appendChild(this.header.render());
+    this.unsubscribe = UserStore.subscribe(state => this.update(state));
+
+    const state = UserStore.getState();
+    if (state.isAuthenticated && !state.profile && !state.isLoadingProfile && !state.profileError) {
+      void UserStore.loadUserProfile();
+    }
+  }
+
+  update(state: UserState): void {
+    if (!this.element) return;
+
+    const newContent = this.renderProfileCard(state);
+    const oldContent = this.element.querySelector('#profile-card-content');
+    if (oldContent) {
+      oldContent.replaceWith(newContent);
+    }
+  }
+
+  unmount(): void {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
+    this.element?.remove();
+    this.element = null;
+  }
+
+  private createPageElement(state: UserState): HTMLElement {
+    const pageContainer = document.createElement('div');
+    pageContainer.className = 'flex flex-col min-h-screen';
+
+    pageContainer.appendChild(this.header.render());
+
     const main = Section({
       className: 'grow bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900',
       children: [
@@ -33,14 +65,9 @@ export class ProfilePage {
         }),
       ],
     });
-    this.element.appendChild(main);
-    this.element.appendChild(this.footer.render());
-
-    if (state.isAuthenticated && !state.profile && !state.isLoadingProfile && !state.profileError) {
-      void UserStore.loadUserProfile();
-    }
-
-    return this.element;
+    pageContainer.appendChild(main);
+    pageContainer.appendChild(this.footer.render());
+    return pageContainer;
   }
 
   private renderProfileCard(state: UserState): HTMLElement {
@@ -60,13 +87,11 @@ export class ProfilePage {
       return renderErrorSection('You must be logged in to view your profile');
     };
 
-    return Section({
+    const cardContainer = Section({
       className: 'bg-[#232946] bg-opacity-90 rounded-xl p-8 max-w-2xl mx-auto border border-white/20',
       children: [cardContent()],
     });
-  }
-
-  destroy(): void {
-    this.unsubscribe();
+    cardContainer.id = 'profile-card-content';
+    return cardContainer;
   }
 }

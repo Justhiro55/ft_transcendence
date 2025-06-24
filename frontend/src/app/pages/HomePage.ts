@@ -10,12 +10,13 @@ import {
 import { Page } from '@shared/components/layout/Page.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { HomePageText, HomePageClassnames, HomePageConfig } from '../constants/HomePageConstants.js';
+import { BasePage } from './BasePage.js';
 
-export class HomePage {
-  private element: HTMLElement;
+export class HomePage extends BasePage {
+  private unsubscribe: (() => void) | null = null;
 
   constructor() {
-    this.element = this.createPageElement();
+    super();
   }
 
   private createPageElement(): HTMLElement {
@@ -31,12 +32,33 @@ export class HomePage {
 
     return Page({
       className: HomePageClassnames.pageContainer,
-      children: [main]
+      children: [main],
+      onDestroy: () => this.unmount(),
     });
   }
 
-  render(): HTMLElement {
-    return this.element;
+  mount(target: HTMLElement): void {
+    if (!this.element) {
+      this.element = this.createPageElement();
+    }
+    target.appendChild(this.element);
+
+    this.unsubscribe = UserStore.subscribe(() => this.update());
+  }
+
+  update(): void {
+    const oldElement = this.element;
+    this.element = this.createPageElement();
+    oldElement?.replaceWith(this.element);
+  }
+
+  unmount(): void {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
+    this.element?.remove();
+    this.element = null;
   }
 
   private renderUnauthenticatedHome(): HTMLElement {
@@ -109,6 +131,4 @@ export class HomePage {
   private getUserInfo(): { id?: string; email?: string; name?: string; avatarUrl?: string } | null {
     return UserStore.getState().user;
   }
-
-  destroy(): void {}
 }

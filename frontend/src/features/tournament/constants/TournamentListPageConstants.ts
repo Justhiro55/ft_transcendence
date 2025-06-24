@@ -53,7 +53,7 @@ export type TournamentListTextType = {
 export const TournamentListText: TournamentListTextType = {
   noTournamentsMessage: 'No tournaments found',
   view: 'View',
-  delete: '🗑️',
+  delete: 'Delete',
   round: 'Round:',
   players: 'Players:',
   created: 'Created:',
