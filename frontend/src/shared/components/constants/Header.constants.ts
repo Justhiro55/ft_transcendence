@@ -1,5 +1,5 @@
 export const HeaderText = {
-  logo: '🏓 Pong Championship',
+  logo: 'Pong Championship',
   home: 'Home',
   practice: 'Practice',
   tournaments: 'Tournaments',
@@ -30,4 +30,16 @@ export const HeaderRoutes = {
   profile: '/profile',
   login: '/auth/login',
   register: '/auth/register',
+};
+
+export const HeaderAriaLabels = {
+  pongLogo: 'Pong Logo',
+};
+
+export const HeaderFlexClassnames = {
+  logoGroup: 'flex items-center',
+};
+
+export const HeaderIconClassnames = {
+  headerIcon: 'w-8 h-8 mr-2',
 };

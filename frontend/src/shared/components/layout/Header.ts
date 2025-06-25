@@ -5,6 +5,10 @@ import {
   HeaderClassnames,
   HeaderRoutes
 } from '../constants/Header.constants.js';
+import { HeaderAriaLabels, HeaderFlexClassnames, HeaderIconClassnames } from '../constants/Header.constants.js';
+import { Link } from '../atoms/Link.js';
+import { Container } from '../layout/Container.js';
+import { Icon, IconNames } from '../atoms/Icon.js';
 
 export class Header {
   private element: HTMLElement;
@@ -27,14 +31,22 @@ export class Header {
 
   render(): HTMLElement {
     this.element.innerHTML = '';
+    const icon = Icon({
+      icon: IconNames.pong,
+      className: HeaderIconClassnames.headerIcon,
+      ariaLabel: HeaderAriaLabels.pongLogo,
+    });
 
-    const container = document.createElement('div');
-    container.className = HeaderClassnames.container;
+    const logo = Link({
+      href: HeaderRoutes.home,
+      children: HeaderText.logo,
+      className: HeaderClassnames.logo
+    });
 
-    const logo = document.createElement('a');
-    logo.href = HeaderRoutes.home;
-    logo.className = HeaderClassnames.logo;
-    logo.textContent = HeaderText.logo;
+    const logoGroup = Container({
+      className: HeaderFlexClassnames.logoGroup,
+      children: [icon, logo]
+    });
 
     const nav = document.createElement('nav');
     nav.className = HeaderClassnames.nav;
@@ -73,10 +85,11 @@ export class Header {
     }
 
     links.forEach(link => {
-      const a = document.createElement('a');
-      a.href = link.href;
-      a.className = link.className || HeaderClassnames.navLink;
-      a.textContent = link.text;
+      const a = Link({
+        href: link.href,
+        children: link.text,
+        className: link.className || HeaderClassnames.navLink
+      });
 
       if (link.onClick) {
         a.addEventListener('click', (e) => {
@@ -100,10 +113,12 @@ export class Header {
       }
     }
 
-    container.appendChild(logo);
-    container.appendChild(nav);
-    this.element.appendChild(container);
+    const container = Container({
+      className: HeaderClassnames.container,
+      children: [logoGroup, nav]
+    });
 
+    this.element.appendChild(container);
     return this.element;
   }
 
