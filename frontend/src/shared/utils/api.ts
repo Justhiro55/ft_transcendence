@@ -1,6 +1,17 @@
 import { GameState } from '@features/game/types/index.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public message: string,
+    public data?: any,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 interface Player {
   id: number;
   alias: string;
@@ -83,6 +94,67 @@ export class Api {
     return Api.instance;
   }
 
+  private cache = new Map<string, { data: any; timestamp: number }>();
+  private CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+  private async _request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    const method = options.method?.toUpperCase() || 'GET';
+
+    if (method === 'GET') {
+      const cachedItem = this.cache.get(endpoint);
+      if (cachedItem && Date.now() - cachedItem.timestamp < this.CACHE_TTL) {
+        return cachedItem.data as T;
+      }
+    }
+
+    if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+      this.cache.clear();
+    }
+
+    const headers: Record<string, string> = { ...(options.headers as Record<string, string>) };
+
+    if (options.body) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const token = UserStore.getToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    try {
+      const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        ...options,
+        headers,
+      });
+
+      if (!response.ok) {
+        if (response.status === 401 && UserStore.isAuthenticated()) {
+          this.logout();
+        }
+        const errorData = (await response.json().catch(() => ({ message: response.statusText }))) as { message?: string };
+        throw new ApiError(response.status, errorData.message || 'An unexpected error occurred', errorData);
+      }
+
+      if (response.status === 204) {
+        return null as T;
+      }
+
+      const responseData = (await response.json()) as T;
+
+      if (method === 'GET') {
+        this.cache.set(endpoint, { data: responseData, timestamp: Date.now() });
+      }
+
+      return responseData;
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      throw new ApiError(500, 'Network error or server is unreachable');
+    }
+  }
+
   private getAuthHeaders(includeContentType: boolean = true): Record<string, string> {
     const headers: Record<string, string> = {};
 
@@ -101,70 +173,49 @@ export class Api {
     return this.getAuthHeaders(false);
   }
 
-  async login(email: string, password: string): Promise<AuthResponse | null> {
+  async login(email: string, password: string): Promise<AuthResponse> {
     try {
-      const response = await fetch(`${this.baseUrl}/users/login`, {
+      const data = await this._request<AuthResponse>('/users/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify({ email, password }),
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`Login failed: ${response.status} ${response.statusText}`, errorText);
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const data = (await response.json()) as AuthResponse;
-
-      if (!data.token) {
-        console.error('Login response missing token:', data);
-        throw new Error('Login response missing token');
+      if (!data.token || !data.user) {
+        throw new ApiError(400, 'Login response missing token or user data');
       }
 
       UserStore.login(data.token, {
         id: data.user?.id,
         email: data.user?.email,
         name: (data.user as UserWithProfile)?.name,
-        avatarUrl: (data.user as UserWithProfile)?.avatarUrl
+        avatarUrl: (data.user as UserWithProfile)?.avatarUrl,
       });
 
       return data;
-    } catch (error: unknown) {
+    } catch (error) {
       console.error('Login error:', error);
-      return null;
+      if (error instanceof ApiError) {
+        throw new ApiError(error.status, error.message, error.data);
+      }
+      throw new Error('An unknown error occurred during login.');
     }
   }
 
-  async register(email: string, password: string): Promise<{ userId?: number; message?: string } | null> {
+  async register(email: string, password: string): Promise<{ userId?: number; message?: string }> {
     try {
-      const response = await fetch(`${this.baseUrl}/users/register`, {
+      return await this._request<{ userId?: number; message?: string }>('/users/register', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify({ email, password }),
       });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`Registration failed: ${response.status} ${response.statusText}`, errorText);
-
-        if (response.status === 409) {
-          throw new Error('Email address is already in use. Please try a different email.');
-        } else if (response.status === 400) {
-          throw new Error('Invalid email or password format. Please check your input.');
-        }
-
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const data = (await response.json()) as { userId?: number; message?: string };
-      return data;
     } catch (error: unknown) {
       console.error('Registration error:', error);
+      if (error instanceof ApiError) {
+        if (error.status === 409) {
+          throw new Error('Email address is already in use. Please try a different email.');
+        } else if (error.status === 400) {
+          throw new Error('Invalid email or password format. Please check your input.');
+        }
+      }
       if (error instanceof Error) throw error;
       throw new Error('Unknown registration error');
     }
@@ -180,23 +231,7 @@ export class Api {
         console.warn('Attempting to get user profile while not authenticated');
         return null;
       }
-
-      const headers = this.getAuthOnlyHeaders();
-
-      const response = await fetch(`${this.baseUrl}/users/profile`, {
-        headers: headers,
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          console.warn('Authentication failed when getting profile, logging out');
-          this.logout();
-        }
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const data = (await response.json()) as User;
-      return data;
+      return await this._request<User>('/users/profile');
     } catch (error: unknown) {
       console.error('Error fetching user profile:', error);
       return null;
@@ -210,21 +245,10 @@ export class Api {
         return null;
       }
 
-      const response = await fetch(`${this.baseUrl}/users/profile`, {
+      const responseData = await this._request<UserWithProfile>('/users/profile', {
         method: 'PUT',
-        headers: this.getAuthHeaders(),
         body: JSON.stringify(data),
       });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          console.warn('Authentication failed when updating profile, logging out');
-          this.logout();
-        }
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-
-      const responseData = (await response.json()) as UserWithProfile;
 
       UserStore.updateUserInfo({
         id: responseData.id,
@@ -242,25 +266,19 @@ export class Api {
 
   async getPlayerById(playerId: number): Promise<Player | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/players/${playerId}`);
-      if (!response.ok) return null;
-      const data = (await response.json()) as Player;
-      return data;
+      return await this._request<Player>(`/players/${playerId}`);
     } catch (error: unknown) {
-      console.error('Error fetching player by id:', error);
+      console.error(`Error fetching player by id ${playerId}:`, error);
       return null;
     }
   }
 
-  async createPlayer(): Promise<Player | null> {
+  async createPlayer(alias: string): Promise<Player | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/players`, {
+      return await this._request<Player>('/players', {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ alias }),
       });
-      if (!response.ok) return null;
-      const data = (await response.json()) as Player;
-      return data;
     } catch (error: unknown) {
       console.error('Error creating player:', error);
       return null;
@@ -269,67 +287,50 @@ export class Api {
 
   async updatePlayer(id: number, data: Partial<Player>): Promise<Player | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/players/${id}`, {
+      return await this._request<Player>(`/players/${id}`, {
         method: 'PUT',
-        headers: this.getAuthHeaders(),
         body: JSON.stringify(data),
       });
-      if (!response.ok) return null;
-      const result = (await response.json()) as Player;
-      return result;
     } catch (error: unknown) {
-      console.error('Error updating player:', error);
+      console.error(`Error updating player ${id}:`, error);
       return null;
     }
   }
 
   async deletePlayer(id: number): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/players/${id}`, {
-        method: 'DELETE',
-        headers: this.getAuthOnlyHeaders(),
-      });
-      return response.ok;
+      await this._request<void>(`/players/${id}`, { method: 'DELETE' });
+      return true;
     } catch (error: unknown) {
-      console.error('Error deleting player:', error);
+      console.error(`Error deleting player ${id}:`, error);
       return false;
     }
   }
 
   async getAllTournaments(): Promise<Tournament[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments`);
-      if (!response.ok) return [];
-      const data = (await response.json()) as Tournament[];
-      return data;
+      return await this._request<Tournament[]>('/tournaments');
     } catch (error: unknown) {
-      console.error('Error fetching tournaments:', error);
+      console.error('Error fetching all tournaments:', error);
       return [];
     }
   }
 
   async getTournamentById(id: number): Promise<Tournament | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${id}`);
-      if (!response.ok) return null;
-      const data = (await response.json()) as Tournament;
-      return data;
+      return await this._request<Tournament>(`/tournaments/${id}`);
     } catch (error: unknown) {
-      console.error('Error fetching tournament by id:', error);
+      console.error(`Error fetching tournament by id ${id}:`, error);
       return null;
     }
   }
 
   async createTournament(name: string): Promise<Tournament | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments`, {
+      return await this._request<Tournament>('/tournaments', {
         method: 'POST',
-        headers: this.getAuthHeaders(),
         body: JSON.stringify({ name }),
       });
-      if (!response.ok) return null;
-      const data = (await response.json()) as Tournament;
-      return data;
     } catch (error: unknown) {
       console.error('Error creating tournament:', error);
       return null;
@@ -338,132 +339,108 @@ export class Api {
 
   async removePlayerFromTournament(tournamentId: number, playerId: number): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/${playerId}`, {
+      await this._request<void>(`/tournaments/${tournamentId}/players/${playerId}`, {
         method: 'DELETE',
-        headers: this.getAuthOnlyHeaders(),
       });
-      return response.ok;
+      return true;
     } catch (error: unknown) {
-      console.error('Error removing player from tournament:', error);
+      console.error(`Error removing player ${playerId} from tournament ${tournamentId}:`, error);
       return false;
     }
   }
 
   async startTournament(tournamentId: number): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/start`, {
+      await this._request<void>(`/tournaments/${tournamentId}/start`, {
         method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
       });
-      return response.ok;
+      return true;
     } catch (error: unknown) {
-      console.error('Error starting tournament:', error);
+      console.error(`Error starting tournament ${tournamentId}:`, error);
       return false;
     }
   }
 
   async getTournamentPlayers(tournamentId: number): Promise<Player[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players`);
-      if (!response.ok) return [];
-      const data = (await response.json()) as Player[];
-      return data;
+      return await this._request<Player[]>(`/tournaments/${tournamentId}/players`);
     } catch (error: unknown) {
-      console.error('Error fetching tournament players:', error);
+      console.error(`Error fetching players for tournament ${tournamentId}:`, error);
       return [];
     }
   }
 
   async deleteTournament(id: number): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${id}`, {
-        method: 'DELETE',
-        headers: this.getAuthOnlyHeaders(),
-      });
-      return response.ok;
+      await this._request<void>(`/tournaments/${id}`, { method: 'DELETE' });
+      return true;
     } catch (error: unknown) {
-      console.error('Error deleting tournament:', error);
+      console.error(`Error deleting tournament ${id}:`, error);
       return false;
     }
   }
 
   async getTournamentMatches(tournamentId: number): Promise<Record<string, unknown>[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches`);
-      if (!response.ok) return [];
-      const data = (await response.json()) as Record<string, unknown>[];
-      return data;
+      return await this._request<Record<string, unknown>[]>(`/tournaments/${tournamentId}/matches`);
     } catch (error: unknown) {
-      console.error('Error fetching tournament matches:', error);
+      console.error(`Error fetching matches for tournament ${tournamentId}:`, error);
       return [];
     }
   }
 
   async createGameForMatch(tournamentId: number, matchId: string): Promise<Record<string, unknown> | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/game`, {
+      return await this._request<Record<string, unknown> | null>(`/tournaments/${tournamentId}/matches/${matchId}/game`, {
         method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
       });
-      if (!response.ok) return null;
-      const data = (await response.json()) as Record<string, unknown>;
-      return data;
     } catch (error: unknown) {
-      console.error('Error creating game for match:', error);
+      console.error(`Error creating game for match ${matchId} in tournament ${tournamentId}:`, error);
       return null;
     }
   }
 
   async setMatchResult(tournamentId: number, matchId: string, winnerId: number): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/matches/${matchId}/result`, {
+      await this._request<void>(`/tournaments/${tournamentId}/matches/${matchId}/result`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
         body: JSON.stringify({ winnerId }),
       });
-      return response.ok;
+      return true;
     } catch (error: unknown) {
-      console.error('Error setting match result:', error);
+      console.error(`Error setting result for match ${matchId} in tournament ${tournamentId}:`, error);
       return false;
     }
   }
 
   async endGame(gameId: string, winnerId: number): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/games/${gameId}/end`, {
+      await this._request<void>(`/games/${gameId}/end`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
         body: JSON.stringify({ winnerId }),
       });
-      return response.ok;
+      return true;
     } catch (error: unknown) {
-      console.error('Error ending game:', error);
+      console.error(`Error ending game ${gameId}:`, error);
       return false;
     }
   }
 
   async getAllGames(): Promise<Game[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/games`);
-      if (!response.ok) return [];
-      const data = (await response.json()) as Game[];
-      return data;
+      return await this._request<Game[]>('/games');
     } catch (error: unknown) {
-      console.error('Error fetching games:', error);
+      console.error('Error fetching all games:', error);
       return [];
     }
   }
 
   async createGame(player1Id: string, player2Id: string): Promise<Game | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/games`, {
+      return await this._request<Game>('/games', {
         method: 'POST',
-        headers: this.getAuthHeaders(),
         body: JSON.stringify({ player1Id, player2Id }),
       });
-      if (!response.ok) return null;
-      const data = (await response.json()) as Game;
-      return data;
     } catch (error: unknown) {
       console.error('Error creating game:', error);
       return null;
@@ -472,9 +449,9 @@ export class Api {
 
   async healthCheck(): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/health`);
-      return response.ok;
-    } catch (error: unknown) {
+      await this._request<void>('/health');
+      return true;
+    } catch (error) {
       console.error('Health check failed:', error);
       return false;
     }
@@ -482,80 +459,64 @@ export class Api {
 
   async getTournamentAnnouncement(tournamentId: number): Promise<Record<string, unknown>> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/announce`);
-      if (!response.ok) return {};
-      const data = (await response.json()) as Record<string, unknown>;
-      return data;
+      return await this._request<Record<string, unknown>>(`/tournaments/${tournamentId}/announce`);
     } catch (error: unknown) {
-      console.error('Error fetching tournament announcement:', error);
+      console.error(`Error fetching announcement for tournament ${tournamentId}:`, error);
       return {};
     }
   }
 
   async getTournamentCurrentRound(tournamentId: number): Promise<Record<string, unknown>[]> {
     try {
-      const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/current-round`);
-      if (!response.ok) return [];
-      const data = (await response.json()) as Record<string, unknown>[];
-      return data;
+      return await this._request<Record<string, unknown>[]>(`/tournaments/${tournamentId}/current-round`);
     } catch (error: unknown) {
-      console.error('Error fetching tournament current round:', error);
+      console.error(`Error fetching current round for tournament ${tournamentId}:`, error);
       return [];
     }
   }
 
   async startGame(gameId: string): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/games/${gameId}/start`, {
-        method: 'POST',
-        headers: this.getAuthOnlyHeaders(),
-      });
-      return response.ok;
+      await this._request<void>(`/games/${gameId}/start`, { method: 'POST' });
+      return true;
     } catch (error: unknown) {
-      console.error('Error starting game:', error);
+      console.error(`Error starting game ${gameId}:`, error);
       return false;
     }
   }
 
   async getGameById(gameId: string): Promise<Game | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/games/${gameId}`);
-      if (!response.ok) return null;
-      return (await response.json()) as Game;
+      return await this._request<Game>(`/games/${gameId}`);
     } catch (error: unknown) {
-      console.error('Error fetching game by id:', error);
+      console.error(`Error fetching game by id ${gameId}:`, error);
       return null;
     }
   }
 
   async updateGameState(gameId: string, state: GameState): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseUrl}/games/${gameId}/state`, {
+      await this._request<void>(`/games/${gameId}/state`, {
         method: 'PUT',
-        headers: this.getAuthHeaders(),
         body: JSON.stringify({ state }),
       });
-      return response.ok;
+      return true;
     } catch (error: unknown) {
-      console.error('Error updating game state:', error);
+      console.error(`Error updating game state for game ${gameId}:`, error);
       return false;
     }
   }
 
   async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
-    const response = await fetch(`${this.baseUrl}/tournaments/${tournamentId}/players/register`, {
-      method: 'POST',
-      headers: this.getAuthHeaders(),
-      body: JSON.stringify({ alias: playerName }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`Enroll failed: ${response.status} ${response.statusText}`, errorText);
-      throw new Error(errorText);
+    try {
+      return await this._request<Record<string, unknown>>(`/tournaments/${tournamentId}/players/register`, {
+        method: 'POST',
+        body: JSON.stringify({ alias: playerName }),
+      });
+    } catch (error: unknown) {
+      console.error(`Error enrolling in tournament ${tournamentId}:`, error);
+      return null;
     }
-
-    return (await response.json()) as Record<string, unknown>;
   }
 }
 
