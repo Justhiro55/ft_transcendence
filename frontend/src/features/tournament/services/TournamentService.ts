@@ -1,8 +1,20 @@
 import { api } from '@shared/utils/api.js';
-import type { TournamentMatch } from '../types/index.js';
-import type { GameState } from '@features/game/types/index.js';
+import { Player, TournamentInfo, TournamentMatch } from '../types/index.js';
+import { GameState } from '@features/game/types/index.js';
 
 export class TournamentService {
+  private tournament: (TournamentInfo & { matches?: TournamentMatch[] }) | null = null;
+
+  constructor(tournament?: TournamentInfo & { matches?: TournamentMatch[] }) {
+    if (tournament) {
+      this.tournament = tournament;
+    }
+  }
+
+  public setTournament(tournament: TournamentInfo & { matches?: TournamentMatch[] }): void {
+    this.tournament = tournament;
+  }
+
   async createGameForMatch(tournamentId: number, matchId: string): Promise<string | null> {
     try {
       const response = await api.createGameForMatch(tournamentId, matchId);
@@ -28,9 +40,12 @@ export class TournamentService {
 
   async updateGameState(gameId: string, gameState: GameState): Promise<void> {
     try {
+      if (!api) {
+        throw new Error('Api not initialized');
+      }
       await api.updateGameState(gameId, gameState);
     } catch (error) {
-      console.error('Error updating game state:', error);
+      console.error('Failed to update game state:', error);
     }
   }
 
@@ -83,5 +98,35 @@ export class TournamentService {
     }
 
     return { isValid: true };
+  }
+
+  async updatePlayerScore(player: Player, newScore: number): Promise<void> {
+    if (!this.tournament || !this.tournament.matches) return;
+
+    const match = this.tournament.matches.find(
+      (m: TournamentMatch) => m.players.some(p => p.id === player.id) && m.status === 'in_progress'
+    );
+    if (match?.game?.state) {
+      const gameState = match.game.state;
+      const playerIndex = match.game.player1Id === player.id.toString() ? 0 : 1;
+      gameState.players[playerIndex].score = newScore;
+      await this.updateGameState(match.game.id, gameState);
+    }
+  }
+
+  validatePlayer(player: Player): { isValid: boolean; message?: string } {
+    if (!player.alias || player.alias.trim().length < 3) {
+      return { isValid: false, message: 'Alias must be at least 3 characters long.' };
+    }
+    return { isValid: true };
+  }
+
+  public getGameStateForPlayer(player: Player): GameState | undefined {
+    if (!this.tournament || !this.tournament.matches) return undefined;
+
+    const match = this.tournament.matches.find(
+      (m: TournamentMatch) => m.players.some(p => p.id === player.id) && m.status === 'in_progress'
+    );
+    return match?.game?.state;
   }
 }

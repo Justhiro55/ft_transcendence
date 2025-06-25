@@ -1,12 +1,15 @@
-import { Card } from './Card.js';
-import { featureCardClasses } from './constants/CardConstants.js';
+import { Card } from '../atoms/Card.js';
+import { Text } from '../atoms/Text.js';
+import { Icon } from '../atoms/Icon.js';
+import { CardBackgrounds, CardBorders } from '../atoms/constants/Card.constants.js';
+import { featureCardClasses } from './constants/FeatureCard.constants.js';
 
 interface FeatureCardProps {
   title: string;
   description: string;
   icon?: string;
-  bgColor?: string;
-  borderColor?: string;
+  bgColor?: keyof typeof CardBackgrounds;
+  borderColor?: keyof typeof CardBorders;
   className?: string;
 }
 
@@ -22,19 +25,24 @@ export function FeatureCard({
   contentDiv.className = featureCardClasses.content;
 
   if (icon) {
-    const iconElement = document.createElement('div');
-    iconElement.className = featureCardClasses.icon;
-    iconElement.textContent = icon;
+    const iconElement = Icon({
+      icon,
+      className: featureCardClasses.icon
+    });
     contentDiv.appendChild(iconElement);
   }
 
-  const titleElement = document.createElement('h3');
-  titleElement.className = featureCardClasses.title;
-  titleElement.textContent = title;
+  const titleElement = Text({
+    as: 'h3',
+    className: featureCardClasses.title,
+    children: title
+  });
 
-  const descriptionElement = document.createElement('p');
-  descriptionElement.className = featureCardClasses.description;
-  descriptionElement.textContent = description;
+  const descriptionElement = Text({
+    as: 'p',
+    className: featureCardClasses.description,
+    children: description
+  });
 
   contentDiv.appendChild(titleElement);
   contentDiv.appendChild(descriptionElement);

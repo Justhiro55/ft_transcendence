@@ -1,4 +1,8 @@
-import { actionCardClasses } from './constants/CardConstants.js';
+import { actionCardClasses } from './constants/ActionCard.constants.js';
+import { Text } from '../atoms/Text.js';
+import { Icon } from '../atoms/Icon.js';
+import { Link } from '../atoms/Link.js';
+import { Card } from '../atoms/Card.js';
 
 interface ActionCardProps {
   title: string;
@@ -17,30 +21,31 @@ export function ActionCard({
   className,
   children = []
 }: ActionCardProps): HTMLElement {
-  // If href is provided, create a link element as the container
-  const containerElement = href ? document.createElement('a') : document.createElement('div');
-
-  if (href && containerElement instanceof HTMLAnchorElement) {
-    containerElement.href = href;
-  }
-
-  containerElement.className = className || actionCardClasses.base;
+  // If href is provided, use Link component; otherwise, use Card component
+  const containerElement = href
+    ? Link({ href, children: '', className: className || actionCardClasses.base })
+    : Card({ className: className || actionCardClasses.base });
 
   if (icon) {
-    const iconElement = document.createElement('div');
-    iconElement.className = actionCardClasses.icon;
-    iconElement.textContent = icon;
+    const iconElement = Icon({
+      icon,
+      className: actionCardClasses.icon
+    });
     containerElement.appendChild(iconElement);
   }
 
-  const titleElement = document.createElement('h3');
-  titleElement.className = actionCardClasses.title;
-  titleElement.textContent = title;
+  const titleElement = Text({
+    as: 'h3',
+    className: actionCardClasses.title,
+    children: title
+  });
   containerElement.appendChild(titleElement);
 
-  const descriptionElement = document.createElement('p');
-  descriptionElement.className = actionCardClasses.description;
-  descriptionElement.textContent = description;
+  const descriptionElement = Text({
+    as: 'p',
+    className: actionCardClasses.description,
+    children: description
+  });
   containerElement.appendChild(descriptionElement);
 
   children.forEach(child => containerElement.appendChild(child));

@@ -1,6 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  content: [
+    './index.html',
+    './src/**/*.{html,js,ts,jsx,tsx}',
+    './src/**/constants/*.{js,ts}',
+  ],
   theme: {
     extend: {
       colors: {
@@ -43,6 +47,14 @@ module.exports = {
           error: '#ef4444',
           info: '#3b82f6',
         },
+        success: '#28a745',
+        danger: '#dc3545',
+        warning: '#ffc107',
+        info: '#17a2b8',
+        light: '#f8f9fa',
+        dark: '#343a40',
+        'custom-black': '#121212',
+        'custom-gray': '#1e1e1e',
       },
       spacing: {
         '18': '4.5rem',
@@ -51,7 +63,8 @@ module.exports = {
         '144': '36rem',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Press Start 2P"', 'cursive'],
+        body: ['"Roboto Mono"', 'monospace'],
         mono: ['JetBrains Mono', 'Consolas', 'monospace'],
         game: ['Orbitron', 'monospace'],
       },
@@ -108,5 +121,7 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    require('@tailwindcss/forms'),
+  ],
 };

@@ -1,10 +1,9 @@
 import '../shared/styles/index.css';
 import { App } from './app.js';
+import { Bootstrap } from './bootstrap.js';
 
-function initApp(): void {
-  new App().init();
-}
+const bootstrap = new Bootstrap();
+bootstrap.init();
 
-void (document.readyState === 'loading'
-  ? document.addEventListener('DOMContentLoaded', initApp)
-  : initApp());
+const app = new App();
+app.init();

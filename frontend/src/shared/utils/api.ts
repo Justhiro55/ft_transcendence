@@ -1,3 +1,4 @@
+import { GameState } from '@features/game/types/index.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 
 interface Player {
@@ -64,6 +65,7 @@ interface Game {
   player2Score: number;
   status: string;
   createdAt: string;
+  state?: GameState;
 }
 
 export class Api {
@@ -515,19 +517,18 @@ export class Api {
     }
   }
 
-  async getGameById(gameId: string): Promise<Record<string, unknown> | null> {
+  async getGameById(gameId: string): Promise<Game | null> {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}`);
       if (!response.ok) return null;
-      const data = (await response.json()) as Record<string, unknown>;
-      return data;
+      return (await response.json()) as Game;
     } catch (error: unknown) {
       console.error('Error fetching game by id:', error);
       return null;
     }
   }
 
-  async updateGameState(gameId: string, state: Record<string, unknown>): Promise<boolean> {
+  async updateGameState(gameId: string, state: GameState): Promise<boolean> {
     try {
       const response = await fetch(`${this.baseUrl}/games/${gameId}/state`, {
         method: 'PUT',

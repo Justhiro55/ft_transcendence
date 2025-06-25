@@ -1,7 +1,18 @@
+import type { GameState } from '@features/game/types/index.js';
+
+export type { GameState };
+
 export interface Player {
   id: number;
   alias: string;
   userId?: number;
+  game?: {
+    id: string;
+    status: string;
+    player1Id?: string;
+    player2Id?: string;
+    state?: GameState;
+  };
 }
 
 export interface TournamentInfo {
@@ -26,7 +37,9 @@ export interface TournamentMatch {
   game?: {
     id: string;
     status: string;
-    state?: Record<string, unknown>;
+    player1Id?: string;
+    player2Id?: string;
+    state?: GameState;
   };
 }
 
@@ -73,7 +86,7 @@ export interface TournamentActions {
   // Game actions
   startGame(gameId: string, match: TournamentMatch): void;
   endGame(skipReload?: boolean): Promise<void>;
-  updateGameState(gameId: string, state: Record<string, unknown>): Promise<void>;
+  updateGameState(gameId: string, state: GameState): Promise<void>;
   setMatchResult(matchId: string, winnerId: number): Promise<void>;
 
   // Utility actions
@@ -101,6 +114,6 @@ export interface TournamentDetailActions {
   startTournament: () => Promise<void>;
   startGame: (gameId: string, match: TournamentMatch) => void;
   endGame: () => Promise<void>;
-  updateGameState: (gameId: string, gameState: Record<string, unknown>) => Promise<void>;
+  updateGameState: (gameId: string, gameState: GameState) => Promise<void>;
   setMatchResult: (matchId: string, winnerId: number) => Promise<void>;
 }

@@ -1,4 +1,4 @@
-import { Text } from '../ui/Text.js';
+import { Text } from '../atoms/Text.js';
 import { ModalClassnames } from '../constants/ModalConstants.js';
 
 interface ModalProps {

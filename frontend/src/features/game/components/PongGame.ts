@@ -100,11 +100,11 @@ export class PongGame {
 
   startGame(): void {
     if (this.config.initialPlayer1Score !== undefined && this.config.initialPlayer2Score !== undefined) {
-      this.leftScore = this.config.initialPlayer1Score;
-      this.rightScore = this.config.initialPlayer2Score;
-      this.updateScore();
-    } else {
-      this.resetGame();
+      if (!this.gameStarted) {
+        this.leftScore = this.config.initialPlayer1Score;
+        this.rightScore = this.config.initialPlayer2Score;
+        this.updateScore();
+      }
     }
 
     this.gameActive = true;

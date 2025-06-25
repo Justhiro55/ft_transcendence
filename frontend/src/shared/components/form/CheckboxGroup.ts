@@ -1,5 +1,5 @@
-import { Checkbox } from './Checkbox.js';
-import { Text } from '../ui/Text.js';
+import { Checkbox } from '../atoms/Checkbox.js';
+import { Text } from '../atoms/Text.js';
 
 interface CheckboxGroupProps {
   name: string;

@@ -1,6 +1,6 @@
-import { Text } from '@shared/components/ui/Text.js';
-import { Input } from '@shared/components/ui/Input.js';
-import { Button } from '@shared/components/ui/Button.js';
+import { Text } from '@shared/components/atoms/Text.js';
+import { Input } from '@shared/components/atoms/Input.js';
+import { Button } from '@shared/components/atoms/Button.js';
 import { Form } from '@shared/components/form/Form.js';
 import { LoadingSpinner } from '@shared/components/feedback/LoadingSpinner.js';
 import { FormGroup } from '@shared/components/form/FormGroup.js';

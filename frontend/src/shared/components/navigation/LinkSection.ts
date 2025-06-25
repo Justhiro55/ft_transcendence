@@ -1,5 +1,5 @@
-import { Text } from '../ui/Text.js';
-import { Link } from './Link.js';
+import { Text } from '../atoms/Text.js';
+import { Link } from '../atoms/Link.js';
 
 interface LinkSectionProps {
   text: string;

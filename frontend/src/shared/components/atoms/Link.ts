@@ -1,8 +1,10 @@
+import { LinkTargets } from './constants/Link.constants.js';
+
 interface LinkProps {
   href: string;
   children: string;
   className?: string;
-  target?: string;
+  target?: keyof typeof LinkTargets;
   id?: string;
 }
 
@@ -16,7 +18,7 @@ export function Link({ href, children, className, target, id }: LinkProps): HTML
   }
 
   if (target) {
-    a.target = target;
+    a.target = LinkTargets[target];
   }
 
   if (id) {

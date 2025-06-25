@@ -1,5 +1,5 @@
 import { Text, Card, Button, Container } from '@shared/components/index.js';
-import { Badge } from '@shared/components/ui/Badge.js';
+import { Badge } from '@shared/components/atoms/Badge.js';
 import {
   TournamentSidebarText,
   TournamentSidebarClassnames,

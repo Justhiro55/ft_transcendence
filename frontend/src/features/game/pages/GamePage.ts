@@ -1,7 +1,7 @@
 import { Page } from '@shared/components/layout/Page.js';
 import { Container } from '@shared/components/layout/Container.js';
 import { Section } from '@shared/components/layout/Section.js';
-import { Text } from '@shared/components/ui/Text.js';
+import { Text } from '@shared/components/atoms/Text.js';
 import { PongGame } from '../components/PongGame.js';
 import { GameStore } from '../store/GameStore.js';
 import type { DefaultPongConfig, PongGameConfig } from '../types/index.js';

@@ -1,5 +1,7 @@
+import { InputTypes } from './constants/Input.constants.js';
+
 interface InputProps {
-  type: string;
+  type: keyof typeof InputTypes;
   id?: string;
   name?: string;
   className?: string;
@@ -15,7 +17,7 @@ interface InputProps {
 
 export function Input({ type, id, name, className, placeholder, required, pattern, title, value, onInput, ariaLabel, autofocus }: InputProps): HTMLInputElement {
   const input = document.createElement('input');
-  input.type = type;
+  input.type = InputTypes[type];
   if (id) input.id = id;
   if (name) input.name = name;
   if (className) input.className = className;

@@ -1,7 +1,7 @@
 import { Header } from '@shared/components/layout/Header.js';
 import { Footer } from '@shared/components/layout/Footer.js';
-import { Text } from '@shared/components/ui/Text.js';
-import { Button } from '@shared/components/ui/Button.js';
+import { Text } from '@shared/components/atoms/Text.js';
+import { Button } from '@shared/components/atoms/Button.js';
 import { Container } from '@shared/components/layout/Container.js';
 import { Section } from '@shared/components/layout/Section.js';
 import { TournamentList } from '../components/TournamentList.js';

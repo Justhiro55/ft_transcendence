@@ -1,12 +1,8 @@
-import {
-  cardDefaultBgColor,
-  cardDefaultBorderColor,
-  cardBaseClasses,
-} from './constants/CardConstants.js';
+import { CardDefaults, CardClassnames, CardBackgrounds, CardBorders } from './constants/Card.constants.js';
 
 interface CardProps {
-  bgColor?: string;
-  borderColor?: string;
+  bgColor?: keyof typeof CardBackgrounds;
+  borderColor?: keyof typeof CardBorders;
   className?: string;
   content?: HTMLElement | string;
   children?: HTMLElement[];
@@ -21,13 +17,14 @@ export function Card({
 }: CardProps): HTMLElement {
   const cardElement = document.createElement('div');
 
-  // Use the same logic as the original Card component
   if (className) {
     cardElement.className = className;
   } else {
-    const classes = [cardBaseClasses, cardDefaultBgColor, cardDefaultBorderColor];
-    if (bgColor) classes[1] = bgColor;
-    if (borderColor) classes[2] = borderColor;
+    const classes = [
+      CardClassnames.base,
+      bgColor ? CardBackgrounds[bgColor] : CardDefaults.bgColor,
+      borderColor ? CardBorders[borderColor] : CardDefaults.borderColor
+    ];
     cardElement.className = classes.join(' ');
   }
 

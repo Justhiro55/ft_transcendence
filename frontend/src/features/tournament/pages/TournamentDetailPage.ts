@@ -216,7 +216,7 @@ export class TournamentDetailPage extends BasePage {
         }
       },
       onGameStateUpdate: async (gameState: GameState) => {
-        await tournamentStore.updateGameState(gameId, gameState as unknown as Record<string, unknown>);
+        await tournamentStore.updateGameState(gameId, gameState);
       }
     });
 
