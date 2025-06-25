@@ -3,8 +3,9 @@ import { Badge } from '@shared/components/atoms/Badge.js';
 import {
   TournamentMatchesClassnames,
   TournamentMatchesText,
+  getMatchStatusColor,
+  getMatchStatusText,
 } from '../constants/index.js';
-import { getMatchStatusText, getMatchStatusColor } from '@shared/utils/tournamentStatus.js';
 import type { TournamentInfo, TournamentMatch, AnnouncementData } from '../types/index.js';
 
 export class TournamentMatches {
@@ -240,8 +241,6 @@ export class TournamentMatches {
 
     return TournamentMatchesText.emptyMatchesPending;
   }
-
-
 
   destroy(): void {
 

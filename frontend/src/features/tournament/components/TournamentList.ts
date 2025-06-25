@@ -8,7 +8,7 @@ import {
   TournamentListClassnamesType,
   TournamentListConfigType
 } from '../constants/TournamentListPage.constants.js';
-import { getTournamentStatusText, getTournamentStatusColor } from '@shared/utils/tournamentStatus.js';
+import { getTournamentStatusText, getTournamentStatusColor } from '../constants/index.js';
 import type { TournamentInfo } from '../types/index.js';
 
 export class TournamentList {

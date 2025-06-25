@@ -117,3 +117,7 @@ export interface TournamentDetailActions {
   updateGameState: (gameId: string, gameState: GameState) => Promise<void>;
   setMatchResult: (matchId: string, winnerId: number) => Promise<void>;
 }
+
+export type TournamentStatus = 'registration' | 'ongoing' | 'inProgress' | 'completed' | 'cancelled' | 'pending' | 'active';
+export type MatchStatus = 'pending' | 'ready' | 'announced' | 'in_progress' | 'ongoing' | 'finished' | 'completed' | 'cancelled';
+export type BadgeColor = 'blue' | 'yellow' | 'green' | 'red' | 'gray';

@@ -3,9 +3,10 @@ import { Badge } from '@shared/components/atoms/Badge.js';
 import {
   TournamentSidebarText,
   TournamentSidebarClassnames,
-  TournamentSidebarConfig
-} from '../constants/TournamentSidebar.constants.js';
-import { getTournamentStatusText, getTournamentStatusColor } from '@shared/utils/tournamentStatus.js';
+  TournamentSidebarConfig,
+  getTournamentStatusColor,
+  getTournamentStatusText,
+} from '../constants/index.js';
 import type { Player, TournamentInfo } from '../types/index.js';
 import { PlayerCard } from './PlayerCard.js';
 import { RegisterPlayerForm } from './RegisterPlayerForm.js';
@@ -181,8 +182,6 @@ export class TournamentSidebar {
       onTournamentStart: () => void this.onTournamentStart()
     });
   }
-
-
 
   destroy(): void {
     this.currentSidebarElement = null;

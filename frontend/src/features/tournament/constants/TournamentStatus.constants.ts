@@ -1,6 +1,4 @@
-export type TournamentStatus = 'registration' | 'ongoing' | 'inProgress' | 'completed' | 'cancelled' | 'pending' | 'active';
-export type MatchStatus = 'pending' | 'ready' | 'announced' | 'in_progress' | 'ongoing' | 'finished' | 'completed' | 'cancelled';
-export type BadgeColor = 'blue' | 'yellow' | 'green' | 'red' | 'gray';
+import type { TournamentStatus, MatchStatus, BadgeColor } from '../types/index.js';
 
 export const TournamentStatusTexts = {
   registration: 'Registration',
@@ -9,7 +7,7 @@ export const TournamentStatusTexts = {
   completed: 'Completed',
   cancelled: 'Cancelled',
   pending: 'Pending',
-  active: 'Active'
+  active: 'Active',
 } as const;
 
 export const MatchStatusTexts = {
@@ -20,7 +18,7 @@ export const MatchStatusTexts = {
   ongoing: 'In Progress',
   finished: 'Finished',
   completed: 'Completed',
-  cancelled: 'Cancelled'
+  cancelled: 'Cancelled',
 } as const;
 
 export function getTournamentStatusText(status: string): string {
