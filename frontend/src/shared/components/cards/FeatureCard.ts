@@ -1,13 +1,13 @@
 import { Card } from '../atoms/Card.js';
 import { Text } from '../atoms/Text.js';
-import { Icon } from '../atoms/Icon.js';
+import { Icon, IconNames } from '../atoms/Icon.js';
 import { CardBackgrounds, CardBorders } from '../atoms/constants/Card.constants.js';
 import { featureCardClasses } from './constants/FeatureCard.constants.js';
 
 interface FeatureCardProps {
   title: string;
   description: string;
-  icon?: string;
+  icon?: keyof typeof IconNames;
   bgColor?: keyof typeof CardBackgrounds;
   borderColor?: keyof typeof CardBorders;
   className?: string;

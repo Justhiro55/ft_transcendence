@@ -1,5 +1,5 @@
 export const RegisterPageText = {
-  title: '🏓 Join the Championship',
+  title: 'Join the Championship',
   emailLabel: 'Email Address',
   emailPlaceholder: 'Enter your email',
   passwordLabel: 'Password',
@@ -7,7 +7,7 @@ export const RegisterPageText = {
   confirmPasswordLabel: 'Confirm Password',
   confirmPasswordPlaceholder: 'Confirm your password',
   termsLabel: 'I agree to the Terms of Service and Privacy Policy',
-  submitButton: '🚀 Create Account',
+  submitButton: 'Create Account',
   loadingText: 'Creating account...',
   alreadyHaveAccount: 'Already have an account? ',
   signInLink: 'Sign in here',

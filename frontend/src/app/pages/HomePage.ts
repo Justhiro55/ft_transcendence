@@ -4,7 +4,8 @@ import {
   FeatureCard,
   ActionCard,
   Section,
-  Container
+  Container,
+  Icon
 } from '@shared/components/index.js';
 import { Page } from '@shared/components/layout/Page.js';
 import { UserStore } from '@features/user/store/UserStore.js';
@@ -83,8 +84,8 @@ export class HomePage extends BasePage {
 
   private renderFeaturesSection(): HTMLElement {
     const features = [
-      { icon: HomePageText.features.tournament.icon, title: HomePageText.features.tournament.title, description: HomePageText.features.tournament.description },
-      { icon: HomePageText.features.practice.icon, title: HomePageText.features.practice.title, description: HomePageText.features.practice.description }
+      { icon: HomePageText.features.practice.icon, title: HomePageText.features.practice.title, description: HomePageText.features.practice.description },
+      { icon: HomePageText.features.tournament.icon, title: HomePageText.features.tournament.title, description: HomePageText.features.tournament.description }
     ];
     const featuresTitle = Text({ as: 'h2', className: HomePageClassnames.features.title, children: HomePageText.features.title });
     const featuresGrid = Container({
@@ -113,7 +114,13 @@ export class HomePage extends BasePage {
   private renderWelcomeSection(): HTMLElement {
     const userInfo = this.getUserInfo();
     const userDisplayName = userInfo?.email || HomePageConfig.defaultUserName;
-    const welcomeTitle = Text({ as: 'h1', className: HomePageClassnames.authenticated.welcomeTitle, children: HomePageText.authenticated.welcomeTitle(userDisplayName) });
+    const welcomeTitle = Container({
+      className: 'flex items-center justify-center gap-3',
+      children: [
+        Text({ as: 'h1', className: HomePageClassnames.authenticated.welcomeTitle, children: HomePageText.authenticated.welcomeTitle(userDisplayName) }),
+        Icon({ icon: 'rocket', className: 'w-16 h-16' })
+      ]
+    });
     const welcomeSubtitle = Text({ as: 'p', className: HomePageClassnames.authenticated.welcomeSubtitle, children: HomePageText.authenticated.welcomeSubtitle });
     const welcomeContainer = Container({ className: HomePageClassnames.authenticated.welcomeContainer, children: [welcomeTitle, welcomeSubtitle] });
     return Section({ className: HomePageClassnames.authenticated.welcomeSection, children: [welcomeContainer] });

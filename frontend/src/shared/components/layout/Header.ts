@@ -9,6 +9,7 @@ import { HeaderAriaLabels, HeaderFlexClassnames, HeaderIconClassnames } from '..
 import { Link } from '../atoms/Link.js';
 import { Container } from '../layout/Container.js';
 import { Icon, IconNames } from '../atoms/Icon.js';
+import { Text } from '../atoms/Text.js';
 
 export class Header {
   private element: HTMLElement;
@@ -106,10 +107,15 @@ export class Header {
       const user = userState.user;
 
       if (user) {
-        const userSpan = document.createElement('span');
-        userSpan.className = HeaderClassnames.userInfo;
-        userSpan.textContent = `${HeaderText.userGreeting}${user.email || HeaderText.defaultUser}`;
-        nav.appendChild(userSpan);
+        const icon = Icon({ icon: 'wavingHand', className: HeaderClassnames.userInfoIcon });
+        const text = Text({ as: 'span', className: HeaderClassnames.userInfoText, children: user.email || HeaderText.defaultUser });
+
+        const userInfoContainer = Container({
+          className: HeaderClassnames.userInfoContainer,
+          children: [icon, text]
+        });
+
+        nav.appendChild(userInfoContainer);
       }
     }
 

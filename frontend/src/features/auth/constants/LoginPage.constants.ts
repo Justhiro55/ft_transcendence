@@ -1,10 +1,10 @@
 export const LoginPageText = {
-  title: '🏓 Welcome Back!',
+  title: 'Welcome Back!',
   emailLabel: 'Email Address',
   emailPlaceholder: 'Enter your email',
   passwordLabel: 'Password',
   passwordPlaceholder: 'Enter your password',
-  signInButton: '🚀 Sign In',
+  signInButton: 'Sign In',
   signingInStatus: 'Signing in...',
   newToText: "Don't have an account? ",
   createAccountLink: 'Create one now',

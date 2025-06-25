@@ -50,9 +50,9 @@ export const IconNames = {
   gamepad: 'gamepad',
   trophy: 'trophy',
   pong: 'pong',
+  rocket: 'rocket',
+  wavingHand: 'waving-hand',
 
-  // Emojis
-  '🏓': '🏓',
 } as const;
 
 export const IconSizes = {

@@ -7,7 +7,6 @@ export const HeaderText = {
   logout: 'Logout',
   login: 'Login',
   register: 'Register',
-  userGreeting: '👋 ',
   defaultUser: 'User',
 };
 
@@ -20,7 +19,11 @@ export const HeaderClassnames = {
   loginButton: 'bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded transition duration-200',
   registerButton: 'bg-green-600 hover:bg-green-700 px-4 py-2 rounded transition duration-200',
   logoutButton: 'bg-red-600 hover:bg-red-700 px-3 py-1 rounded transition duration-200',
-  userInfo: 'text-sm text-gray-300 ml-4 bg-gray-700 px-3 py-1 rounded',
+  userInfo: 'text-sm text-gray-300',
+  userInfoWrapper: 'flex items-center gap-1',
+  userInfoContainer: 'flex items-center gap-1 bg-gray-700 rounded px-3 py-1',
+  userInfoIcon: 'w-5 h-5',
+  userInfoText: 'text-sm text-gray-300',
 };
 
 export const HeaderRoutes = {

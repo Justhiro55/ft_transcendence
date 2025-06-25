@@ -3,39 +3,39 @@ export const HomePageText = {
     title: 'Pong Championship',
     subtitle: 'The ultimate online Pong experience awaits you',
     description: 'Challenge players from around the world, climb the leaderboards, and become the Pong champion. Experience the classic game with modern features and real-time multiplayer action.',
-    registerButton: '🚀 Start Playing Now',
-    loginButton: '🔑 Already have an account?',
+    registerButton: 'Start Playing Now',
+    loginButton: 'Already have an account?',
   },
   features: {
     title: 'Game Features',
     tournament: {
-      icon: '🏆',
+      icon: 'trophy',
       title: 'Tournaments',
       description: 'Compete in tournaments and climb the global leaderboards',
     },
     practice: {
-      icon: '🎮',
+      icon: 'gamepad',
       title: 'Practice Mode',
       description: 'Perfect your skills in practice sessions and training modes',
     },
   },
   authenticated: {
-    welcomeTitle: (userDisplayName: string) => `Welcome back, ${userDisplayName}! 🎮`,
+    welcomeTitle: (userDisplayName: string) => `Welcome back, ${userDisplayName}!`,
     welcomeSubtitle: 'Ready to dominate the Pong arena?',
     actions: {
       practice: {
         title: 'Practice',
         description: 'Hone your skills in practice mode',
-        icon: '🎯',
+        icon: 'gamepad',
       },
       tournaments: {
         title: 'Tournaments',
         description: 'Join competitive tournaments',
-        icon: '🏆',
+        icon: 'trophy',
       },
     },
   },
-};
+} as const;
 
 export const HomePageClassnames = {
   pageContainer: 'flex flex-col min-h-screen',
@@ -45,7 +45,7 @@ export const HomePageClassnames = {
     section: 'text-white text-center py-20 px-4',
     container: 'container mx-auto max-w-4xl',
     icon: 'text-8xl mb-8 animate-bounce',
-    title: 'text-6xl font-bold mb-6 bg-linear-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent inline-block',
+    title: 'text-6xl font-bold mb-6 leading-tight py-8 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent inline-block',
     subtitle: 'text-2xl mb-8 text-gray-300',
     description: 'text-lg mb-12 text-gray-400 max-w-2xl mx-auto leading-relaxed',
     ctaContainer: 'flex flex-col sm:flex-row gap-4 justify-center items-center',
@@ -66,7 +66,7 @@ export const HomePageClassnames = {
     actionsGrid: 'grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 max-w-7xl mx-auto',
     actionsSection: '',
   },
-  featureCard: 'w-full p-8 flex flex-col items-center text-center bg-white rounded-2xl shadow-lg hover:scale-105 transition-transform duration-300',
+  featureCard: 'w-full p-8 flex flex-col items-center text-center bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-2xl shadow-lg hover:scale-105 transition-transform duration-300',
   actionCard: 'bg-[#232946] bg-opacity-90 rounded-2xl p-8 text-white border border-white/10 shadow-lg transition-all duration-300 hover:bg-white/20 hover:scale-105 cursor-pointer block',
 };
 
