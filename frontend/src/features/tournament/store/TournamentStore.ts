@@ -5,7 +5,8 @@ import type {
   TournamentDetailState,
   Player,
   TournamentMatch,
-  AnnouncementData
+  AnnouncementData,
+  GameState
 } from '../types/index.js';
 import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
@@ -306,8 +307,8 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
     }
   }
 
-  async updateGameState(gameId: string, gameState: Record<string, unknown>): Promise<void> {
-    await api.updateGameState(gameId, gameState);
+  async updateGameState(gameId: string, state: GameState): Promise<void> {
+    await api.updateGameState(gameId, state);
   }
 
   async setMatchResult(matchId: string, winnerId: number): Promise<void> {
