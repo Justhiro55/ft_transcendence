@@ -1,5 +1,5 @@
 import { Text, Card, Button, Container, Input } from '@shared/components/index.js';
-import { TournamentSidebarClassnames, TournamentSidebarText } from '../constants/TournamentSidebarConstants.js';
+import { TournamentSidebarClassnames, TournamentSidebarText } from '../constants/TournamentSidebar.constants.js';
 
 interface RegisterPlayerFormProps {
   onRegister: (alias: string) => void;

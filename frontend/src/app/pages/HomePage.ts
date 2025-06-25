@@ -9,7 +9,7 @@ import {
 } from '@shared/components/index.js';
 import { Page } from '@shared/components/layout/Page.js';
 import { UserStore } from '@features/user/store/UserStore.js';
-import { HomePageText, HomePageClassnames, HomePageConfig } from '../constants/HomePageConstants.js';
+import { HomePageText, HomePageClassnames, HomePageConfig } from '../constants/HomePage.constants.js';
 import { BasePage } from './BasePage.js';
 
 export class HomePage extends BasePage {

@@ -1,5 +1,5 @@
 import { Router } from '../router.js';
-import { ErrorPageText, ErrorPageClassnames, ErrorPageConfig } from '../constants/ErrorPageConstants.js';
+import { ErrorPageText, ErrorPageClassnames, ErrorPageConfig } from '../constants/ErrorPage.constants.js';
 import { Text, Button, Container } from '@shared/components/index.js';
 import { BasePage } from './BasePage.js';
 

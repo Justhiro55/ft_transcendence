@@ -12,7 +12,7 @@ import type { TournamentState } from '../types/index.js';
 import {
   TournamentListPageText,
   TournamentListPageClassnames,
-} from '../constants/TournamentListPageConstants.js';
+} from '../constants/TournamentListPage.constants.js';
 import { BasePage } from '@app/pages/BasePage.js';
 
 export class TournamentListPage extends BasePage {

@@ -1,4 +1,4 @@
-import { InputTypes } from './constants/Input.constants.js';
+import { InputTypes } from './constants/Input.constant.js';
 
 interface InputProps {
   type: keyof typeof InputTypes;

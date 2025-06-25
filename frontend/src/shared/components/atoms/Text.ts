@@ -1,4 +1,4 @@
-import { TextDefaults, TextElements } from './constants/Text.constants.js';
+import { TextDefaults, TextElements } from './constants/Text.constant.js';
 
 interface TextProps {
   as?: keyof typeof TextElements;

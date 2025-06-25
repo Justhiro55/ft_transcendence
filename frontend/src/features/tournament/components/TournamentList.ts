@@ -7,7 +7,7 @@ import {
   TournamentListTextType,
   TournamentListClassnamesType,
   TournamentListConfigType
-} from '../constants/TournamentListPageConstants.js';
+} from '../constants/TournamentListPage.constants.js';
 import { getTournamentStatusText, getTournamentStatusColor } from '@shared/utils/tournamentStatus.js';
 import type { TournamentInfo } from '../types/index.js';
 

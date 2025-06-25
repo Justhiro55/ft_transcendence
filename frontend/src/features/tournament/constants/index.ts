@@ -2,7 +2,7 @@ export {
   TournamentMatchesText,
   TournamentMatchesClassnames,
   MatchStatusClasses
-} from './TournamentMatchesConstants.js';
+} from './TournamentMatches.constants.js';
 
 export {
   TournamentSidebarText,
@@ -10,9 +10,9 @@ export {
   TournamentSidebarConfig,
   StatusBadgeClasses,
   StatusTexts
-} from './TournamentSidebarConstants.js';
+} from './TournamentSidebar.constants.js';
 
-export * from './TournamentSizeValidationConstants.js';
+export * from './TournamentSizeValidation.constants.js';
 
-export { TournamentDetailPageConstants } from './TournamentDetailPageConstants.js';
-export { EndGameModalConstants } from './EndGameModalConstants.js';
+export { TournamentDetailPageConstants } from './TournamentDetailPage.constants.js';
+export { EndGameModalConstants } from './EndGameModal.constants.js';

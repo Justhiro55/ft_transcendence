@@ -1,4 +1,4 @@
-import { TournamentListPageText, TournamentListPageClassnames } from '../constants/TournamentListPageConstants.js';
+import { TournamentListPageText, TournamentListPageClassnames } from '../constants/TournamentListPage.constants.js';
 
 interface DeleteTournamentModalProps {
   tournamentName: string;

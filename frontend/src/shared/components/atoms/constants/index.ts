@@ -1,22 +1,22 @@
 // Export all component constants
 
 // Button Constants
-export * from './Button.constants.js';
+export * from './Button.constant.js';
 
 // Badge Constants
-export * from './Badge.constants.js';
+export * from './Badge.constant.js';
 
 // Input Constants
-export * from './Input.constants.js';
+export * from './Input.constant.js';
 
 // Text Constants
-export * from './Text.constants.js';
+export * from './Text.constant.js';
 
 // Icon Constants
-export * from './Icon.constants.js';
+export * from './Icon.constant.js';
 
 // Link Constants
-export * from './Link.constants.js';
+export * from './Link.constant.js';
 
 // Checkbox Constants
 export * from './Checkbox.constants.js';

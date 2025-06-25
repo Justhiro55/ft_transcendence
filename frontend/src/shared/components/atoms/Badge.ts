@@ -1,4 +1,4 @@
-import { BadgeDefaults, BadgeColors, BadgeClassnames } from './constants/Badge.constants.js';
+import { BadgeDefaults, BadgeColors, BadgeClassnames } from './constants/Badge.constant.js';
 
 interface BadgeProps {
   text: string;

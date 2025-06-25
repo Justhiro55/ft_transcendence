@@ -1,6 +1,6 @@
 import { Spinner } from './Spinner.js';
 import { Text } from '../atoms/Text.js';
-import { LoadingSpinnerClassnames } from '../constants/LoadingSpinnerConstants.js';
+import { LoadingSpinnerClassnames } from '../constants/LoadingSpinner.constants.js';
 
 interface LoadingSpinnerProps {
   text?: string;

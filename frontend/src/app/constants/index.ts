@@ -1,3 +1,3 @@
-export * from './ErrorPageConstants.js';
-export * from './HomePageConstants.js';
-export * from './NotFoundPageConstants.js';
+export * from './ErrorPage.constants.js';
+export * from './HomePage.constants.js';
+export * from './NotFoundPage.constants.js';

@@ -4,7 +4,7 @@ import {
   TournamentSidebarText,
   TournamentSidebarClassnames,
   TournamentSidebarConfig
-} from '../constants/TournamentSidebarConstants.js';
+} from '../constants/TournamentSidebar.constants.js';
 import { getTournamentStatusText, getTournamentStatusColor } from '@shared/utils/tournamentStatus.js';
 import type { Player, TournamentInfo } from '../types/index.js';
 import { PlayerCard } from './PlayerCard.js';

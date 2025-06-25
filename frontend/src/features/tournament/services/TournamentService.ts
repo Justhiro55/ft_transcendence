@@ -78,7 +78,7 @@ export class TournamentService {
     let p2Score = 0;
 
     if (match.game?.state?.players) {
-      const gameState = match.game.state as GameState;
+      const gameState = match.game.state;
       const p1GameScore = (gameState.players as Array<{ id: number; score: number | string }>).find(p => p.id === p1.id)?.score ?? 0;
       const p2GameScore = (gameState.players as Array<{ id: number; score: number | string }>).find(p => p.id === p2.id)?.score ?? 0;
 

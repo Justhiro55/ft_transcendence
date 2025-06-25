@@ -1,4 +1,4 @@
-import { LinkTargets } from './constants/Link.constants.js';
+import { LinkTargets } from './constants/Link.constant.js';
 
 interface LinkProps {
   href: string;

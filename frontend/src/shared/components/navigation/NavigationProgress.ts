@@ -1,4 +1,4 @@
-import { NavigationProgressClassnames } from '../constants/DefaultStyleConstants.js';
+import { NavigationProgressClassnames } from '../constants/DefaultStyle.constants.js';
 
 export class NavigationProgress {
   private element: HTMLElement;

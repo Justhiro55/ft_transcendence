@@ -1,5 +1,5 @@
 import type { Player } from '../types/index.js';
-import { TournamentSidebarClassnames, TournamentSidebarText } from '../constants/TournamentSidebarConstants.js';
+import { TournamentSidebarClassnames, TournamentSidebarText } from '../constants/TournamentSidebar.constants.js';
 import { Container, Text, Button } from '@shared/components/index.js';
 
 interface PlayerCardProps {

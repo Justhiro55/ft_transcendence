@@ -1,5 +1,5 @@
 import { Text } from '../atoms/Text.js';
-import { ModalClassnames } from '../constants/ModalConstants.js';
+import { ModalClassnames } from '../constants/Modal.constants.js';
 
 interface ModalProps {
   title?: string;

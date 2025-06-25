@@ -3,8 +3,8 @@ import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
 import {
   LoginPageText
-} from '../constants/LoginPageConstants.js';
-import { RegisterPageText } from '../constants/RegisterPageConstants.js';
+} from '../constants/LoginPage.constants.js';
+import { RegisterPageText } from '../constants/RegisterPage.constants.js';
 
 export interface AuthState {
   isLoading: boolean;

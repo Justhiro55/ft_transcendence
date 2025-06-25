@@ -1,4 +1,4 @@
-import { TournamentDetailPageConstants } from '../constants/TournamentDetailPageConstants.js';
+import { TournamentDetailPageConstants } from '../constants/TournamentDetailPage.constants.js';
 
 export class GameLoadingView {
   private element: HTMLElement;

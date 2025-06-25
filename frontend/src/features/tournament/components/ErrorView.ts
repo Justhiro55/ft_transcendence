@@ -1,5 +1,5 @@
 import { Header, Footer, Container } from '@shared/components/index.js';
-import { TournamentDetailPageConstants } from '../constants/TournamentDetailPageConstants.js';
+import { TournamentDetailPageConstants } from '../constants/TournamentDetailPage.constants.js';
 
 export class ErrorView {
   private element: HTMLElement;

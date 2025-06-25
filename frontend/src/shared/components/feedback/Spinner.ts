@@ -1,4 +1,4 @@
-import { SpinnerClassnames } from '../constants/DefaultStyleConstants.js';
+import { SpinnerClassnames } from '../constants/DefaultStyle.constants.js';
 
 interface SpinnerProps {
   className?: string;

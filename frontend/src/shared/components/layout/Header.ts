@@ -4,7 +4,7 @@ import {
   HeaderText,
   HeaderClassnames,
   HeaderRoutes
-} from '../constants/HeaderConstants.js';
+} from '../constants/Header.constants.js';
 
 export class Header {
   private element: HTMLElement;

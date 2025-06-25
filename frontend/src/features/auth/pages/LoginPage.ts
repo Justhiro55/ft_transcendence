@@ -19,7 +19,7 @@ import {
   LoginPageText,
   LoginPageClassnames,
   LoginPageConfig
-} from '../constants/LoginPageConstants.js';
+} from '../constants/LoginPage.constants.js';
 import { authStore, AuthState } from '../store/AuthStore.js';
 
 export class LoginPage extends BasePage {

@@ -1,4 +1,4 @@
-import { ErrorMessageClassnames } from '../constants/DefaultStyleConstants.js';
+import { ErrorMessageClassnames } from '../constants/DefaultStyle.constants.js';
 
 interface ErrorMessageProps {
   id?: string;

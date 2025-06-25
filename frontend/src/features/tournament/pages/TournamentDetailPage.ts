@@ -10,7 +10,7 @@ import { tournamentStore } from '../store/TournamentStore.js';
 import { TournamentService } from '../services/TournamentService.js';
 import { GameManager } from '../services/GameManager.js';
 import { NotificationStore } from '../../../shared/store/NotificationStore.js';
-import { TournamentDetailPageConstants } from '../constants/TournamentDetailPageConstants.js';
+import { TournamentDetailPageConstants } from '../constants/TournamentDetailPage.constants.js';
 import type { TournamentMatch, Player, TournamentState } from '../types/index.js';
 import type { GameState } from '@features/game/types/index.js';
 import { BasePage } from '@app/pages/BasePage.js';

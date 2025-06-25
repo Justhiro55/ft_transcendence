@@ -2,7 +2,7 @@ import { LoadingStore } from '../../store/LoadingStore.js';
 import {
   GlobalLoaderText,
   GlobalLoaderClassnames
-} from '../constants/GlobalLoaderConstants.js';
+} from '../constants/GlobalLoader.constants.js';
 
 export class GlobalLoader {
   private element: HTMLElement;

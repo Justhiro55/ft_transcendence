@@ -4,31 +4,31 @@ export {
   GamePhysics,
   GameRules,
   DefaultGameConfig
-} from './GameConstants.js';
+} from './Game.constants.js';
 
 export {
   GameUIText,
   GameUIClassnames,
   GameModalClassnames,
   GameUIConfig
-} from './GameUIConstants.js';
+} from './GameUI.constants.js';
 
 export {
   GameRenderColors,
   GameRenderStyles,
   GameRenderText,
   GameRenderConfig
-} from './GameRenderConstants.js';
+} from './GameRender.constants.js';
 
 export {
   GameInputKeys,
   GameInputText
-} from './GameInputConstants.js';
+} from './GameInput.constants.js';
 
 export {
   GameContainerText,
   GameContainerClassnames,
   GameContainerConfig
-} from './GameContainerConstants.js';
+} from './GameContainer.constants.js';
 
-export * from './GamePageConstants.js';
+export * from './GamePage.constants.js';

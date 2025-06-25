@@ -1,6 +1,6 @@
 import { Section, Text, Button } from '@shared/components/index.js';
 import { Router } from '../router.js';
-import { NotFoundPageText, NotFoundPageClassnames, NotFoundPageConfig } from '../constants/NotFoundPageConstants.js';
+import { NotFoundPageText, NotFoundPageClassnames, NotFoundPageConfig } from '../constants/NotFoundPage.constants.js';
 import { BasePage } from './BasePage.js';
 
 export class NotFoundPage extends BasePage {

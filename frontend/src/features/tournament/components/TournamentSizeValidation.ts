@@ -1,8 +1,8 @@
-import { TournamentSidebarConfig } from '../constants/TournamentSidebarConstants.js';
+import { TournamentSidebarConfig } from '../constants/TournamentSidebar.constants.js';
 import {
   TournamentSizeValidationClassnames,
   TournamentSizeValidationText,
-} from '../constants/TournamentSizeValidationConstants.js';
+} from '../constants/TournamentSizeValidation.constants.js';
 import { Container, Text, Button } from '@shared/components/index.js';
 
 interface TournamentSizeValidationProps {

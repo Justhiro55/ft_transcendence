@@ -1,4 +1,4 @@
-import { EndGameModalConstants } from '../constants/EndGameModalConstants.js';
+import { EndGameModalConstants } from '../constants/EndGameModal.constants.js';
 
 export interface EndGameModalOptions {
   leftScore: number;

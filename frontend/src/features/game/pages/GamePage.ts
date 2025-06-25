@@ -9,7 +9,7 @@ import {
   GamePageClassnames,
   GamePageText,
   GamePageConfig,
-} from '../constants/GamePageConstants.js';
+} from '../constants/GamePage.constants.js';
 import { BasePage } from '@app/pages/BasePage.js';
 
 export class GamePage extends BasePage {

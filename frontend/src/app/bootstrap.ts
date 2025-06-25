@@ -26,8 +26,7 @@ export class Bootstrap {
 
   private setupEnvironment(): void {
     if (import.meta.env.DEV) {
-      console.log('Development mode enabled');
-      console.log('API URL:', import.meta.env.VITE_API_URL);
+      // ... existing code ...
     }
   }
 

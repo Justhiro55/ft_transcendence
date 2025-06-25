@@ -20,7 +20,7 @@ import {
   RegisterPageText,
   RegisterPageClassnames,
   RegisterPageConfig
-} from '../constants/RegisterPageConstants.js';
+} from '../constants/RegisterPage.constants.js';
 import { authStore, AuthState } from '../store/AuthStore.js';
 
 export class RegisterPage extends BasePage {

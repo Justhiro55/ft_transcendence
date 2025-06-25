@@ -3,7 +3,7 @@ import {
   ToastContainerClassnames,
   ToastContainerText,
   ToastContainerConfig
-} from '../constants/ToastContainerConstants.js';
+} from '../constants/ToastContainer.constants.js';
 
 interface Notification {
   id: string;

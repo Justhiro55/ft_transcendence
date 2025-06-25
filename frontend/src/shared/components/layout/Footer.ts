@@ -1,4 +1,4 @@
-import { FooterText, FooterClassnames } from '../constants/FooterConstants.js';
+import { FooterText, FooterClassnames } from '../constants/Footer.constants.js';
 
 export class Footer {
   private element: HTMLElement;
