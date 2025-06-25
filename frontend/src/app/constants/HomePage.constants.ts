@@ -63,9 +63,11 @@ export const HomePageClassnames = {
     welcomeContainer: 'container mx-auto max-w-6xl',
     welcomeTitle: 'text-5xl font-bold mb-4 text-center text-white',
     welcomeSubtitle: 'text-xl text-center text-gray-300 mb-12',
-    actionsGrid: 'grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 max-w-4xl mx-auto',
+    actionsGrid: 'grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 max-w-7xl mx-auto',
     actionsSection: '',
   },
+  featureCard: 'w-full p-8 flex flex-col items-center text-center bg-white rounded-2xl shadow-lg hover:scale-105 transition-transform duration-300',
+  actionCard: 'bg-[#232946] bg-opacity-90 rounded-2xl p-8 text-white border border-white/10 shadow-lg transition-all duration-300 hover:bg-white/20 hover:scale-105 cursor-pointer block',
 };
 
 export const HomePageConfig = {

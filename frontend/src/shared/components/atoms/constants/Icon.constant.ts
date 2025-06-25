@@ -49,7 +49,7 @@ export const IconNames = {
   stop: 'stop',
   gamepad: 'gamepad',
   trophy: 'trophy',
-  pong: '🏓',
+  pong: 'pong',
 
   // Emojis
   '🏓': '🏓',

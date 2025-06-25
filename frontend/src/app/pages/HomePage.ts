@@ -1,6 +1,5 @@
 import {
   Text,
-  Icon,
   LinkButton,
   FeatureCard,
   ActionCard,
@@ -72,14 +71,13 @@ export class HomePage extends BasePage {
   }
 
   private renderHeroSection(): HTMLElement {
-    const gameIcon = Icon({ icon: '🏓', className: HomePageClassnames.hero.icon });
     const title = Text({ as: 'h1', className: HomePageClassnames.hero.title, children: HomePageText.hero.title });
     const subtitle = Text({ as: 'p', className: HomePageClassnames.hero.subtitle, children: HomePageText.hero.subtitle });
     const description = Text({ as: 'p', className: HomePageClassnames.hero.description, children: HomePageText.hero.description });
     const registerButton = LinkButton({ href: HomePageConfig.routes.register, className: HomePageClassnames.hero.registerButton, children: HomePageText.hero.registerButton });
     const loginButton = LinkButton({ href: HomePageConfig.routes.login, className: HomePageClassnames.hero.loginButton, children: HomePageText.hero.loginButton });
     const ctaContainer = Container({ className: HomePageClassnames.hero.ctaContainer, children: [registerButton, loginButton] });
-    const heroContent = Container({ className: HomePageClassnames.hero.container, children: [gameIcon, title, subtitle, description, ctaContainer] });
+    const heroContent = Container({ className: HomePageClassnames.hero.container, children: [title, subtitle, description, ctaContainer] });
     return Section({ className: HomePageClassnames.hero.section, children: [heroContent] });
   }
 
@@ -91,7 +89,12 @@ export class HomePage extends BasePage {
     const featuresTitle = Text({ as: 'h2', className: HomePageClassnames.features.title, children: HomePageText.features.title });
     const featuresGrid = Container({
       className: HomePageClassnames.features.grid,
-      children: features.map(f => FeatureCard(f))
+      children: features.map(f => FeatureCard({
+        title: f.title,
+        description: f.description,
+        icon: f.icon,
+        className: HomePageClassnames.featureCard
+      }))
     });
     const featuresContainer = Container({ className: HomePageClassnames.features.container, children: [featuresTitle, featuresGrid] });
     return Section({ className: HomePageClassnames.features.section, children: [featuresContainer] });
@@ -123,7 +126,13 @@ export class HomePage extends BasePage {
     ];
     const actionsGrid = Container({
       className: HomePageClassnames.authenticated.actionsGrid,
-      children: actions.map(a => ActionCard(a))
+      children: actions.map(a => ActionCard({
+        title: a.title,
+        description: a.description,
+        icon: a.icon,
+        href: a.href,
+        className: HomePageClassnames.actionCard
+      }))
     });
     return Section({ className: HomePageClassnames.authenticated.actionsSection, children: [actionsGrid] });
   }
