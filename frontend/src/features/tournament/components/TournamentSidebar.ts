@@ -4,7 +4,7 @@ import {
   TournamentSidebarText,
   TournamentSidebarClassnames,
   TournamentSidebarConfig,
-  getTournamentStatusColor,
+  getStatusColor,
   getTournamentStatusText,
 } from '../constants/index.js';
 import type { Player, TournamentInfo } from '../types/index.js';
@@ -75,7 +75,8 @@ export class TournamentSidebar {
 
     const statusBadge = Badge({
       text: getTournamentStatusText(this.tournament.status),
-      color: getTournamentStatusColor(this.tournament.status)
+      color: getStatusColor(this.tournament.status),
+      size: 'sm',
     });
 
     const statusRow = Container({

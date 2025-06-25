@@ -1,4 +1,4 @@
-import type { TournamentStatus, MatchStatus, BadgeColor } from '../types/index.js';
+import type { BadgeColor } from '../types/index.js';
 
 export const TournamentStatusTexts = {
   registration: 'Registration',
@@ -21,46 +21,48 @@ export const MatchStatusTexts = {
   cancelled: 'Cancelled',
 } as const;
 
+type StatusKey =
+  | 'registration'
+  | 'pending'
+  | 'ready'
+  | 'announced'
+  | 'ongoing'
+  | 'inprogress'
+  | 'active'
+  | 'completed'
+  | 'finished'
+  | 'cancelled';
+
+const statusColorMap: Record<StatusKey, BadgeColor> = {
+  registration: 'blue',
+  pending: 'yellow',
+  ready: 'blue',
+  announced: 'orange',
+  ongoing: 'yellow',
+  inprogress: 'yellow',
+  active: 'purple',
+  completed: 'green',
+  finished: 'green',
+  cancelled: 'red',
+};
+
+export function getStatusColor(status: string): BadgeColor {
+  const normalizedStatus = status.toLowerCase().replace(/_/g, '') as StatusKey;
+  return statusColorMap[normalizedStatus] ?? 'gray';
+}
+
 export function getTournamentStatusText(status: string): string {
-  const normalizedStatus = status.toLowerCase() as TournamentStatus;
-  return TournamentStatusTexts[normalizedStatus] || status;
-}
-
-function getUnifiedStatusColor(status: string): BadgeColor {
-  const normalizedStatus = status.toLowerCase();
-
-  switch (normalizedStatus) {
-    case 'registration':
-      return 'blue';
-    case 'pending':
-      return 'yellow';
-    case 'ready':
-    case 'announced':
-      return 'yellow';
-    case 'ongoing':
-    case 'inprogress':
-    case 'in_progress':
-    case 'active':
-      return 'blue';
-    case 'completed':
-    case 'finished':
-      return 'green';
-    case 'cancelled':
-      return 'red';
-    default:
-      return 'gray';
+  const normalizedStatus = status.toLowerCase() as keyof typeof TournamentStatusTexts;
+  if (normalizedStatus in TournamentStatusTexts) {
+    return TournamentStatusTexts[normalizedStatus];
   }
-}
-
-export function getTournamentStatusColor(status: string): BadgeColor {
-  return getUnifiedStatusColor(status);
+  return status;
 }
 
 export function getMatchStatusText(status: string): string {
   const normalizedStatus = status.toLowerCase().replace('_', '') as keyof typeof MatchStatusTexts;
-  return MatchStatusTexts[normalizedStatus] || status.replace('_', ' ');
-}
-
-export function getMatchStatusColor(status: string): BadgeColor {
-  return getUnifiedStatusColor(status);
+  if (normalizedStatus in MatchStatusTexts) {
+    return MatchStatusTexts[normalizedStatus];
+  }
+  return status.replace('_', ' ');
 }

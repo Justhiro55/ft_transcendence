@@ -8,7 +8,7 @@ import {
   TournamentListClassnamesType,
   TournamentListConfigType
 } from '../constants/TournamentListPage.constants.js';
-import { getTournamentStatusText, getTournamentStatusColor } from '../constants/index.js';
+import { getTournamentStatusText, getStatusColor } from '../constants/index.js';
 import type { TournamentInfo } from '../types/index.js';
 
 export class TournamentList {
@@ -72,7 +72,8 @@ export class TournamentList {
 
     const statusBadge = Badge({
       text: getTournamentStatusText(tournament.status),
-      color: getTournamentStatusColor(tournament.status)
+      color: getStatusColor(tournament.status),
+      size: 'sm',
     });
 
     const header = Container({

@@ -3,7 +3,7 @@ import { Badge } from '@shared/components/atoms/Badge.js';
 import {
   TournamentMatchesClassnames,
   TournamentMatchesText,
-  getMatchStatusColor,
+  getStatusColor,
   getMatchStatusText,
 } from '../constants/index.js';
 import type { TournamentInfo, TournamentMatch, AnnouncementData } from '../types/index.js';
@@ -159,7 +159,8 @@ export class TournamentMatches {
 
     const statusBadge = Badge({
       text: getMatchStatusText(match.status),
-      color: getMatchStatusColor(match.status)
+      color: getStatusColor(match.status),
+      size: 'sm',
     });
 
     const children: HTMLElement[] = [roundInfo, playersDiv];
@@ -192,7 +193,8 @@ export class TournamentMatches {
 
     const statusBadge = Badge({
       text: getMatchStatusText(match.status),
-      color: getMatchStatusColor(match.status)
+      color: getStatusColor(match.status),
+      size: 'sm',
     });
 
     let actionElement: HTMLElement | null = null;
