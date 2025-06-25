@@ -21,7 +21,8 @@ import {
   RegisterPageClassnames,
   RegisterPageConfig
 } from '../constants/RegisterPage.constants.js';
-import { authStore, AuthState } from '../store/AuthStore.js';
+import { authStore } from '../store/AuthStore.js';
+import type { AuthState } from '../types/index.js';
 
 export class RegisterPage extends BasePage {
   private toastContainer: ToastContainer;

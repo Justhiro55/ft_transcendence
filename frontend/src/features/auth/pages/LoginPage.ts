@@ -20,7 +20,8 @@ import {
   LoginPageClassnames,
   LoginPageConfig
 } from '../constants/LoginPage.constants.js';
-import { authStore, AuthState } from '../store/AuthStore.js';
+import { authStore } from '../store/AuthStore.js';
+import type { AuthState } from '../types/index.js';
 
 export class LoginPage extends BasePage {
   private toastContainer: ToastContainer;

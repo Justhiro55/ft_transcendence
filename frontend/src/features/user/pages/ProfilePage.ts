@@ -1,6 +1,7 @@
 import { BasePage } from '@app/pages/BasePage.js';
 import { Router } from '@app/router.js';
-import { UserStore, type UserProfile, type UserState } from '../store/UserStore.js';
+import { UserStore } from '../store/UserStore.js';
+import type { UserProfile, UserState } from '../types/index.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
 import { ToastContainer } from '@shared/components/feedback/ToastContainer.js';
 import { Page } from '@shared/components/layout/Page.js';

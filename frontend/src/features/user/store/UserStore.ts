@@ -1,24 +1,6 @@
 import { Store } from '@shared/store/Store.js';
 import { api } from '@shared/utils/api.js';
-
-export interface UserProfile {
-  email: string;
-  isTwoFactorEnabled: boolean;
-}
-
-export interface UserState {
-  isAuthenticated: boolean;
-  user: {
-    id?: string;
-    email?: string;
-    name?: string;
-    avatarUrl?: string;
-  } | null;
-  token: string | null;
-  profile: UserProfile | null;
-  isLoadingProfile: boolean;
-  profileError: string | null;
-}
+import type { UserProfile, UserState } from '../types/index.js';
 
 const initialUserState: UserState = {
   isAuthenticated: false,

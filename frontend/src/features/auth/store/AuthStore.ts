@@ -5,12 +5,7 @@ import {
   LoginPageText
 } from '../constants/LoginPage.constants.js';
 import { RegisterPageText } from '../constants/RegisterPage.constants.js';
-
-export interface AuthState {
-  isLoading: boolean;
-  error: string | null;
-  success: string | null;
-}
+import type { AuthState } from '../types/index.js';
 
 const initialState: AuthState = {
   isLoading: false,
