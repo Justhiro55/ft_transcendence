@@ -1,9 +1,9 @@
-interface ButtonProps {
+export interface ButtonProps {
   text: string;
   className?: string;
   type?: 'button' | 'submit' | 'reset';
   id?: string;
-  onClick?: (e: MouseEvent) => void;
+  onClick?: (event: MouseEvent) => void;
   ariaLabel?: string;
 }
 

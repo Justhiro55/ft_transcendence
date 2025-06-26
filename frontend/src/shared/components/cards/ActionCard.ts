@@ -1,14 +1,17 @@
-import { actionCardClasses } from './constants/ActionCard.constants.js';
-import { Text } from '../atoms/Text.js';
-import { Icon } from '../atoms/Icon.js';
-import { Link } from '../atoms/Link.js';
+import { Button, ButtonProps } from '../atoms/Button.js';
 import { Card } from '../atoms/Card.js';
+import { Icon } from '../atoms/Icon.js';
+import { IconNames } from '../atoms/constants/Icon.constant.js';
+import { Link } from '../atoms/Link.js';
+import { Text } from '../atoms/Text.js';
+import { actionCardClasses } from './constants/ActionCard.constants.js';
 
-interface ActionCardProps {
+export interface ActionCardProps {
   title: string;
   description: string;
+  icon?: keyof typeof IconNames;
+  buttonProps?: ButtonProps;
   href?: string;
-  icon?: string;
   className?: string;
   children?: HTMLElement[];
 }
@@ -16,39 +19,34 @@ interface ActionCardProps {
 export function ActionCard({
   title,
   description,
-  href,
   icon,
+  buttonProps,
+  href,
   className,
-  children = []
+  children,
 }: ActionCardProps): HTMLElement {
-  // If href is provided, use Link component; otherwise, use Card component
-  const containerElement = href
-    ? Link({ href, children: '', className: className || actionCardClasses.base })
-    : Card({ className: className || actionCardClasses.base });
+  const container = Card({ className: `${actionCardClasses.base} ${className || ''}` });
 
   if (icon) {
-    const iconElement = Icon({
-      icon,
-      className: actionCardClasses.icon
-    });
-    containerElement.appendChild(iconElement);
+    container.appendChild(Icon({ icon, className: actionCardClasses.icon }));
   }
 
-  const titleElement = Text({
-    as: 'h3',
-    className: actionCardClasses.title,
-    children: title
-  });
-  containerElement.appendChild(titleElement);
+  container.appendChild(Text({ children: title, as: 'h3', className: actionCardClasses.title }));
+  container.appendChild(Text({ children: description, as: 'p', className: actionCardClasses.description }));
 
-  const descriptionElement = Text({
-    as: 'p',
-    className: actionCardClasses.description,
-    children: description
-  });
-  containerElement.appendChild(descriptionElement);
+  if (buttonProps) {
+    container.appendChild(Button(buttonProps));
+  }
 
-  children.forEach(child => containerElement.appendChild(child));
+  if (children) {
+    container.append(...children);
+  }
 
-  return containerElement;
+  if (href) {
+    const link = Link({ href, children: '', className: 'contents' }); // Use 'contents' to make the link not affect layout
+    link.appendChild(container);
+    return link;
+  }
+
+  return container;
 }

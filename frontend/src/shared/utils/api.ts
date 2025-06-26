@@ -155,24 +155,6 @@ export class Api {
     }
   }
 
-  private getAuthHeaders(includeContentType: boolean = true): Record<string, string> {
-    const headers: Record<string, string> = {};
-
-    if (includeContentType) {
-      headers['Content-Type'] = 'application/json';
-    }
-    const token = UserStore.getToken();
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    return headers;
-  }
-
-  private getAuthOnlyHeaders(): Record<string, string> {
-    return this.getAuthHeaders(false);
-  }
-
   async login(email: string, password: string): Promise<AuthResponse> {
     try {
       const data = await this._request<AuthResponse>('/users/login', {
