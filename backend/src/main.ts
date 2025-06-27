@@ -13,9 +13,12 @@ import fs from "fs";
 import fastifyCompress from "@fastify/compress";
 import fastifyRateLimit from "@fastify/rate-limit";
 import "./types/config.js";
+import getLoggerOptions from "./config/logger.config.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const loggerOptions = getLoggerOptions();
 
 const httpsOptions = {
   key: fs.readFileSync('/app/certs/server.key'),
@@ -31,7 +34,7 @@ declare module 'fastify' {
 }
 
 const app = fastify({
-  logger: false,
+  logger: loggerOptions,
   https: httpsOptions,
   ajv: {
     customOptions: {
