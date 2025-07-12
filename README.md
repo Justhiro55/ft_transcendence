@@ -97,8 +97,8 @@ Docker Compose がうまく機能しない場合や、個別にデプロイし�
 | 3    | Web – バックエンドでデータベースを使用                              | Minor  | jongykim              |
 | 4    | User Management – 標準的なユーザー管理・認証・トーナメント内ユーザー処理 | Major  | hhagiwar, risasada    |
 | 5    | User Management – リモート認証の実装                                | Major  | nyousuke              |
-| 6    | Cybersecurity – 2FA および JWT の実装                               | Major  | hhagiwar, risasada    |
+| 6    | Cybersecurity – 2FA および JWT の実装                               | Major  | nyousuke, risasada    |
 | 7    | Cybersecurity – WAF/ModSecurity + Vault の構成                      | Major  | (余裕次第)             |
-| 8    | Gameplay & UX – ライブチャット                                      | Major  | hhagiwar, nyousuke    |
+| 8    | Gameplay & UX – ライブチャット                                      | Major  | hhagiwar, (nyousuke)    |
 | 9    | DevOps – ELK（Elasticsearch, Logstash, Kibana）によるログ管理基盤     | Major  | jongykim              |
 | 10   | DevOps – バックエンドのマイクロサービス設計                        | Major  | risasada              |
