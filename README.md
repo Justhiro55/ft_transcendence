@@ -87,3 +87,18 @@ Docker Compose がうまく機能しない場合や、個別にデプロイし�
 
 - **バックエンドのテスト**: `backend/tests/` ディレクトリを参照してください。
 - **フロントエンドのテスト**: `frontend/tests/` ディレクトリを参照してください。
+
+### チームモジュール割り当て
+
+| 番号 | モジュール名                                                         | 種別   | 担当者                |
+|------|---------------------------------------------------------------------|--------|-----------------------|
+| 1    | Web – バックエンドにフレームワークを使用                            | Major  | jongykim              |
+| 2    | Web – フロントエンドをフレームワーク/ツールキットで構築            | Minor  | jongykim              |
+| 3    | Web – バックエンドでデータベースを使用                              | Minor  | jongykim              |
+| 4    | User Management – 標準的なユーザー管理・認証・トーナメント内ユーザー処理 | Major  | hhagiwar, risasada    |
+| 5    | User Management – リモート認証の実装                                | Major  | nyousuke              |
+| 6    | Cybersecurity – 2FA および JWT の実装                               | Major  | hhagiwar, risasada    |
+| 7    | Cybersecurity – WAF/ModSecurity + Vault の構成                      | Major  | (余裕次第)             |
+| 8    | Gameplay & UX – ライブチャット                                      | Major  | hhagiwar, nyousuke    |
+| 9    | DevOps – ELK（Elasticsearch, Logstash, Kibana）によるログ管理基盤     | Major  | jongykim              |
+| 10   | DevOps – バックエンドのマイクロサービス設計                        | Major  | risasada              |
