@@ -14,7 +14,8 @@ const httpsOptions = {
 };
 
 const app = fastify({
-  logger: loggerOptions,
+  logger: getLoggerOptions(),
+  disableRequestLogging: true,
   http2: true,
   https: httpsOptions,
   ajv: {

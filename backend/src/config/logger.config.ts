@@ -13,7 +13,7 @@ const loggerConfig = isProduction
           mode: 'tcp',
           reconnect: true,
         },
-      },
+      }
     }
   : {
       level: process.env.LOG_LEVEL || 'info',
@@ -22,9 +22,8 @@ const loggerConfig = isProduction
         options: {
           colorize: true,
           translateTime: 'yyyy-mm-dd HH:MM:ss.l',
-          ignore: 'pid,hostname',
         },
-      },
+      }
     };
 
 export const getLoggerOptions = () => {
