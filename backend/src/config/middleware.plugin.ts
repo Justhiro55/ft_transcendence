@@ -47,17 +47,14 @@ async function middleware(app: FastifyInstance) {
     process.exit(1);
   }
 
-  app.addHook('preHandler', async (request, reply) => {
+  app.addHook('onResponse', (request, reply, done) => {
     request.log.info({
       method: request.method,
       url: request.url,
       headers: request.headers,
       body: request.body ?? null,
-    }, 'incoming request');
-  });
-
-  app.addHook('onResponse', (request, reply, done) => {
-    request.log.info({ res: reply }, 'request completed');
+      statusCode: reply.statusCode
+    }, 'request completed');
     done();
   });
 
