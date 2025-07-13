@@ -1,3 +1,5 @@
+import { IncomingMessage, ServerResponse } from 'http';
+
 const isProduction = process.env.NODE_ENV === 'production';
 
 const loggerConfig = isProduction
