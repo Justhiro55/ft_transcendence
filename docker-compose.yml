@@ -7,6 +7,8 @@ services:
       - ${BACKEND_PORT:-3000}:3000
     env_file:
       - .env
+    environment:
+      - LOGSTASH_HOST=logstash
     volumes:
       - ./backend/src:/app/src
       - ./backend/tsconfig.json:/app/tsconfig.json
@@ -112,43 +114,47 @@ services:
       start_period: 40s
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+    build: ./elk/elasticsearch
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "curl", "-k", "-u", "elastic:${ELASTIC_PASSWORD}", "-f", "https://localhost:9200"]
+      interval: 5s
+      timeout: 5s
+      start_period: 5s
+      retries: 10
     volumes:
       - ./elk/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
-      - ./elk/elasticsearch/certs:/usr/share/elasticsearch/config/certs
+      - ./certs:/usr/share/elasticsearch/config/certs
       - es-data:/usr/share/elasticsearch/data
+      - ./elk/elasticsearch/entrypoint.sh:/usr/local/bin/custom-entrypoint.sh
+      - ./.env:/usr/share/elasticsearch/.env
     ports:
       - "9200:9200"
     environment:
-      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
-    healthcheck:
-      test: ["CMD-SHELL", "curl -u elastic:${ELASTIC_PASSWORD} -k -f https://localhost:9200/_cluster/health?wait_for_status=yellow || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 10
     networks:
       - elk_network
 
   kibana:
-    image: kibana:8.12.2
+    build:
+      context: ./elk/kibana
+      dockerfile: Dockerfile
+    env_file:
+      - .env
     ports:
       - "5601:5601"
-    environment:
-      - ELASTICSEARCH_HOSTS=["https://elasticsearch:9200"]
-      - ELASTICSEARCH_USERNAME=elastic
-      - ELASTICSEARCH_PASSWORD=${ELASTIC_PASSWORD}
-      - ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES=config/certs/ca/ca.crt
     volumes:
-      - ./elk/kibana/kibana.yml:/usr/share/kibana/config/kibana.yml
-      - ./elk/elasticsearch/certs:/usr/share/kibana/config/certs
+      - ./certs:/usr/share/kibana/config/certs
+      - ./.env:/usr/share/kibana/.env
+    entrypoint: /usr/local/bin/entrypoint.sh
     depends_on:
       elasticsearch:
         condition: service_healthy
     networks:
       - elk_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
+      test: ["CMD", "curl", "-f", "https://localhost:5601/api/status", "-k"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -159,14 +165,12 @@ services:
     ports:
       - "5044:5044"
       - "9600:9600"
-    environment:
-      - ELASTICSEARCH_HOSTS=https://elasticsearch:9200
-      - ELASTICSEARCH_USERNAME=elastic
-      - ELASTICSEARCH_PASSWORD=${ELASTIC_PASSWORD}
-      - "LS_JAVA_OPTS=-Xms256m -Xmx512m"
+    env_file:
+      - .env
     volumes:
       - ./elk/logstash/config:/usr/share/logstash/config
-      - ./elk/elasticsearch/certs:/usr/share/logstash/certs
+      - ./certs:/usr/share/logstash/certs
+      - ./elk/logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -221,7 +225,6 @@ volumes:
   frontend_assets:
   vault_data:
   es-data:
-  es-certs:
   prometheus_data:
   grafana_data:
 

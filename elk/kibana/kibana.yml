@@ -5,7 +5,19 @@ server.name: "pong-kibana"
 server.host: "0.0.0.0"
 
 # Elasticsearch Connection Settings
-elasticsearch.hosts: ["http://elasticsearch:9200"]
+elasticsearch.hosts: ["https://elasticsearch:9200"]
+elasticsearch.serviceAccountToken: "${ELASTIC_TOKEN}"
+
+# SSL Settings
+server.ssl.enabled: true
+server.ssl.certificate: /usr/share/kibana/config/certs/kibana.crt
+server.ssl.key: /usr/share/kibana/config/certs/kibana.key
+server.ssl.certificateAuthorities: ["/usr/share/kibana/config/certs/ca.crt"]
+
+elasticsearch.ssl.certificateAuthorities: ["/usr/share/kibana/config/certs/ca.crt"]
+elasticsearch.ssl.certificate: /usr/share/kibana/config/certs/kibana.crt
+elasticsearch.ssl.key: /usr/share/kibana/config/certs/kibana.key
+elasticsearch.ssl.verificationMode: none
 
 # Logging Settings
 logging.root.level: "info"

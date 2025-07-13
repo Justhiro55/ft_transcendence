@@ -68,3 +68,4 @@ scripts/
 .taskmaster/
 .gemini/
 elk/elasticsearch/certs/
+.gemini/

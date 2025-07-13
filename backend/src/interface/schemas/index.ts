@@ -7,5 +7,5 @@ export * from './tournamentSchemas.js';
 export * from './matchmakingSchemas.js';
 export * from './userSchemas.js';
 
-export const addSchemas = (fastify: FastifyInstance) => {
+export const addSchemas = (fastify: FastifyInstance<any, any, any, any>) => {
 };
