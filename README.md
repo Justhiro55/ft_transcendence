@@ -8,7 +8,8 @@
 
 ### Docker Compose を使用したデプロイ
 
-プロジェクトのルートディレクトリで、以下のコマンドを実行します。
+プロジェクトのルートディレクトリで以下のコマンドを実行してください。
+- .envファイルが存在しない場合、Docker Composeを正しく実行できません。必要な方はjongykimまでご連絡ください。
 
 ```bash
 docker-compose up --build -d
