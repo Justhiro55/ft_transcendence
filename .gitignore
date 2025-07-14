@@ -67,3 +67,4 @@ scripts/
 .cursorignore
 .taskmaster/
 .gemini/
+elk/elasticsearch/certs/
