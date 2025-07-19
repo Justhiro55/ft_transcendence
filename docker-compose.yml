@@ -60,6 +60,32 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    ports:
+      - ${GATEWAY_PORT:-8000}:8080
+    env_file:
+      - .env
+    volumes:
+      - ./gateway/src:/app/src
+      - ./gateway/tsconfig.json:/app/tsconfig.json
+      - ./certs:/app/certs
+    working_dir: /app
+    restart: unless-stopped
+    networks:
+      - backend_network
+      - frontend_network
+    depends_on:
+      backend:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   waf:
     build: ./waf
@@ -96,7 +122,8 @@ services:
       - VAULT_DEV_ROOT_TOKEN_ID=${VAULT_DEV_ROOT_TOKEN_ID:-root}
       - VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200
       - VAULT_ADDR=http://0.0.0.0:8200
-    command: ["/bin/sh", "-c", "apk add --no-cache curl && /vault/vault-init.sh"]
+    command:
+      ["/bin/sh", "-c", "apk add --no-cache curl && /vault/vault-init.sh"]
     cap_add:
       - IPC_LOCK
     networks:
@@ -184,7 +211,15 @@ services:
     networks:
       - monitoring_network
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9090/-/healthy"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:9090/-/healthy",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -205,7 +240,15 @@ services:
     networks:
       - monitoring_network
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3000/api/health",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
