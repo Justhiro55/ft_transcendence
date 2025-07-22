@@ -1,7 +1,9 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
+import { google } from 'googleapis';
 import { UserService } from '../../application/services/UserService.js';
 import { PlayerService } from '../../application/services/PlayerService.js';
 import { FastifyJwtService } from '../../infrastructure/services/FastifyJwtService.js';
+
 
 interface RegisterBody {
   email: string;
@@ -18,12 +20,22 @@ interface UpdateProfileBody {
   password?: string;
 }
 
+interface GoogleCallbackQuery {
+  code: string;
+}
+
+const oauth2Client = new google.auth.OAuth2(
+  process.env.GOOGLE_CLIENT_ID,
+  process.env.GOOGLE_CLIENT_SECRET,
+  process.env.GOOGLE_CALLBACK
+);
+
 export class UserController {
   constructor(
     private userService: UserService,
     private playerService: PlayerService,
     private jwtService: FastifyJwtService
-  ) {}
+  ) { }
 
   async register(request: FastifyRequest<{ Body: RegisterBody }>, reply: FastifyReply) {
     try {
@@ -43,7 +55,7 @@ export class UserController {
     }
   }
 
-    async login(request: FastifyRequest<{ Body: LoginBody }>, reply: FastifyReply) {
+  async login(request: FastifyRequest<{ Body: LoginBody }>, reply: FastifyReply) {
     try {
       const { email, password } = request.body;
       const user = await this.userService.authenticateUser(email, password);
@@ -63,6 +75,36 @@ export class UserController {
       });
     } catch (error: any) {
       reply.code(401).send({ error: 'Invalid credentials' });
+    }
+  }
+
+  async loginWithGoogle(request: FastifyRequest, reply: FastifyReply) {
+    const authorizeationUrl = oauth2Client.generateAuthUrl({
+      access_type: 'online',
+      scope: [
+        'https://www.googleapis.com/auth/userinfo.email'
+      ]
+    });
+    reply.redirect(authorizeationUrl);
+  }
+
+  async loginWithGoogleCallback(request: FastifyRequest<{ Querystring: GoogleCallbackQuery}>, reply: FastifyReply) {
+    try {
+      let { tokens } = await oauth2Client.getToken(request.query.code);
+      oauth2Client.setCredentials(tokens);
+      if (!tokens.scope?.includes('https://www.googleapis.com/auth/userinfo.email')) {
+        reply.code(401).send({ error: 'permission denied' });
+        return;
+      }
+      const oauth2 = google.oauth2({
+        auth: oauth2Client,
+        version: 'v2'
+      });
+      const userinfo = await oauth2.userinfo.get();
+      const email = userinfo.data.email;
+      reply.send({ 'email': email });
+    } catch (error: any) {
+      reply.code(400).send({ error: 'unknow error' });
     }
   }
 
