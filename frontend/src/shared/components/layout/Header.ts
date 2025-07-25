@@ -10,6 +10,7 @@ import { Link } from '../atoms/Link.js';
 import { Container } from '../layout/Container.js';
 import { Icon, IconNames } from '../atoms/Icon.js';
 import { Text } from '../atoms/Text.js';
+import { GoogleSignInButton } from '../atoms/google.js';
 
 export class Header {
   private element: HTMLElement;
@@ -117,6 +118,16 @@ export class Header {
 
         nav.appendChild(userInfoContainer);
       }
+    }
+
+    if (!isAuthenticated) {
+      const GoogleSiginButtonDiv = GoogleSignInButton({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        callback: console.log,
+        scope: 'profile email',
+        type: 'standard'
+      })
+      nav.appendChild(GoogleSiginButtonDiv);
     }
 
     const container = Container({
