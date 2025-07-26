@@ -3,6 +3,8 @@ import { google } from 'googleapis';
 import { UserService } from '../../application/services/UserService.js';
 import { PlayerService } from '../../application/services/PlayerService.js';
 import { FastifyJwtService } from '../../infrastructure/services/FastifyJwtService.js';
+import { OAuth2Client } from 'google-auth-library';
+import { User } from '../../domain/entities/User.js';
 
 
 interface RegisterBody {
@@ -13,6 +15,10 @@ interface RegisterBody {
 interface LoginBody {
   email: string;
   password: string;
+}
+
+interface LoginWithGoogleBody {
+  credential: string;
 }
 
 interface UpdateProfileBody {
@@ -78,33 +84,42 @@ export class UserController {
     }
   }
 
-  async loginWithGoogle(request: FastifyRequest, reply: FastifyReply) {
-    const authorizeationUrl = oauth2Client.generateAuthUrl({
-      access_type: 'online',
-      scope: [
-        'https://www.googleapis.com/auth/userinfo.email'
-      ]
-    });
-    reply.redirect(authorizeationUrl);
-  }
-
-  async loginWithGoogleCallback(request: FastifyRequest<{ Querystring: GoogleCallbackQuery}>, reply: FastifyReply) {
+  async loginWithGoogle(request: FastifyRequest<{ Body: LoginWithGoogleBody }>, reply: FastifyReply) {
     try {
-      let { tokens } = await oauth2Client.getToken(request.query.code);
-      oauth2Client.setCredentials(tokens);
-      if (!tokens.scope?.includes('https://www.googleapis.com/auth/userinfo.email')) {
-        reply.code(401).send({ error: 'permission denied' });
+      const client = new OAuth2Client();
+      const ticket = await client.verifyIdToken({
+        idToken: request.body.credential,
+        audience: process.env.GOOGLE_CLIENT_ID
+      });
+      const payload = ticket.getPayload();
+      if (!payload?.email) {
+        reply.code(400).send({ error: 'incorrect credentials' });
         return;
       }
-      const oauth2 = google.oauth2({
-        auth: oauth2Client,
-        version: 'v2'
+      const account_email = payload.email + '@GoogleAccount';
+      console.log(account_email);
+      let user: User;
+      if (await this.userService.isExistByEmail(account_email) === false) {
+        user = await this.userService.createUser(account_email, 'unset');
+      } else {
+        user = await this.userService.authenticateUser(account_email, 'unset');
+      }
+      const token = this.jwtService.sign({
+        id: user.id,
+        email: user.email,
+        isTwoFactorEnabled: user.isTwoFactorEnabled
       });
-      const userinfo = await oauth2.userinfo.get();
-      const email = userinfo.data.email;
-      reply.send({ 'email': email });
+
+      reply.send({
+        token,
+        user: {
+          id: user.id,
+          email: user.email
+        }
+      })
     } catch (error: any) {
-      reply.code(400).send({ error: 'unknow error' });
+      console.log(error);
+      reply.code(401).send({ error: 'Invalid credentials' });
     }
   }
 

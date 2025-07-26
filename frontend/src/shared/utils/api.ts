@@ -155,12 +155,22 @@ export class Api {
     }
   }
 
-  async login(email: string, password: string): Promise<AuthResponse> {
+  async login(credential: {email: string, password: string} | string, LoginType: 'password' | 'google'): Promise<AuthResponse> {
     try {
-      const data = await this._request<AuthResponse>('/users/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      });
+      let data: AuthResponse;
+      if (LoginType === 'password' && typeof credential === 'object') {
+        data = await this._request<AuthResponse>('/users/login', {
+          method: 'POST',
+          body: JSON.stringify(credential)
+        });
+      } else if (LoginType === 'google' && typeof credential === 'string') {
+        data = await this._request<AuthResponse>('/users/loginWithGoogle', {
+          method: 'POST',
+          body: JSON.stringify({ 'credential': credential }),
+        });
+      } else {
+        throw new Error('unknown type');
+      }
 
       if (!data.token || !data.user) {
         throw new ApiError(400, 'Login response missing token or user data');

@@ -11,6 +11,7 @@ import { Container } from '../layout/Container.js';
 import { Icon, IconNames } from '../atoms/Icon.js';
 import { Text } from '../atoms/Text.js';
 import { GoogleSignInButton } from '../atoms/google.js';
+import { authStore } from '@features/auth/store/AuthStore.js';
 
 export class Header {
   private element: HTMLElement;
@@ -123,7 +124,7 @@ export class Header {
     if (!isAuthenticated) {
       const GoogleSiginButtonDiv = GoogleSignInButton({
         client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-        callback: console.log,
+        callback: authStore.loginWithGoogle.bind(authStore),
         scope: 'profile email',
         type: 'standard'
       })

@@ -85,6 +85,48 @@ export const loginSchema: FastifySchema = {
   }
 };
 
+export const loginWithGoogleSchema: FastifySchema = {
+  tags: ['users'],
+  description: 'Login with Google JWT token1',
+  body: {
+    type: 'object',
+    required: ['credential'],
+    properties: {
+      credential: {
+        type: 'string'
+      }
+    }
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        token: { type: 'string' },
+        user: {
+          type: 'object',
+          properties: {
+            id: { type: 'number' },
+            email: { type: 'string' }
+          }
+        }
+      }
+    },
+    400: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    401: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    }
+  }
+};
+
+
 export const getUserProfileSchema: FastifySchema = {
   tags: ['users'],
   description: 'Get current user profile',

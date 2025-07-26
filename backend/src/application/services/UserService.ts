@@ -48,6 +48,10 @@ export class UserService {
     return user;
   }
 
+  async isExistByEmail(email: string): Promise<boolean> {
+    return await this.userRepository.isExistByEmail(email);
+  }
+
   async updateUser(id: number, updates: Partial<{ email: string; password: string }>): Promise<User> {
     const user = await this.getUserById(id);
 
