@@ -102,7 +102,6 @@ export class ChatService {
 				receiverId: input.receiverId,
 				type: input.type || 'text',
 				gameInviteId: input.gameInviteId,
-				isRead: false
 			});
 
 			const savedMessage = await this.messageRepository.save(message);
@@ -237,7 +236,6 @@ export class ChatService {
 				receiverId: input.inviteeId,
 				type: 'game_invite',
 				gameInviteId: savedGameInvite.id,
-				isRead: false
 			});
 
 			const savedMessage = await this.messageRepository.save(inviteMessage);
@@ -246,25 +244,6 @@ export class ChatService {
 
 		} catch (error) {
 			return { success: false, error: `Failed to send game invite: ${error}` };
-		}
-	}
-
-	async markMessageAsRead(messageId: string, userId: number): Promise<{ success: boolean; error?: string }> {
-		try {
-			const message = await this.messageRepository.findById(messageId);
-			if (!message) {
-				return { success: false, error: 'Message not found' };
-			}
-
-			if (message.receiverId !== userId) {
-				return { success: false, error: 'Unauthorized' };
-			}
-
-			await this.messageRepository.markAsRead(messageId);
-			return { success: true };
-
-		} catch (error) {
-			return { success: false, error: `Failed to mark message as read: ${error}` };
 		}
 	}
 }
