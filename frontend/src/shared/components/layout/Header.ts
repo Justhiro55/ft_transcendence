@@ -61,6 +61,7 @@ export class Header {
         { text: HeaderText.home, href: HeaderRoutes.home },
         { text: HeaderText.practice, href: HeaderRoutes.practice },
         { text: HeaderText.tournaments, href: HeaderRoutes.tournaments },
+        { text: HeaderText.chat, href: HeaderRoutes.chat },
         { text: HeaderText.profile, href: HeaderRoutes.profile },
         {
           text: HeaderText.logout,
