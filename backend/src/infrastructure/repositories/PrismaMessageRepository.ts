@@ -12,7 +12,6 @@ export class PrismaMessageRepository implements MessageRepository {
 			receiverId: message.receiverId,
 			type: message.type,
 			gameInviteId: message.gameInviteId,
-			isRead: message.isRead
 		};
 
 		const savedMessage = message.id
@@ -29,7 +28,6 @@ export class PrismaMessageRepository implements MessageRepository {
 			receiverId: savedMessage.receiverId,
 			type: savedMessage.type as 'text' | 'game_invite' | 'tournament_notification',
 			gameInviteId: savedMessage.gameInviteId || undefined,
-			isRead: savedMessage.isRead,
 			createdAt: savedMessage.createdAt,
 			updatedAt: savedMessage.updatedAt
 		});
@@ -49,7 +47,6 @@ export class PrismaMessageRepository implements MessageRepository {
 			receiverId: message.receiverId,
 			type: message.type as 'text' | 'game_invite' | 'tournament_notification',
 			gameInviteId: message.gameInviteId || undefined,
-			isRead: message.isRead,
 			createdAt: message.createdAt,
 			updatedAt: message.updatedAt
 		});
@@ -82,18 +79,10 @@ export class PrismaMessageRepository implements MessageRepository {
 					receiverId: message.receiverId,
 					type: message.type as 'text' | 'game_invite' | 'tournament_notification',
 					gameInviteId: message.gameInviteId || undefined,
-					isRead: message.isRead,
 					createdAt: message.createdAt,
 					updatedAt: message.updatedAt
 				})
 		);
-	}
-
-	async markAsRead(messageId: string): Promise<void> {
-		await this.prisma.message.update({
-			where: { id: messageId },
-			data: { isRead: true }
-		});
 	}
 
 	async deleteMessage(messageId: string): Promise<void> {
@@ -102,12 +91,4 @@ export class PrismaMessageRepository implements MessageRepository {
 		});
 	}
 
-	async countUnreadMessages(userId: number): Promise<number> {
-		return await this.prisma.message.count({
-			where: {
-				receiverId: userId,
-				isRead: false
-			}
-		});
-	}
 }

@@ -5,7 +5,6 @@ export interface MessageProps {
 	receiverId: number;
 	type: 'text' | 'game_invite' | 'tournament_notification';
 	gameInviteId?: string;
-	isRead: boolean;
 	createdAt?: Date;
 	updatedAt?: Date;
 }
@@ -53,14 +52,6 @@ export class Message {
 
 	public set gameInviteId(gameInviteId: string | undefined) {
 		this.props.gameInviteId = gameInviteId;
-	}
-
-	public get isRead(): boolean {
-		return this.props.isRead;
-	}
-
-	public markAsRead(): void {
-		this.props.isRead = true;
 	}
 
 	public get createdAt(): Date | undefined {
