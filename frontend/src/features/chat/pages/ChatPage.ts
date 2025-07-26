@@ -16,7 +16,7 @@ export class ChatPage extends BasePage {
 		this.chatStore = new ChatStore();
 		this.conversationList = new ConversationList();
 		this.chatWindow = new ChatWindow();
-
+		
 		this.setupEventListeners();
 		this.setupStoreSubscription();
 	}
@@ -25,7 +25,6 @@ export class ChatPage extends BasePage {
 		// Create main chat section
 		const chatSection = this.createChatSection();
 
-		// Use Page component which includes header
 		return Page({
 			className: 'bg-secondary-50',
 			children: [chatSection],
@@ -38,12 +37,12 @@ export class ChatPage extends BasePage {
 		const chatSection = document.createElement('div');
 		chatSection.className = 'flex h-full';
 		chatSection.style.height = 'calc(100vh - 80px)'; // Adjust for header height
-		
-		// Sidebar - Conversations
+
+		// Sidebar
 		const sidebar = this.createSidebar();
 		chatSection.appendChild(sidebar);
-		
-		// Main chat area
+
+		// Main chat
 		const mainArea = this.createMainChatArea();
 		chatSection.appendChild(mainArea);
 
@@ -53,24 +52,30 @@ export class ChatPage extends BasePage {
 	private createSidebar(): HTMLElement {
 		const sidebar = document.createElement('div');
 		sidebar.className = 'w-80 bg-white border-r border-secondary-200 shadow-sm';
-		
+
 		// Sidebar header
 		const sidebarHeader = document.createElement('div');
 		sidebarHeader.className = 'p-6 border-b border-secondary-200 bg-secondary-50';
-		
+
 		const title = document.createElement('h2');
 		title.className = 'text-lg font-semibold text-secondary-900 mb-2';
 		title.textContent = 'Messages';
-		
+
+		const onlineCount = document.createElement('div');
+		onlineCount.className = 'text-sm text-secondary-500';
+		onlineCount.id = 'online-count';
+		onlineCount.textContent = 'Loading...';
+
 		sidebarHeader.appendChild(title);
+		sidebarHeader.appendChild(onlineCount);
 		sidebar.appendChild(sidebarHeader);
-		
+
 		// Conversations list
 		const conversationsContainer = document.createElement('div');
 		conversationsContainer.className = 'flex-1 overflow-hidden';
 		conversationsContainer.appendChild(this.conversationList.getElement());
 		sidebar.appendChild(conversationsContainer);
-		
+
 		return sidebar;
 	}
 
@@ -78,7 +83,7 @@ export class ChatPage extends BasePage {
 		const mainArea = document.createElement('div');
 		mainArea.className = 'flex-1 bg-white';
 		mainArea.appendChild(this.chatWindow.getElement());
-		
+
 		return mainArea;
 	}
 
@@ -99,14 +104,12 @@ export class ChatPage extends BasePage {
 		});
 
 		// Handle game invites
-		document.addEventListener('sendGameInvite', (event: Event) => {
-			const customEvent = event as CustomEvent;
-			this.handleGameInvite(customEvent.detail.receiverId);
+		document.addEventListener('sendGameInvite', (event: CustomEvent) => {
+			this.handleGameInvite(event.detail.receiverId);
 		});
 
-		document.addEventListener('gameInviteResponse', (event: Event) => {
-			const customEvent = event as CustomEvent;
-			this.handleGameInviteResponse(customEvent.detail);
+		document.addEventListener('gameInviteResponse', (event: CustomEvent) => {
+			this.handleGameInviteResponse(event.detail);
 		});
 	}
 
@@ -120,6 +123,8 @@ export class ChatPage extends BasePage {
 			const activeConversation = this.chatStore.getActiveConversation();
 			this.chatWindow.setConversation(activeConversation);
 
+			// Update online count
+			this.updateOnlineCount(state.onlineUsers.size);
 
 			// Handle connection status
 			this.updateConnectionStatus(state.isConnected);
@@ -132,10 +137,8 @@ export class ChatPage extends BasePage {
 	}
 
 	private handleGameInvite(receiverId: number): void {
-		// This would typically call a game service API
 		console.log('Sending game invite to user:', receiverId);
-		
-		// For now, we'll simulate sending a game invite message
+
 		fetch('/api/chat/users/' + receiverId + '/game-invite', {
 			method: 'POST',
 			headers: {
@@ -161,48 +164,43 @@ export class ChatPage extends BasePage {
 
 	private handleGameInviteResponse(detail: any): void {
 		console.log('Game invite response:', detail);
-		// This would typically interact with the game system
-		// For now, just log the response
 	}
 
+	private updateOnlineCount(count: number): void {
+		const onlineCountElement = document.getElementById('online-count');
+		if (onlineCountElement) {
+			onlineCountElement.textContent = `${count} online`;
+		}
+	}
 
 	private updateConnectionStatus(isConnected: boolean): void {
-		// You could add a connection status indicator to the UI
 		if (!isConnected) {
 			console.warn('WebSocket disconnected. Attempting to reconnect...');
 		}
 	}
 
 	private showError(error: string): void {
-		// This would integrate with your notification system
 		console.error('Chat error:', error);
 	}
 
 	public mount(target: HTMLElement): void {
-		// Clear target and mount the chat interface
 		target.innerHTML = '';
 		const content = this.createContent();
 		target.appendChild(content);
 		this.element = content;
-		
-		// Connect to WebSocket (this should use the actual user ID from auth)
-		const userId = 1; // This should come from your auth system
+
+		const userId = 1;
 		this.chatStore.connectWebSocket(userId);
-		
-		// Load initial data
-		// In a real app, you might load recent conversations from an API
 	}
 
 	public update(data?: unknown): void {
-		// Implementation for updating the page if needed
 		console.log('ChatPage update called with:', data);
 	}
 
 	public unmount(): void {
 		// Clean up WebSocket connection
 		this.chatStore.disconnectWebSocket();
-		
-		// Clean up DOM
+
 		if (this.element && this.element.parentNode) {
 			this.element.parentNode.removeChild(this.element);
 		}

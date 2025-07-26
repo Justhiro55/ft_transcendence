@@ -1,5 +1,5 @@
 import { Store } from '../../../shared/store/Store.js';
-import { ChatState, ChatConversation, Message, User, WebSocketMessage } from '../types/index.js';
+import { ChatState, ChatConversation, Message, WebSocketMessage } from '../types/index.js';
 
 export class ChatStore extends Store<ChatState> {
 	private wsConnection: WebSocket | null = null;
@@ -166,9 +166,6 @@ export class ChatStore extends Store<ChatState> {
 			case 'chat_message':
 				this.handleIncomingMessage(message.data);
 				break;
-			case 'user_status':
-				this.handleUserStatusUpdate(message.data);
-				break;
 			case 'game_invite':
 				this.handleGameInvite(message.data);
 				break;
@@ -180,16 +177,15 @@ export class ChatStore extends Store<ChatState> {
 
 	private handleIncomingMessage(messageData: Message): void {
 		const senderId = messageData.senderId;
-		
+
 		this.setState(state => {
 			const conversations = new Map(state.conversations);
 			let conversation = conversations.get(senderId);
 
 			if (!conversation) {
-				// Create new conversation if it doesn't exist
 				conversation = {
 					userId: senderId,
-					user: { id: senderId, email: `user${senderId}` }, // This should be fetched from user API
+					user: { id: senderId, email: `user${senderId}` },
 					messages: []
 				};
 			}
@@ -207,21 +203,12 @@ export class ChatStore extends Store<ChatState> {
 		});
 	}
 
-	private handleUserStatusUpdate(statusData: any): void {
-		// オンライン状態管理を削除 - 要件外機能
-		console.log('User status update:', statusData);
-	}
-
 	private handleGameInvite(inviteData: any): void {
-		// Handle game invite notification
 		console.log('Game invite received:', inviteData);
-		// This could trigger a notification or modal
 	}
 
 	private handleTournamentNotification(notificationData: any): void {
-		// Handle tournament notification
 		console.log('Tournament notification received:', notificationData);
-		// This could trigger a notification
 	}
 
 	// Conversation management
@@ -261,7 +248,6 @@ export class ChatStore extends Store<ChatState> {
 		try {
 			this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-			// Create new message for local state (frontend-only)
 			const currentUserId = this.getCurrentUserId();
 			const newMessage = {
 				id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -273,10 +259,8 @@ export class ChatStore extends Store<ChatState> {
 				updatedAt: new Date()
 			};
 
-			// Add message to local state
 			this.addMessage(newMessage);
 
-			// Simulate network delay for realistic UX
 			await new Promise(resolve => setTimeout(resolve, 100));
 
 		} catch (error) {
@@ -337,6 +321,23 @@ export class ChatStore extends Store<ChatState> {
 		} finally {
 			this.setState(state => ({ ...state, isLoading: false }));
 		}
+	}
+
+	// Block function
+	public blockUser(userId: number): void {
+		this.setState(state => {
+			const conversations = new Map(state.conversations);
+
+			conversations.delete(userId);
+
+			const activeConversationId = state.activeConversationId === userId ? null : state.activeConversationId;
+
+			return {
+				...state,
+				conversations,
+				activeConversationId
+			};
+		});
 	}
 
 	// Helper methods

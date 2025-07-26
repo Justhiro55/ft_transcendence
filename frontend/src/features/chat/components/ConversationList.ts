@@ -2,7 +2,6 @@ import { ChatConversation } from '../types/index.js';
 
 export class ConversationList {
 	private element: HTMLElement;
-	private conversations: ChatConversation[] = [];
 	private onConversationSelect?: (userId: number) => void;
 
 	constructor() {
@@ -23,7 +22,6 @@ export class ConversationList {
 	}
 
 	public updateConversations(conversations: ChatConversation[]): void {
-		this.conversations = conversations;
 		this.renderConversations(conversations);
 	}
 

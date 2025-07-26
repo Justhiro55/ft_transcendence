@@ -97,17 +97,6 @@ export class ChatWindow {
 		this.messageInput.value = '';
 	}
 
-	private handleGameInvite(): void {
-		if (!this.conversation) return;
-
-		// Dispatch custom event for game invite
-		const event = new CustomEvent('sendGameInvite', {
-			detail: {
-				receiverId: this.conversation.userId
-			}
-		});
-		document.dispatchEvent(event);
-	}
 
 	public setConversation(conversation: ChatConversation | null): void {
 		this.conversation = conversation;
@@ -173,6 +162,7 @@ export class ChatWindow {
 					<button 
 						class="p-2 text-secondary-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
 						title="Block User"
+						onclick="this.dispatchEvent(new CustomEvent('blockUser', { detail: { userId: ${user.id} }, bubbles: true }))"
 					>
 						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
