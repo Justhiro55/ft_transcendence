@@ -90,7 +90,7 @@ export class UserController {
         reply.code(400).send({ error: 'incorrect credentials' });
         return;
       }
-      const account_email = payload.email + '@GoogleAccount';
+      const account_email = payload.email;
       console.log(account_email);
       let user: User;
       if (await this.userService.isExistByEmail(account_email) === false) {

@@ -20,6 +20,8 @@ export class PrismaUserRepository implements UserRepository {
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
+      isRegisterdPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isRegisteredPassword,
 		});
 	}
 
@@ -38,6 +40,9 @@ export class PrismaUserRepository implements UserRepository {
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
+      isRegisterdPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isConnectedWithGoogle,
+
 		});
 	}
 

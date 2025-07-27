@@ -6,6 +6,8 @@ export interface UserProps {
 	twoFactorSecret?: string;
 	createdAt?: Date;
 	updatedAt?: Date;
+  isRegisterdPassword: boolean;
+  isConnectedWithGoogle: boolean;
 }
 
 export class User {

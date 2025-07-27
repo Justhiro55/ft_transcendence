@@ -19,7 +19,9 @@ export class UserService {
       email,
       passwordHash,
       isTwoFactorEnabled: false,
-      twoFactorSecret: undefined
+      twoFactorSecret: undefined,
+      isRegisterdPassword: true,
+      isConnectedWithGoogle: false,
     });
 
     await this.userRepository.save(user);
