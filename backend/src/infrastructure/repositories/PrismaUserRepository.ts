@@ -107,7 +107,6 @@ export class PrismaUserRepository implements UserRepository {
 			where: { id },
 		});
 	}
-
 	async updateOnlineStatus(id: number, isOnline: boolean): Promise<void> {
 		await this.prisma.user.update({
 			where: { id },
@@ -118,7 +117,7 @@ export class PrismaUserRepository implements UserRepository {
 		});
 	}
 
-	async findAllUsers(limit: number = 50, offset: number = 0, excludeUserId?: number): Promise<User[]> {
+	async findAll(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
 		const whereClause = excludeUserId ? { id: { not: excludeUserId } } : {};
 		
 		const results = await this.prisma.user.findMany({
@@ -133,6 +132,8 @@ export class PrismaUserRepository implements UserRepository {
 				lastSeen: true,
 				isTwoFactorEnabled: true,
 				twoFactorSecret: true,
+				isRegisterdPassword: true,
+				isConnectedWithGoogle: true,
 				createdAt: true,
 				updatedAt: true,
 			},
@@ -153,12 +154,14 @@ export class PrismaUserRepository implements UserRepository {
 			lastSeen: result.lastSeen || undefined,
 			isTwoFactorEnabled: result.isTwoFactorEnabled,
 			twoFactorSecret: result.twoFactorSecret || undefined,
+			isRegisterdPassword: result.isRegisterdPassword,
+			isConnectedWithGoogle: result.isConnectedWithGoogle,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
 		}));
 	}
 
-	async searchUsers(query: string, excludeUserId?: number): Promise<User[]> {
+	async searchByEmailOrDisplayName(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
 		const whereClause: any = {
 			OR: [
 				{ email: { contains: query } },
@@ -182,10 +185,13 @@ export class PrismaUserRepository implements UserRepository {
 				lastSeen: true,
 				isTwoFactorEnabled: true,
 				twoFactorSecret: true,
+				isRegisterdPassword: true,
+				isConnectedWithGoogle: true,
 				createdAt: true,
 				updatedAt: true,
 			},
-			take: 20, // Limit results
+			take: limit,
+			skip: offset,
 			orderBy: {
 				isOnline: 'desc'
 			}
@@ -201,6 +207,8 @@ export class PrismaUserRepository implements UserRepository {
 			lastSeen: result.lastSeen || undefined,
 			isTwoFactorEnabled: result.isTwoFactorEnabled,
 			twoFactorSecret: result.twoFactorSecret || undefined,
+			isRegisterdPassword: result.isRegisterdPassword,
+			isConnectedWithGoogle: result.isConnectedWithGoogle,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
 		}));

@@ -320,7 +320,6 @@ export class ChatService {
 			return { success: false, error: `Failed to send game invite: ${error}` };
 		}
 	}
-
 	async getUserConversations(userId: number): Promise<GetUserConversationsOutput> {
 	try {
 		// Get all unique users that have messaged or been messaged by this user
@@ -382,4 +381,14 @@ export class ChatService {
 		return { success: false, error: `Failed to get user conversations: ${error}` };
 	}
 }
+
+	async markMessageAsRead(messageId: string, userId: number): Promise<{ success: boolean; error?: string }> {
+		try {
+			// TODO: Implement mark as read functionality when message read status is added to schema
+			console.log(`Mark message ${messageId} as read for user ${userId}`);
+			return { success: true };
+		} catch (error) {
+			return { success: false, error: `Failed to mark message as read: ${error}` };
+		}
+	}
 }

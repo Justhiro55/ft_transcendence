@@ -20,9 +20,10 @@ interface Player {
 }
 
 interface User {
-  id: string;
+  id: number;
   email: string;
-  isTwoFactorEnabled: boolean;
+  displayName?: string;
+  isTwoFactorEnabled?: boolean;
 }
 
 interface UserWithProfile extends User {
@@ -654,6 +655,24 @@ export class Api {
     } catch (error: unknown) {
       console.error(`Error enrolling in tournament ${tournamentId}:`, error);
       return null;
+    }
+  }
+
+  async searchUsers(query: string, limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
+    try {
+      return await this._request<{ success: boolean; users: User[] }>(`/users/search?q=${encodeURIComponent(query)}&limit=${limit}&offset=${offset}`);
+    } catch (error: unknown) {
+      console.error('Error searching users:', error);
+      return { success: false, users: [] };
+    }
+  }
+
+  async getAllUsers(limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
+    try {
+      return await this._request<{ success: boolean; users: User[] }>(`/users/all?limit=${limit}&offset=${offset}`);
+    } catch (error: unknown) {
+      console.error('Error fetching all users:', error);
+      return { success: false, users: [] };
     }
   }
 }

@@ -262,47 +262,77 @@ export class UserController {
 
   async searchUsers(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const { q } = request.query as any;
+      const { q: query, limit, offset } = request.query as { 
+        q?: string; 
+        limit?: string; 
+        offset?: string; 
+      };
       const currentUserId = (request as any).user?.id;
 
       if (!currentUserId) {
         return reply.code(401).send({ error: 'Unauthorized' });
       }
 
-      const users = await this.userService.searchUsers(q, currentUserId);
+      if (!query) {
+        return reply.code(400).send({ error: 'Query parameter "q" is required' });
+      }
 
-      reply.send(users.map(user => ({
-        id: user.id,
-        email: user.email,
-        displayName: (user as any).displayName || user.email.split('@')[0],
-        avatar: (user as any).avatar,
-        isOnline: (user as any).isOnline || false
-      })));
+      const users = await this.userService.searchUsers(
+        query,
+        limit ? parseInt(limit) : 50,
+        offset ? parseInt(offset) : 0
+      );
+
+      // Filter out current user from results
+      const filteredUsers = users.filter(user => user.id !== currentUserId);
+
+      reply.send({
+        success: true,
+        users: filteredUsers.map(user => ({
+          id: user.id,
+          email: user.email,
+          displayName: (user as any).displayName || user.email.split('@')[0],
+          avatar: (user as any).avatar,
+          isOnline: (user as any).isOnline || false
+        }))
+      });
     } catch (error: any) {
-      reply.code(400).send({ error: error.message });
+      reply.code(500).send({ error: 'Internal server error' });
     }
   }
 
   async getAllUsers(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const { limit = 50, offset = 0 } = request.query as any;
+      const { limit, offset } = request.query as { 
+        limit?: string; 
+        offset?: string; 
+      };
       const currentUserId = (request as any).user?.id;
 
       if (!currentUserId) {
         return reply.code(401).send({ error: 'Unauthorized' });
       }
 
-      const users = await this.userService.getAllUsers(limit, offset, currentUserId);
+      const users = await this.userService.getAllUsers(
+        limit ? parseInt(limit) : 50,
+        offset ? parseInt(offset) : 0
+      );
 
-      reply.send(users.map(user => ({
-        id: user.id,
-        email: user.email,
-        displayName: (user as any).displayName || user.email.split('@')[0],
-        avatar: (user as any).avatar,
-        isOnline: (user as any).isOnline || false
-      })));
+      // Exclude current user from results
+      const filteredUsers = users.filter(user => user.id !== currentUserId);
+
+      reply.send({
+        success: true,
+        users: filteredUsers.map(user => ({
+          id: user.id,
+          email: user.email,
+          displayName: (user as any).displayName || user.email.split('@')[0],
+          avatar: (user as any).avatar,
+          isOnline: (user as any).isOnline || false
+        }))
+      });
     } catch (error: any) {
-      reply.code(400).send({ error: error.message });
+      reply.code(500).send({ error: 'Internal server error' });
     }
   }
 }

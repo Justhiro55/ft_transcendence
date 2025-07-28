@@ -116,11 +116,14 @@ export class UserService {
     await this.userRepository.save(user);
   }
 
-  async searchUsers(query: string, excludeUserId?: number): Promise<User[]> {
-    return this.userRepository.searchUsers(query, excludeUserId);
+  async searchUsers(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+    if (!query.trim()) {
+      return [];
+    }
+    return await this.userRepository.searchByEmailOrDisplayName(query, limit, offset, excludeUserId);
   }
 
-  async getAllUsers(limit: number = 50, offset: number = 0, excludeUserId?: number): Promise<User[]> {
-    return this.userRepository.findAllUsers(limit, offset, excludeUserId);
+  async getAllUsers(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+    return await this.userRepository.findAll(limit, offset, excludeUserId);
   }
 }
