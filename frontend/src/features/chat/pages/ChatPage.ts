@@ -1,9 +1,12 @@
 import { BasePage } from '../../../app/pages/BasePage.js';
 import { Page } from '../../../shared/components/layout/Page.js';
-import { Container } from '../../../shared/components/layout/Container.js';
 import { ChatStore } from '../store/ChatStore.js';
 import { ConversationList } from '../components/ConversationList.js';
 import { ChatWindow } from '../components/ChatWindow.js';
+import { BlockUserDialog } from '../components/BlockUserDialog.js';
+import { SuccessToast } from '../components/SuccessToast.js';
+import { NewChatDialog } from '../components/NewChatDialog.js';
+import { Router } from '../../../app/router.js';
 
 export class ChatPage extends BasePage {
 	private chatStore: ChatStore;
@@ -57,17 +60,27 @@ export class ChatPage extends BasePage {
 		const sidebarHeader = document.createElement('div');
 		sidebarHeader.className = 'p-6 border-b border-secondary-200 bg-secondary-50';
 
+		const headerContent = document.createElement('div');
+		headerContent.className = 'flex items-center justify-between';
+
 		const title = document.createElement('h2');
-		title.className = 'text-lg font-semibold text-secondary-900 mb-2';
+		title.className = 'text-lg font-semibold text-secondary-900';
 		title.textContent = 'Messages';
 
-		const onlineCount = document.createElement('div');
-		onlineCount.className = 'text-sm text-secondary-500';
-		onlineCount.id = 'online-count';
-		onlineCount.textContent = 'Loading...';
+		// New chat button
+		const newChatButton = document.createElement('button');
+		newChatButton.className = 'p-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-lg transition-colors';
+		newChatButton.title = 'Start new chat';
+		newChatButton.innerHTML = `
+			<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+			</svg>
+		`;
+		newChatButton.onclick = () => this.handleNewChat();
 
-		sidebarHeader.appendChild(title);
-		sidebarHeader.appendChild(onlineCount);
+		headerContent.appendChild(title);
+		headerContent.appendChild(newChatButton);
+		sidebarHeader.appendChild(headerContent);
 		sidebar.appendChild(sidebarHeader);
 
 		// Conversations list
@@ -104,12 +117,26 @@ export class ChatPage extends BasePage {
 		});
 
 		// Handle game invites
-		document.addEventListener('sendGameInvite', (event: CustomEvent) => {
-			this.handleGameInvite(event.detail.receiverId);
+		document.addEventListener('sendGameInvite', (event: Event) => {
+			const customEvent = event as CustomEvent;
+			this.handleGameInvite(customEvent.detail.receiverId);
 		});
 
-		document.addEventListener('gameInviteResponse', (event: CustomEvent) => {
-			this.handleGameInviteResponse(event.detail);
+		document.addEventListener('gameInviteResponse', (event: Event) => {
+			const customEvent = event as CustomEvent;
+			this.handleGameInviteResponse(customEvent.detail);
+		});
+
+		// Handle block user
+		document.addEventListener('blockUser', (event: Event) => {
+			const customEvent = event as CustomEvent;
+			this.handleBlockUser(customEvent.detail.userId);
+		});
+
+		// Handle view profile
+		document.addEventListener('viewProfile', (event: Event) => {
+			const customEvent = event as CustomEvent;
+			this.handleViewProfile(customEvent.detail.userId);
 		});
 	}
 
@@ -122,9 +149,6 @@ export class ChatPage extends BasePage {
 			// Update active conversation in chat window
 			const activeConversation = this.chatStore.getActiveConversation();
 			this.chatWindow.setConversation(activeConversation);
-
-			// Update online count
-			this.updateOnlineCount(state.onlineUsers.size);
 
 			// Handle connection status
 			this.updateConnectionStatus(state.isConnected);
@@ -166,12 +190,52 @@ export class ChatPage extends BasePage {
 		console.log('Game invite response:', detail);
 	}
 
-	private updateOnlineCount(count: number): void {
-		const onlineCountElement = document.getElementById('online-count');
-		if (onlineCountElement) {
-			onlineCountElement.textContent = `${count} online`;
+	private async handleBlockUser(userId: number): Promise<void> {
+		const activeConversation = this.chatStore.getActiveConversation();
+		if (!activeConversation) return;
+
+		const userName = activeConversation.user.displayName || activeConversation.user.email;
+		const dialog = new BlockUserDialog();
+		
+		const result = await dialog.show(activeConversation.user);
+		
+		if (result.confirmed) {
+			this.chatStore.blockUser(userId);
+			SuccessToast.show(`${userName}をブロックしました`);
 		}
 	}
+
+	private handleViewProfile(userId: number): void {
+		console.log('Navigating to profile:', userId);
+		
+		const activeConversation = this.chatStore.getActiveConversation();
+		if (activeConversation) {
+			const userName = activeConversation.user.displayName || activeConversation.user.email;
+			
+			// 相手のプロフィールページに遷移
+			try {
+				Router.getInstance().navigate(`/profile/${userId}`);
+				SuccessToast.show(`${userName}のプロフィールに移動中...`);
+			} catch (error) {
+				console.error('Navigation error:', error);
+				SuccessToast.show(`${userName}のプロフィール機能は準備中です`);
+			}
+		}
+	}
+
+	private async handleNewChat(): Promise<void> {
+		console.log('Opening new chat dialog');
+		
+		const dialog = new NewChatDialog();
+		const result = await dialog.show();
+		
+		if (result.confirmed && result.selectedUser) {
+			// Start new conversation with selected user
+			this.chatStore.startNewConversation(result.selectedUser);
+			SuccessToast.show(`${result.selectedUser.displayName || result.selectedUser.email}とのチャットを開始しました`);
+		}
+	}
+
 
 	private updateConnectionStatus(isConnected: boolean): void {
 		if (!isConnected) {
