@@ -16,88 +16,8 @@ export class ChatStore extends Store<ChatState> {
 			error: null
 		});
 
-		// Add test data
-		this.initTestData();
 	}
 
-	private initTestData(): void {
-		const testUsers = [
-			{ id: 2, email: 'tanaka@example.com', displayName: '田中' },
-			{ id: 3, email: 'sato@example.com', displayName: '佐藤' },
-			{ id: 4, email: 'yamada@example.com', displayName: '山田' },
-			{ id: 5, email: 'suzuki@example.com', displayName: '鈴木' },
-		];
-
-		const conversations = new Map();
-
-		testUsers.forEach((user, index) => {
-			const messages = this.generateTestMessages(1, user.id, index);
-			const conversation = {
-				userId: user.id,
-				user: user,
-				messages: messages,
-				lastMessage: messages[messages.length - 1]
-			};
-			conversations.set(user.id, conversation);
-		});
-
-		this.setState(state => ({
-			...state,
-			conversations,
-			isConnected: true
-		}));
-	}
-
-	private generateTestMessages(currentUserId: number, otherUserId: number, conversationIndex: number): Message[] {
-		const messages: Message[] = [];
-		const baseTime = new Date();
-		baseTime.setHours(baseTime.getHours() - 2);
-
-		const testMessages = [
-			// Conversation 1
-			[
-				{ content: "hoge!", senderId: otherUserId, time: 0 },
-				{ content: "hogehoge", senderId: currentUserId, time: 5 },
-				{ content: "hgoehoge？", senderId: otherUserId, time: 10 },
-				{ content: "hogehoge！", senderId: currentUserId, time: 15 },
-			],
-			// Conversation 2
-			[
-				{ content: "お疲れ様です", senderId: otherUserId, time: 0 },
-				{ content: "ありがとうございます", senderId: currentUserId, time: 3 },
-				{ content: "また今度話しましょう", senderId: otherUserId, time: 6 },
-			],
-			// Conversation 3
-			[
-				{ content: "🎮", senderId: otherUserId, time: 0, type: 'game_invite' },
-				{ content: "ゲームしましょう！", senderId: otherUserId, time: 1 },
-				{ content: "はい、やりましょう", senderId: currentUserId, time: 5 },
-			],
-			// Conversation 4
-			[
-				{ content: "テストメッセージです", senderId: otherUserId, time: 0 },
-				{ content: "了解しました", senderId: currentUserId, time: 2 },
-			]
-		];
-
-		const conversationMessages = testMessages[conversationIndex] || testMessages[0];
-
-		conversationMessages.forEach((msg, index) => {
-			const messageTime = new Date(baseTime.getTime() + msg.time * 60000);
-			messages.push({
-				id: `msg_${otherUserId}_${index}`,
-				content: msg.content,
-				senderId: msg.senderId,
-				receiverId: msg.senderId === currentUserId ? otherUserId : currentUserId,
-				type: (msg.type === 'game_invite' || msg.type === 'text' || msg.type === 'tournament_notification') ? msg.type : 'text',
-				gameInviteId: msg.type === 'game_invite' ? `invite_${index}` : undefined,
-				createdAt: messageTime,
-				updatedAt: messageTime
-			});
-		});
-
-		return messages;
-	}
 
 	// WebSocket connection management
 	public connectWebSocket(userId: number): void {
@@ -336,6 +256,37 @@ export class ChatStore extends Store<ChatState> {
 				...state,
 				conversations,
 				activeConversationId
+			};
+		});
+	}
+
+	// Start new conversation
+	public startNewConversation(user: any): void {
+		this.setState(state => {
+			const conversations = new Map(state.conversations);
+			
+			// Check if conversation already exists
+			if (conversations.has(user.id)) {
+				// If conversation exists, just activate it
+				return {
+					...state,
+					activeConversationId: user.id
+				};
+			}
+
+			// Create new conversation
+			const newConversation = {
+				userId: user.id,
+				user: user,
+				messages: []
+			};
+
+			conversations.set(user.id, newConversation);
+
+			return {
+				...state,
+				conversations,
+				activeConversationId: user.id
 			};
 		});
 	}
