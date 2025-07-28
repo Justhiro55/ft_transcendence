@@ -246,4 +246,14 @@ export class ChatService {
 			return { success: false, error: `Failed to send game invite: ${error}` };
 		}
 	}
+
+	async markMessageAsRead(messageId: string, userId: number): Promise<{ success: boolean; error?: string }> {
+		try {
+			// TODO: Implement mark as read functionality when message read status is added to schema
+			console.log(`Mark message ${messageId} as read for user ${userId}`);
+			return { success: true };
+		} catch (error) {
+			return { success: false, error: `Failed to mark message as read: ${error}` };
+		}
+	}
 }

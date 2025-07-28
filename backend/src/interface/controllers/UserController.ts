@@ -114,4 +114,64 @@ export class UserController {
       reply.code(400).send({ error: error.message });
     }
   }
+
+  async searchUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { q: query, limit, offset } = request.query as { 
+        q?: string; 
+        limit?: string; 
+        offset?: string; 
+      };
+
+      if (!query) {
+        return reply.code(400).send({ error: 'Query parameter "q" is required' });
+      }
+
+      const users = await this.userService.searchUsers(
+        query,
+        limit ? parseInt(limit) : 50,
+        offset ? parseInt(offset) : 0
+      );
+
+      reply.send({
+        success: true,
+        users: users.map(user => ({
+          id: user.id,
+          email: user.email,
+          displayName: user.email.split('@')[0] // Simple displayName from email
+        }))
+      });
+    } catch (error: any) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
+
+  async getAllUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { limit, offset } = request.query as { 
+        limit?: string; 
+        offset?: string; 
+      };
+
+      const currentUserId = (request as any).user.id;
+      const users = await this.userService.getAllUsers(
+        limit ? parseInt(limit) : 50,
+        offset ? parseInt(offset) : 0
+      );
+
+      // Exclude current user from results
+      const filteredUsers = users.filter(user => user.id !== currentUserId);
+
+      reply.send({
+        success: true,
+        users: filteredUsers.map(user => ({
+          id: user.id,
+          email: user.email,
+          displayName: user.email.split('@')[0] // Simple displayName from email
+        }))
+      });
+    } catch (error: any) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
 }

@@ -80,4 +80,15 @@ export class UserService {
     user.twoFactorSecret = null;
     await this.userRepository.save(user);
   }
+
+  async searchUsers(query: string, limit = 50, offset = 0): Promise<User[]> {
+    if (!query.trim()) {
+      return [];
+    }
+    return await this.userRepository.searchByEmailOrDisplayName(query, limit, offset);
+  }
+
+  async getAllUsers(limit = 50, offset = 0): Promise<User[]> {
+    return await this.userRepository.findAll(limit, offset);
+  }
 }

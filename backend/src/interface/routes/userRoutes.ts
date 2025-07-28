@@ -8,7 +8,7 @@ import {
   getMyPlayersSchema
 } from '../schemas/userSchemas.js';
 
-export const autoPrefix = '/users';
+// export const autoPrefix = '/users';
 
 export default async function (fastify: FastifyInstance, options: any) {
   const userController = fastify.diContainer.resolve('userController');
@@ -32,6 +32,14 @@ export default async function (fastify: FastifyInstance, options: any) {
     onRequest: [fastify.authenticate],
     schema: getMyPlayersSchema
   }, userController.getMyPlayers.bind(userController));
+
+  fastify.get('/search', {
+    onRequest: [fastify.authenticate]
+  }, userController.searchUsers.bind(userController));
+
+  fastify.get('/all', {
+    onRequest: [fastify.authenticate]
+  }, userController.getAllUsers.bind(userController));
 
   fastify.log.info('User routes registered successfully!');
 }
