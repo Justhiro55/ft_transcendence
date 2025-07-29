@@ -127,70 +127,6 @@ exports.Prisma.UserScalarFieldEnum = {
   twoFactorSecret: 'twoFactorSecret'
 };
 
-exports.Prisma.PlayerScalarFieldEnum = {
-  id: 'id',
-  alias: 'alias',
-  tournamentId: 'tournamentId',
-  userId: 'userId',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.QueueEntryScalarFieldEnum = {
-  id: 'id',
-  playerId: 'playerId',
-  queueType: 'queueType',
-  skill: 'skill',
-  joinedAt: 'joinedAt',
-  preferences: 'preferences'
-};
-
-exports.Prisma.GameScalarFieldEnum = {
-  id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  status: 'status',
-  type: 'type',
-  winnerId: 'winnerId',
-  matchId: 'matchId',
-  metadata: 'metadata'
-};
-
-exports.Prisma.GamePlayerScalarFieldEnum = {
-  gameId: 'gameId',
-  playerId: 'playerId',
-  score: 'score'
-};
-
-exports.Prisma.GameStateScalarFieldEnum = {
-  gameId: 'gameId',
-  players: 'players',
-  ball: 'ball',
-  lastUpdate: 'lastUpdate'
-};
-
-exports.Prisma.TournamentScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  status: 'status',
-  currentRound: 'currentRound',
-  winnerId: 'winnerId'
-};
-
-exports.Prisma.TournamentMatchScalarFieldEnum = {
-  id: 'id',
-  tournamentId: 'tournamentId',
-  gameId: 'gameId',
-  round: 'round',
-  player1Id: 'player1Id',
-  player2Id: 'player2Id',
-  winnerId: 'winnerId',
-  nextMatchId: 'nextMatchId',
-  status: 'status'
-};
-
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -203,14 +139,7 @@ exports.Prisma.NullsOrder = {
 
 
 exports.Prisma.ModelName = {
-  User: 'User',
-  Player: 'Player',
-  QueueEntry: 'QueueEntry',
-  Game: 'Game',
-  GamePlayer: 'GamePlayer',
-  GameState: 'GameState',
-  Tournament: 'Tournament',
-  TournamentMatch: 'TournamentMatch'
+  User: 'User'
 };
 
 /**

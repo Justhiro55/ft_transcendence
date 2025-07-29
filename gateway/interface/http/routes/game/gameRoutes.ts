@@ -3,7 +3,7 @@
 import { FastifyInstance } from "fastify";
 import proxy from "@fastify/http-proxy";
 
-const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://backend:3000";
+const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://user-service:3000";
 
 export async function gameRoutes(fastify: FastifyInstance) {
   fastify.register(proxy, {

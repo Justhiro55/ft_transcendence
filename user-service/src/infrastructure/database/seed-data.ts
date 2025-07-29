@@ -41,33 +41,6 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     createdUsers.push(createdUser);
   }
 
-  const tournament = await prisma.tournament.create({
-    data: {
-      name: 'Sample Tournament',
-      status: 'registration',
-      currentRound: 1
-    }
-  });
-
-  for (let i = 0; i < createdUsers.length; i++) {
-    const user = createdUsers[i];
-
-    const playerProps: PlayerProps = {
-      alias: new Alias(`player_${user.id}`),
-      tournamentId: tournament.id,
-      userId: user.id
-    };
-
-    const player = new Player(playerProps);
-
-    await prisma.player.create({
-      data: {
-        alias: player.alias.getValue(),
-        tournamentId: player.tournamentId,
-        userId: player.userId
-      }
-    });
-  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

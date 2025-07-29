@@ -1,6 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { UserService } from '../../application/services/UserService.js';
-import { PlayerService } from '../../application/services/PlayerService.js';
 import { FastifyJwtService } from '../../infrastructure/services/FastifyJwtService.js';
 
 interface RegisterBody {
@@ -21,7 +20,6 @@ interface UpdateProfileBody {
 export class UserController {
   constructor(
     private userService: UserService,
-    private playerService: PlayerService,
     private jwtService: FastifyJwtService
   ) {}
 
@@ -62,7 +60,7 @@ export class UserController {
         }
       });
     } catch (error: any) {
-      reply.code(401).send({ error: 'Invalid credentials' });
+      reply.code(401).send({ error: error.message || String(error) });
     }
   }
 
@@ -103,13 +101,6 @@ export class UserController {
   async getMyPlayers(request: FastifyRequest, reply: FastifyReply) {
     try {
       const userId = (request as any).user.id;
-      const players = await this.playerService.getPlayersByUserId(userId);
-
-      reply.send(players.map(player => ({
-        id: player.id,
-        alias: player.alias.getValue(),
-        userId: player.userId
-      })));
     } catch (error: any) {
       reply.code(400).send({ error: error.message });
     }

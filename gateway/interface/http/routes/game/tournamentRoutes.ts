@@ -3,12 +3,13 @@
 import { FastifyInstance } from "fastify";
 import proxy from "@fastify/http-proxy";
 
-const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://backend:3000";
+const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://pingpong-service:3000";
 
 export async function tournamentRoutes(fastify: FastifyInstance) {
   fastify.register(proxy, {
     upstream: GAME_SERVICE_BASE_URL,
-    prefix: "/api/tournaments",
+    prefix: "/pingpong/api",
+    rewritePrefix: "/api",
     http2: false,
   });
 

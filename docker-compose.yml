@@ -28,6 +28,65 @@ services:
       retries: 3
       start_period: 40s
 
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    ports:
+      - ${USER_SERVICE_PORT:-3030}:3000
+    env_file:
+      - .env
+    volumes:
+      - ./user-service/src:/app/src
+      - ./user-service/tsconfig.json:/app/tsconfig.json
+      - ./user-service/database:/app/database
+      - backend_logs:/app/logs
+      - ./certs:/app/certs
+      - ./jwt_certs:/app/jwt_certs
+    working_dir: /app
+    restart: unless-stopped
+    networks:
+      - backend_network
+      - elk_network
+    depends_on:
+      vault:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-kf", "https://localhost:3030/api/health/liveness"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  pingpong-service:
+    build:
+      context: .
+      dockerfile: pingpong-service/Dockerfile
+    ports:
+      - ${PINGPONG_SERVICE_PORT:-3040}:3000
+    env_file:
+      - .env
+    volumes:
+      - ./pingpong-service/src:/app/src
+      - ./pingpong-service/tsconfig.json:/app/tsconfig.json
+      - ./pingpong-service/database:/app/database
+      - backend_logs:/app/logs
+      - ./certs:/app/certs
+      - ./jwt_certs:/app/jwt_certs
+    working_dir: /app
+    restart: unless-stopped
+    networks:
+      - backend_network
+      - elk_network
+    depends_on:
+      vault:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-kf", "https://localhost:3040/api/health/liveness"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
   frontend:
     build:
       context: ./frontend
@@ -72,6 +131,7 @@ services:
       - ./gateway/src:/app/src
       - ./gateway/tsconfig.json:/app/tsconfig.json
       - ./certs:/app/certs
+      - ./jwt_certs:/app/jwt_certs
     working_dir: /app
     restart: unless-stopped
     networks:
