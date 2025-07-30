@@ -8,7 +8,7 @@ export class UserService {
     private hashingService: HashingService
   ) {}
 
-  async createUser(email: string, password: string): Promise<User> {
+  async createUser(email: string, password: string, isRegisterdPasswordArg = true, isConnectedWithGoogleArg = false): Promise<User> {
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       throw new Error('User with this email already exists');
@@ -20,8 +20,8 @@ export class UserService {
       passwordHash,
       isTwoFactorEnabled: false,
       twoFactorSecret: undefined,
-      isRegisterdPassword: true,
-      isConnectedWithGoogle: false,
+      isRegisterdPassword: isRegisterdPasswordArg,
+      isConnectedWithGoogle: isConnectedWithGoogleArg,
     });
 
     await this.userRepository.save(user);
@@ -33,7 +33,7 @@ export class UserService {
     if (!user) {
       throw new Error('Invalid credentials');
     }
-
+    
     const isValidPassword = await this.hashingService.compare(password, user.passwordHash);
     if (!isValidPassword) {
       throw new Error('Invalid credentials');
@@ -44,6 +44,14 @@ export class UserService {
 
   async getUserById(id: number): Promise<User> {
     const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User> {
+    const user = await this.userRepository.findByEmail(email);
     if (!user) {
       throw new Error('User not found');
     }
@@ -84,6 +92,15 @@ export class UserService {
     const user = await this.getUserById(id);
     user.isTwoFactorEnabled = false;
     user.twoFactorSecret = null;
+    await this.userRepository.save(user);
+  }
+
+  async connectAccountWithGoogle(email: string): Promise<void> {
+    const user = await this.getUserByEmail(email);
+    if (user.isRegisterdPassword === false) {
+      throw new Error('dose not register password');
+    }
+    user.isConnectedWithGoogle = true;
     await this.userRepository.save(user);
   }
 }

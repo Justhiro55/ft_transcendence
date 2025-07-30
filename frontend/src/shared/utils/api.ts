@@ -155,6 +155,17 @@ export class Api {
     }
   }
 
+  async connectAccountWithGoogle(password: string, credential: string): Promise<AuthResponse> {
+    const data = await this._request<AuthResponse>('/users/connectAccountWithGoogle', {
+      method: 'PUT',
+      body: JSON.stringify({
+        password,
+        credential
+      })
+    });
+    return data;
+  }
+
   async login(credential: {email: string, password: string} | string, LoginType: 'password' | 'google'): Promise<AuthResponse> {
     try {
       let data: AuthResponse;
@@ -164,10 +175,25 @@ export class Api {
           body: JSON.stringify(credential)
         });
       } else if (LoginType === 'google' && typeof credential === 'string') {
-        data = await this._request<AuthResponse>('/users/loginWithGoogle', {
-          method: 'POST',
-          body: JSON.stringify({ 'credential': credential }),
-        });
+        try {
+          data = await this._request<AuthResponse>('/users/loginWithGoogle', {
+            method: 'POST',
+            body: JSON.stringify({ 'credential': credential }),
+          });
+        } catch (error: any) {
+          if (error.status !== 409) {
+            throw error;
+          }
+          if (!confirm('connect already exist account with google?')) {
+            throw new Error("login canceled");
+          } 
+          const password = prompt('enter password of already account');
+          if (password) {
+            data = await  this.connectAccountWithGoogle(password, credential)
+          } else {
+            throw new Error("login canceled");
+          }
+        }
       } else {
         throw new Error('unknown type');
       }
