@@ -229,7 +229,12 @@ export class Api {
       console.error('Registration error:', error);
       if (error instanceof ApiError) {
         if (error.status === 409) {
-          throw new Error('Email address is already in use. Please try a different email.');
+          console.log('data:', error.data.error);
+          if (error.data.error === 'already resisterd by Google-Signin') {
+            throw new Error('This email address is already registerd by Google Signin. Please try login with Google Signin.');
+          } else {
+            throw new Error('Email address is already in use. Please try a different email.');
+          }
         } else if (error.status === 400) {
           throw new Error('Invalid email or password format. Please check your input.');
         }

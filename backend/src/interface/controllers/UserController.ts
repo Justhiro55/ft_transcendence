@@ -70,7 +70,12 @@ export class UserController {
       });
     } catch (error: any) {
       if (error.message.includes('already exists')) {
-        reply.code(409).send({ error: 'User already exists' });
+        const existUser = await this.userService.getUserByEmail(request.body.email);
+        if (existUser.isConnectedWithGoogle && !existUser.isRegisterdPassword) {
+          reply.code(409).send({ error: 'already resisterd by Google-Signin' });
+        } else {
+          reply.code(409).send({ error: 'User already exists' });
+        }
       } else {
         reply.code(400).send({ error: error.message });
       }
