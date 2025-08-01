@@ -155,12 +155,48 @@ export class Api {
     }
   }
 
-  async login(email: string, password: string): Promise<AuthResponse> {
+  async connectAccountWithGoogle(password: string, credential: string): Promise<AuthResponse> {
+    const data = await this._request<AuthResponse>('/users/connectAccountWithGoogle', {
+      method: 'PUT',
+      body: JSON.stringify({
+        password,
+        credential
+      })
+    });
+    return data;
+  }
+
+  async login(credential: {email: string, password: string} | string, LoginType: 'password' | 'google'): Promise<AuthResponse> {
     try {
-      const data = await this._request<AuthResponse>('/users/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      });
+      let data: AuthResponse;
+      if (LoginType === 'password' && typeof credential === 'object') {
+        data = await this._request<AuthResponse>('/users/login', {
+          method: 'POST',
+          body: JSON.stringify(credential)
+        });
+      } else if (LoginType === 'google' && typeof credential === 'string') {
+        try {
+          data = await this._request<AuthResponse>('/users/loginWithGoogle', {
+            method: 'POST',
+            body: JSON.stringify({ 'credential': credential }),
+          });
+        } catch (error: any) {
+          if (error.status !== 409) {
+            throw error;
+          }
+          if (!confirm('connect already exist account with google?')) {
+            throw new Error("login canceled");
+          } 
+          const password = prompt('enter password of already account');
+          if (password) {
+            data = await  this.connectAccountWithGoogle(password, credential)
+          } else {
+            throw new Error("login canceled");
+          }
+        }
+      } else {
+        throw new Error('unknown type');
+      }
 
       if (!data.token || !data.user) {
         throw new ApiError(400, 'Login response missing token or user data');
@@ -193,7 +229,12 @@ export class Api {
       console.error('Registration error:', error);
       if (error instanceof ApiError) {
         if (error.status === 409) {
-          throw new Error('Email address is already in use. Please try a different email.');
+          console.log('data:', error.data.error);
+          if (error.data.error === 'already resisterd by Google-Signin') {
+            throw new Error('This email address is already registerd by Google Signin. Please try login with Google Signin.');
+          } else {
+            throw new Error('Email address is already in use. Please try a different email.');
+          }
         } else if (error.status === 400) {
           throw new Error('Invalid email or password format. Please check your input.');
         }

@@ -13,6 +13,12 @@ const initialState: AuthState = {
   success: null,
 };
 
+interface googleCredentialResponse {
+  credential: string;
+  select_by: string;
+  state?: string
+}
+
 class AuthStore extends Store<AuthState> {
   private api: typeof api;
   private notificationStore: NotificationStore;
@@ -23,11 +29,11 @@ class AuthStore extends Store<AuthState> {
     this.notificationStore = NotificationStore.getInstance();
   }
 
-  async login(email: string, password: string): Promise<void> {
+  private async login(args: {email: string, password: string} | string, loginType: 'password' | 'google'): Promise<void> {
     this.setState({ isLoading: true, error: null, success: null });
 
     try {
-      const loginResult = await this.api.login(email, password);
+      const loginResult = await this.api.login(args, loginType);
       if (loginResult) {
         this.setState({ isLoading: false, success: LoginPageText.successMessage });
         this.notificationStore.success(LoginPageText.successMessage);
@@ -42,6 +48,14 @@ class AuthStore extends Store<AuthState> {
       this.setState({ isLoading: false, error: errorMessage });
       this.notificationStore.error(errorMessage);
     }
+  }
+
+  async loginWithPassword(email: string, password: string): Promise<void> {
+    this.login({email, password}, 'password');
+  }
+
+  async loginWithGoogle(response: googleCredentialResponse): Promise<void> {
+    this.login(response.credential, 'google');
   }
 
   async register(email: string, password: string): Promise<void> {
