@@ -5,6 +5,7 @@ import { PlayerService } from '../../application/services/PlayerService.js';
 import { FastifyJwtService } from '../../infrastructure/services/FastifyJwtService.js';
 import { OAuth2Client } from 'google-auth-library';
 import { User } from '../../domain/entities/User.js';
+import { emitWarning } from 'process';
 
 
 interface RegisterBody {
@@ -18,6 +19,11 @@ interface LoginBody {
 }
 
 interface LoginWithGoogleBody {
+  credential: string;
+}
+
+interface ConnectAccountBody {
+  password: string;
   credential: string;
 }
 
@@ -37,6 +43,22 @@ export class UserController {
     private jwtService: FastifyJwtService
   ) { }
 
+  private makeCredentialResponse(user: User) {
+    const token = this.jwtService.sign({
+      id: user.id,
+      email: user.email,
+      isTwoFactorEnabled: user.isTwoFactorEnabled
+    });
+
+    return {
+      token,
+      user: {
+        id: user.id,
+        email: user.email
+      }
+    };
+  }
+
   async register(request: FastifyRequest<{ Body: RegisterBody }>, reply: FastifyReply) {
     try {
       const { email, password } = request.body;
@@ -48,7 +70,12 @@ export class UserController {
       });
     } catch (error: any) {
       if (error.message.includes('already exists')) {
-        reply.code(409).send({ error: 'User already exists' });
+        const existUser = await this.userService.getUserByEmail(request.body.email);
+        if (existUser.isConnectedWithGoogle && !existUser.isRegisterdPassword) {
+          reply.code(409).send({ error: 'already resisterd by Google-Signin' });
+        } else {
+          reply.code(409).send({ error: 'User already exists' });
+        }
       } else {
         reply.code(400).send({ error: error.message });
       }
@@ -59,61 +86,67 @@ export class UserController {
     try {
       const { email, password } = request.body;
       const user = await this.userService.authenticateUser(email, password);
-
-      const token = this.jwtService.sign({
-        id: user.id,
-        email: user.email,
-        isTwoFactorEnabled: user.isTwoFactorEnabled
-      });
-
-      reply.send({
-        token,
-        user: {
-          id: user.id,
-          email: user.email
-        }
-      });
+      if (user.isRegisterdPassword === false) {
+        throw new Error("unregistered password");
+      }
+      reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
       reply.code(401).send({ error: 'Invalid credentials' });
     }
   }
 
+  private async getGooglePayload(credential: string) {
+    const client = new OAuth2Client();
+    const ticket = await client.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+    return ticket.getPayload();
+  }
+
   async loginWithGoogle(request: FastifyRequest<{ Body: LoginWithGoogleBody }>, reply: FastifyReply) {
     try {
-      const client = new OAuth2Client();
-      const ticket = await client.verifyIdToken({
-        idToken: request.body.credential,
-        audience: process.env.GOOGLE_CLIENT_ID
-      });
-      const payload = ticket.getPayload();
+      const payload = await this.getGooglePayload(request.body.credential)
       if (!payload?.email) {
         reply.code(400).send({ error: 'incorrect credentials' });
         return;
       }
-      const account_email = payload.email + '@GoogleAccount';
-      console.log(account_email);
+      const account_email = payload.email;
       let user: User;
-      if (await this.userService.isExistByEmail(account_email) === false) {
-        user = await this.userService.createUser(account_email, 'unset');
-      } else {
-        user = await this.userService.authenticateUser(account_email, 'unset');
-      }
-      const token = this.jwtService.sign({
-        id: user.id,
-        email: user.email,
-        isTwoFactorEnabled: user.isTwoFactorEnabled
-      });
-
-      reply.send({
-        token,
-        user: {
-          id: user.id,
-          email: user.email
+      try {
+        user = await this.userService.getUserByEmail(account_email);
+      } catch (error: any) {
+        if (error.message == 'User not found') {
+          user = await this.userService.createUser(account_email, 'unset', false, true);
+        } else {
+          throw error;
         }
-      })
+      }
+      if (user.isRegisterdPassword === true && user.isConnectedWithGoogle === false) {
+        reply.code(409).send({ message: 'confilm to conect existing account', 'email': account_email });
+        return;
+      }
+      reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
       console.log(error);
       reply.code(401).send({ error: 'Invalid credentials' });
+    }
+  }
+
+  async connectAccountWithGoogle(request: FastifyRequest<{ Body: ConnectAccountBody }>, reply: FastifyReply) {
+    try {
+      const payload = await this.getGooglePayload(request.body.credential);
+      const email = payload?.email
+      if (!email) {
+        reply.send(400).send({ error: "Invalid credentials"});
+        return;
+      }
+      const user = await this.userService.authenticateUser(email, request.body.password);
+      await this.userService.connectAccountWithGoogle(email);
+
+      reply.send(this.makeCredentialResponse(user));
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
     }
   }
 

@@ -20,6 +20,8 @@ export class PrismaUserRepository implements UserRepository {
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
+      isRegisterdPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isRegisteredPassword,
 		});
 	}
 
@@ -38,6 +40,9 @@ export class PrismaUserRepository implements UserRepository {
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
+      isRegisterdPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isConnectedWithGoogle,
+
 		});
 	}
 
@@ -62,6 +67,8 @@ export class PrismaUserRepository implements UserRepository {
 					passwordHash: user.passwordHash,
 					isTwoFactorEnabled: user.isTwoFactorEnabled,
 					twoFactorSecret: user.twoFactorSecret,
+					isRegisteredPassword: user.isRegisterdPassword,
+					isConnectedWithGoogle: user.isConnectedWithGoogle,
 				},
 			});
 		} else {
@@ -71,6 +78,8 @@ export class PrismaUserRepository implements UserRepository {
 					passwordHash: user.passwordHash,
 					isTwoFactorEnabled: user.isTwoFactorEnabled,
 					twoFactorSecret: user.twoFactorSecret,
+					isRegisteredPassword: user.isRegisterdPassword,
+					isConnectedWithGoogle: user.isConnectedWithGoogle,
 				},
 			});
 			(user as any).props.id = result.id;

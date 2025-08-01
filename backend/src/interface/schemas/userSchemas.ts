@@ -126,6 +126,50 @@ export const loginWithGoogleSchema: FastifySchema = {
   }
 };
 
+export const connectAccountSchema: FastifySchema = {
+  tags: ['users'],
+  description: 'Connect already exist account with Google',
+  body: {
+    type: 'object',
+    required: ['credential'],
+    properties: {
+      password: {
+        type: 'string'
+      },
+      credential: {
+        type: 'string'
+      }
+    }
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        token: { type: 'string' },
+        user: {
+          type: 'object',
+          properties: {
+            id: { type: 'number' },
+            email: { type: 'string' }
+          }
+        }
+      }
+    },
+    400: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    401: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    }
+  }
+};
+
 
 export const getUserProfileSchema: FastifySchema = {
   tags: ['users'],
