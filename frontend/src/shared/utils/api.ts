@@ -1,5 +1,6 @@
 import { GameState } from '@features/game/types/index.js';
 import { UserStore } from '@features/user/store/UserStore.js';
+import { ConnectGoogleAccountModel } from '@features/auth/components/GoogleLoginModal'
 
 export class ApiError extends Error {
   constructor(
@@ -206,15 +207,11 @@ export class Api {
           if (error.status !== 409) {
             throw error;
           }
-          if (!confirm('connect already exist account with google?')) {
-            throw new Error("login canceled");
-          } 
-          const password = prompt('enter password of already account');
-          if (password) {
-            data = await  this.connectAccountWithGoogle(password, credential)
-          } else {
-            throw new Error("login canceled");
-          }
+          let model = new ConnectGoogleAccountModel();
+          let password = await model.ConfirmToConnect().catch(() => {
+            throw 'cancel to connect';
+          });
+          data = await this.connectAccountWithGoogle(password, credential);
         }
       } else {
         throw new Error('unknown type');
@@ -236,6 +233,9 @@ export class Api {
       console.error('Login error:', error);
       if (error instanceof ApiError) {
         throw new ApiError(error.status, error.message, error.data);
+      }
+      if (error === 'cancel to connect') {
+        throw new Error('cnancel to connect');
       }
       throw new Error('An unknown error occurred during login.');
     }
