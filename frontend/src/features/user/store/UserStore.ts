@@ -52,14 +52,16 @@ class UserStoreImpl extends Store<UserState> {
     }
   }
 
-  async updateUserProfile(data: Partial<UserProfile>): Promise<void> {
+  async updateUserProfile(data: Partial<UserProfile>): Promise<UserProfile | null> {
     this.setState({ isLoadingProfile: true, profileError: null });
     try {
       const updatedProfile = (await api.updateUserProfile(data)) as UserProfile;
       this.setState({ profile: updatedProfile, isLoadingProfile: false });
+      return updatedProfile;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to update profile.';
       this.setState({ profileError: message, isLoadingProfile: false });
+      return null;
     }
   }
 

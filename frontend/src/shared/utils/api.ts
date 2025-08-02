@@ -27,6 +27,7 @@ interface User {
   isTwoFactorEnabled?: boolean;
   isOnline?: boolean;
   lastSeen?: string;
+  secret?: string;
 }
 
 interface UserWithProfile extends User {
