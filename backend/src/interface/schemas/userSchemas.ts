@@ -211,6 +211,7 @@ export const updateUserProfileSchema: FastifySchema = {
       properties: {
         id: { type: 'number' },
         email: { type: 'string' },
+        secret: { type: 'string' },
         message: { type: 'string' }
       }
     }
