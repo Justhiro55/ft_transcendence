@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_WEBSOCKET_URL: string;
   readonly VITE_AUTH_ENABLED: string;
   readonly VITE_PONG_MAX_SCORE: string;
+  readonly VITE_GOOGLE_CLIENT_ID: string;
 }
 
 interface ImportMeta {

@@ -183,7 +183,7 @@ export class LoginPage extends BasePage {
       return;
     }
 
-    await authStore.login(email, password);
+    await authStore.loginWithPassword(email, password);
   }
 
   private validateForm(data: { email: string; password: string }): string[] {
