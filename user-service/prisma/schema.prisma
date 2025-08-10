@@ -16,6 +16,7 @@ model User {
   updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at")
   isTwoFactorEnabled Boolean   @default(false) @map("is_two_factor_enabled")
   twoFactorSecret    String?   @map("two_factor_secret")
-
+  isRegisteredPassword  Boolean   @default(true) @map("is_registered_password")
+  isConnectedWithGoogle Boolean   @default(false) @map("is_connected_with_google")
   @@map("users")
 }

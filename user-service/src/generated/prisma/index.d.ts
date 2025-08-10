@@ -35,7 +35,7 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  */
 export class PrismaClient<
   ClientOptions extends Prisma.PrismaClientOptions = Prisma.PrismaClientOptions,
-  U = 'log' extends keyof ClientOptions ? ClientOptions['log'] extends Array<Prisma.LogLevel | Prisma.LogDefinition> ? Prisma.GetEvents<ClientOptions['log']> : never : never,
+  const U = 'log' extends keyof ClientOptions ? ClientOptions['log'] extends Array<Prisma.LogLevel | Prisma.LogDefinition> ? Prisma.GetEvents<ClientOptions['log']> : never : never,
   ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
 > {
   [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['other'] }
@@ -211,8 +211,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 6.12.0
-   * Query Engine version: 8047c96bbd92db98a2abc7c9323ce77c02c89dbc
+   * Prisma Client JS version: 6.13.0
+   * Query Engine version: 361e86d0ea4987e9f53a565309b3eed797a6bcbd
    */
   export type PrismaVersion = {
     client: string
@@ -733,16 +733,24 @@ export namespace Prisma {
     /**
      * @example
      * ```
-     * // Defaults to stdout
+     * // Shorthand for `emit: 'stdout'`
      * log: ['query', 'info', 'warn', 'error']
      * 
-     * // Emit as events
+     * // Emit as events only
      * log: [
-     *   { emit: 'stdout', level: 'query' },
-     *   { emit: 'stdout', level: 'info' },
-     *   { emit: 'stdout', level: 'warn' }
-     *   { emit: 'stdout', level: 'error' }
+     *   { emit: 'event', level: 'query' },
+     *   { emit: 'event', level: 'info' },
+     *   { emit: 'event', level: 'warn' }
+     *   { emit: 'event', level: 'error' }
      * ]
+     * 
+     * / Emit as events and log to stdout
+     * og: [
+     *  { emit: 'stdout', level: 'query' },
+     *  { emit: 'stdout', level: 'info' },
+     *  { emit: 'stdout', level: 'warn' }
+     *  { emit: 'stdout', level: 'error' }
+     * 
      * ```
      * Read more in our [docs](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-client/logging#the-log-option).
      */
@@ -784,10 +792,15 @@ export namespace Prisma {
     emit: 'stdout' | 'event'
   }
 
-  export type GetLogType<T extends LogLevel | LogDefinition> = T extends LogDefinition ? T['emit'] extends 'event' ? T['level'] : never : never
-  export type GetEvents<T extends any> = T extends Array<LogLevel | LogDefinition> ?
-    GetLogType<T[0]> | GetLogType<T[1]> | GetLogType<T[2]> | GetLogType<T[3]>
-    : never
+  export type CheckIsLogLevel<T> = T extends LogLevel ? T : never;
+
+  export type GetLogType<T> = CheckIsLogLevel<
+    T extends LogDefinition ? T['level'] : T
+  >;
+
+  export type GetEvents<T extends any[]> = T extends Array<LogLevel | LogDefinition>
+    ? GetLogType<T[number]>
+    : never;
 
   export type QueryEvent = {
     timestamp: Date
@@ -897,6 +910,8 @@ export namespace Prisma {
     updatedAt: Date | null
     isTwoFactorEnabled: boolean | null
     twoFactorSecret: string | null
+    isRegisteredPassword: boolean | null
+    isConnectedWithGoogle: boolean | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -907,6 +922,8 @@ export namespace Prisma {
     updatedAt: Date | null
     isTwoFactorEnabled: boolean | null
     twoFactorSecret: string | null
+    isRegisteredPassword: boolean | null
+    isConnectedWithGoogle: boolean | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -917,6 +934,8 @@ export namespace Prisma {
     updatedAt: number
     isTwoFactorEnabled: number
     twoFactorSecret: number
+    isRegisteredPassword: number
+    isConnectedWithGoogle: number
     _all: number
   }
 
@@ -937,6 +956,8 @@ export namespace Prisma {
     updatedAt?: true
     isTwoFactorEnabled?: true
     twoFactorSecret?: true
+    isRegisteredPassword?: true
+    isConnectedWithGoogle?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -947,6 +968,8 @@ export namespace Prisma {
     updatedAt?: true
     isTwoFactorEnabled?: true
     twoFactorSecret?: true
+    isRegisteredPassword?: true
+    isConnectedWithGoogle?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -957,6 +980,8 @@ export namespace Prisma {
     updatedAt?: true
     isTwoFactorEnabled?: true
     twoFactorSecret?: true
+    isRegisteredPassword?: true
+    isConnectedWithGoogle?: true
     _all?: true
   }
 
@@ -1054,6 +1079,8 @@ export namespace Prisma {
     updatedAt: Date
     isTwoFactorEnabled: boolean
     twoFactorSecret: string | null
+    isRegisteredPassword: boolean
+    isConnectedWithGoogle: boolean
     _count: UserCountAggregateOutputType | null
     _avg: UserAvgAggregateOutputType | null
     _sum: UserSumAggregateOutputType | null
@@ -1083,6 +1110,8 @@ export namespace Prisma {
     updatedAt?: boolean
     isTwoFactorEnabled?: boolean
     twoFactorSecret?: boolean
+    isRegisteredPassword?: boolean
+    isConnectedWithGoogle?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -1093,6 +1122,8 @@ export namespace Prisma {
     updatedAt?: boolean
     isTwoFactorEnabled?: boolean
     twoFactorSecret?: boolean
+    isRegisteredPassword?: boolean
+    isConnectedWithGoogle?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -1103,6 +1134,8 @@ export namespace Prisma {
     updatedAt?: boolean
     isTwoFactorEnabled?: boolean
     twoFactorSecret?: boolean
+    isRegisteredPassword?: boolean
+    isConnectedWithGoogle?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -1113,9 +1146,11 @@ export namespace Prisma {
     updatedAt?: boolean
     isTwoFactorEnabled?: boolean
     twoFactorSecret?: boolean
+    isRegisteredPassword?: boolean
+    isConnectedWithGoogle?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "createdAt" | "updatedAt" | "isTwoFactorEnabled" | "twoFactorSecret", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "createdAt" | "updatedAt" | "isTwoFactorEnabled" | "twoFactorSecret" | "isRegisteredPassword" | "isConnectedWithGoogle", ExtArgs["result"]["user"]>
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
@@ -1128,6 +1163,8 @@ export namespace Prisma {
       updatedAt: Date
       isTwoFactorEnabled: boolean
       twoFactorSecret: string | null
+      isRegisteredPassword: boolean
+      isConnectedWithGoogle: boolean
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -1558,6 +1595,8 @@ export namespace Prisma {
     readonly updatedAt: FieldRef<"User", 'DateTime'>
     readonly isTwoFactorEnabled: FieldRef<"User", 'Boolean'>
     readonly twoFactorSecret: FieldRef<"User", 'String'>
+    readonly isRegisteredPassword: FieldRef<"User", 'Boolean'>
+    readonly isConnectedWithGoogle: FieldRef<"User", 'Boolean'>
   }
     
 
@@ -1940,7 +1979,9 @@ export namespace Prisma {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     isTwoFactorEnabled: 'isTwoFactorEnabled',
-    twoFactorSecret: 'twoFactorSecret'
+    twoFactorSecret: 'twoFactorSecret',
+    isRegisteredPassword: 'isRegisteredPassword',
+    isConnectedWithGoogle: 'isConnectedWithGoogle'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -2016,6 +2057,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"User"> | Date | string
     isTwoFactorEnabled?: BoolFilter<"User"> | boolean
     twoFactorSecret?: StringNullableFilter<"User"> | string | null
+    isRegisteredPassword?: BoolFilter<"User"> | boolean
+    isConnectedWithGoogle?: BoolFilter<"User"> | boolean
   }
 
   export type UserOrderByWithRelationInput = {
@@ -2026,6 +2069,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     isTwoFactorEnabled?: SortOrder
     twoFactorSecret?: SortOrderInput | SortOrder
+    isRegisteredPassword?: SortOrder
+    isConnectedWithGoogle?: SortOrder
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -2039,6 +2084,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"User"> | Date | string
     isTwoFactorEnabled?: BoolFilter<"User"> | boolean
     twoFactorSecret?: StringNullableFilter<"User"> | string | null
+    isRegisteredPassword?: BoolFilter<"User"> | boolean
+    isConnectedWithGoogle?: BoolFilter<"User"> | boolean
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -2049,6 +2096,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     isTwoFactorEnabled?: SortOrder
     twoFactorSecret?: SortOrderInput | SortOrder
+    isRegisteredPassword?: SortOrder
+    isConnectedWithGoogle?: SortOrder
     _count?: UserCountOrderByAggregateInput
     _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
@@ -2067,6 +2116,8 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     isTwoFactorEnabled?: BoolWithAggregatesFilter<"User"> | boolean
     twoFactorSecret?: StringNullableWithAggregatesFilter<"User"> | string | null
+    isRegisteredPassword?: BoolWithAggregatesFilter<"User"> | boolean
+    isConnectedWithGoogle?: BoolWithAggregatesFilter<"User"> | boolean
   }
 
   export type UserCreateInput = {
@@ -2076,6 +2127,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     isTwoFactorEnabled?: boolean
     twoFactorSecret?: string | null
+    isRegisteredPassword?: boolean
+    isConnectedWithGoogle?: boolean
   }
 
   export type UserUncheckedCreateInput = {
@@ -2086,6 +2139,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     isTwoFactorEnabled?: boolean
     twoFactorSecret?: string | null
+    isRegisteredPassword?: boolean
+    isConnectedWithGoogle?: boolean
   }
 
   export type UserUpdateInput = {
@@ -2095,6 +2150,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
     twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
+    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type UserUncheckedUpdateInput = {
@@ -2105,6 +2162,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
     twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
+    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type UserCreateManyInput = {
@@ -2115,6 +2174,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     isTwoFactorEnabled?: boolean
     twoFactorSecret?: string | null
+    isRegisteredPassword?: boolean
+    isConnectedWithGoogle?: boolean
   }
 
   export type UserUpdateManyMutationInput = {
@@ -2124,6 +2185,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
     twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
+    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -2134,6 +2197,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
     twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
+    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -2204,6 +2269,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     isTwoFactorEnabled?: SortOrder
     twoFactorSecret?: SortOrder
+    isRegisteredPassword?: SortOrder
+    isConnectedWithGoogle?: SortOrder
   }
 
   export type UserAvgOrderByAggregateInput = {
@@ -2218,6 +2285,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     isTwoFactorEnabled?: SortOrder
     twoFactorSecret?: SortOrder
+    isRegisteredPassword?: SortOrder
+    isConnectedWithGoogle?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -2228,6 +2297,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     isTwoFactorEnabled?: SortOrder
     twoFactorSecret?: SortOrder
+    isRegisteredPassword?: SortOrder
+    isConnectedWithGoogle?: SortOrder
   }
 
   export type UserSumOrderByAggregateInput = {

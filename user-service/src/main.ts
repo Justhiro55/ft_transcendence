@@ -124,8 +124,6 @@ const start = async () => {
     const port = parseInt(process.env.BACKEND_PORT || "3000", 10);
     await app.listen({ port, host: "0.0.0.0" });
   } catch (err) {
-    // エラー内容のみ必ず出力
-    console.error("Fatal error in user-service:", err);
     if (err instanceof Error && err.stack) {
       console.error(err.stack);
     }

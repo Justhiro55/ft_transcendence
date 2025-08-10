@@ -35,6 +35,7 @@ declare module 'fastify' {
 
 const app = fastify({
   logger: loggerOptions,
+  https: httpsOptions,
   ajv: {
     customOptions: {
       removeAdditional: 'all',
