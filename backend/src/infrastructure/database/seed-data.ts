@@ -16,12 +16,16 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     {
       email: 'user1@example.com',
       passwordHash,
-      isTwoFactorEnabled: false
+      isTwoFactorEnabled: false,
+      isRegisterdPassword: true,
+      isConnectedWithGoogle: false,
     },
     {
       email: 'user2@example.com',
       passwordHash,
-      isTwoFactorEnabled: false
+      isTwoFactorEnabled: false,
+      isRegisterdPassword: true,
+      isConnectedWithGoogle: false,
     }
   ];
 

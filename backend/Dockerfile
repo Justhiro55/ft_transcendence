@@ -2,13 +2,13 @@ FROM node:20-slim
 
 WORKDIR /app
 
-COPY backend/package.json ./
-
 RUN apt-get update && \
     apt-get install -y sqlite3 python3 make g++ curl tini && \
-    npm install && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
+
+COPY backend/package.json ./
+RUN npm install
 
 COPY backend/tsconfig.json ./
 COPY backend/prisma ./prisma

@@ -8,7 +8,7 @@ export class UserService {
     private hashingService: HashingService
   ) {}
 
-  async createUser(email: string, password: string): Promise<User> {
+  async createUser(email: string, password: string, isRegisterdPasswordArg = true, isConnectedWithGoogleArg = false): Promise<User> {
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       throw new Error('User with this email already exists');
@@ -19,7 +19,9 @@ export class UserService {
       email,
       passwordHash,
       isTwoFactorEnabled: false,
-      twoFactorSecret: undefined
+      twoFactorSecret: undefined,
+      isRegisterdPassword: isRegisterdPasswordArg,
+      isConnectedWithGoogle: isConnectedWithGoogleArg,
     });
 
     await this.userRepository.save(user);
@@ -31,7 +33,7 @@ export class UserService {
     if (!user) {
       throw new Error('Invalid credentials');
     }
-
+    
     const isValidPassword = await this.hashingService.compare(password, user.passwordHash);
     if (!isValidPassword) {
       throw new Error('Invalid credentials');
@@ -46,6 +48,18 @@ export class UserService {
       throw new Error('User not found');
     }
     return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User> {
+    const user = await this.userRepository.findByEmail(email);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    return user;
+  }
+
+  async isExistByEmail(email: string): Promise<boolean> {
+    return await this.userRepository.isExistByEmail(email);
   }
 
   async updateUser(id: number, updates: Partial<{ email: string; password: string }>): Promise<User> {
@@ -78,6 +92,15 @@ export class UserService {
     const user = await this.getUserById(id);
     user.isTwoFactorEnabled = false;
     user.twoFactorSecret = null;
+    await this.userRepository.save(user);
+  }
+
+  async connectAccountWithGoogle(email: string): Promise<void> {
+    const user = await this.getUserByEmail(email);
+    if (user.isRegisterdPassword === false) {
+      throw new Error('dose not register password');
+    }
+    user.isConnectedWithGoogle = true;
     await this.userRepository.save(user);
   }
 }
