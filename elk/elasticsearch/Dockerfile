@@ -1,10 +1,13 @@
-FROM elasticsearch:8.12.2
+FROM docker.elastic.co/elasticsearch/elasticsearch:8.12.2
 
-# Install curl for HEALTHCHECK (if not already included)
 USER root
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
-USER elasticsearch
+RUN apt-get update && apt-get install -y curl jq && rm -rf /var/lib/apt/lists/*
 
-COPY ./elasticsearch.yml /usr/share/elasticsearch/config/elasticsearch.yml
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+USER elasticsearch
 EXPOSE 9200
-HEALTHCHECK --interval=30s --timeout=5s CMD curl -f http://localhost:9200 || exit 1
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["elasticsearch"]

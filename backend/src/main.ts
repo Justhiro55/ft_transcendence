@@ -1,22 +1,10 @@
-import fastify, { FastifyRequest, FastifyReply } from "fastify";
+import fastify from "fastify";
 import configPlugins from "./config/index.js";
 import dbPlugin from "./infrastructure/database/index.js";
 import routes from "./interface/routes/index.js";
-import path from "path";
-import { fileURLToPath } from "url";
-import { addSchemas } from "./interface/schemas/index.js";
-import cors from "@fastify/cors";
-import jwt, { FastifyJWTOptions, JWT } from '@fastify/jwt';
-import { VaultService } from "./infrastructure/services/vault.service.js";
-import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
-import fs from "fs";
-import fastifyCompress from "@fastify/compress";
-import fastifyRateLimit from "@fastify/rate-limit";
 import "./types/config.js";
 import getLoggerOptions from "./config/logger.config.js";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import fs from "fs";
 
 const loggerOptions = getLoggerOptions();
 
@@ -25,20 +13,14 @@ const httpsOptions = {
   cert: fs.readFileSync('/app/certs/server.crt')
 };
 
-declare module 'fastify' {
-  interface FastifyInstance {
-    vault: VaultService;
-    jwt: JWT;
-    authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
-  }
-}
-
 const app = fastify({
-  logger: loggerOptions,
+  logger: getLoggerOptions(),
+  disableRequestLogging: true,
+  http2: true,
   https: httpsOptions,
   ajv: {
     customOptions: {
-      removeAdditional: 'all',
+      removeAdditional: true,
       useDefaults: true,
       coerceTypes: true,
       allErrors: true
@@ -46,65 +28,10 @@ const app = fastify({
   }
 });
 
-app.setErrorHandler((error, request, reply) => {
-  if (error.validation) {
-    return reply.status(400).send({
-      error: 'Validation Failed',
-      details: error.validation,
-      message: error.message
-    });
-  }
-
-  return reply.status(error.statusCode || 500).send({
-    error: error.name || 'Server Error',
-    message: error.message || 'An unknown error occurred'
-  });
-});
-
 const start = async () => {
   try {
     await app.register(configPlugins);
-
-    await app.register(jwt, {
-      secret: app.config.JWT_SECRET || 'supersecret',
-      sign: {
-        expiresIn: app.config.JWT_EXPIRES_IN || '24h'
-      }
-    } as FastifyJWTOptions);
-
-    app.decorate("authenticate", async function (request: FastifyRequest, reply: FastifyReply) {
-      try {
-        await request.jwtVerify();
-      } catch (err) {
-        reply.send(err);
-      }
-    });
-
-    await app.register(cors, {
-      origin: true,
-      methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS', 'PATCH'],
-      credentials: true
-    });
-
-
-
-    await app.register(fastifyRateLimit, {
-      max: process.env.NODE_ENV === 'development' ? 1000 : 100,
-      timeWindow: '1 minute'
-    });
-
-    try {
-      await app.register(helmetPlugin, {
-        contentSecurityPolicy: process.env.NODE_ENV === 'development' ? false : undefined
-      });
-    } catch (helmetErr) {
-      process.exit(1);
-    }
-
     await app.register(dbPlugin);
-
-    addSchemas(app);
-
     await app.register(routes, { prefix: '/api' });
 
     await app.ready();
@@ -112,6 +39,7 @@ const start = async () => {
     const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
     await app.listen({ port, host: '0.0.0.0' });
   } catch (err) {
+    app.log.error(err);
     process.exit(1);
   }
 };

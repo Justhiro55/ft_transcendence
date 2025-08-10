@@ -1,52 +1,78 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { FastifyInstance } from 'fastify';
 import { buildTestApp } from '../utils/app.js';
+import { generateTestEmail } from '../utils/test-utils.js';
 
 describe('User API Endpoints', () => {
-  let app: FastifyInstance;
+  let app: any;
   let authToken: string | null = null;
   let testUserId: number;
   let testUserEmail: string;
   let testUserPassword: string;
 
-  const generateTestEmail = (prefix: string = 'test'): string => {
-    return `${prefix}${Date.now()}@example.com`;
-  };
-
   beforeAll(async () => {
     app = await buildTestApp();
 
-  });
+    // Initial user registration for tests that need authentication/existing user
+    testUserEmail = generateTestEmail('initialuser');
+    testUserPassword = 'password12345';
 
-  afterAll(async () => {
-    await app.close();
-  });
+    const registerResponse = await app.inject({
+      method: 'POST',
+      url: '/api/users/register',
+      payload: {
+        email: testUserEmail,
+        password: testUserPassword
+      }
+    });
 
-  describe('POST /api/users/register', () => {
-    it('should register a new user', async () => {
-      testUserEmail = generateTestEmail('usertest');
-      testUserPassword = 'password12345';
+    if (registerResponse.statusCode === 201) {
+      const body = JSON.parse(registerResponse.payload);
+      testUserId = body.userId;
 
-      const response = await app.inject({
+      const loginResponse = await app.inject({
         method: 'POST',
-        url: '/api/users/register',
+        url: '/api/users/login',
         payload: {
           email: testUserEmail,
           password: testUserPassword
         }
       });
 
-      expect(response.statusCode).toBe(201);
+      if (loginResponse.statusCode === 200) {
+        authToken = JSON.parse(loginResponse.payload).token;
+      }
+    }
+  });
 
+  afterAll(async () => {
+    if (app) {
+      await app.close();
+    }
+  });
+
+  describe('POST /api/users/register', () => {
+    it('should register a new user', async () => {
+      const newTestUserEmail = generateTestEmail('usertest');
+      const newTestUserPassword = 'password12345';
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/users/register',
+        payload: {
+          email: newTestUserEmail,
+          password: newTestUserPassword
+        }
+      });
+
+      expect(response.statusCode).toBe(201);
       const body = JSON.parse(response.payload);
       expect(body).toHaveProperty('message', 'User registered successfully');
       expect(body).toHaveProperty('userId');
       expect(body).not.toHaveProperty('passwordHash');
-
-      testUserId = body.userId;
     });
 
     it('should reject registration with duplicate email', async () => {
+      // This test will use the user registered in beforeAll, or create a new one
       const duplicateEmail = generateTestEmail('duplicate');
 
       const firstResponse = await app.inject({
