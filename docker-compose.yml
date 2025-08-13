@@ -44,7 +44,6 @@ services:
       - ./user-service/database:/app/database
       - backend_logs:/app/logs
       - ./certs:/app/certs
-      - ./jwt_certs:/app/jwt_certs
     working_dir: /app
     restart: unless-stopped
     networks:
@@ -73,7 +72,6 @@ services:
       - ./pingpong-service/database:/app/database
       - backend_logs:/app/logs
       - ./certs:/app/certs
-      - ./jwt_certs:/app/jwt_certs
     working_dir: /app
     restart: unless-stopped
     networks:
@@ -134,7 +132,6 @@ services:
       - ./gateway/src:/app/src
       - ./gateway/tsconfig.json:/app/tsconfig.json
       - ./certs:/app/certs
-      - ./jwt_certs:/app/jwt_certs
     working_dir: /app
     restart: unless-stopped
     networks:

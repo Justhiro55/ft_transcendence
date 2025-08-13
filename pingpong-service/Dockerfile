@@ -14,7 +14,6 @@ COPY pingpong-service/tsconfig.json ./
 COPY pingpong-service/prisma ./prisma
 COPY pingpong-service/src ./src
 COPY certs ./certs
-COPY jwt_certs ./jwt_certs
 
 RUN chmod 644 ./certs/server.key ./certs/server.crt && \
     chown node:node ./certs/server.key ./certs/server.crt

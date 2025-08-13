@@ -66,7 +66,7 @@ const start = async () => {
 
     await app.register(jwt, {
       secret: {
-        public: fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? '/app/jwt_certs/public.pem')
+        public: fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? '/app/certs/jwt_public.pem')
       },
       verify: {
         algorithms: ['RS256']

@@ -14,7 +14,7 @@ COPY user-service/tsconfig.json ./
 COPY user-service/prisma ./prisma
 COPY user-service/src ./src
 COPY certs ./certs
-#COPY jwt_certs ./jwt_certs
+
 
 RUN chmod 644 ./certs/server.key ./certs/server.crt && \
     chown node:node ./certs/server.key ./certs/server.crt

@@ -6,7 +6,7 @@ import { FastifyRequest, FastifyReply } from "fastify";
 import fs from "fs";
 const JWT_PUBLIC_KEY: string = (() => {
   try {
-    return fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? "/app/jwt_certs/public.pem", "utf8");
+    return fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? "/app/certs/jwt_public.pem", "utf8");
   } catch (e) {
     throw new Error("JWT公開鍵の読み込みに失敗しました: " + e);
   }

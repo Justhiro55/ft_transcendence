@@ -69,8 +69,8 @@ const start = async () => {
 
     await app.register(jwt, {
       secret: {
-        private: fs.readFileSync(process.env.JWT_PRIVATE_KEY_PATH ?? '/app/jwt_certs/private.pem'),
-        public: fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? '/app/jwt_certs/public.pem')
+        private: fs.readFileSync(process.env.JWT_PRIVATE_KEY_PATH ?? '/app/certs/jwt_private.pem'),
+        public: fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? '/app/certs/jwt_public.pem')
       },
       sign: {
         expiresIn: app.config.JWT_EXPIRES_IN || "6h",
