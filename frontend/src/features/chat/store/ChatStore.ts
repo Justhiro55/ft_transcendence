@@ -1,11 +1,14 @@
 import { Store } from '../../../shared/store/Store.js';
 import { ChatState, ChatConversation, Message, WebSocketMessage } from '../types/index.js';
+import { UserStore } from '../../user/store/UserStore.js';
 
 export class ChatStore extends Store<ChatState> {
 	private wsConnection: WebSocket | null = null;
 	private reconnectAttempts = 0;
 	private maxReconnectAttempts = 5;
 	private reconnectDelay = 1000;
+	private heartbeatInterval: number | null = null;
+	private heartbeatTimeout: number | null = null;
 
 	constructor() {
 		super({
@@ -25,7 +28,7 @@ export class ChatStore extends Store<ChatState> {
 			return;
 		}
 
-		const wsUrl = `ws://localhost:3000/ws?userId=${userId}`;
+		const wsUrl = `ws://localhost:3333/ws?userId=${userId}`;
 		this.wsConnection = new WebSocket(wsUrl);
 
 		this.wsConnection.onopen = () => {
@@ -36,6 +39,8 @@ export class ChatStore extends Store<ChatState> {
 				isConnected: true,
 				error: null
 			}));
+
+			this.startHeartbeat();
 		};
 
 		this.wsConnection.onmessage = (event) => {
@@ -53,6 +58,7 @@ export class ChatStore extends Store<ChatState> {
 				...state,
 				isConnected: false
 			}));
+			this.stopHeartbeat();
 			this.attemptReconnect(userId);
 		};
 
@@ -75,6 +81,7 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	public disconnectWebSocket(): void {
+		this.stopHeartbeat();
 		if (this.wsConnection) {
 			this.wsConnection.close();
 			this.wsConnection = null;
@@ -91,6 +98,32 @@ export class ChatStore extends Store<ChatState> {
 				break;
 			case 'tournament_notification':
 				this.handleTournamentNotification(message.data);
+				break;
+			case 'friend_request':
+				this.handleFriendRequest(message.data);
+				break;
+			case 'friend_request_accepted':
+				this.handleFriendRequestAccepted(message.data);
+				break;
+			case 'friend_removed':
+				this.handleFriendRemoved(message.data);
+				break;
+			case 'user_blocked':
+				this.handleUserBlocked(message.data);
+				break;
+			case 'user_typing':
+				this.handleUserTyping(message.data);
+				break;
+			case 'user_status':
+				this.handleUserStatusChange(message.data);
+				break;
+			case 'pong':
+				// Clear heartbeat timeout on pong response
+				if (this.heartbeatTimeout) {
+					clearTimeout(this.heartbeatTimeout);
+					this.heartbeatTimeout = null;
+				}
+				console.log('Received pong from server');
 				break;
 		}
 	}
@@ -131,12 +164,71 @@ export class ChatStore extends Store<ChatState> {
 		console.log('Tournament notification received:', notificationData);
 	}
 
+	private handleFriendRequest(data: any): void {
+		console.log('Friend request received:', data);
+		// TODO: Show notification to user
+	}
+
+	private handleFriendRequestAccepted(data: any): void {
+		console.log('Friend request accepted:', data);
+		// TODO: Show notification to user
+	}
+
+	private handleFriendRemoved(data: any): void {
+		console.log('Friend removed:', data);
+		// TODO: Update friends list
+	}
+
+	private handleUserBlocked(data: any): void {
+		console.log('User blocked you:', data);
+		// TODO: Remove conversations with blocked user
+		this.blockUser(data.blockerId);
+	}
+
+	private handleUserTyping(data: any): void {
+		console.log('User typing:', data);
+		// TODO: Show typing indicator
+	}
+
+	private handleUserStatusChange(data: any): void {
+		console.log('User status changed:', data);
+		// TODO: Update user online status in friends list
+	}
+
+	private startHeartbeat(): void {
+		this.heartbeatInterval = window.setInterval(() => {
+			if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
+				this.wsConnection.send(JSON.stringify({ type: 'ping', timestamp: Date.now() }));
+				
+				// Set timeout for pong response
+				this.heartbeatTimeout = window.setTimeout(() => {
+					console.warn('No pong received, connection may be dead');
+					this.wsConnection?.close();
+				}, 5000);
+			}
+		}, 30000); // Send ping every 30 seconds
+	}
+
+	private stopHeartbeat(): void {
+		if (this.heartbeatInterval) {
+			clearInterval(this.heartbeatInterval);
+			this.heartbeatInterval = null;
+		}
+		if (this.heartbeatTimeout) {
+			clearTimeout(this.heartbeatTimeout);
+			this.heartbeatTimeout = null;
+		}
+	}
+
 	// Conversation management
 	public setActiveConversation(userId: number): void {
 		this.setState(state => ({
 			...state,
 			activeConversationId: userId
 		}));
+		
+		// Load message history for this conversation
+		this.loadMessages(userId);
 	}
 
 	public addMessage(message: Message): void {
@@ -165,83 +257,118 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	public async sendMessage(receiverId: number, content: string): Promise<void> {
-		try {
-			this.setState(state => ({ ...state, isLoading: true, error: null }));
+	try {
+		this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-			const currentUserId = this.getCurrentUserId();
-			const newMessage = {
-				id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-				content,
-				senderId: currentUserId,
-				receiverId,
-				type: 'text' as const,
-				createdAt: new Date(),
-				updatedAt: new Date()
-			};
-
-			this.addMessage(newMessage);
-
-			await new Promise(resolve => setTimeout(resolve, 100));
-
-		} catch (error) {
-			console.error('Error sending message:', error);
-			this.setState(state => ({
-				...state,
-				error: error instanceof Error ? error.message : 'Failed to send message'
-			}));
-		} finally {
-			this.setState(state => ({ ...state, isLoading: false }));
+		const token = UserStore.getToken();
+		console.log('Token for sendMessage:', token ? `exists (${token.substring(0, 50)}...)` : 'null');
+		if (!token) {
+			throw new Error('Authentication required');
 		}
+		
+		// Send to backend API - no local optimistic update
+		const response = await fetch('http://localhost:3333/api/chat/messages', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'Authorization': `Bearer ${token}`
+			},
+			body: JSON.stringify({
+				receiverId,
+				content,
+				type: 'text'
+			})
+		});
+
+		if (!response.ok) {
+			throw new Error(`Failed to send message: ${response.status}`);
+		}
+
+		const result = await response.json();
+		console.log('Message sent successfully, waiting for WebSocket confirmation:', result);
+
+		// Message will be added via WebSocket handleIncomingMessage when server echoes it back
+
+	} catch (error) {
+		console.error('Error sending message:', error);
+		this.setState(state => ({
+			...state,
+			error: error instanceof Error ? error.message : 'Failed to send message'
+		}));
+	} finally {
+		this.setState(state => ({ ...state, isLoading: false }));
 	}
+}
 
 	public async loadMessages(userId: number, limit = 50, offset = 0): Promise<void> {
-		try {
-			this.setState(state => ({ ...state, isLoading: true, error: null }));
+	try {
+		console.log(`Loading messages for user ${userId}`);
+		this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-			const response = await fetch(`/api/chat/messages/${userId}?limit=${limit}&offset=${offset}`, {
-				headers: {
-					// Add authorization header when auth is implemented
-				}
-			});
-
-			const result = await response.json();
-
-			if (result.success && result.messages) {
-				this.setState(state => {
-					const conversations = new Map(state.conversations);
-					let conversation = conversations.get(userId);
-
-					if (!conversation) {
-						conversation = {
-							userId,
-							user: { id: userId, email: `user${userId}` },
-							messages: []
-						};
-					}
-
-					// Add messages (reverse order since API returns newest first)
-					conversation.messages = [...result.messages.reverse(), ...conversation.messages];
-					conversations.set(userId, conversation);
-
-					return {
-						...state,
-						conversations
-					};
-				});
-			} else {
-				throw new Error(result.error || 'Failed to load messages');
-			}
-
-		} catch (error) {
-			console.error('Error loading messages:', error);
-			this.setState(state => ({
-				...state,
-				error: error instanceof Error ? error.message : 'Failed to load messages'
-			}));
-		} finally {
-			this.setState(state => ({ ...state, isLoading: false }));
+		const token = UserStore.getToken();
+		if (!token) {
+			throw new Error('Authentication required');
 		}
+
+		const url = `http://localhost:3333/api/chat/messages/${userId}?limit=${limit}&offset=${offset}`;
+		console.log('Fetching messages from:', url);
+
+		const response = await fetch(url, {
+			headers: {
+				'Authorization': `Bearer ${token}`
+			}
+		});
+
+		console.log('Messages response status:', response.status);
+
+		if (!response.ok) {
+			const errorText = await response.text();
+			console.log('Messages error response:', errorText);
+			throw new Error(`Failed to load messages: ${response.status} - ${errorText}`);
+		}
+
+		const result = await response.json();
+		console.log('Loaded messages result:', result);
+
+		if (result.success && Array.isArray(result.messages)) {
+			this.setState(state => {
+				const conversations = new Map(state.conversations);
+				let conversation = conversations.get(userId);
+
+				if (!conversation) {
+					conversation = {
+						userId,
+						user: { id: userId, email: `user${userId}` },
+						messages: []
+					};
+				}
+
+				// Set all messages (API returns them in order)
+				conversation.messages = result.messages;
+				conversation.lastMessage = result.messages.length > 0 ? result.messages[result.messages.length - 1] : undefined;
+				conversations.set(userId, conversation);
+
+				console.log('Updated conversation with', result.messages.length, 'messages:', conversation);
+
+				return {
+					...state,
+					conversations
+				};
+			});
+		} else {
+			console.log('No messages returned or API failed:', result);
+		}
+
+	} catch (error) {
+		console.error('Error loading messages:', error);
+		this.setState(state => ({
+			...state,
+			error: error instanceof Error ? error.message : 'Failed to load messages'
+		}));
+	} finally {
+		this.setState(state => ({ ...state, isLoading: false }));
 	}
+}
 
 	// Block function
 	public blockUser(userId: number): void {
@@ -258,6 +385,76 @@ export class ChatStore extends Store<ChatState> {
 				activeConversationId
 			};
 		});
+	}
+
+	// Load existing conversations from backend
+	public async loadConversations(): Promise<void> {
+		try {
+			console.log('ChatStore: Starting loadConversations...');
+			this.setState(state => ({ ...state, isLoading: true, error: null }));
+
+			const token = UserStore.getToken();
+			if (!token) {
+				throw new Error('Authentication required');
+			}
+
+			console.log('ChatStore: Fetching conversations from API...');
+			const response = await fetch('http://localhost:3333/api/chat/conversations', {
+				headers: {
+					'Authorization': `Bearer ${token}`
+				}
+			});
+
+			console.log('ChatStore: API response status:', response.status);
+
+			if (!response.ok) {
+				throw new Error(`Failed to load conversations: ${response.status}`);
+			}
+
+			const result = await response.json();
+			console.log('ChatStore: API response result:', result);
+
+			if (result.success && result.conversations) {
+				console.log('ChatStore: Processing', result.conversations.length, 'conversations');
+				this.setState(state => {
+					const conversations = new Map(state.conversations);
+
+					// Add loaded conversations
+					result.conversations.forEach((conv: any, index: number) => {
+						console.log(`ChatStore: Processing conversation ${index + 1}:`, conv);
+						
+						const conversation = {
+							userId: conv.userId,
+							user: conv.user,
+							messages: conv.lastMessage ? [conv.lastMessage] : []
+						};
+						
+						if (conv.lastMessage) {
+							conversation.lastMessage = conv.lastMessage;
+						}
+
+						conversations.set(conv.userId, conversation);
+					});
+
+					console.log('ChatStore: Total conversations in store:', conversations.size);
+					return {
+						...state,
+						conversations
+					};
+				});
+			} else {
+				console.log('ChatStore: No conversations returned or API failed:', result);
+			}
+
+		} catch (error) {
+			console.error('Error loading conversations:', error);
+			this.setState(state => ({
+				...state,
+				error: error instanceof Error ? error.message : 'Failed to load conversations'
+			}));
+		} finally {
+			this.setState(state => ({ ...state, isLoading: false }));
+		}
 	}
 
 	// Start new conversation
@@ -289,12 +486,24 @@ export class ChatStore extends Store<ChatState> {
 				activeConversationId: user.id
 			};
 		});
+		
+		// Load message history for this conversation
+		this.loadMessages(user.id);
 	}
 
 	// Helper methods
-	private getCurrentUserId(): number {
-		// This should be implemented to get current user ID from auth store
-		return 1; // Placeholder
+	public getCurrentUserId(): number {
+		try {
+			const token = UserStore.getToken();
+			if (!token) return 0;
+			
+			// Decode JWT to get user ID
+			const payload = JSON.parse(atob(token.split('.')[1]));
+			return payload.id || 0;
+		} catch (error) {
+			console.error('Error getting current user ID:', error);
+			return 0;
+		}
 	}
 
 	public getActiveConversation(): ChatConversation | null {
@@ -311,6 +520,100 @@ export class ChatStore extends Store<ChatState> {
 				const bTime = b.lastMessage?.createdAt || new Date(0);
 				return new Date(bTime).getTime() - new Date(aTime).getTime();
 			});
+	}
+
+	// Typing indicator methods
+	public startTyping(receiverId: number): void {
+		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
+			this.wsConnection.send(JSON.stringify({
+				type: 'typing_start',
+				data: { receiverId }
+			}));
+		}
+	}
+
+	public stopTyping(receiverId: number): void {
+		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
+			this.wsConnection.send(JSON.stringify({
+				type: 'typing_stop',
+				data: { receiverId }
+			}));
+		}
+	}
+
+	// Block user via API
+	public async blockUserAPI(blockedId: number): Promise<boolean> {
+		try {
+			const response = await fetch('http://localhost:3333/api/chat/block', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${UserStore.getToken()}`
+				},
+				body: JSON.stringify({ blockedId })
+			});
+
+			const result = await response.json();
+
+			if (result.success) {
+				this.blockUser(blockedId);
+				return true;
+			} else {
+				throw new Error(result.error || 'Failed to block user');
+			}
+		} catch (error) {
+			console.error('Error blocking user:', error);
+			return false;
+		}
+	}
+
+	public async unblockUserAPI(blockedId: number): Promise<boolean> {
+		try {
+			const response = await fetch('http://localhost:3333/api/chat/unblock', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${UserStore.getToken()}`
+				},
+				body: JSON.stringify({ blockedId })
+			});
+
+			const result = await response.json();
+
+			if (result.success) {
+				// Re-enable conversation with unblocked user
+				return true;
+			} else {
+				throw new Error(result.error || 'Failed to unblock user');
+			}
+		} catch (error) {
+			console.error('Error unblocking user:', error);
+			return false;
+		}
+	}
+
+	public async sendGameInvite(inviteeId: number): Promise<boolean> {
+		try {
+			const response = await fetch('http://localhost:3333/api/chat/game-invite', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${UserStore.getToken()}`
+				},
+				body: JSON.stringify({ inviteeId })
+			});
+
+			const result = await response.json();
+
+			if (result.success) {
+				return true;
+			} else {
+				throw new Error(result.error || 'Failed to send game invite');
+			}
+		} catch (error) {
+			console.error('Error sending game invite:', error);
+			return false;
+		}
 	}
 
 }

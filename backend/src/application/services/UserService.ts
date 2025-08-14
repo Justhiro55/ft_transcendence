@@ -48,7 +48,12 @@ export class UserService {
     return user;
   }
 
-  async updateUser(id: number, updates: Partial<{ email: string; password: string }>): Promise<User> {
+  async updateUser(id: number, updates: Partial<{ 
+    email: string; 
+    password: string; 
+    displayName: string; 
+    avatar: string; 
+  }>): Promise<User> {
     const user = await this.getUserById(id);
 
     if (updates.email) {
@@ -61,6 +66,14 @@ export class UserService {
 
     if (updates.password) {
       user.passwordHash = await this.hashingService.hash(updates.password);
+    }
+
+    if (updates.displayName !== undefined) {
+      (user as any).displayName = updates.displayName;
+    }
+
+    if (updates.avatar !== undefined) {
+      (user as any).avatar = updates.avatar;
     }
 
     await this.userRepository.save(user);
@@ -79,5 +92,13 @@ export class UserService {
     user.isTwoFactorEnabled = false;
     user.twoFactorSecret = null;
     await this.userRepository.save(user);
+  }
+
+  async searchUsers(query: string, excludeUserId?: number): Promise<User[]> {
+    return this.userRepository.searchUsers(query, excludeUserId);
+  }
+
+  async getAllUsers(limit: number = 50, offset: number = 0, excludeUserId?: number): Promise<User[]> {
+    return this.userRepository.findAllUsers(limit, offset, excludeUserId);
   }
 }

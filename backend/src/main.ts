@@ -9,8 +9,8 @@ import fs from "fs";
 const loggerOptions = getLoggerOptions();
 
 const httpsOptions = {
-  key: fs.readFileSync('/app/certs/server.key'),
-  cert: fs.readFileSync('/app/certs/server.crt')
+  key: fs.readFileSync('../certs/server.key'),
+  cert: fs.readFileSync('../certs/server.crt')
 };
 
 const app = fastify({
@@ -30,6 +30,10 @@ const app = fastify({
 
 const start = async () => {
   try {
+    await app.register(import('@fastify/websocket'));
+
+    await app.register((await import('./interface/routes/websocketRoutes.js')).default);
+
     await app.register(configPlugins);
     await app.register(dbPlugin);
     await app.register(routes, { prefix: '/api' });

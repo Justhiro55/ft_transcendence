@@ -1,6 +1,7 @@
 import { BasePage } from '../../../app/pages/BasePage.js';
 import { Page } from '../../../shared/components/layout/Page.js';
 import { ChatStore } from '../store/ChatStore.js';
+import { FriendStore } from '../store/FriendStore.js';
 import { ConversationList } from '../components/ConversationList.js';
 import { ChatWindow } from '../components/ChatWindow.js';
 import { BlockUserDialog } from '../components/BlockUserDialog.js';
@@ -10,6 +11,7 @@ import { Router } from '../../../app/router.js';
 
 export class ChatPage extends BasePage {
 	private chatStore: ChatStore;
+	private friendStore: FriendStore;
 	private conversationList: ConversationList;
 	private chatWindow: ChatWindow;
 	protected element: HTMLElement | null = null;
@@ -17,6 +19,7 @@ export class ChatPage extends BasePage {
 	constructor() {
 		super();
 		this.chatStore = new ChatStore();
+		this.friendStore = new FriendStore();
 		this.conversationList = new ConversationList();
 		this.chatWindow = new ChatWindow();
 		
@@ -248,14 +251,23 @@ export class ChatPage extends BasePage {
 	}
 
 	public mount(target: HTMLElement): void {
-		target.innerHTML = '';
-		const content = this.createContent();
-		target.appendChild(content);
-		this.element = content;
+	target.innerHTML = '';
+	const content = this.createContent();
+	target.appendChild(content);
+	this.element = content;
 
-		const userId = 1;
-		this.chatStore.connectWebSocket(userId);
+	// Get current user ID from JWT token
+	const userId = this.chatStore.getCurrentUserId();
+	if (userId) {
+		// Load existing conversations first (async)
+		this.chatStore.loadConversations().then(() => {
+			// Then connect WebSocket
+			this.chatStore.connectWebSocket(userId);
+		});
+	} else {
+		console.error('No authenticated user found for WebSocket connection');
 	}
+}
 
 	public update(data?: unknown): void {
 		console.log('ChatPage update called with:', data);
