@@ -18,6 +18,8 @@ export class RequestToken {
 				email: input.email,
 				passwordHash: input.passwordHash || '',
 				isTwoFactorEnabled: false,
+				isRegisterdPassword: true,
+				isConnectedWithGoogle: false,
 			});
 			await this.userRepository.save(user);
 		}

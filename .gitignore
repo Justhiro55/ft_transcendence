@@ -13,6 +13,7 @@ dev-debug.log
 # Dependency directories
 # Environment variables
 .env
+client_secret*
 # Editor directories and files
 .idea
 .vscode

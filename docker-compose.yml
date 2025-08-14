@@ -48,6 +48,7 @@ services:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
       - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
+      - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
     depends_on:
       backend:
         condition: service_started

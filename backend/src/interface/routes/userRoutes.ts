@@ -5,7 +5,9 @@ import {
   loginSchema,
   getUserProfileSchema,
   updateUserProfileSchema,
-  getMyPlayersSchema
+  getMyPlayersSchema,
+  loginWithGoogleSchema,
+  connectAccountSchema
 } from '../schemas/userSchemas.js';
 
 // export const autoPrefix = '/users';
@@ -17,6 +19,8 @@ export default async function (fastify: FastifyInstance, options: any) {
 
   fastify.post('/register', { schema: registerSchema }, userController.register.bind(userController));
   fastify.post('/login', { schema: loginSchema }, userController.login.bind(userController));
+  fastify.post('/loginWithGoogle', {schema: loginWithGoogleSchema }, userController.loginWithGoogle.bind(userController));
+  fastify.put('/connectAccountWithGoogle', {schema: connectAccountSchema }, userController.connectAccountWithGoogle.bind(userController));
 
   fastify.get('/profile', {
     onRequest: [fastify.authenticate],
