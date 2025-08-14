@@ -144,7 +144,7 @@ export class NewChatDialog {
 		this.renderUserList(query);
 	}
 
-	private renderUserList(query: string): void {
+	private async renderUserList(query: string): Promise<void> {
 		const container = this.element?.querySelector('#user-list');
 		if (!container) return;
 
@@ -153,66 +153,76 @@ export class NewChatDialog {
 			return;
 		}
 
-		// Filter users based on query
-		const filteredUsers = this.allUsers.filter(user => {
-			const searchText = query.toLowerCase();
-			return (
-				user.displayName?.toLowerCase().includes(searchText) ||
-				user.email.toLowerCase().includes(searchText)
-			);
-		});
+		try {
+			// Filter users based on query
+			const filteredUsers = this.allUsers.filter(user => {
+				const searchText = query.toLowerCase();
+				return (
+					user.displayName?.toLowerCase().includes(searchText) ||
+					user.email.toLowerCase().includes(searchText)
+				);
+			});
 
-		container.innerHTML = '';
+			container.innerHTML = '';
 
-		if (filteredUsers.length === 0) {
-			const emptyState = document.createElement('div');
-			emptyState.className = 'p-6 text-center text-secondary-500';
-			emptyState.innerHTML = `
-				<svg class="mx-auto h-12 w-12 text-secondary-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-				</svg>
-				<p class="text-sm">ユーザーが見つかりませんでした</p>
-			`;
-			container.appendChild(emptyState);
-			return;
-		}
+			if (filteredUsers.length === 0) {
+				const emptyState = document.createElement('div');
+				emptyState.className = 'p-6 text-center text-secondary-500';
+				emptyState.innerHTML = `
+					<svg class="mx-auto h-12 w-12 text-secondary-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+					</svg>
+					<p class="text-sm">ユーザーが見つかりませんでした</p>
+				`;
+				container.appendChild(emptyState);
+				return;
+			}
 
-		filteredUsers.forEach(user => {
-			const userItem = document.createElement('div');
-			userItem.className = 'p-4 hover:bg-secondary-50 cursor-pointer border-b border-secondary-100 last:border-b-0';
-			userItem.onclick = () => this.selectUser(user);
+			filteredUsers.forEach(user => {
+				const userItem = document.createElement('div');
+				userItem.className = 'p-4 hover:bg-secondary-50 cursor-pointer border-b border-secondary-100 last:border-b-0';
+				userItem.onclick = () => this.selectUser(user);
 
-			const onlineStatus = user.isOnline 
-				? '<span class="ml-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">オンライン</span>'
-				: '<span class="ml-2 text-xs px-2 py-1 bg-secondary-100 text-secondary-600 rounded-full">オフライン</span>';
+				const onlineStatus = user.isOnline 
+					? '<span class="ml-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">オンライン</span>'
+					: '<span class="ml-2 text-xs px-2 py-1 bg-secondary-100 text-secondary-600 rounded-full">オフライン</span>';
 
-			userItem.innerHTML = `
-				<div class="flex items-center justify-between">
-					<div class="flex items-center gap-3">
-						<div class="player-avatar text-sm">
-							${(user.displayName || user.email).charAt(0).toUpperCase()}
-						</div>
-						<div>
-							<div class="font-medium text-secondary-900">
-								${user.displayName || user.email}
-								${onlineStatus}
+				userItem.innerHTML = `
+					<div class="flex items-center justify-between">
+						<div class="flex items-center gap-3">
+							<div class="player-avatar text-sm">
+								${(user.displayName || user.email).charAt(0).toUpperCase()}
 							</div>
-							<div class="text-sm text-secondary-500">
-								${user.email}
+							<div>
+								<div class="font-medium text-secondary-900">
+									${user.displayName || user.email}
+									${onlineStatus}
+								</div>
+								<div class="text-sm text-secondary-500">
+									${user.email}
+								</div>
 							</div>
 						</div>
+						<button 
+							class="px-3 py-1 text-xs bg-primary-600 text-white rounded hover:bg-primary-700 transition-colors"
+							onclick="event.stopPropagation(); window.addFriend(${user.id})"
+						>
+							フレンド追加
+						</button>
 					</div>
-					<button 
-						class="px-3 py-1 text-xs bg-primary-600 text-white rounded hover:bg-primary-700 transition-colors"
-						onclick="event.stopPropagation(); window.addFriend(${user.id})"
-					>
-						フレンド追加
-					</button>
+				`;
+
+				container.appendChild(userItem);
+			});
+
+		} catch (error) {
+			console.error('Error loading users:', error);
+			container.innerHTML = `
+				<div class="p-6 text-center text-red-500">
+					<p class="text-sm">ユーザーの読み込みに失敗しました</p>
 				</div>
 			`;
-
-			container.appendChild(userItem);
-		});
+		}
 	}
 
 	private selectUser(user: User): void {
@@ -274,6 +284,7 @@ export class NewChatDialog {
 			// You could show an error toast here
 		}
 	}
+
 
 	private close(confirmed: boolean, selectedUser?: User): void {
 		if (this.element && document.body.contains(this.element)) {

@@ -8,7 +8,7 @@ import {
   getMyPlayersSchema
 } from '../schemas/userSchemas.js';
 
-export const autoPrefix = '/users';
+// export const autoPrefix = '/users';
 
 export default async function (fastify: FastifyInstance, options: any) {
   const userController = fastify.diContainer.resolve('userController');
