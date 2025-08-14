@@ -11,7 +11,33 @@ export class ChatWindow {
 	private currentUserId: number = 1; // This should come from auth store
 
 	constructor() {
-		this.element = this.createElement();
+	this.element = this.createElement();
+	this.getCurrentUserId();
+}
+	private getCurrentUserId(): void {
+		try {
+			// Import UserStore dynamically to avoid circular dependencies
+			import('../../user/store/UserStore.js').then(({ UserStore }) => {
+				const token = UserStore.getToken();
+				if (token) {
+					// Decode JWT to get user ID
+					const payload = JSON.parse(atob(token.split('.')[1]));
+					this.currentUserId = payload.id || 1;
+					console.log('ChatWindow: Current user ID set to:', this.currentUserId);
+					
+					// Re-render messages if we have a conversation to apply correct alignment
+					if (this.conversation) {
+						this.renderMessages();
+					}
+				}
+			}).catch(error => {
+				console.error('Error getting current user ID:', error);
+				this.currentUserId = 1; // fallback
+			});
+		} catch (error) {
+			console.error('Error getting current user ID:', error);
+			this.currentUserId = 1; // fallback
+		}
 	}
 
 	private createElement(): HTMLElement {

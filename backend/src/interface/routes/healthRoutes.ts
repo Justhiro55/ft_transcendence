@@ -12,11 +12,14 @@ export default async function (fastify: FastifyInstance, options: any) {
       const healthService = fastify.diContainer.resolve<HealthService>('healthService');
       const healthResult = await healthService.checkHealth();
 
-      const statusCode = healthResult.status === 'healthy' ? 200 : 503;
-      return reply.status(statusCode).send(healthResult);
+      if (healthResult.status === 'healthy') {
+        return reply.status(200).send(healthResult);
+      } else {
+        return reply.status(503 as any).send(healthResult);
+      }
     } catch (error) {
-      fastify.log.error(`Health check error:`);
-      return reply.status(503).send({
+      fastify.log.error(`Health check error: ${error}`);
+      return reply.status(503 as any).send({
         status: 'unhealthy',
         timestamp: new Date().toISOString(),
         services: {
@@ -42,14 +45,14 @@ export default async function (fastify: FastifyInstance, options: any) {
           timestamp: healthResult.timestamp
         });
       } else {
-        return reply.status(503).send({
+        return reply.status(503 as any).send({
           status: 'not_ready',
           timestamp: healthResult.timestamp
         });
       }
     } catch (error) {
-      fastify.log.error(`Readiness check error:`);
-      return reply.status(503).send({
+      fastify.log.error(`Readiness check error: ${error}`);
+      return reply.status(503 as any).send({
         status: 'not_ready',
         timestamp: new Date().toISOString()
       });

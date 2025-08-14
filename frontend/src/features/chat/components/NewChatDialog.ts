@@ -1,5 +1,6 @@
 import { User } from '../types/index.js';
 import { SuccessToast } from './SuccessToast.js';
+import { UserStore } from '../../user/store/UserStore.js';
 
 export interface NewChatDialogResult {
 	confirmed: boolean;
@@ -9,12 +10,15 @@ export interface NewChatDialogResult {
 export class NewChatDialog {
 	private element: HTMLElement | null = null;
 	private resolve?: (result: NewChatDialogResult) => void;
+	private allUsers: User[] = [];
+	private isLoading = false;
 
 	public show(): Promise<NewChatDialogResult> {
 		return new Promise((resolve) => {
 			this.resolve = resolve;
 			this.createElement();
 			document.body.appendChild(this.element!);
+			this.loadAllUsers();
 		});
 	}
 
@@ -88,6 +92,54 @@ export class NewChatDialog {
 		(window as any).addFriend = this.addFriend.bind(this);
 	}
 
+	private async loadAllUsers(): Promise<void> {
+		try {
+			this.isLoading = true;
+			this.renderLoadingState();
+
+			const token = UserStore.getToken();
+			console.log('UserStore token:', token ? 'exists' : 'null');
+			console.log('UserStore isAuthenticated:', UserStore.isAuthenticated());
+			
+			if (!token) {
+				throw new Error('認証が必要です');
+			}
+
+			const response = await fetch('http://localhost:3333/api/users?limit=100', {
+				headers: {
+					'Authorization': `Bearer ${token}`
+				}
+			});
+
+			console.log('Response status:', response.status);
+			console.log('Response ok:', response.ok);
+
+			if (!response.ok) {
+				const errorText = await response.text();
+				console.log('Error response:', errorText);
+				throw new Error(`Failed to fetch users: ${response.status} - ${errorText}`);
+			}
+
+			const responseText = await response.text();
+			console.log('Response text preview:', responseText.substring(0, 200));
+			
+			try {
+				this.allUsers = JSON.parse(responseText);
+			} catch (parseError) {
+				console.error('JSON parse error:', parseError);
+				console.log('Full response:', responseText);
+				throw new Error('APIレスポンスが無効なJSONです');
+			}
+			console.log('Loaded users:', this.allUsers.length);
+			this.renderUserList('');
+		} catch (error) {
+			console.error('Error loading users:', error);
+			this.renderErrorState();
+		} finally {
+			this.isLoading = false;
+		}
+	}
+
 	private handleSearch(query: string): void {
 		this.renderUserList(query);
 	}
@@ -96,11 +148,13 @@ export class NewChatDialog {
 		const container = this.element?.querySelector('#user-list');
 		if (!container) return;
 
-		// Get mock users
-		const mockUsers = this.getMockUsers();
+		if (this.isLoading) {
+			this.renderLoadingState();
+			return;
+		}
 
 		// Filter users based on query
-		const filteredUsers = mockUsers.filter(user => {
+		const filteredUsers = this.allUsers.filter(user => {
 			const searchText = query.toLowerCase();
 			return (
 				user.displayName?.toLowerCase().includes(searchText) ||
@@ -128,6 +182,10 @@ export class NewChatDialog {
 			userItem.className = 'p-4 hover:bg-secondary-50 cursor-pointer border-b border-secondary-100 last:border-b-0';
 			userItem.onclick = () => this.selectUser(user);
 
+			const onlineStatus = user.isOnline 
+				? '<span class="ml-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">オンライン</span>'
+				: '<span class="ml-2 text-xs px-2 py-1 bg-secondary-100 text-secondary-600 rounded-full">オフライン</span>';
+
 			userItem.innerHTML = `
 				<div class="flex items-center justify-between">
 					<div class="flex items-center gap-3">
@@ -137,7 +195,7 @@ export class NewChatDialog {
 						<div>
 							<div class="font-medium text-secondary-900">
 								${user.displayName || user.email}
-								<span class="ml-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">オンライン</span>
+								${onlineStatus}
 							</div>
 							<div class="text-sm text-secondary-500">
 								${user.email}
@@ -161,24 +219,60 @@ export class NewChatDialog {
 		this.close(true, user);
 	}
 
-	private addFriend(userId: number): void {
-		// Mock friend addition - in real implementation, this would call API
-		console.log('Adding friend:', userId);
-		const user = this.getMockUsers().find(u => u.id === userId);
-		if (user) {
-			SuccessToast.show(`${user.displayName || user.email}をフレンドに追加しました`);
-		}
+	private renderLoadingState(): void {
+		const container = this.element?.querySelector('#user-list');
+		if (!container) return;
+
+		container.innerHTML = `
+			<div class="p-8 text-center text-secondary-500">
+				<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto mb-4"></div>
+				<p class="text-sm">ユーザーを読み込み中...</p>
+			</div>
+		`;
 	}
 
-	private getMockUsers(): User[] {
-		return [
-			{ id: 2, email: 'tanaka@example.com', displayName: '田中太郎' },
-			{ id: 3, email: 'sato@example.com', displayName: '佐藤花子' },
-			{ id: 4, email: 'yamada@example.com', displayName: '山田次郎' },
-			{ id: 5, email: 'suzuki@example.com', displayName: '鈴木美子' },
-			{ id: 6, email: 'watanabe@example.com', displayName: '渡辺健一' },
-			{ id: 7, email: 'kobayashi@example.com', displayName: '小林みどり' },
-		];
+	private renderErrorState(): void {
+		const container = this.element?.querySelector('#user-list');
+		if (!container) return;
+
+		container.innerHTML = `
+			<div class="p-8 text-center text-secondary-500">
+				<svg class="mx-auto h-12 w-12 text-red-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+				</svg>
+				<p class="text-sm text-red-600">ユーザーの読み込みに失敗しました</p>
+			</div>
+		`;
+	}
+
+	private async addFriend(userId: number): Promise<void> {
+		try {
+			const token = UserStore.getToken();
+			if (!token) {
+				throw new Error('認証が必要です');
+			}
+
+			const response = await fetch('http://localhost:3333/api/friends/request', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${token}`
+				},
+				body: JSON.stringify({ receiverId: userId })
+			});
+
+			if (!response.ok) {
+				throw new Error(`Failed to send friend request: ${response.status}`);
+			}
+
+			const user = this.allUsers.find(u => u.id === userId);
+			if (user) {
+				SuccessToast.show(`${user.displayName || user.email}にフレンド申請を送信しました`);
+			}
+		} catch (error) {
+			console.error('Error adding friend:', error);
+			// You could show an error toast here
+		}
 	}
 
 	private close(confirmed: boolean, selectedUser?: User): void {

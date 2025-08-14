@@ -198,4 +198,111 @@ export class UserController {
       reply.code(400).send({ error: error.message });
     }
   }
+
+  async getUserProfile(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { userId } = request.params as any;
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
+
+      const user = await this.userService.getUserById(parseInt(userId));
+
+      reply.send({
+        id: user.id,
+        email: user.email,
+        displayName: (user as any).displayName,
+        avatar: (user as any).avatar,
+        isOnline: (user as any).isOnline,
+        lastSeen: (user as any).lastSeen,
+        createdAt: user.createdAt
+      });
+    } catch (error: any) {
+      reply.code(404).send({ error: 'User not found' });
+    }
+  }
+
+  async updateUserProfile(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { displayName, avatar } = request.body as any;
+      const userId = (request as any).user?.id;
+
+      if (!userId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
+
+      const user = await this.userService.getUserById(userId);
+      
+      if (displayName !== undefined) {
+        (user as any).displayName = displayName;
+      }
+      
+      if (avatar !== undefined) {
+        (user as any).avatar = avatar;
+      }
+
+      await this.userService.updateUser(userId, {
+        displayName: (user as any).displayName,
+        avatar: (user as any).avatar
+      });
+
+      reply.send({
+        id: user.id,
+        email: user.email,
+        displayName: (user as any).displayName,
+        avatar: (user as any).avatar,
+        message: 'Profile updated successfully'
+      });
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
+
+  async searchUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { q } = request.query as any;
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
+
+      const users = await this.userService.searchUsers(q, currentUserId);
+
+      reply.send(users.map(user => ({
+        id: user.id,
+        email: user.email,
+        displayName: (user as any).displayName || user.email.split('@')[0],
+        avatar: (user as any).avatar,
+        isOnline: (user as any).isOnline || false
+      })));
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
+
+  async getAllUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { limit = 50, offset = 0 } = request.query as any;
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
+
+      const users = await this.userService.getAllUsers(limit, offset, currentUserId);
+
+      reply.send(users.map(user => ({
+        id: user.id,
+        email: user.email,
+        displayName: (user as any).displayName || user.email.split('@')[0],
+        avatar: (user as any).avatar,
+        isOnline: (user as any).isOnline || false
+      })));
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
 }

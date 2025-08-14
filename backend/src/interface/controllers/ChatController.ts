@@ -1,183 +1,153 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
+import { FastifyRequest, FastifyReply, FastifyInstance } from 'fastify';
 import { ChatService } from '../../application/services/ChatService.js';
 
 export class ChatController {
-	constructor(private chatService: ChatService) {}
+  constructor(
+    private chatService: ChatService
+  ) {}
 
-	async sendMessage(request: FastifyRequest, reply: FastifyReply) {
-		try {
-			const { receiverId, content, type, gameInviteId } = request.body as {
-				receiverId: number;
-				content: string;
-				type?: 'text' | 'game_invite' | 'tournament_notification';
-				gameInviteId?: string;
-			};
+  async sendMessage(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { receiverId, content, type, gameInviteId } = request.body as any;
+      const senderId = (request as any).user?.id;
 
-			// Get sender ID from JWT token (assuming it's in request.user)
-			const senderId = (request as any).user?.id;
-			if (!senderId) {
-				return reply.status(401).send({ error: 'Unauthorized' });
-			}
+      if (!senderId) {
+        reply.code(401).send({ error: 'Unauthorized' });
+        return null;
+      }
 
-			const result = await this.chatService.sendMessage({
-				senderId,
-				receiverId,
-				content,
-				type,
-				gameInviteId
-			});
+      const result = await this.chatService.sendMessage({
+        senderId,
+        receiverId,
+        content,
+        type: type || 'text',
+        gameInviteId
+      });
 
-			if (!result.success) {
-				return reply.status(400).send({ error: result.error });
-			}
+      if (result.success) {
+        reply.send(result);
+        return result;
+      } else {
+        reply.code(400).send(result);
+        return null;
+      }
+    } catch (error) {
+      reply.code(500).send({ error: 'Internal server error' });
+      return null;
+    }
+  }
 
-			return reply.status(201).send({
-				success: true,
-				message: result.message
-			});
-		} catch (error) {
-			return reply.status(500).send({ error: 'Internal server error' });
-		}
-	}
+  async getMessages(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { userId } = request.params as any;
+      const { limit = '50', offset = '0' } = request.query as any;
+      const currentUserId = (request as any).user?.id;
 
-	async getMessages(request: FastifyRequest, reply: FastifyReply) {
-		try {
-			const { userId } = request.params as { userId: string };
-			const { limit, offset } = request.query as { limit?: string; offset?: string };
+      if (!currentUserId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
 
-			// Get current user ID from JWT token
-			const currentUserId = (request as any).user?.id;
-			if (!currentUserId) {
-				return reply.status(401).send({ error: 'Unauthorized' });
-			}
+      const result = await this.chatService.getMessagesBetweenUsers({
+        userId1: currentUserId,
+        userId2: parseInt(userId),
+        limit: parseInt(limit),
+        offset: parseInt(offset)
+      });
 
-			const result = await this.chatService.getMessagesBetweenUsers({
-				userId1: currentUserId,
-				userId2: parseInt(userId),
-				limit: limit ? parseInt(limit) : undefined,
-				offset: offset ? parseInt(offset) : undefined
-			});
+      reply.send(result);
+    } catch (error) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
 
-			if (!result.success) {
-				return reply.status(400).send({ error: result.error });
-			}
+  async blockUser(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { blockedId } = request.body as any;
+      const blockerId = (request as any).user?.id;
 
-			return reply.status(200).send({
-				success: true,
-				messages: result.messages
-			});
-		} catch (error) {
-			return reply.status(500).send({ error: 'Internal server error' });
-		}
-	}
+      if (!blockerId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
 
-	async blockUser(request: FastifyRequest, reply: FastifyReply) {
-		try {
-			const { userId } = request.params as { userId: string };
+      const result = await this.chatService.blockUser({
+        blockerId,
+        blockedId
+      });
 
-			// Get current user ID from JWT token
-			const currentUserId = (request as any).user?.id;
-			if (!currentUserId) {
-				return reply.status(401).send({ error: 'Unauthorized' });
-			}
+      reply.send(result);
+    } catch (error) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
 
-			const result = await this.chatService.blockUser({
-				blockerId: currentUserId,
-				blockedId: parseInt(userId)
-			});
+  async unblockUser(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { blockedId } = request.body as any;
+      const blockerId = (request as any).user?.id;
 
-			if (!result.success) {
-				return reply.status(400).send({ error: result.error });
-			}
+      if (!blockerId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
 
-			return reply.status(201).send({
-				success: true,
-				block: result.block
-			});
-		} catch (error) {
-			return reply.status(500).send({ error: 'Internal server error' });
-		}
-	}
+      const result = await this.chatService.unblockUser({
+        blockerId,
+        blockedId
+      });
 
-	async unblockUser(request: FastifyRequest, reply: FastifyReply) {
-		try {
-			const { userId } = request.params as { userId: string };
+      reply.send(result);
+    } catch (error) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
 
-			// Get current user ID from JWT token
-			const currentUserId = (request as any).user?.id;
-			if (!currentUserId) {
-				return reply.status(401).send({ error: 'Unauthorized' });
-			}
+  async sendGameInvite(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { inviteeId, expiresInMinutes } = request.body as any;
+      const inviterId = (request as any).user?.id;
 
-			const result = await this.chatService.unblockUser({
-				blockerId: currentUserId,
-				blockedId: parseInt(userId)
-			});
+      if (!inviterId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
 
-			if (!result.success) {
-				return reply.status(400).send({ error: result.error });
-			}
+      const result = await this.chatService.sendGameInvite({
+        inviterId,
+        inviteeId,
+        expiresInMinutes: expiresInMinutes || 5
+      });
 
-			return reply.status(200).send({
-				success: true
-			});
-		} catch (error) {
-			return reply.status(500).send({ error: 'Internal server error' });
-		}
-	}
+      reply.send(result);
+    } catch (error) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
 
-	async sendGameInvite(request: FastifyRequest, reply: FastifyReply) {
-		try {
-			const { userId } = request.params as { userId: string };
-			const { expiresInMinutes } = request.body as { expiresInMinutes?: number };
+  async getBlockedUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const userId = (request as any).user?.id;
 
-			// Get current user ID from JWT token
-			const currentUserId = (request as any).user?.id;
-			if (!currentUserId) {
-				return reply.status(401).send({ error: 'Unauthorized' });
-			}
+      if (!userId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
 
-			const result = await this.chatService.sendGameInvite({
-				inviterId: currentUserId,
-				inviteeId: parseInt(userId),
-				expiresInMinutes
-			});
+      // This would be implemented in ChatService
+      reply.send({ success: true, blockedUsers: [] });
+    } catch (error) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
 
-			if (!result.success) {
-				return reply.status(400).send({ error: result.error });
-			}
+  async getConversations(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const userId = (request as any).user?.id;
 
-			return reply.status(201).send({
-				success: true,
-				gameInvite: result.gameInvite,
-				message: result.message
-			});
-		} catch (error) {
-			return reply.status(500).send({ error: 'Internal server error' });
-		}
-	}
+      if (!userId) {
+        return reply.code(401).send({ error: 'Unauthorized' });
+      }
 
-	async markMessageAsRead(request: FastifyRequest, reply: FastifyReply) {
-		try {
-			const { messageId } = request.params as { messageId: string };
-
-			// Get current user ID from JWT token
-			const currentUserId = (request as any).user?.id;
-			if (!currentUserId) {
-				return reply.status(401).send({ error: 'Unauthorized' });
-			}
-
-			const result = await this.chatService.markMessageAsRead(messageId, currentUserId);
-
-			if (!result.success) {
-				return reply.status(400).send({ error: result.error });
-			}
-
-			return reply.status(200).send({
-				success: true
-			});
-		} catch (error) {
-			return reply.status(500).send({ error: 'Internal server error' });
-		}
-	}
+      const result = await this.chatService.getUserConversations(userId);
+      reply.send(result);
+    } catch (error) {
+      reply.code(500).send({ error: 'Internal server error' });
+    }
+  }
 }

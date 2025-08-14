@@ -16,7 +16,19 @@ export interface SendMessageInput {
 
 export interface SendMessageOutput {
 	success: boolean;
-	message?: Message;
+	message?: any;
+	sender?: {
+		id: number;
+		email: string;
+		displayName?: string;
+		avatar?: string;
+	};
+	receiver?: {
+		id: number;
+		email: string;
+		displayName?: string;
+		avatar?: string;
+	};
 	error?: string;
 }
 
@@ -29,7 +41,7 @@ export interface GetMessagesInput {
 
 export interface GetMessagesOutput {
 	success: boolean;
-	messages?: Message[];
+	messages?: any[];
 	error?: string;
 }
 
@@ -67,74 +79,136 @@ export interface SendGameInviteOutput {
 	error?: string;
 }
 
+export interface ConversationInfo {
+	userId: number;
+	user: {
+		id: number;
+		email: string;
+		displayName?: string;
+		avatar?: string;
+		isOnline?: boolean;
+	};
+	lastMessage?: any;
+	unreadCount: number;
+}
+
+export interface GetUserConversationsOutput {
+	success: boolean;
+	conversations?: ConversationInfo[];
+	error?: string;
+}
+
 export class ChatService {
 	constructor(
-		private messageRepository: MessageRepository,
-		private blockRepository: BlockRepository,
-		private gameInviteRepository: GameInviteRepository,
-		private userRepository: UserRepository
-	) {}
+	private messageRepository: MessageRepository,
+	private blockRepository: BlockRepository,
+	private gameInviteRepository: GameInviteRepository,
+	private userRepository: UserRepository
+) {}
 
 	async sendMessage(input: SendMessageInput): Promise<SendMessageOutput> {
-		try {
-			// Check if sender exists
-			const sender = await this.userRepository.findById(input.senderId);
-			if (!sender) {
-				return { success: false, error: 'Sender not found' };
-			}
-
-			// Check if receiver exists
-			const receiver = await this.userRepository.findById(input.receiverId);
-			if (!receiver) {
-				return { success: false, error: 'Receiver not found' };
-			}
-
-			// Check if receiver has blocked sender
-			const isBlocked = await this.blockRepository.isBlocked(input.receiverId, input.senderId);
-			if (isBlocked) {
-				return { success: false, error: 'You are blocked by this user' };
-			}
-
-			// Create message
-			const message = new Message({
-				content: input.content,
-				senderId: input.senderId,
-				receiverId: input.receiverId,
-				type: input.type || 'text',
-				gameInviteId: input.gameInviteId,
-			});
-
-			const savedMessage = await this.messageRepository.save(message);
-			return { success: true, message: savedMessage };
-
-		} catch (error) {
-			return { success: false, error: `Failed to send message: ${error}` };
+	try {
+		// Check if sender exists
+		const sender = await this.userRepository.findById(input.senderId);
+		if (!sender) {
+			return { success: false, error: 'Sender not found' };
 		}
+
+		// Check if receiver exists
+		const receiver = await this.userRepository.findById(input.receiverId);
+		if (!receiver) {
+			return { success: false, error: 'Receiver not found' };
+		}
+
+		// Check if receiver has blocked sender
+		const isBlocked = await this.blockRepository.isBlocked(input.receiverId, input.senderId);
+		if (isBlocked) {
+			return { success: false, error: 'You are blocked by this user' };
+		}
+
+		// Create message
+		const message = new Message({
+			content: input.content,
+			senderId: input.senderId,
+			receiverId: input.receiverId,
+			type: input.type || 'text',
+			gameInviteId: input.gameInviteId,
+		});
+
+		const savedMessage = await this.messageRepository.save(message);
+
+		const plainMessage = {
+			id: savedMessage.id,
+			content: savedMessage.content,
+			senderId: savedMessage.senderId,
+			receiverId: savedMessage.receiverId,
+			type: savedMessage.type,
+			gameInviteId: savedMessage.gameInviteId,
+			createdAt: savedMessage.createdAt,
+			updatedAt: savedMessage.updatedAt
+		};
+
+		const senderInfo = {
+			id: sender.id!,
+			email: sender.email,
+			displayName: sender.displayName || undefined,
+			avatar: sender.avatar || undefined
+		};
+
+		const receiverInfo = {
+			id: receiver.id!,
+			email: receiver.email,
+			displayName: receiver.displayName || undefined,
+			avatar: receiver.avatar || undefined
+		};
+
+		return { 
+			success: true, 
+			message: plainMessage,
+			sender: senderInfo,
+			receiver: receiverInfo
+		};
+
+	} catch (error) {
+		return { success: false, error: `Failed to send message: ${error}` };
 	}
+}
 
 	async getMessagesBetweenUsers(input: GetMessagesInput): Promise<GetMessagesOutput> {
-		try {
-			// Check if user1 has blocked user2 or vice versa
-			const isUser1BlockedByUser2 = await this.blockRepository.isBlocked(input.userId2, input.userId1);
-			const isUser2BlockedByUser1 = await this.blockRepository.isBlocked(input.userId1, input.userId2);
+	try {
+		// Check if user1 has blocked user2 or vice versa
+		const isUser1BlockedByUser2 = await this.blockRepository.isBlocked(input.userId2, input.userId1);
+		const isUser2BlockedByUser1 = await this.blockRepository.isBlocked(input.userId1, input.userId2);
 
-			if (isUser1BlockedByUser2 || isUser2BlockedByUser1) {
-				return { success: true, messages: [] }; // Return empty if blocked
-			}
-
-			const messages = await this.messageRepository.findMessagesBetweenUsers(
-				input.userId1,
-				input.userId2,
-				input.limit,
-				input.offset
-			);
-
-			return { success: true, messages };
-
-		} catch (error) {
-			return { success: false, error: `Failed to get messages: ${error}` };
+		if (isUser1BlockedByUser2 || isUser2BlockedByUser1) {
+			return { success: true, messages: [] }; // Return empty if blocked
 		}
+
+		const messages = await this.messageRepository.findMessagesBetweenUsers(
+			input.userId1,
+			input.userId2,
+			input.limit,
+			input.offset
+		);
+
+		// Convert Message entities to plain objects
+		const plainMessages = messages.map(message => ({
+			id: message.id,
+			content: message.content,
+			senderId: message.senderId,
+			receiverId: message.receiverId,
+			type: message.type,
+			gameInviteId: message.gameInviteId,
+			createdAt: message.createdAt,
+			updatedAt: message.updatedAt
+		}));
+
+		return { success: true, messages: plainMessages };
+
+	} catch (error) {
+		return { success: false, error: `Failed to get messages: ${error}` };
 	}
+}
 
 	async blockUser(input: BlockUserInput): Promise<BlockUserOutput> {
 		try {
@@ -246,4 +320,66 @@ export class ChatService {
 			return { success: false, error: `Failed to send game invite: ${error}` };
 		}
 	}
+
+	async getUserConversations(userId: number): Promise<GetUserConversationsOutput> {
+	try {
+		// Get all unique users that have messaged or been messaged by this user
+		const userConversations = await this.messageRepository.getUserConversations(userId);
+
+		const conversations: ConversationInfo[] = [];
+
+		for (const conversation of userConversations) {
+			// Get the other user's information
+			const otherUser = await this.userRepository.findById(conversation.userId);
+			if (!otherUser) continue;
+
+			// Check if this user is blocked
+			const isBlocked = await this.blockRepository.isBlocked(userId, conversation.userId);
+			if (isBlocked) continue;
+
+			// Get the last message and convert to plain object
+			let plainLastMessage = undefined;
+			if (conversation.lastMessage) {
+				plainLastMessage = {
+					id: conversation.lastMessage.id,
+					content: conversation.lastMessage.content,
+					senderId: conversation.lastMessage.senderId,
+					receiverId: conversation.lastMessage.receiverId,
+					type: conversation.lastMessage.type,
+					gameInviteId: conversation.lastMessage.gameInviteId,
+					createdAt: conversation.lastMessage.createdAt,
+					updatedAt: conversation.lastMessage.updatedAt
+				};
+			}
+
+			// Create conversation info
+			const conversationInfo: ConversationInfo = {
+				userId: conversation.userId,
+				user: {
+					id: otherUser.id!,
+					email: otherUser.email,
+					displayName: otherUser.displayName || undefined,
+					avatar: otherUser.avatar || undefined,
+					isOnline: otherUser.isOnline || false
+				},
+				lastMessage: plainLastMessage,
+				unreadCount: 0 // TODO: implement unread count
+			};
+
+			conversations.push(conversationInfo);
+		}
+
+		// Sort by last message timestamp (newest first)
+		conversations.sort((a, b) => {
+			const aTime = a.lastMessage?.createdAt || new Date(0);
+			const bTime = b.lastMessage?.createdAt || new Date(0);
+			return new Date(bTime).getTime() - new Date(aTime).getTime();
+		});
+
+		return { success: true, conversations };
+
+	} catch (error) {
+		return { success: false, error: `Failed to get user conversations: ${error}` };
+	}
+}
 }

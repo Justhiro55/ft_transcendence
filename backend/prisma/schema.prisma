@@ -12,6 +12,10 @@ model User {
   id                    Int       @id @default(autoincrement())
   email                 String    @unique
   passwordHash          String    @map("password_hash")
+  displayName           String?   @map("display_name")
+  avatar                String?
+  isOnline              Boolean   @default(false) @map("is_online")
+  lastSeen              DateTime? @map("last_seen")
   createdAt             DateTime  @default(now()) @map("created_at")
   updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at")
   isTwoFactorEnabled    Boolean   @default(false) @map("is_two_factor_enabled")
@@ -25,6 +29,8 @@ model User {
   blockedByUsers     Block[]   @relation("Blocked")
   sentInvites        GameInvite[] @relation("Inviter")
   receivedInvites    GameInvite[] @relation("Invitee")
+  sentFriendships    Friendship[] @relation("Requester")
+  receivedFriendships Friendship[] @relation("Receiver")
 
   @@map("users")
 }
@@ -187,4 +193,19 @@ model GameInvite {
   messages     Message[]
 
   @@map("game_invites")
+}
+
+model Friendship {
+  id          Int      @id @default(autoincrement())
+  requesterId Int      @map("requester_id")
+  receiverId  Int      @map("receiver_id")
+  status      String   @default("pending") // pending, accepted, declined
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  requester   User     @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, receiverId])
+  @@map("friendships")
 }
