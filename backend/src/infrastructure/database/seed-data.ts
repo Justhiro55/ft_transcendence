@@ -17,14 +17,14 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
       email: 'user1@example.com',
       passwordHash,
       isTwoFactorEnabled: false,
-      isRegisterdPassword: true,
+      isRegisteredPassword: true,
       isConnectedWithGoogle: false,
     },
     {
       email: 'user2@example.com',
       passwordHash,
       isTwoFactorEnabled: false,
-      isRegisterdPassword: true,
+      isRegisteredPassword: true,
       isConnectedWithGoogle: false,
     }
   ];
@@ -39,6 +39,8 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         passwordHash: user.passwordHash,
         isTwoFactorEnabled: user.isTwoFactorEnabled,
         twoFactorSecret: user.twoFactorSecret || null,
+        isRegisteredPassword: user.isRegisteredPassword,
+        isConnectedWithGoogle: user.isConnectedWithGoogle,
       }
     });
 

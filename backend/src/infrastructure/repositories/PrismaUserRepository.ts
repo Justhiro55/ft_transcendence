@@ -24,8 +24,8 @@ export class PrismaUserRepository implements UserRepository {
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
-      isRegisterdPassword: result.isRegisteredPassword,
-      isConnectedWithGoogle: result.isRegisteredPassword,
+      isRegisteredPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isConnectedWithGoogle,
 		});
 	}
 
@@ -48,7 +48,7 @@ export class PrismaUserRepository implements UserRepository {
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
-      isRegisterdPassword: result.isRegisteredPassword,
+      isRegisteredPassword: result.isRegisteredPassword,
       isConnectedWithGoogle: result.isConnectedWithGoogle,
 
 		});
@@ -79,7 +79,7 @@ export class PrismaUserRepository implements UserRepository {
 					lastSeen: user.lastSeen,
 					isTwoFactorEnabled: user.isTwoFactorEnabled,
 					twoFactorSecret: user.twoFactorSecret,
-					isRegisteredPassword: user.isRegisterdPassword,
+					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
 				},
 			});
@@ -94,7 +94,7 @@ export class PrismaUserRepository implements UserRepository {
 					lastSeen: user.lastSeen,
 					isTwoFactorEnabled: user.isTwoFactorEnabled,
 					twoFactorSecret: user.twoFactorSecret,
-					isRegisteredPassword: user.isRegisterdPassword,
+					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
 				},
 			});
@@ -133,6 +133,8 @@ export class PrismaUserRepository implements UserRepository {
 				lastSeen: true,
 				isTwoFactorEnabled: true,
 				twoFactorSecret: true,
+				isRegisteredPassword: true,
+				isConnectedWithGoogle: true,
 				createdAt: true,
 				updatedAt: true,
 			},
@@ -153,6 +155,8 @@ export class PrismaUserRepository implements UserRepository {
 			lastSeen: result.lastSeen || undefined,
 			isTwoFactorEnabled: result.isTwoFactorEnabled,
 			twoFactorSecret: result.twoFactorSecret || undefined,
+			isRegisteredPassword: result.isRegisteredPassword ?? true,
+			isConnectedWithGoogle: result.isConnectedWithGoogle ?? false,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
 		}));
@@ -182,6 +186,8 @@ export class PrismaUserRepository implements UserRepository {
 				lastSeen: true,
 				isTwoFactorEnabled: true,
 				twoFactorSecret: true,
+				isRegisteredPassword: true,
+				isConnectedWithGoogle: true,
 				createdAt: true,
 				updatedAt: true,
 			},
@@ -201,6 +207,8 @@ export class PrismaUserRepository implements UserRepository {
 			lastSeen: result.lastSeen || undefined,
 			isTwoFactorEnabled: result.isTwoFactorEnabled,
 			twoFactorSecret: result.twoFactorSecret || undefined,
+			isRegisteredPassword: result.isRegisteredPassword ?? true,
+			isConnectedWithGoogle: result.isConnectedWithGoogle ?? false,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
 		}));

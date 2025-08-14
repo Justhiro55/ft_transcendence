@@ -8,7 +8,7 @@ export class UserService {
     private hashingService: HashingService
   ) {}
 
-  async createUser(email: string, password: string, isRegisterdPasswordArg = true, isConnectedWithGoogleArg = false): Promise<User> {
+  async createUser(email: string, password: string, isRegisteredPasswordArg = true, isConnectedWithGoogleArg = false): Promise<User> {
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       throw new Error('User with this email already exists');
@@ -20,7 +20,7 @@ export class UserService {
       passwordHash,
       isTwoFactorEnabled: false,
       twoFactorSecret: undefined,
-      isRegisterdPassword: isRegisterdPasswordArg,
+      isRegisteredPassword: isRegisteredPasswordArg,
       isConnectedWithGoogle: isConnectedWithGoogleArg,
     });
 
@@ -118,7 +118,7 @@ export class UserService {
 
   async connectAccountWithGoogle(email: string): Promise<void> {
     const user = await this.getUserByEmail(email);
-    if (user.isRegisterdPassword === false) {
+    if (user.isRegisteredPassword === false) {
       throw new Error('dose not register password');
     }
     user.isConnectedWithGoogle = true;
