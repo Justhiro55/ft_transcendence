@@ -279,7 +279,7 @@ export class NewChatDialog {
 				throw new Error('認証が必要です');
 			}
 
-			const response = await fetch('http://localhost:3333/api/friends/request', {
+			const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/request`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

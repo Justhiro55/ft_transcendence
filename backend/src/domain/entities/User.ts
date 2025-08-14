@@ -10,7 +10,7 @@ export interface UserProps {
 	twoFactorSecret?: string;
 	createdAt?: Date;
 	updatedAt?: Date;
-  isRegisterdPassword: boolean;
+  isRegisteredPassword: boolean;
   isConnectedWithGoogle: boolean;
 }
 
@@ -123,5 +123,20 @@ export class User {
 
 	public set lastSeen(lastSeen: Date | undefined) {
 		this.props.lastSeen = lastSeen;
+	}
+	public get isRegisteredPassword(): boolean {
+		return this.props.isRegisteredPassword;
+	}
+
+	public set isRegisteredPassword(stat: boolean) {
+		this.props.isRegisteredPassword = stat;
+	}
+
+  public get isConnectedWithGoogle(): boolean {
+		return this.props.isConnectedWithGoogle;
+	} 
+
+	public set isConnectedWithGoogle(stat: boolean) {
+		this.props.isConnectedWithGoogle = stat;
 	}
 }

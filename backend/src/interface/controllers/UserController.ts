@@ -71,7 +71,7 @@ export class UserController {
     } catch (error: any) {
       if (error.message.includes('already exists')) {
         const existUser = await this.userService.getUserByEmail(request.body.email);
-        if (existUser.isConnectedWithGoogle && !existUser.isRegisterdPassword) {
+        if (existUser.isConnectedWithGoogle && !existUser.isRegisteredPassword) {
           reply.code(409).send({ error: 'already resisterd by Google-Signin' });
         } else {
           reply.code(409).send({ error: 'User already exists' });
@@ -86,7 +86,7 @@ export class UserController {
     try {
       const { email, password } = request.body;
       const user = await this.userService.authenticateUser(email, password);
-      if (user.isRegisterdPassword === false) {
+      if (user.isRegisteredPassword === false) {
         throw new Error("unregistered password");
       }
       reply.send(this.makeCredentialResponse(user));
@@ -122,7 +122,7 @@ export class UserController {
           throw error;
         }
       }
-      if (user.isRegisterdPassword === true && user.isConnectedWithGoogle === false) {
+      if (user.isRegisteredPassword === true && user.isConnectedWithGoogle === false) {
         reply.code(409).send({ message: 'confilm to conect existing account', 'email': account_email });
         return;
       }
