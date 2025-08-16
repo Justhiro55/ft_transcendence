@@ -47,6 +47,8 @@ frontend/dist/
 backend/database/*.sqlite
 # Prisma generated files
 backend/src/generated/
+pingpong-service/src/generated/
+user-service/src/generated/
 *.sqlite
 *.sqlite3
 *.db
