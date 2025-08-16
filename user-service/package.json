@@ -32,7 +32,7 @@
   "description": "Authentication service for Pong game using Clean Architecture",
   "devDependencies": {
     "@types/bcrypt": "^5.0.2",
-    "@types/node": "^20.11.24",
+    "@types/node": "^20.19.11",
     "@types/sqlite3": "^3.1.11",
     "@types/uuid": "^10.0.0",
     "prisma": "^6.8.2",
