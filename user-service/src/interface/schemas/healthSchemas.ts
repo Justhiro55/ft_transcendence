@@ -15,6 +15,21 @@ export const healthCheckSchema = {
           }
         }
       }
+    },
+    503: {
+      type: 'object',
+      properties: {
+        status: { type: 'string' },
+        timestamp: { type: 'string' },
+        services: {
+          type: 'object',
+          properties: {
+            database: { type: 'string' },
+            vault: { type: 'string' },
+            memory: { type: 'string' },
+          }
+        }
+      }
     }
   }
 };
@@ -39,7 +54,15 @@ export const readinessSchema = {
     200: {
       type: 'object',
       properties: {
-        status: { type: 'string' }
+        status: { type: 'string' },
+        timestamp: { type: 'string' },
+      }
+    },
+    503: {
+      type: 'object',
+      properties: {
+        status: { type: 'string' },
+        timestamp: { type: 'string' },
       }
     }
   }
