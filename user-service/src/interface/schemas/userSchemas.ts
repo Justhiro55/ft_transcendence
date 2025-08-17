@@ -209,7 +209,10 @@ export const updateUserProfileSchema: FastifySchema = {
         type: 'string',
         maxLength: 30
       },
-      avatar: {type: 'string'}
+      avatar: {type: 'string'},
+      isTwoFactorEnabled: {
+        type: 'boolean'
+      }
     }
   },
   response: {
@@ -218,6 +221,7 @@ export const updateUserProfileSchema: FastifySchema = {
       properties: {
         id: { type: 'number' },
         email: { type: 'string' },
+        secret: { type: 'string' },
         message: { type: 'string' }
       }
     }

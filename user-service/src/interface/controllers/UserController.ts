@@ -26,10 +26,14 @@ interface ConnectAccountBody {
 }
 
 interface UpdateProfileBody {
+  id: number | undefined;
   email?: string;
   password?: string;
   displayName?: string;
   avatar?: string;
+  secret?: string;
+  isTwoFactorEnabled?: boolean;
+  message: string;
 }
 
 interface GoogleCallbackQuery {
@@ -206,15 +210,21 @@ export class UserController {
       const userId = (request as any).user.id;
       const updates = request.body;
 
+      const beforeUpdateUser = await this.userService.getUserById(userId);
       const user = await this.userService.updateUser(userId, updates);
 
-      reply.send({
+      let response: UpdateProfileBody = {
         id: user.id,
         email: user.email,
         displayName: user.displayName,
         avatar: user.avatar,
         message: "Profile updated successfully",
-      });
+      }
+
+      if (beforeUpdateUser.isTwoFactorEnabled === false && user.isTwoFactorEnabled === true) {
+        response.secret = user.twoFactorSecret;
+      }
+      reply.send(response);
     } catch (error: any) {
       reply.code(400).send({ error: error.message });
     }
