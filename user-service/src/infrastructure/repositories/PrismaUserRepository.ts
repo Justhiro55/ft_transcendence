@@ -41,7 +41,7 @@ export class PrismaUserRepository implements UserRepository {
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
 			isRegisterdPassword: result.isRegisteredPassword,
-			isConnectedWithGoogle: result.isRegisteredPassword,
+			isConnectedWithGoogle: result.isConnectedWithGoogle,
 		});
 	}
 	
