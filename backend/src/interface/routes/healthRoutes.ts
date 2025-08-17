@@ -15,7 +15,7 @@ export default async function (fastify: FastifyInstance, options: any) {
       const statusCode = healthResult.status === 'healthy' ? 200 : 503;
       return reply.status(statusCode).send(healthResult);
     } catch (error) {
-      fastify.log.error(`Health check error:`);
+      fastify.log.error(`Health check error: ${error}`);
       return reply.status(503).send({
         status: 'unhealthy',
         timestamp: new Date().toISOString(),
@@ -48,7 +48,7 @@ export default async function (fastify: FastifyInstance, options: any) {
         });
       }
     } catch (error) {
-      fastify.log.error(`Readiness check error:`);
+      fastify.log.error(`Readiness check error: ${error}`);
       return reply.status(503).send({
         status: 'not_ready',
         timestamp: new Date().toISOString()

@@ -79,18 +79,12 @@ interface Game {
   state?: GameState;
 }
 
-// サービスごとのURL prefixを型で定義
-export enum ServiceUrl {
-  Auth = '/auth/api',
-  Pingpong = '/pingpong/api'
-}
-
 export class Api {
   private static instance: Api;
   private baseUrl: string;
 
   private constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || `http://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
+    this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost:${import.meta.env.VITE_BACKEND_PORT || 3000}/api`;
   }
 
   public static getInstance(): Api {
@@ -103,23 +97,11 @@ export class Api {
   private cache = new Map<string, { data: any; timestamp: number }>();
   private CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-  /**
-   * サービスごとのprefixを型安全に指定してAPIリクエストを送る
-   * @param service サービスURL prefix（ServiceUrl型）またはnull
-   * @param endpoint 例: '/users/login', '/tournaments'
-   * @param options fetchのオプション
-   */
-  private async _request<T>(
-    service: ServiceUrl | null,
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private async _request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const method = options.method?.toUpperCase() || 'GET';
-    // サービスprefixがnullや空ならendpointのみ、そうでなければprefix+endpoint
-    const fullEndpoint = service ? `${service}${endpoint}` : endpoint;
 
     if (method === 'GET') {
-      const cachedItem = this.cache.get(fullEndpoint);
+      const cachedItem = this.cache.get(endpoint);
       if (cachedItem && Date.now() - cachedItem.timestamp < this.CACHE_TTL) {
         return cachedItem.data as T;
       }
@@ -141,7 +123,7 @@ export class Api {
     }
 
     try {
-      const response = await fetch(`${this.baseUrl}${fullEndpoint}`, {
+      const response = await fetch(`${this.baseUrl}${endpoint}`, {
         ...options,
         headers,
       });
@@ -161,7 +143,7 @@ export class Api {
       const responseData = (await response.json()) as T;
 
       if (method === 'GET') {
-        this.cache.set(fullEndpoint, { data: responseData, timestamp: Date.now() });
+        this.cache.set(endpoint, { data: responseData, timestamp: Date.now() });
       }
 
       return responseData;
@@ -174,7 +156,7 @@ export class Api {
   }
 
   async connectAccountWithGoogle(password: string, credential: string): Promise<AuthResponse> {
-    const data = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/connectAccountWithGoogle', {
+    const data = await this._request<AuthResponse>('/users/connectAccountWithGoogle', {
       method: 'PUT',
       body: JSON.stringify({
         password,
@@ -188,13 +170,13 @@ export class Api {
     try {
       let data: AuthResponse;
       if (LoginType === 'password' && typeof credential === 'object') {
-        data = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/login', {
+        data = await this._request<AuthResponse>('/users/login', {
           method: 'POST',
           body: JSON.stringify(credential)
         });
       } else if (LoginType === 'google' && typeof credential === 'string') {
         try {
-          data = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/loginWithGoogle', {
+          data = await this._request<AuthResponse>('/users/loginWithGoogle', {
             method: 'POST',
             body: JSON.stringify({ 'credential': credential }),
           });
@@ -239,14 +221,10 @@ export class Api {
 
   async register(email: string, password: string): Promise<{ userId?: number; message?: string }> {
     try {
-      return await this._request<{ userId?: number; message?: string }>(
-        ServiceUrl.Auth,
-        '/users/register',
-        {
-          method: 'POST',
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      return await this._request<{ userId?: number; message?: string }>('/users/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
     } catch (error: unknown) {
       console.error('Registration error:', error);
       if (error instanceof ApiError) {
@@ -276,10 +254,7 @@ export class Api {
         console.warn('Attempting to get user profile while not authenticated');
         return null;
       }
-      return await this._request<User>(
-        ServiceUrl.Auth,
-        '/users/profile'
-      );
+      return await this._request<User>('/users/profile');
     } catch (error: unknown) {
       console.error('Error fetching user profile:', error);
       return null;
@@ -293,14 +268,10 @@ export class Api {
         return null;
       }
 
-      const responseData = await this._request<UserWithProfile>(
-        ServiceUrl.Auth,
-        '/users/profile',
-        {
-          method: 'PUT',
-          body: JSON.stringify(data),
-        }
-      );
+      const responseData = await this._request<UserWithProfile>('/users/profile', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
 
       UserStore.updateUserInfo({
         id: responseData.id,
@@ -318,10 +289,7 @@ export class Api {
 
   async getPlayerById(playerId: number): Promise<Player | null> {
     try {
-      return await this._request<Player>(
-        ServiceUrl.Pingpong,
-        `/players/${playerId}`
-      );
+      return await this._request<Player>(`/players/${playerId}`);
     } catch (error: unknown) {
       console.error(`Error fetching player by id ${playerId}:`, error);
       return null;
@@ -330,14 +298,10 @@ export class Api {
 
   async createPlayer(alias: string): Promise<Player | null> {
     try {
-      return await this._request<Player>(
-        ServiceUrl.Pingpong,
-        '/players',
-        {
-          method: 'POST',
-          body: JSON.stringify({ alias }),
-        }
-      );
+      return await this._request<Player>('/players', {
+        method: 'POST',
+        body: JSON.stringify({ alias }),
+      });
     } catch (error: unknown) {
       console.error('Error creating player:', error);
       return null;
@@ -346,14 +310,10 @@ export class Api {
 
   async updatePlayer(id: number, data: Partial<Player>): Promise<Player | null> {
     try {
-      return await this._request<Player>(
-        ServiceUrl.Pingpong,
-        `/players/${id}`,
-        {
-          method: 'PUT',
-          body: JSON.stringify(data),
-        }
-      );
+      return await this._request<Player>(`/players/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
     } catch (error: unknown) {
       console.error(`Error updating player ${id}:`, error);
       return null;
@@ -362,11 +322,7 @@ export class Api {
 
   async deletePlayer(id: number): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/players/${id}`,
-        { method: 'DELETE' }
-      );
+      await this._request<void>(`/players/${id}`, { method: 'DELETE' });
       return true;
     } catch (error: unknown) {
       console.error(`Error deleting player ${id}:`, error);
@@ -376,10 +332,7 @@ export class Api {
 
   async getAllTournaments(): Promise<Tournament[]> {
     try {
-      return await this._request<Tournament[]>(
-        ServiceUrl.Pingpong,
-        '/tournaments'
-      );
+      return await this._request<Tournament[]>('/tournaments');
     } catch (error: unknown) {
       console.error('Error fetching all tournaments:', error);
       return [];
@@ -388,10 +341,7 @@ export class Api {
 
   async getTournamentById(id: number): Promise<Tournament | null> {
     try {
-      return await this._request<Tournament>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${id}`
-      );
+      return await this._request<Tournament>(`/tournaments/${id}`);
     } catch (error: unknown) {
       console.error(`Error fetching tournament by id ${id}:`, error);
       return null;
@@ -400,14 +350,10 @@ export class Api {
 
   async createTournament(name: string): Promise<Tournament | null> {
     try {
-      return await this._request<Tournament>(
-        ServiceUrl.Pingpong,
-        '/tournaments',
-        {
-          method: 'POST',
-          body: JSON.stringify({ name }),
-        }
-      );
+      return await this._request<Tournament>('/tournaments', {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      });
     } catch (error: unknown) {
       console.error('Error creating tournament:', error);
       return null;
@@ -416,13 +362,9 @@ export class Api {
 
   async removePlayerFromTournament(tournamentId: number, playerId: number): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/players/${playerId}`,
-        {
-          method: 'DELETE',
-        }
-      );
+      await this._request<void>(`/tournaments/${tournamentId}/players/${playerId}`, {
+        method: 'DELETE',
+      });
       return true;
     } catch (error: unknown) {
       console.error(`Error removing player ${playerId} from tournament ${tournamentId}:`, error);
@@ -432,13 +374,9 @@ export class Api {
 
   async startTournament(tournamentId: number): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/start`,
-        {
-          method: 'POST',
-        }
-      );
+      await this._request<void>(`/tournaments/${tournamentId}/start`, {
+        method: 'POST',
+      });
       return true;
     } catch (error: unknown) {
       console.error(`Error starting tournament ${tournamentId}:`, error);
@@ -448,10 +386,7 @@ export class Api {
 
   async getTournamentPlayers(tournamentId: number): Promise<Player[]> {
     try {
-      return await this._request<Player[]>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/players`
-      );
+      return await this._request<Player[]>(`/tournaments/${tournamentId}/players`);
     } catch (error: unknown) {
       console.error(`Error fetching players for tournament ${tournamentId}:`, error);
       return [];
@@ -460,11 +395,7 @@ export class Api {
 
   async deleteTournament(id: number): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${id}`,
-        { method: 'DELETE' }
-      );
+      await this._request<void>(`/tournaments/${id}`, { method: 'DELETE' });
       return true;
     } catch (error: unknown) {
       console.error(`Error deleting tournament ${id}:`, error);
@@ -474,10 +405,7 @@ export class Api {
 
   async getTournamentMatches(tournamentId: number): Promise<Record<string, unknown>[]> {
     try {
-      return await this._request<Record<string, unknown>[]>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/matches`
-      );
+      return await this._request<Record<string, unknown>[]>(`/tournaments/${tournamentId}/matches`);
     } catch (error: unknown) {
       console.error(`Error fetching matches for tournament ${tournamentId}:`, error);
       return [];
@@ -486,13 +414,9 @@ export class Api {
 
   async createGameForMatch(tournamentId: number, matchId: string): Promise<Record<string, unknown> | null> {
     try {
-      return await this._request<Record<string, unknown> | null>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/matches/${matchId}/game`,
-        {
-          method: 'POST',
-        }
-      );
+      return await this._request<Record<string, unknown> | null>(`/tournaments/${tournamentId}/matches/${matchId}/game`, {
+        method: 'POST',
+      });
     } catch (error: unknown) {
       console.error(`Error creating game for match ${matchId} in tournament ${tournamentId}:`, error);
       return null;
@@ -501,14 +425,10 @@ export class Api {
 
   async setMatchResult(tournamentId: number, matchId: string, winnerId: number): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/matches/${matchId}/result`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ winnerId }),
-        }
-      );
+      await this._request<void>(`/tournaments/${tournamentId}/matches/${matchId}/result`, {
+        method: 'POST',
+        body: JSON.stringify({ winnerId }),
+      });
       return true;
     } catch (error: unknown) {
       console.error(`Error setting result for match ${matchId} in tournament ${tournamentId}:`, error);
@@ -518,14 +438,10 @@ export class Api {
 
   async endGame(gameId: string, winnerId: number): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/games/${gameId}/end`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ winnerId }),
-        }
-      );
+      await this._request<void>(`/games/${gameId}/end`, {
+        method: 'POST',
+        body: JSON.stringify({ winnerId }),
+      });
       return true;
     } catch (error: unknown) {
       console.error(`Error ending game ${gameId}:`, error);
@@ -535,10 +451,7 @@ export class Api {
 
   async getAllGames(): Promise<Game[]> {
     try {
-      return await this._request<Game[]>(
-        ServiceUrl.Pingpong,
-        '/games'
-      );
+      return await this._request<Game[]>('/games');
     } catch (error: unknown) {
       console.error('Error fetching all games:', error);
       return [];
@@ -547,14 +460,10 @@ export class Api {
 
   async createGame(player1Id: string, player2Id: string): Promise<Game | null> {
     try {
-      return await this._request<Game>(
-        ServiceUrl.Pingpong,
-        '/games',
-        {
-          method: 'POST',
-          body: JSON.stringify({ player1Id, player2Id }),
-        }
-      );
+      return await this._request<Game>('/games', {
+        method: 'POST',
+        body: JSON.stringify({ player1Id, player2Id }),
+      });
     } catch (error: unknown) {
       console.error('Error creating game:', error);
       return null;
@@ -563,10 +472,7 @@ export class Api {
 
   async healthCheck(): Promise<boolean> {
     try {
-      await this._request<void>(
-        null,
-        '/health'
-      );
+      await this._request<void>('/health');
       return true;
     } catch (error) {
       console.error('Health check failed:', error);
@@ -576,10 +482,7 @@ export class Api {
 
   async getTournamentAnnouncement(tournamentId: number): Promise<Record<string, unknown>> {
     try {
-      return await this._request<Record<string, unknown>>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/announce`
-      );
+      return await this._request<Record<string, unknown>>(`/tournaments/${tournamentId}/announce`);
     } catch (error: unknown) {
       console.error(`Error fetching announcement for tournament ${tournamentId}:`, error);
       return {};
@@ -588,10 +491,7 @@ export class Api {
 
   async getTournamentCurrentRound(tournamentId: number): Promise<Record<string, unknown>[]> {
     try {
-      return await this._request<Record<string, unknown>[]>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/current-round`
-      );
+      return await this._request<Record<string, unknown>[]>(`/tournaments/${tournamentId}/current-round`);
     } catch (error: unknown) {
       console.error(`Error fetching current round for tournament ${tournamentId}:`, error);
       return [];
@@ -600,11 +500,7 @@ export class Api {
 
   async startGame(gameId: string): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/games/${gameId}/start`,
-        { method: 'POST' }
-      );
+      await this._request<void>(`/games/${gameId}/start`, { method: 'POST' });
       return true;
     } catch (error: unknown) {
       console.error(`Error starting game ${gameId}:`, error);
@@ -614,10 +510,7 @@ export class Api {
 
   async getGameById(gameId: string): Promise<Game | null> {
     try {
-      return await this._request<Game>(
-        ServiceUrl.Pingpong,
-        `/games/${gameId}`
-      );
+      return await this._request<Game>(`/games/${gameId}`);
     } catch (error: unknown) {
       console.error(`Error fetching game by id ${gameId}:`, error);
       return null;
@@ -626,14 +519,10 @@ export class Api {
 
   async updateGameState(gameId: string, state: GameState): Promise<boolean> {
     try {
-      await this._request<void>(
-        ServiceUrl.Pingpong,
-        `/games/${gameId}/state`,
-        {
-          method: 'PUT',
-          body: JSON.stringify({ state }),
-        }
-      );
+      await this._request<void>(`/games/${gameId}/state`, {
+        method: 'PUT',
+        body: JSON.stringify({ state }),
+      });
       return true;
     } catch (error: unknown) {
       console.error(`Error updating game state for game ${gameId}:`, error);
@@ -643,14 +532,10 @@ export class Api {
 
   async enrollInTournament(tournamentId: string, playerName: string): Promise<Record<string, unknown> | null> {
     try {
-      return await this._request<Record<string, unknown>>(
-        ServiceUrl.Pingpong,
-        `/tournaments/${tournamentId}/players/register`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ alias: playerName }),
-        }
-      );
+      return await this._request<Record<string, unknown>>(`/tournaments/${tournamentId}/players/register`, {
+        method: 'POST',
+        body: JSON.stringify({ alias: playerName }),
+      });
     } catch (error: unknown) {
       console.error(`Error enrolling in tournament ${tournamentId}:`, error);
       return null;
