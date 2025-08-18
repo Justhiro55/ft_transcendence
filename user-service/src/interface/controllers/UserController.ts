@@ -17,7 +17,8 @@ interface LoginBody {
 }
 
 interface auth2FABody {
-  email: string;
+  email?: string;
+  credential?: string;
   sessionId: string;
   TOTPCode: number;
 }
@@ -119,8 +120,20 @@ export class UserController {
 
   async auth2FA(request: FastifyRequest<{ Body: auth2FABody }>, reply: FastifyReply) {
     try {
-      const { email, sessionId, TOTPCode, } = request.body;
-      const user = await this.userService.auth2FA(email, sessionId, TOTPCode);
+      const { email, credential, sessionId, TOTPCode, } = request.body;
+      let userEmail: string;
+      if (typeof email === 'string') {
+        userEmail = email;
+      } else if (typeof credential === 'string') {
+        const payload = await this.getGooglePayload(credential);
+        if (!payload?.email) {
+          throw { status: 400, message: "email is unknown" };
+        }
+        userEmail = payload.email;
+      } else {
+        throw { status: 400, message: "email is unknown" };
+      }
+      const user = await this.userService.auth2FA(userEmail, sessionId, TOTPCode);
       this.userService.disableSession(user);
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
@@ -176,10 +189,15 @@ export class UserController {
           });
         return;
       }
+      if (user.isTwoFactorEnabled) {
+        user = await this.userService.makeSession(user);
+        reply.code(401).send({ message: '2FA authentication requilred', sessionId: user.sessionId });
+        return;
+      }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
       console.log(error);
-      reply.code(401).send({ error: "Invalid credentials" });
+      reply.code(403).send({ error: 'Invalid credentials' });
     }
   }
 

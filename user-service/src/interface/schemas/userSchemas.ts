@@ -98,11 +98,14 @@ export const auth2FASchema: FastifySchema = {
   description: 'Login with user credentials',
   body: {
     type: 'object',
-    required: ['email', 'sessionId', 'TOTPCode'],
+    required: ['sessionId', 'TOTPCode'],
     properties: {
       email: {
         type: 'string',
         format: 'email'
+      },
+      credential: {
+        type: 'string',
       },
       sessionId: {
         type: 'string'
@@ -176,7 +179,21 @@ export const loginWithGoogleSchema: FastifySchema = {
     401: {
       type: 'object',
       properties: {
+        message: { type: 'string' },
+        sessionId: { type: 'string' },
+      }
+    },
+    403: {
+      type: 'object',
+      properties: {
         error: { type: 'string' }
+      }
+    },
+    409: {
+      type: 'object',
+      properties: {
+        email: { type: 'string' },
+        message: { type: 'string' }
       }
     }
   }

@@ -195,7 +195,7 @@ export class Api {
     return data;
   }
 
-  private async auth2FA(email: string, sessionId: string): Promise<AuthResponse> {
+  private async auth2FA(arg: {email?: string, credential?: string, sessionId: string}): Promise<AuthResponse> {
     let response: AuthResponse;
     do {
       try {
@@ -206,8 +206,9 @@ export class Api {
         response = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/auth2FA', {
           method: 'POST',
           body: JSON.stringify({
-            email: email,
-            sessionId: sessionId,
+            email: arg.email,
+            credential: arg.credential,
+            sessionId: arg.sessionId,
             TOTPCode: totpCode
           })
         });
@@ -248,13 +249,11 @@ export class Api {
       }
 
       if (data.message === "2FA authentication requilred") { 
-        let email;
         if (typeof credential === 'object') {
-          email = credential.email;
+          data = await this.auth2FA({email: credential.email, sessionId: data.sessionId as string});
         } else {
-          email = "hoge@example.com"
+          data = await this.auth2FA({credential: credential, sessionId: data.sessionId as string});
         }
-        data = await this.auth2FA(email, data.sessionId as string);
       }
       if (!data.token || !data.user) {
         throw new ApiError(400, 'Login response missing token or user data');
