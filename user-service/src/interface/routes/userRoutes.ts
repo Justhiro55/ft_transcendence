@@ -3,6 +3,7 @@ import { UserController } from '../controllers/UserController.js';
 import {
   registerSchema,
   loginSchema,
+  auth2FASchema,
   getUserProfileSchema,
   updateUserProfileSchema,
   getMyPlayersSchema,
@@ -20,6 +21,7 @@ export default async function (fastify: FastifyInstance, options: any) {
   fastify.post('/register', { schema: registerSchema }, userController.register.bind(userController));
   fastify.post('/login', { schema: loginSchema }, userController.login.bind(userController));
   fastify.post('/loginWithGoogle', {schema: loginWithGoogleSchema }, userController.loginWithGoogle.bind(userController));
+  fastify.post('/auth2FA', {schema: auth2FASchema }, userController.auth2FA.bind(userController));
   fastify.put('/connectAccountWithGoogle', {schema: connectAccountSchema }, userController.connectAccountWithGoogle.bind(userController));
 
   fastify.get('/profile', {

@@ -1,6 +1,7 @@
 import { User } from '../../domain/entities/User.js';
 import { UserRepository } from '../ports/UserRepository.js';
 import { HashingService } from '../ports/HashingService.js';
+import { randomBytes } from 'crypto';
 
 function encodeBase32(data: Uint8Array): string {
   const base32Char = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -121,7 +122,7 @@ export class UserService {
       if (updates.isTwoFactorEnabled) {
         let secret = new Uint8Array(20);
         crypto.getRandomValues(secret);
-        user.enableTwoFactor(encodeBase32(secret));
+        user.enableTwoFactor(secret);
       } else {
         user.disableTwoFactor()
       }
@@ -131,7 +132,7 @@ export class UserService {
     return user;
   }
 
-  async enableTwoFactor(id: number, secret: string): Promise<void> {
+  async enableTwoFactor(id: number, secret: Uint8Array): Promise<void> {
     const user = await this.getUserById(id);
     user.isTwoFactorEnabled = true;
     user.twoFactorSecret = secret;

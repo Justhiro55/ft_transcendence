@@ -36,8 +36,10 @@ interface UserWithProfile extends User {
 }
 
 interface AuthResponse {
-  token: string;
-  user: User;
+  token?: string;
+  user?: User;
+  message? :string;
+  sessionId?: string;
 }
 
 interface Tournament {
@@ -153,7 +155,10 @@ export class Api {
       });
 
       if (!response.ok) {
-        if (response.status === 401 && UserStore.isAuthenticated()) {
+        if (response.status === 401) {
+          return (await response.json()) as T;
+        }
+        if (response.status === 403 && UserStore.isAuthenticated()) {
           this.logout();
         }
         const errorData = (await response.json().catch(() => ({ message: response.statusText }))) as { message?: string };
@@ -190,6 +195,30 @@ export class Api {
     return data;
   }
 
+  private async auth2FA(email: string, sessionId: string): Promise<AuthResponse> {
+    let response: AuthResponse;
+    do {
+      try {
+        let totpCode = prompt("enter TOTP code");
+        if (totpCode === null) {
+          break;
+        }
+        response = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/auth2FA', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: email,
+            sessionId: sessionId,
+            TOTPCode: totpCode
+          })
+        });
+      } catch (error) {
+        console.log("2fa error: ", error);
+      }
+    } while (typeof response.token !== 'string')
+    return response;
+  }
+
+  // TODO refactor
   async login(credential: {email: string, password: string} | string, LoginType: 'password' | 'google'): Promise<AuthResponse> {
     try {
       let data: AuthResponse;
@@ -218,6 +247,15 @@ export class Api {
         throw new Error('unknown type');
       }
 
+      if (data.message === "2FA authentication requilred") { 
+        let email;
+        if (typeof credential === 'object') {
+          email = credential.email;
+        } else {
+          email = "hoge@example.com"
+        }
+        data = await this.auth2FA(email, data.sessionId as string);
+      }
       if (!data.token || !data.user) {
         throw new ApiError(400, 'Login response missing token or user data');
       }

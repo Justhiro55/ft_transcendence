@@ -92,13 +92,18 @@ export class UserController {
   async login(request: FastifyRequest<{ Body: LoginBody }>, reply: FastifyReply) {
     try {
       const { email, password } = request.body;
-      const user = await this.userService.authenticateUser(email, password);
+      let user = await this.userService.authenticateUser(email, password);
+      if (user.isTwoFactorEnabled) {
+        user = await this.userService.makeSession(user);
+        reply.code(401).send({ message: '2FA authentication requilred', sessionId: user.sessionId });
+        return;
+      }
       if (user.isRegisteredPassword === false) {
         throw new Error("unregistered password");
       }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
-      reply.code(401).send({ error: 'Invalid credentials' });
+      reply.code(403).send({ error: 'Invalid credentials' });
     }
   }
 

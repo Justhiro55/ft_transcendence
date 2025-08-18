@@ -7,11 +7,13 @@ export interface UserProps {
 	isOnline?: boolean;
 	lastSeen?: Date;
 	isTwoFactorEnabled: boolean;
-	twoFactorSecret?: string;
+	twoFactorSecret?: Uint8Array;
 	createdAt?: Date;
 	updatedAt?: Date;
   isRegisteredPassword: boolean;
   isConnectedWithGoogle: boolean;
+  sessionId?: string;
+  sessionExpire?: Date;
 }
 
 export class User {
@@ -49,11 +51,11 @@ export class User {
 		this.props.isTwoFactorEnabled = enabled;
 	}
 
-	public get twoFactorSecret(): string | undefined {
+	public get twoFactorSecret(): Uint8Array | undefined {
 		return this.props.twoFactorSecret;
 	}
 
-	public set twoFactorSecret(secret: string | null | undefined) {
+	public set twoFactorSecret(secret: Uint8Array | null | undefined) {
 		this.props.twoFactorSecret = secret || undefined;
 	}
 
@@ -65,7 +67,7 @@ export class User {
 		return this.props.updatedAt;
 	}
 
-	public enableTwoFactor(secret: string): void {
+	public enableTwoFactor(secret: Uint8Array): void {
 		this.props.isTwoFactorEnabled = true;
 		this.props.twoFactorSecret = secret;
 	}
@@ -120,5 +122,21 @@ export class User {
 
 	public set isConnectedWithGoogle(stat: boolean) {
 		this.props.isConnectedWithGoogle = stat;
+	}
+
+  public get sessionId(): string | undefined {
+		return this.props.sessionId;
+	} 
+
+	public set sessionId(sessionId: string) {
+		this.props.sessionId = sessionId;
+	}
+
+  public get sessionExpire(): Date | undefined {
+		return this.props.sessionExpire;
+	} 
+
+	public set sessionExpire(expire: Date) {
+		this.props.sessionExpire = expire;
 	}
 }

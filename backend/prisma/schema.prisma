@@ -31,7 +31,8 @@ model User {
   receivedFriendships Friendship[] @relation("Receiver")
   isRegisteredPassword  Boolean   @default(true) @map("is_registered_password")
   isConnectedWithGoogle Boolean   @default(false) @map("is_connected_with_google")
-
+  sessionId             String    @default("") @map("session_id")
+  sessionExpire         DateTime  @default(now()) @map("session_expire")
   @@map("users")
 }
 
