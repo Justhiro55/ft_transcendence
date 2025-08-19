@@ -1,0 +1,128 @@
+import { Game, GameEntity, GameStatus, GameState } from "../../domain/entities/Game.js";
+import { GameRepository } from "../ports/GameRepository.js";
+import { v4 as uuidv4 } from 'uuid';
+
+export interface GameModel {
+  id: string;
+  players: number[];
+  type: string;
+  status: string;
+  matchId?: string;
+  startTime?: Date;
+}
+
+export class GameService {
+  constructor(private gameRepository: GameRepository) {}
+
+  async createGame(game: GameModel): Promise<Game> {
+    const gameEntity = new GameEntity({
+      players: game.players
+    });
+
+    gameEntity.id = game.id || uuidv4();
+
+    gameEntity.metadata = {
+      type: game.type,
+      matchId: game.matchId
+    };
+
+    gameEntity.createdAt = game.startTime || new Date();
+    gameEntity.updatedAt = new Date();
+
+    return this.gameRepository.create(gameEntity);
+  }
+
+  async createGameFromPlayers(playerIds: number[]): Promise<Game> {
+    if (playerIds.length < 2) {
+      throw new Error("A game requires at least 2 players");
+    }
+
+    const game = new GameEntity({ players: playerIds });
+    game.metadata = {
+      type: 'standard'
+    };
+    return this.gameRepository.create(game);
+  }
+
+  async getGame(id: string): Promise<Game | null> {
+    return this.gameRepository.findById(id);
+  }
+
+  async getAllGames(): Promise<Game[]> {
+    return this.gameRepository.findAll();
+  }
+
+  async getGamesByPlayerId(playerId: number): Promise<Game[]> {
+    return this.gameRepository.findByPlayerId(playerId);
+  }
+
+  async getActiveGamesByPlayerId(playerId: number): Promise<Game[]> {
+    return this.gameRepository.findActiveByPlayerId(playerId);
+  }
+
+  async startGame(id: string): Promise<Game> {
+    const game = await this.gameRepository.findById(id);
+    if (!game) {
+      throw new Error(`Game with id ${id} not found`);
+    }
+
+    if (game.status !== GameStatus.WAITING) {
+      throw new Error(`Game with id ${id} is not in waiting status`);
+    }
+
+    game.status = GameStatus.PLAYING;
+    game.updatedAt = new Date();
+    return this.gameRepository.update(game);
+  }
+
+  async updateGameState(id: string, newState: Partial<GameState>): Promise<Game> {
+    const game = await this.gameRepository.findById(id);
+    if (!game) {
+      throw new Error(`Game with id ${id} not found`);
+    }
+
+    if (game.status !== GameStatus.PLAYING) {
+      throw new Error(`Game with id ${id} is not in playing status`);
+    }
+
+    if (!game.state) {
+      game.state = {
+        players: [],
+        ball: { x: 0, y: 0, velocityX: 0, velocityY: 0 },
+        lastUpdate: new Date(),
+      };
+    }
+
+    if (newState.players) {
+      game.state.players = newState.players;
+    }
+    if (newState.ball) {
+      game.state.ball = newState.ball;
+    }
+
+    game.state.lastUpdate = new Date();
+
+    game.updatedAt = new Date();
+    return this.gameRepository.update(game);
+  }
+
+  async endGame(id: string, winnerId: number): Promise<Game> {
+    const game = await this.gameRepository.findById(id);
+    if (!game) {
+      throw new Error(`Game with id ${id} not found`);
+    }
+
+    if (!game.players.includes(winnerId)) {
+      throw new Error(`Player with id ${winnerId} is not part of this game`);
+    }
+
+    game.status = GameStatus.FINISHED;
+    game.winner = winnerId;
+    game.updatedAt = new Date();
+    return this.gameRepository.update(game);
+  }
+
+  async deleteGame(id: string): Promise<boolean> {
+    return this.gameRepository.delete(id);
+  }
+}
