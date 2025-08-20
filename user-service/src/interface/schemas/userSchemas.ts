@@ -81,7 +81,7 @@ export const loginSchema: FastifySchema = {
       type: 'object',
       properties: {
         message: { type: 'string' },
-        sessionId: { type: 'string' },
+        sessionJwt: { type: 'string' },
       }
     },
     403: {
@@ -98,7 +98,7 @@ export const auth2FASchema: FastifySchema = {
   description: 'Login with user credentials',
   body: {
     type: 'object',
-    required: ['sessionId', 'TOTPCode'],
+    required: ['sessionJwt', 'TOTPCode'],
     properties: {
       email: {
         type: 'string',
@@ -107,7 +107,7 @@ export const auth2FASchema: FastifySchema = {
       credential: {
         type: 'string',
       },
-      sessionId: {
+      sessionJwt: {
         type: 'string'
       }, 
       TOTPCode: {
@@ -180,7 +180,7 @@ export const loginWithGoogleSchema: FastifySchema = {
       type: 'object',
       properties: {
         message: { type: 'string' },
-        sessionId: { type: 'string' },
+        sessionJwt: { type: 'string' },
       }
     },
     403: {
@@ -237,9 +237,10 @@ export const connectAccountSchema: FastifySchema = {
     401: {
       type: 'object',
       properties: {
-        error: { type: 'string' }
+        message: { type: 'string' },
+        sessionJwt: { type: 'string' },
       }
-    }
+    },
   }
 };
 

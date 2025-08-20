@@ -19,7 +19,7 @@ interface LoginBody {
 interface auth2FABody {
   email?: string;
   credential?: string;
-  sessionId: string;
+  sessionJwt: string;
   TOTPCode: number;
 }
 
@@ -52,6 +52,8 @@ export class UserController {
     private userService: UserService,
     private jwtService: FastifyJwtService
   ) {}
+
+  private twoFASessionExpire = '5m';
 
   private makeCredentialResponse(user: User) {
     const token = this.jwtService.sign({
@@ -106,7 +108,12 @@ export class UserController {
       let user = await this.userService.authenticateUser(email, password);
       if (user.isTwoFactorEnabled) {
         user = await this.userService.makeSession(user);
-        reply.code(401).send({ message: '2FA authentication requilred', sessionId: user.sessionId });
+        const sessionJwt = this.jwtService.sign({
+          email: user.email,
+          sessionId: user.sessionId,
+          request: 'login'
+        }, this.twoFASessionExpire);
+        reply.code(401).send({ message: '2FA authentication requilred', sessionJwt: sessionJwt });
         return;
       }
       if (user.isRegisteredPassword === false) {
@@ -120,7 +127,15 @@ export class UserController {
 
   async auth2FA(request: FastifyRequest<{ Body: auth2FABody }>, reply: FastifyReply) {
     try {
-      const { email, credential, sessionId, TOTPCode, } = request.body;
+      const { email, credential, sessionJwt, TOTPCode, } = request.body;
+      let payload;
+      let sessionId;
+      try {
+        payload = this.jwtService.verify(sessionJwt) as any;
+        sessionId = payload.sessionId;
+      } catch (error: any) {
+        throw { status: 403, message: "session expired" };
+      }
       let userEmail: string;
       if (typeof email === 'string') {
         userEmail = email;
@@ -135,6 +150,9 @@ export class UserController {
       }
       const user = await this.userService.auth2FA(userEmail, sessionId, TOTPCode);
       this.userService.disableSession(user);
+      if (payload.request === 'connect') {
+        await this.userService.connectAccountWithGoogle(payload.email);
+      }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
       console.log(error);
@@ -191,7 +209,12 @@ export class UserController {
       }
       if (user.isTwoFactorEnabled) {
         user = await this.userService.makeSession(user);
-        reply.code(401).send({ message: '2FA authentication requilred', sessionId: user.sessionId });
+        const sessionJwt = this.jwtService.sign({
+          email: user.email,
+          sessionId: user.sessionId,
+          request: 'login'
+        }, this.twoFASessionExpire);
+        reply.code(401).send({ message: '2FA authentication requilred', sessionJwt: sessionJwt });
         return;
       }
       reply.send(this.makeCredentialResponse(user));
@@ -212,10 +235,20 @@ export class UserController {
         reply.code(400).send({ error: "Invalid credentials" });
         return;
       }
-      const user = await this.userService.authenticateUser(
+      let user = await this.userService.authenticateUser(
         email,
         request.body.password
       );
+      if (user.isTwoFactorEnabled) {
+        user = await this.userService.makeSession(user);
+        const sessionJwt = this.jwtService.sign({
+          email: user.email,
+          sessionId: user.sessionId,
+          request: 'connect'
+        }, this.twoFASessionExpire);
+        reply.code(401).send({ message: '2FA authentication requilred', sessionJwt: sessionJwt });
+        return
+      }
       await this.userService.connectAccountWithGoogle(email);
 
       reply.send(this.makeCredentialResponse(user));
