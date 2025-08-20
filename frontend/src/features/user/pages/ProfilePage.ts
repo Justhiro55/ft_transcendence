@@ -298,6 +298,7 @@ export class ProfilePage extends BasePage {
             await UserStore.loadUserProfile();
             if (response?.secret) {
               this.render2faQrCode(response);
+              navigator.clipboard.writeText(response.secret);
             }
             this.notificationStore.success(ProfilePageText.updateSuccess);
           } finally {

@@ -1,6 +1,7 @@
 import { GameState } from '@features/game/types/index.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { ConnectGoogleAccountModel } from '@features/auth/components/GoogleLoginModal'
+import { twoFAModal } from '@features/auth/components';
 
 export class ApiError extends Error {
   constructor(
@@ -196,10 +197,17 @@ export class Api {
   }
 
   private async auth2FA(arg: {email?: string, credential?: string, sessionJwt: string}): Promise<AuthResponse> {
-    let response: AuthResponse;
+    let response: AuthResponse = {};
+    const totpPrompt = new twoFAModal;
     do {
       try {
-        let totpCode = prompt("enter TOTP code");
+        let totpCode: string | null = null;
+        await totpPrompt.TOTPPrompt().then((response: string) => {
+          totpCode = response;
+        }).catch(() => {
+          totpCode = null;
+        });
+        console.log('await end');
         if (totpCode === null) {
           break;
         }
@@ -234,6 +242,7 @@ export class Api {
             method: 'POST',
             body: JSON.stringify({ 'credential': credential }),
           });
+          console.log(data);
         } catch (error: any) {
           if (error.status !== 409) {
             throw error;
@@ -248,6 +257,7 @@ export class Api {
         throw new Error('unknown type');
       }
 
+      console.log(data);
       if (data.message === "2FA authentication requilred") { 
         if (typeof credential === 'object') {
           data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
