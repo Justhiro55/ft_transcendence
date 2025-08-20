@@ -108,7 +108,7 @@ export class UserController {
       let user = await this.userService.authenticateUser(email, password);
       if (user.isTwoFactorEnabled) {
         user = await this.userService.makeSession(user);
-        const sessionJwt = this.jwtService.sign({
+        const sessionJwt = this.jwtService.signEphemeralSessions({
           email: user.email,
           sessionId: user.sessionId,
           request: 'login'
@@ -131,7 +131,7 @@ export class UserController {
       let payload;
       let sessionId;
       try {
-        payload = this.jwtService.verify(sessionJwt) as any;
+        payload = this.jwtService.verifyEphemeralSessions(sessionJwt) as any;
         sessionId = payload.sessionId;
       } catch (error: any) {
         throw { status: 403, message: "session expired" };
@@ -209,7 +209,7 @@ export class UserController {
       }
       if (user.isTwoFactorEnabled) {
         user = await this.userService.makeSession(user);
-        const sessionJwt = this.jwtService.sign({
+        const sessionJwt = this.jwtService.signEphemeralSessions({
           email: user.email,
           sessionId: user.sessionId,
           request: 'login'
@@ -241,7 +241,7 @@ export class UserController {
       );
       if (user.isTwoFactorEnabled) {
         user = await this.userService.makeSession(user);
-        const sessionJwt = this.jwtService.sign({
+        const sessionJwt = this.jwtService.signEphemeralSessions({
           email: user.email,
           sessionId: user.sessionId,
           request: 'connect'
