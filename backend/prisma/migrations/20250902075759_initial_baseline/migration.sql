@@ -10,7 +10,9 @@ CREATE TABLE "users" (
     "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "is_two_factor_enabled" BOOLEAN NOT NULL DEFAULT false,
-    "two_factor_secret" TEXT
+    "two_factor_secret" TEXT,
+    "is_registered_password" BOOLEAN NOT NULL DEFAULT true,
+    "is_connected_with_google" BOOLEAN NOT NULL DEFAULT false
 );
 
 -- CreateTable

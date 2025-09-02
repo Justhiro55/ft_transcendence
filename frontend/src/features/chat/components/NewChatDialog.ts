@@ -154,8 +154,17 @@ export class NewChatDialog {
 		}
 
 		try {
-			// Filter users based on query
+			// Filter users based on query and exclude fake users
 			const filteredUsers = this.allUsers.filter(user => {
+				// Filter out fake users (user1, user2, etc.)
+				if (user.email.startsWith('user') && user.email.match(/^user\d+/)) {
+					return false;
+				}
+				if (user.displayName?.startsWith('user') && user.displayName.match(/^user\d+/)) {
+					return false;
+				}
+				
+				// Apply search filter
 				const searchText = query.toLowerCase();
 				return (
 					user.displayName?.toLowerCase().includes(searchText) ||
