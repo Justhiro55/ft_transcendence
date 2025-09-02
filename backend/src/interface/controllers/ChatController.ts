@@ -40,18 +40,28 @@ export class ChatController {
   async getMessages(request: FastifyRequest, reply: FastifyReply) {
     try {
       const { userId } = request.params as any;
-      const { limit = '50', offset = '0' } = request.query as any;
+      const { limit = '50', offset = '0', since } = request.query as any;
       const currentUserId = (request as any).user?.id;
 
       if (!currentUserId) {
         return reply.code(401).send({ error: 'Unauthorized' });
       }
 
+      // Parse the 'since' parameter if provided
+      let sinceDate: Date | undefined;
+      if (since) {
+        sinceDate = new Date(since);
+        if (isNaN(sinceDate.getTime())) {
+          return reply.code(400).send({ error: 'Invalid since parameter. Must be a valid ISO date string.' });
+        }
+      }
+
       const result = await this.chatService.getMessagesBetweenUsers({
         userId1: currentUserId,
         userId2: parseInt(userId),
         limit: parseInt(limit),
-        offset: parseInt(offset)
+        offset: parseInt(offset),
+        since: sinceDate
       });
 
       reply.send(result);

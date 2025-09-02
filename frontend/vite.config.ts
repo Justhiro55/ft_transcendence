@@ -12,8 +12,8 @@ export default defineConfig({
     port: 3000,
     host: '0.0.0.0',
     https: {
-      key: fs.readFileSync('../certs/server.key'),
-      cert: fs.readFileSync('../certs/server.crt')
+      key: fs.readFileSync('/app/certs/server.key'),
+      cert: fs.readFileSync('/app/certs/server.crt')
     }
   },
 });

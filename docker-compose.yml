@@ -101,11 +101,14 @@ services:
       - ./frontend/vite.config.ts:/app/vite.config.ts
       - ./frontend/tailwind.config.js:/app/tailwind.config.js
       - frontend_assets:/app/public/assets
+      - ./certs:/app/certs
     environment:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
       - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
+      - VITE_API_URL=https://localhost:3000/api
+      - VITE_WEBSOCKET_URL=wss://localhost:3000
     depends_on:
       backend:
         condition: service_started

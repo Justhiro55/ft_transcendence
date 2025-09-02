@@ -37,6 +37,7 @@ export interface GetMessagesInput {
 	userId2: number;
 	limit?: number;
 	offset?: number;
+	since?: Date;
 }
 
 export interface GetMessagesOutput {
@@ -188,7 +189,8 @@ export class ChatService {
 			input.userId1,
 			input.userId2,
 			input.limit,
-			input.offset
+			input.offset,
+			input.since
 		);
 
 		// Convert Message entities to plain objects

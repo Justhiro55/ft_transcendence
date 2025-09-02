@@ -177,8 +177,23 @@ export class NewChatDialog {
 				users = this.allUsers;
 			}
 			
-			// Filter out current user
-			const filteredUsers = users.filter(user => user.id !== this.getCurrentUserId());
+			// Filter out current user and fake users
+			const filteredUsers = users.filter(user => {
+				// Filter out current user
+				if (user.id === this.getCurrentUserId()) {
+					return false;
+				}
+				
+				// Filter out fake users (user1, user2, etc.)
+				if (user.email.startsWith('user') && user.email.match(/^user\d+/)) {
+					return false;
+				}
+				if (user.displayName?.startsWith('user') && user.displayName.match(/^user\d+/)) {
+					return false;
+				}
+				
+				return true;
+			});
 
 			container.innerHTML = '';
 

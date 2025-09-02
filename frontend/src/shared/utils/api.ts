@@ -675,6 +675,15 @@ export class Api {
       return { success: false, users: [] };
     }
   }
+
+  async getUserById(userId: number): Promise<User | null> {
+    try {
+      return await this._request<User>(`/users/${userId}/profile`);
+    } catch (error: unknown) {
+      console.error(`Error fetching user by id ${userId}:`, error);
+      return null;
+    }
+  }
 }
 
 export const api: Api = Api.getInstance();
