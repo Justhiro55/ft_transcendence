@@ -26,6 +26,7 @@ async function websocketRoutes(fastify: FastifyInstance, options: FastifyPluginO
       
       // Add connection to manager
       wsManager.addConnection(userIdNum, connection);
+
       // Handle incoming messages
       connection.on('message', (message: any) => {
         try {
