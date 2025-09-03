@@ -16,6 +16,7 @@ interface GetMessagesParams {
 interface GetMessagesQuerystring {
   limit?: string;
   offset?: string;
+  since?: string;
 }
 
 interface BlockUserBody {
@@ -156,7 +157,8 @@ export default async function chatRoutes(fastify: FastifyInstance, options: Fast
         type: 'object',
         properties: {
           limit: { type: 'string', pattern: '^[0-9]+$', default: '50' },
-          offset: { type: 'string', pattern: '^[0-9]+$', default: '0' }
+          offset: { type: 'string', pattern: '^[0-9]+$', default: '0' },
+          since: { type: 'string', format: 'date-time' }
         }
       }
     }

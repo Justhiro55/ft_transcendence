@@ -11,28 +11,36 @@ async function websocketRoutes(fastify: FastifyInstance, options: FastifyPluginO
   // Store WebSocket manager in fastify context for use in other parts of the application
   fastify.decorate('wsManager', wsManager);
   
-  console.log('DEBUG: WebSocket manager decorated, fastify.wsManager =', fastify.wsManager);
+  console.log('DEBUG: WebSocket manager decorated, fastify.wsManager =', !!fastify.wsManager);
 
   fastify.get('/ws', { websocket: true }, (connection: any, request) => {
+      console.log('DEBUG: WebSocket connection attempt, URL:', request.url);
+      
       const url = new URL(request.url, `http://${request.headers.host}`);
       const userId = url.searchParams.get('userId');
+      
+      console.log('DEBUG: Extracted userId from WebSocket URL:', userId);
 
       if (!userId || isNaN(parseInt(userId))) {
+        console.log('DEBUG: Invalid userId, closing connection');
         connection.close(1008, 'Invalid userId parameter');
         return;
       }
 
       const userIdNum = parseInt(userId);
+      console.log('DEBUG: WebSocket connection established for user:', userIdNum);
       
       // Add connection to manager
       wsManager.addConnection(userIdNum, connection);
 
       // Handle incoming messages
       connection.on('message', (message: any) => {
+        console.log('DEBUG: WebSocket message received from user', userIdNum, ':', message.toString());
         try {
           const data = JSON.parse(message.toString());
           handleWebSocketMessage(userIdNum, data, wsManager, fastify);
         } catch (error) {
+          console.error('DEBUG: Failed to parse WebSocket message:', error);
           fastify.log.error(`Failed to parse WebSocket message: ${error}`);
         }
       });

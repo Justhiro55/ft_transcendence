@@ -41,16 +41,25 @@ export class WebSocketManager {
   }
 
   public sendToUser(userId: number, message: WebSocketMessage): boolean {
+    console.log(`DEBUG: Attempting to send message to user ${userId}:`, message);
     const connection = this.connections.get(userId);
+    console.log(`DEBUG: Connection exists for user ${userId}:`, !!connection);
+    
     if (connection) {
       try {
-        connection.send(JSON.stringify(message));
+        const messageStr = JSON.stringify(message);
+        console.log(`DEBUG: Sending WebSocket message to user ${userId}:`, messageStr);
+        connection.send(messageStr);
+        console.log(`DEBUG: Successfully sent message to user ${userId}`);
         return true;
       } catch (error) {
+        console.error(`DEBUG: Failed to send message to user ${userId}:`, error);
         this.fastify.log.error(`Failed to send message to user ${userId}: ${error}`);
         this.removeConnection(userId);
         return false;
       }
+    } else {
+      console.log(`DEBUG: No WebSocket connection found for user ${userId}. Available connections:`, Array.from(this.connections.keys()));
     }
     return false;
   }

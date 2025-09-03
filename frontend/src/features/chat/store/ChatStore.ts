@@ -24,15 +24,30 @@ export class ChatStore extends Store<ChatState> {
 
 	// WebSocket connection management
 	public connectWebSocket(userId: number): void {
+		console.log('DEBUG: Starting real-time messaging for userId:', userId);
+		
+		// For now, use polling instead of WebSocket due to HTTP/2 compatibility issues
+		this.setState(state => ({
+			...state,
+			isConnected: true,
+			error: null
+		}));
+		
+		// Start polling for new messages every 2 seconds
+		this.startPolling(userId);
+		
+		// Uncomment when WebSocket is fixed
+		/*
 		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
 			return;
 		}
 
 		const wsUrl = `${import.meta.env.VITE_WEBSOCKET_URL}/ws?userId=${userId}`;
+		console.log('DEBUG: Connecting to WebSocket:', wsUrl, 'for userId:', userId);
 		this.wsConnection = new WebSocket(wsUrl);
 
 		this.wsConnection.onopen = () => {
-			console.log('WebSocket connected');
+			console.log('DEBUG: WebSocket connected successfully for userId:', userId);
 			this.reconnectAttempts = 0;
 			this.setState(state => ({
 				...state,
@@ -44,16 +59,18 @@ export class ChatStore extends Store<ChatState> {
 		};
 
 		this.wsConnection.onmessage = (event) => {
+			console.log('DEBUG: WebSocket message received:', event.data);
 			try {
 				const message: WebSocketMessage = JSON.parse(event.data);
+				console.log('DEBUG: Parsed WebSocket message:', message);
 				this.handleWebSocketMessage(message);
 			} catch (error) {
-				console.error('Error parsing WebSocket message:', error);
+				console.error('Error parsing WebSocket message:', error, 'Raw data:', event.data);
 			}
 		};
 
 		this.wsConnection.onclose = () => {
-			console.log('WebSocket disconnected');
+			console.log('DEBUG: WebSocket disconnected for userId:', userId);
 			this.setState(state => ({
 				...state,
 				isConnected: false
@@ -63,12 +80,13 @@ export class ChatStore extends Store<ChatState> {
 		};
 
 		this.wsConnection.onerror = (error) => {
-			console.error('WebSocket error:', error);
+			console.error('DEBUG: WebSocket error for userId:', userId, error);
 			this.setState(state => ({
 				...state,
 				error: 'Connection error'
 			}));
 		};
+		*/
 	}
 
 	private attemptReconnect(userId: number): void {
@@ -82,18 +100,34 @@ export class ChatStore extends Store<ChatState> {
 
 	public disconnectWebSocket(): void {
 		this.stopHeartbeat();
+		this.stopPolling();
+		
 		if (this.wsConnection) {
 			this.wsConnection.close();
 			this.wsConnection = null;
 		}
+		
+		console.log('DEBUG: Disconnected real-time messaging (polling stopped)');
 	}
 
 	private handleWebSocketMessage(message: WebSocketMessage): void {
+		console.log('DEBUG: handleWebSocketMessage called with type:', message.type, 'data:', message.data);
+		
 		switch (message.type) {
 			case 'chat_message':
+				console.log('DEBUG: Processing chat_message via WebSocket');
+				this.handleIncomingMessage(message.data);
+				break;
+			case 'chat_message_sent':
+				console.log('DEBUG: Processing chat_message_sent via WebSocket');
+				this.handleIncomingMessage(message.data);
+				break;
+			case 'chat_message_received':
+				console.log('DEBUG: Processing chat_message_received via WebSocket');
 				this.handleIncomingMessage(message.data);
 				break;
 			case 'game_invite':
+				console.log('DEBUG: Processing game_invite via WebSocket');
 				this.handleGameInvite(message.data);
 				break;
 			case 'tournament_notification':
@@ -125,35 +159,238 @@ export class ChatStore extends Store<ChatState> {
 				}
 				console.log('Received pong from server');
 				break;
+			default:
+				console.log('DEBUG: Unknown WebSocket message type:', message.type, 'data:', message.data);
+				break;
 		}
 	}
 
-	private handleIncomingMessage(messageData: Message): void {
-		const senderId = messageData.senderId;
+	// Polling functionality as temporary WebSocket replacement
+	private pollingInterval: number | null = null;
+	private lastMessageCheck: { [conversationId: number]: string } = {};
+	// User information cache to avoid repeated API calls
+	private userCache = new Map<number, any>();
+
+	private async fetchUserInfo(userId: number): Promise<any | null> {
+		// Check cache first
+		if (this.userCache.has(userId)) {
+			return this.userCache.get(userId);
+		}
+
+		try {
+			const { api } = await import('../../../shared/utils/api.js');
+			const userInfo = await api.getUserById(userId);
+			
+			if (userInfo) {
+				// Cache the user info
+				this.userCache.set(userId, userInfo);
+				return userInfo;
+			}
+		} catch (error) {
+			console.error('Error fetching user info for userId:', userId, error);
+		}
+
+		return null;
+	}
+
+	private startPolling(userId: number): void {
+		console.log('DEBUG: Starting message polling for userId:', userId);
+		
+		// Stop any existing polling
+		this.stopPolling();
+		
+		// Poll every 2 seconds
+		this.pollingInterval = window.setInterval(() => {
+			this.pollForNewMessages();
+		}, 2000);
+	}
+
+	private stopPolling(): void {
+		if (this.pollingInterval) {
+			clearInterval(this.pollingInterval);
+			this.pollingInterval = null;
+		}
+	}
+
+	private async pollForNewMessages(): Promise<void> {
+		try {
+			const conversations = this.getAllConversations();
+			
+			// Check each conversation for new messages
+			for (const conversation of conversations) {
+				await this.checkForNewMessagesInConversation(conversation.userId);
+			}
+		} catch (error) {
+			console.error('Error polling for new messages:', error);
+		}
+	}
+
+	private async checkForNewMessagesInConversation(userId: number): Promise<void> {
+		try {
+			const token = UserStore.getToken();
+			if (!token) return;
+
+			// Get the latest message timestamp for this conversation
+			const conversation = this.getState().conversations.get(userId);
+			const lastMessage = conversation?.messages[conversation.messages.length - 1];
+			const lastTimestamp = lastMessage ? new Date(lastMessage.createdAt).toISOString() : new Date(0).toISOString();
+
+			// Check for messages newer than the last known message
+			const url = `${import.meta.env.VITE_API_URL}/chat/messages/${userId}?limit=10&since=${encodeURIComponent(lastTimestamp)}`;
+			
+			const response = await fetch(url, {
+				headers: {
+					'Authorization': `Bearer ${token}`
+				}
+			});
+
+			if (!response.ok) return;
+
+			const result = await response.json();
+			
+			if (result.success && Array.isArray(result.messages) && result.messages.length > 0) {
+				console.log('DEBUG: Found new messages via polling:', result.messages.length);
+				
+				// Add new messages to the conversation
+				this.setState(state => {
+					const conversations = new Map(state.conversations);
+					let conversation = conversations.get(userId);
+
+					if (!conversation) {
+						// Skip creating conversation if we can't find real user info
+						console.warn('DEBUG: Skipping message for non-existent conversation with user:', userId);
+						return state;
+					}
+
+					// Filter out messages we already have (avoid duplicates)
+					// Check by ID first, then by content and timestamp for optimistic updates
+					const newMessages = result.messages.filter((msg: any) => {
+						return !conversation.messages.some(existingMsg => {
+							// Check by ID first
+							if (existingMsg.id === msg.id) {
+								return true;
+							}
+							// Check by content and timestamp (for optimistic updates with different IDs)
+							if (existingMsg.content === msg.content && 
+								existingMsg.senderId === msg.senderId && 
+								existingMsg.receiverId === msg.receiverId) {
+								// Check if timestamps are within 5 seconds (account for optimistic updates)
+								const timeDiff = Math.abs(new Date(existingMsg.createdAt).getTime() - new Date(msg.createdAt).getTime());
+								if (timeDiff < 5000) {
+									return true;
+								}
+							}
+							return false;
+						});
+					});
+
+					if (newMessages.length > 0) {
+						// Add new messages
+						conversation.messages.push(...newMessages);
+						conversation.lastMessage = conversation.messages[conversation.messages.length - 1];
+						conversations.set(userId, conversation);
+
+						console.log('DEBUG: Added', newMessages.length, 'new messages via polling to conversation with user', userId);
+					}
+
+					return { ...state, conversations };
+				});
+			}
+		} catch (error) {
+			console.error('Error checking for new messages in conversation:', userId, error);
+		}
+	}
+
+	private async handleIncomingMessage(messageData: any): Promise<void> {
+		console.log('DEBUG: handleIncomingMessage received full data:', messageData);
+		
+		// Extract the actual message and partner info from WebSocket data
+		const actualMessage = messageData.message || messageData;
+		const partnerId = messageData.partnerId;
+		const partnerInfo = messageData.partnerInfo || messageData.conversationWith;
+		const direction = messageData.direction;
+		
+		console.log('DEBUG: Extracted - partnerId:', partnerId, 'partnerInfo:', partnerInfo, 'direction:', direction);
+		
+		// Use the partner ID to identify which conversation this message belongs to
+		const conversationId = partnerId || actualMessage.senderId;
+
+		// Get real user info if we don't have partnerInfo
+		let userInfo = null;
+		if (partnerInfo && partnerInfo.email) {
+			userInfo = {
+				id: conversationId,
+				email: partnerInfo.email,
+				displayName: partnerInfo.displayName || partnerInfo.email
+			};
+		} else {
+			// Fetch real user info from API
+			userInfo = await this.fetchUserInfo(conversationId);
+			if (!userInfo) {
+				console.warn('DEBUG: Could not fetch user info for userId:', conversationId, 'skipping message');
+				return;
+			}
+		}
 
 		this.setState(state => {
 			const conversations = new Map(state.conversations);
-			let conversation = conversations.get(senderId);
+			let conversation = conversations.get(conversationId);
 
 			if (!conversation) {
+				console.log('DEBUG: Creating new conversation with userInfo:', userInfo);
+				
 				conversation = {
-					userId: senderId,
-					user: { id: senderId, email: `user${senderId}` },
+					userId: conversationId,
+					user: userInfo,
 					messages: []
 				};
+			} else {
+				// Update existing conversation with better user info if available
+				if (userInfo && userInfo.email) {
+					conversation.user = {
+						id: conversationId,
+						email: userInfo.email,
+						displayName: userInfo.displayName || userInfo.email
+					};
+					console.log('DEBUG: Updated conversation with better userInfo:', conversation.user);
+				}
 			}
 
-			// Add message to conversation
-			conversation.messages.push(messageData);
-			conversation.lastMessage = messageData;
+			// Check for duplicate messages to prevent adding the same message twice
+			const isDuplicate = conversation.messages.some(msg => 
+				msg.id === actualMessage.id || 
+				(msg.content === actualMessage.content && 
+				 Math.abs(new Date(msg.createdAt).getTime() - new Date(actualMessage.createdAt).getTime()) < 1000)
+			);
 
-			conversations.set(senderId, conversation);
+			if (!isDuplicate) {
+				// Add message to conversation
+				conversation.messages.push(actualMessage);
+				conversation.lastMessage = actualMessage;
+
+				conversations.set(conversationId, conversation);
+
+				console.log('DEBUG: Added new message, conversationId:', conversationId, 'message:', actualMessage);
+				console.log('DEBUG: Total messages in conversation:', conversation.messages.length);
+			} else {
+				console.log('DEBUG: Duplicate message detected, skipping:', actualMessage);
+			}
 
 			return {
 				...state,
 				conversations
 			};
 		});
+
+		// Force UI update for the active conversation
+		const currentState = this.getState();
+		if (currentState.activeConversationId === conversationId) {
+			console.log('DEBUG: Message received for active conversation, triggering UI update');
+			// Trigger an additional state update to ensure UI refreshes
+			setTimeout(() => {
+				this.setState(state => ({ ...state }));
+			}, 0);
+		}
 	}
 
 	private handleGameInvite(inviteData: any): void {
@@ -231,18 +468,18 @@ export class ChatStore extends Store<ChatState> {
 		this.loadMessages(userId);
 	}
 
-	public addMessage(message: Message): void {
+	public async addMessage(message: Message): Promise<void> {
+		const targetUserId = message.senderId === this.getCurrentUserId() ? message.receiverId : message.senderId;
+		
 		this.setState(state => {
 			const conversations = new Map(state.conversations);
-			const targetUserId = message.senderId === this.getCurrentUserId() ? message.receiverId : message.senderId;
 			let conversation = conversations.get(targetUserId);
 
 			if (!conversation) {
-				conversation = {
-					userId: targetUserId,
-					user: { id: targetUserId, email: `user${targetUserId}` },
-					messages: []
-				};
+				// Skip adding message if conversation doesn't exist
+				// Messages should only be added to existing conversations with real user info
+				console.warn('DEBUG: Skipping addMessage for non-existent conversation with user:', targetUserId);
+				return state;
 			}
 
 			conversation.messages.push(message);
@@ -265,6 +502,54 @@ export class ChatStore extends Store<ChatState> {
 		if (!token) {
 			throw new Error('Authentication required');
 		}
+
+		const currentUserId = this.getCurrentUserId();
+		
+		// Create temporary message for optimistic update
+		const tempMessage = {
+			id: Date.now(), // Temporary ID
+			senderId: currentUserId,
+			receiverId: receiverId,
+			content: content,
+			type: 'text',
+			createdAt: new Date().toISOString(),
+			updatedAt: new Date().toISOString()
+		};
+
+		// Get or create conversation with real user info
+		let conversation = this.getState().conversations.get(receiverId);
+		if (!conversation) {
+			// Try to fetch real user info for the receiver
+			const userInfo = await this.fetchUserInfo(receiverId);
+			if (!userInfo) {
+				throw new Error('Cannot send message: recipient user not found');
+			}
+			
+			conversation = {
+				userId: receiverId,
+				user: userInfo,
+				messages: []
+			};
+		}
+
+		// Optimistic update: Add message immediately to UI
+		console.log('DEBUG: Adding optimistic message to UI:', tempMessage);
+		this.setState(state => {
+			const conversations = new Map(state.conversations);
+			let conv = conversations.get(receiverId);
+			
+			if (!conv) {
+				// Use the conversation we created above
+				conv = conversation!;
+			}
+
+			// Add the optimistic message
+			conv.messages.push(tempMessage);
+			conv.lastMessage = tempMessage;
+			conversations.set(receiverId, conv);
+
+			return { ...state, conversations };
+		});
 		
 		// Send to backend API - no local optimistic update
 		const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
@@ -285,16 +570,52 @@ export class ChatStore extends Store<ChatState> {
 		}
 
 		const result = await response.json();
-		console.log('Message sent successfully, waiting for WebSocket confirmation:', result);
+		console.log('Message sent successfully, backend will send WebSocket confirmation:', result);
 
-		// Message will be added via WebSocket handleIncomingMessage when server echoes it back
+		// Replace the temporary message with the real message from server
+		if (result.success && result.message) {
+			this.setState(state => {
+				const conversations = new Map(state.conversations);
+				const conversation = conversations.get(receiverId);
+				
+				if (conversation) {
+					// Find and replace the temporary message with the real one
+					const tempMessageIndex = conversation.messages.findIndex(msg => msg.id === tempMessage.id);
+					if (tempMessageIndex !== -1) {
+						conversation.messages[tempMessageIndex] = result.message;
+						conversation.lastMessage = result.message;
+						conversations.set(receiverId, conversation);
+						console.log('DEBUG: Replaced temporary message with real message:', result.message);
+					}
+				}
+
+				return { ...state, conversations };
+			});
+		}
 
 	} catch (error) {
 		console.error('Error sending message:', error);
-		this.setState(state => ({
-			...state,
-			error: error instanceof Error ? error.message : 'Failed to send message'
-		}));
+		
+		// Remove the optimistic message on error
+		this.setState(state => {
+			const conversations = new Map(state.conversations);
+			const conversation = conversations.get(receiverId);
+			
+			if (conversation) {
+				// Remove the failed optimistic message
+				conversation.messages = conversation.messages.filter(msg => msg.id !== tempMessage.id);
+				conversation.lastMessage = conversation.messages.length > 0 
+					? conversation.messages[conversation.messages.length - 1] 
+					: undefined;
+				conversations.set(receiverId, conversation);
+			}
+
+			return {
+				...state,
+				conversations,
+				error: error instanceof Error ? error.message : 'Failed to send message'
+			};
+		});
 	} finally {
 		this.setState(state => ({ ...state, isLoading: false }));
 	}
@@ -336,11 +657,10 @@ export class ChatStore extends Store<ChatState> {
 				let conversation = conversations.get(userId);
 
 				if (!conversation) {
-					conversation = {
-						userId,
-						user: { id: userId, email: `user${userId}` },
-						messages: []
-					};
+					// Skip creating conversation if we don't have real user info
+					// Only load messages for existing conversations
+					console.warn('DEBUG: Skipping loadMessages for non-existent conversation with user:', userId);
+					return state;
 				}
 
 				// Set all messages (API returns them in order)
@@ -413,6 +733,7 @@ export class ChatStore extends Store<ChatState> {
 
 			const result = await response.json();
 			console.log('ChatStore: API response result:', result);
+			console.log('ChatStore: Detailed conversations:', JSON.stringify(result.conversations, null, 2));
 
 			if (result.success && result.conversations) {
 				console.log('ChatStore: Processing', result.conversations.length, 'conversations');
@@ -422,18 +743,31 @@ export class ChatStore extends Store<ChatState> {
 					// Add loaded conversations
 					result.conversations.forEach((conv: any, index: number) => {
 						console.log(`ChatStore: Processing conversation ${index + 1}:`, conv);
+						console.log(`ChatStore: - userId: ${conv.userId}`);
+						console.log(`ChatStore: - user email: ${conv.user?.email}`);
+						console.log(`ChatStore: - lastMessage: ${conv.lastMessage?.content}`);
+						console.log(`ChatStore: - lastMessage senderId: ${conv.lastMessage?.senderId}`);
+						console.log(`ChatStore: - lastMessage receiverId: ${conv.lastMessage?.receiverId}`);
 						
-						const conversation = {
-							userId: conv.userId,
-							user: conv.user,
-							messages: conv.lastMessage ? [conv.lastMessage] : []
-						};
-						
-						if (conv.lastMessage) {
-							conversation.lastMessage = conv.lastMessage;
-						}
+						// Only filter out conversations with obviously fake user data
+						// Allow real users through even if we can't fetch their full info
+						const user = conv.user;
+						if (user && user.email && !user.email.startsWith('user') && !user.displayName?.startsWith('user')) {
+							const conversation = {
+								userId: conv.userId,
+								user: user,
+								messages: conv.lastMessage ? [conv.lastMessage] : []
+							};
+							
+							if (conv.lastMessage) {
+								conversation.lastMessage = conv.lastMessage;
+							}
 
-						conversations.set(conv.userId, conversation);
+							console.log(`ChatStore: Created conversation object:`, conversation);
+							conversations.set(conv.userId, conversation);
+						} else {
+							console.log(`ChatStore: Skipping fake user conversation:`, user);
+						}
 					});
 
 					console.log('ChatStore: Total conversations in store:', conversations.size);

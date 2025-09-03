@@ -56,15 +56,25 @@ export class PrismaMessageRepository implements MessageRepository {
 	userId1: number,
 	userId2: number,
 	limit = 50,
-	offset = 0
+	offset = 0,
+	since?: Date
 ): Promise<Message[]> {
+	const whereClause: any = {
+		OR: [
+			{ senderId: userId1, receiverId: userId2 },
+			{ senderId: userId2, receiverId: userId1 }
+		]
+	};
+
+	// Add timestamp filter if 'since' parameter is provided
+	if (since) {
+		whereClause.createdAt = {
+			gt: since
+		};
+	}
+
 	const messages = await this.prisma.message.findMany({
-		where: {
-			OR: [
-				{ senderId: userId1, receiverId: userId2 },
-				{ senderId: userId2, receiverId: userId1 }
-			]
-		},
+		where: whereClause,
 		orderBy: { createdAt: 'asc' }, // Change to ascending order for chat display
 		take: limit,
 		skip: offset
@@ -92,44 +102,63 @@ export class PrismaMessageRepository implements MessageRepository {
 	}
 
 	async getUserConversations(userId: number): Promise<UserConversation[]> {
-	// Get all unique users that have messaged or been messaged by this user
-	const conversations = await this.prisma.$queryRaw<{userId: bigint; lastMessageId: string | null}[]>`
-		SELECT DISTINCT 
+	// Get all messages involving this user, grouped by conversation partner
+	const conversationsQuery = await this.prisma.$queryRaw<{partner_id: bigint; latest_created_at: Date}[]>`
+		SELECT 
 			CASE 
 				WHEN sender_id = ${userId} THEN receiver_id 
 				ELSE sender_id 
-			END as userId,
-			(
-				SELECT id FROM messages m2 
-				WHERE (
-					(m2.sender_id = ${userId} AND m2.receiver_id = CASE WHEN sender_id = ${userId} THEN receiver_id ELSE sender_id END) 
-					OR 
-					(m2.receiver_id = ${userId} AND m2.sender_id = CASE WHEN sender_id = ${userId} THEN receiver_id ELSE sender_id END)
-				)
-				ORDER BY m2.created_at DESC 
-				LIMIT 1
-			) as lastMessageId
+			END as partner_id,
+			MAX(created_at) as latest_created_at
 		FROM messages 
 		WHERE sender_id = ${userId} OR receiver_id = ${userId}
-		ORDER BY lastMessageId DESC
+		GROUP BY partner_id
+		ORDER BY latest_created_at DESC
 	`;
 
 	const result: UserConversation[] = [];
-
-	for (const conv of conversations) {
-		const userConversation: UserConversation = {
-			userId: Number(conv.userId) // Convert BigInt to number
-		};
-
-		// Get the last message if exists
-		if (conv.lastMessageId) {
-			const lastMessage = await this.findById(conv.lastMessageId);
-			if (lastMessage) {
-				userConversation.lastMessage = lastMessage;
+	
+	for (const conv of conversationsQuery) {
+		const partnerId = Number(conv.partner_id);
+		
+		// Get the actual latest message between this user and the partner
+		const latestMessage = await this.prisma.message.findFirst({
+			where: {
+				OR: [
+					{ senderId: userId, receiverId: partnerId },
+					{ senderId: partnerId, receiverId: userId }
+				]
+			},
+			orderBy: {
+				createdAt: 'desc'
 			}
-		}
+		});
 
-		result.push(userConversation);
+		if (latestMessage) {
+			// Map database type to domain type
+			let messageType: 'text' | 'game_invite' | 'tournament_notification' = 'text';
+			if (latestMessage.type === 'game_invite') {
+				messageType = 'game_invite';
+			} else if (latestMessage.type === 'tournament_notification') {
+				messageType = 'tournament_notification';
+			}
+
+			const messageEntity = new Message({
+				id: latestMessage.id,
+				content: latestMessage.content,
+				senderId: latestMessage.senderId,
+				receiverId: latestMessage.receiverId,
+				type: messageType,
+				gameInviteId: latestMessage.gameInviteId || undefined,
+				createdAt: latestMessage.createdAt,
+				updatedAt: latestMessage.updatedAt
+			});
+
+			result.push({
+				userId: partnerId,
+				lastMessage: messageEntity
+			});
+		}
 	}
 
 	return result;
