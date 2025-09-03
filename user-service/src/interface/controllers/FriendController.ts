@@ -21,19 +21,20 @@ export class FriendController {
         receiverId
       });
 
-      if (result.success && result.friendship) {
-        // Send real-time notification via WebSocket
-        if (this.fastify.wsManager) {
-          this.fastify.wsManager.sendToUser(receiverId, {
-            type: 'friend_request',
-            data: result.friendship
-          });
-        }
+      // if (result.success && result.friendship) {
+      //   // Send real-time notification via WebSocket
+      //   if (this.fastify.wsManager) {
+      //     this.fastify.wsManager.sendToUser(receiverId, {
+      //       type: 'friend_request',
+      //       data: result.friendship
+      //     });
+      //   }
 
-        reply.send(result);
-      } else {
-        reply.code(400).send(result);
-      }
+      //   reply.send(result);
+      // } else {
+      //   reply.code(400).send(result);
+      // }
+      reply.send(result);
     } catch (error) {
       reply.code(500).send({ error: 'Internal server error' });
     }
@@ -53,15 +54,15 @@ export class FriendController {
         userId
       });
 
-      if (result.success && result.friendship) {
-        // Notify the requester that their request was accepted
-        if (this.fastify.wsManager) {
-          this.fastify.wsManager.sendToUser(result.friendship.requesterId, {
-            type: 'friend_request_accepted',
-            data: result.friendship
-          });
-        }
-      }
+      // if (result.success && result.friendship) {
+      //   // Notify the requester that their request was accepted
+      //   if (this.fastify.wsManager) {
+      //     this.fastify.wsManager.sendToUser(result.friendship.requesterId, {
+      //       type: 'friend_request_accepted',
+      //       data: result.friendship
+      //     });
+      //   }
+      // }
 
       reply.send(result);
     } catch (error) {
@@ -103,15 +104,15 @@ export class FriendController {
         friendId: parseInt(friendId)
       });
 
-      if (result.success) {
-        // Notify the friend that they were removed
-        if (this.fastify.wsManager) {
-          this.fastify.wsManager.sendToUser(parseInt(friendId), {
-            type: 'friend_removed',
-            data: { userId }
-          });
-        }
-      }
+      // if (result.success) {
+      //   // Notify the friend that they were removed
+      //   if (this.fastify.wsManager) {
+      //     this.fastify.wsManager.sendToUser(parseInt(friendId), {
+      //       type: 'friend_removed',
+      //       data: { userId }
+      //     });
+      //   }
+      // }
 
       reply.send(result);
     } catch (error) {

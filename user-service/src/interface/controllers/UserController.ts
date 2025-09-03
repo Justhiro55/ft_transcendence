@@ -1,10 +1,10 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { google } from 'googleapis';
-import { UserService } from '../../application/services/UserService.js';
-import { FastifyJwtService } from '../../infrastructure/services/FastifyJwtService.js';
-import { OAuth2Client } from 'google-auth-library';
-import { User } from '../../domain/entities/User.js';
-import { emitWarning } from 'process';
+import { FastifyRequest, FastifyReply } from "fastify";
+import { google } from "googleapis";
+import { UserService } from "../../application/services/UserService.js";
+import { FastifyJwtService } from "../../infrastructure/services/FastifyJwtService.js";
+import { OAuth2Client } from "google-auth-library";
+import { User } from "../../domain/entities/User.js";
+import { emitWarning } from "process";
 
 interface RegisterBody {
   email: string;
@@ -28,6 +28,8 @@ interface ConnectAccountBody {
 interface UpdateProfileBody {
   email?: string;
   password?: string;
+  displayName?: string;
+  avatar?: string;
 }
 
 interface GoogleCallbackQuery {
@@ -44,34 +46,39 @@ export class UserController {
     const token = this.jwtService.sign({
       id: user.id,
       email: user.email,
-      isTwoFactorEnabled: user.isTwoFactorEnabled
+      isTwoFactorEnabled: user.isTwoFactorEnabled,
     });
 
     return {
       token,
       user: {
         id: user.id,
-        email: user.email
-      }
+        email: user.email,
+      },
     };
   }
 
-  async register(request: FastifyRequest<{ Body: RegisterBody }>, reply: FastifyReply) {
+  async register(
+    request: FastifyRequest<{ Body: RegisterBody }>,
+    reply: FastifyReply
+  ) {
     try {
       const { email, password } = request.body;
       const user = await this.userService.createUser(email, password);
 
       reply.code(201).send({
-        message: 'User registered successfully',
-        userId: user.id
+        message: "User registered successfully",
+        userId: user.id,
       });
     } catch (error: any) {
-      if (error.message.includes('already exists')) {
-        const existUser = await this.userService.getUserByEmail(request.body.email);
+      if (error.message.includes("already exists")) {
+        const existUser = await this.userService.getUserByEmail(
+          request.body.email
+        );
         if (existUser.isConnectedWithGoogle && !existUser.isRegisterdPassword) {
-          reply.code(409).send({ error: 'already resisterd by Google-Signin' });
+          reply.code(409).send({ error: "already resisterd by Google-Signin" });
         } else {
-          reply.code(409).send({ error: 'User already exists' });
+          reply.code(409).send({ error: "User already exists" });
         }
       } else {
         reply.code(400).send({ error: error.message });
@@ -79,7 +86,10 @@ export class UserController {
     }
   }
 
-  async login(request: FastifyRequest<{ Body: LoginBody }>, reply: FastifyReply) {
+  async login(
+    request: FastifyRequest<{ Body: LoginBody }>,
+    reply: FastifyReply
+  ) {
     try {
       const { email, password } = request.body;
       const user = await this.userService.authenticateUser(email, password);
@@ -88,7 +98,7 @@ export class UserController {
       }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
-      reply.code(401).send({ error: 'Invalid credentials' });
+      reply.code(401).send({ error: "Invalid credentials" });
     }
   }
 
@@ -96,16 +106,19 @@ export class UserController {
     const client = new OAuth2Client();
     const ticket = await client.verifyIdToken({
       idToken: credential,
-      audience: process.env.GOOGLE_CLIENT_ID
+      audience: process.env.GOOGLE_CLIENT_ID,
     });
     return ticket.getPayload();
   }
 
-  async loginWithGoogle(request: FastifyRequest<{ Body: LoginWithGoogleBody }>, reply: FastifyReply) {
+  async loginWithGoogle(
+    request: FastifyRequest<{ Body: LoginWithGoogleBody }>,
+    reply: FastifyReply
+  ) {
     try {
-      const payload = await this.getGooglePayload(request.body.credential)
+      const payload = await this.getGooglePayload(request.body.credential);
       if (!payload?.email) {
-        reply.code(400).send({ error: 'incorrect credentials' });
+        reply.code(400).send({ error: "incorrect credentials" });
         return;
       }
       const account_email = payload.email;
@@ -113,32 +126,51 @@ export class UserController {
       try {
         user = await this.userService.getUserByEmail(account_email);
       } catch (error: any) {
-        if (error.message == 'User not found') {
-          user = await this.userService.createUser(account_email, 'unset', false, true);
+        if (error.message == "User not found") {
+          user = await this.userService.createUser(
+            account_email,
+            "unset",
+            false,
+            true
+          );
         } else {
           throw error;
         }
       }
-      if (user.isRegisterdPassword === true && user.isConnectedWithGoogle === false) {
-        reply.code(409).send({ message: 'confilm to conect existing account', 'email': account_email });
+      if (
+        user.isRegisterdPassword === true &&
+        user.isConnectedWithGoogle === false
+      ) {
+        reply
+          .code(409)
+          .send({
+            message: "confilm to conect existing account",
+            email: account_email,
+          });
         return;
       }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
       console.log(error);
-      reply.code(401).send({ error: 'Invalid credentials' });
+      reply.code(401).send({ error: "Invalid credentials" });
     }
   }
 
-  async connectAccountWithGoogle(request: FastifyRequest<{ Body: ConnectAccountBody }>, reply: FastifyReply) {
+  async connectAccountWithGoogle(
+    request: FastifyRequest<{ Body: ConnectAccountBody }>,
+    reply: FastifyReply
+  ) {
     try {
       const payload = await this.getGooglePayload(request.body.credential);
-      const email = payload?.email
+      const email = payload?.email;
       if (!email) {
-        reply.send(400).send({ error: "Invalid credentials"});
+        reply.send(400).send({ error: "Invalid credentials" });
         return;
       }
-      const user = await this.userService.authenticateUser(email, request.body.password);
+      const user = await this.userService.authenticateUser(
+        email,
+        request.body.password
+      );
       await this.userService.connectAccountWithGoogle(email);
 
       reply.send(this.makeCredentialResponse(user));
@@ -155,16 +187,21 @@ export class UserController {
       reply.send({
         id: user.id,
         email: user.email,
+        displayName: user.displayName,
+        avatar: user.avatar,
         isTwoFactorEnabled: user.isTwoFactorEnabled,
         createdAt: user.createdAt,
-        updatedAt: user.updatedAt
+        updatedAt: user.updatedAt,
       });
     } catch (error: any) {
-      reply.code(404).send({ error: 'User not found' });
+      reply.code(404).send({ error: "User not found" });
     }
   }
 
-  async updateProfile(request: FastifyRequest<{ Body: UpdateProfileBody }>, reply: FastifyReply) {
+  async updateProfile(
+    request: FastifyRequest<{ Body: UpdateProfileBody }>,
+    reply: FastifyReply
+  ) {
     try {
       const userId = (request as any).user.id;
       const updates = request.body;
@@ -174,7 +211,9 @@ export class UserController {
       reply.send({
         id: user.id,
         email: user.email,
-        message: 'Profile updated successfully'
+        displayName: user.displayName,
+        avatar: user.avatar,
+        message: "Profile updated successfully",
       });
     } catch (error: any) {
       reply.code(400).send({ error: error.message });
@@ -184,6 +223,121 @@ export class UserController {
   async getMyPlayers(request: FastifyRequest, reply: FastifyReply) {
     try {
       const userId = (request as any).user.id;
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
+
+  async getUserProfile(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { userId } = request.params as any;
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      const user = await this.userService.getUserById(parseInt(userId));
+
+      reply.send({
+        id: user.id,
+        email: user.email,
+        displayName: (user as any).displayName,
+        avatar: (user as any).avatar,
+        isOnline: (user as any).isOnline,
+        lastSeen: (user as any).lastSeen,
+        createdAt: user.createdAt,
+      });
+    } catch (error: any) {
+      reply.code(404).send({ error: "User not found" });
+    }
+  }
+
+  async updateUserProfile(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { displayName, avatar } = request.body as any;
+      const userId = (request as any).user?.id;
+
+      if (!userId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      const user = await this.userService.getUserById(userId);
+
+      if (displayName !== undefined) {
+        (user as any).displayName = displayName;
+      }
+
+      if (avatar !== undefined) {
+        (user as any).avatar = avatar;
+      }
+
+      await this.userService.updateUser(userId, {
+        displayName: (user as any).displayName,
+        avatar: (user as any).avatar,
+      });
+
+      reply.send({
+        id: user.id,
+        email: user.email,
+        displayName: (user as any).displayName,
+        avatar: (user as any).avatar,
+        message: "Profile updated successfully",
+      });
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
+
+  async searchUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { q } = request.query as any;
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      const users = await this.userService.searchUsers(q, currentUserId);
+
+      reply.send(
+        users.map((user) => ({
+          id: user.id,
+          email: user.email,
+          displayName: (user as any).displayName || user.email.split("@")[0],
+          avatar: (user as any).avatar,
+          isOnline: (user as any).isOnline || false,
+        }))
+      );
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
+
+  async getAllUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { limit = 50, offset = 0 } = request.query as any;
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      const users = await this.userService.getAllUsers(
+        limit,
+        offset,
+        currentUserId
+      );
+
+      reply.send(
+        users.map((user) => ({
+          id: user.id,
+          email: user.email,
+          displayName: (user as any).displayName || user.email.split("@")[0],
+          avatar: (user as any).avatar,
+          isOnline: (user as any).isOnline || false,
+        }))
+      );
     } catch (error: any) {
       reply.code(400).send({ error: error.message });
     }

@@ -105,7 +105,7 @@ export class NewChatDialog {
 				throw new Error('認証が必要です');
 			}
 
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/users?limit=100`, {
+			const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/users?limit=100`, {
 				headers: {
 					'Authorization': `Bearer ${token}`
 				}
@@ -262,7 +262,7 @@ export class NewChatDialog {
 				throw new Error('認証が必要です');
 			}
 
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/request`, {
+			const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

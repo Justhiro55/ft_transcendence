@@ -14,45 +14,25 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
 
 
 /**
- * Model User
+ * Model Message
  * 
  */
-export type User = $Result.DefaultSelection<Prisma.$UserPayload>
+export type Message = $Result.DefaultSelection<Prisma.$MessagePayload>
 /**
- * Model Player
+ * Model Block
  * 
  */
-export type Player = $Result.DefaultSelection<Prisma.$PlayerPayload>
+export type Block = $Result.DefaultSelection<Prisma.$BlockPayload>
 /**
- * Model QueueEntry
+ * Model GameInvite
  * 
  */
-export type QueueEntry = $Result.DefaultSelection<Prisma.$QueueEntryPayload>
+export type GameInvite = $Result.DefaultSelection<Prisma.$GameInvitePayload>
 /**
- * Model Game
+ * Model Friendship
  * 
  */
-export type Game = $Result.DefaultSelection<Prisma.$GamePayload>
-/**
- * Model GamePlayer
- * 
- */
-export type GamePlayer = $Result.DefaultSelection<Prisma.$GamePlayerPayload>
-/**
- * Model GameState
- * 
- */
-export type GameState = $Result.DefaultSelection<Prisma.$GameStatePayload>
-/**
- * Model Tournament
- * 
- */
-export type Tournament = $Result.DefaultSelection<Prisma.$TournamentPayload>
-/**
- * Model TournamentMatch
- * 
- */
-export type TournamentMatch = $Result.DefaultSelection<Prisma.$TournamentMatchPayload>
+export type Friendship = $Result.DefaultSelection<Prisma.$FriendshipPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -61,8 +41,8 @@ export type TournamentMatch = $Result.DefaultSelection<Prisma.$TournamentMatchPa
  * @example
  * ```
  * const prisma = new PrismaClient()
- * // Fetch zero or more Users
- * const users = await prisma.user.findMany()
+ * // Fetch zero or more Messages
+ * const messages = await prisma.message.findMany()
  * ```
  *
  *
@@ -82,8 +62,8 @@ export class PrismaClient<
    * @example
    * ```
    * const prisma = new PrismaClient()
-   * // Fetch zero or more Users
-   * const users = await prisma.user.findMany()
+   * // Fetch zero or more Messages
+   * const messages = await prisma.message.findMany()
    * ```
    *
    *
@@ -102,13 +82,6 @@ export class PrismaClient<
    * Disconnect from the database
    */
   $disconnect(): $Utils.JsPromise<void>;
-
-  /**
-   * Add a middleware
-   * @deprecated since 4.16.0. For new code, prefer client extensions instead.
-   * @see https://pris.ly/d/extensions
-   */
-  $use(cb: Prisma.Middleware): void
 
 /**
    * Executes a prepared raw query and returns the number of affected rows.
@@ -180,84 +153,44 @@ export class PrismaClient<
   }>>
 
       /**
-   * `prisma.user`: Exposes CRUD operations for the **User** model.
+   * `prisma.message`: Exposes CRUD operations for the **Message** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more Users
-    * const users = await prisma.user.findMany()
+    * // Fetch zero or more Messages
+    * const messages = await prisma.message.findMany()
     * ```
     */
-  get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+  get message(): Prisma.MessageDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.player`: Exposes CRUD operations for the **Player** model.
+   * `prisma.block`: Exposes CRUD operations for the **Block** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more Players
-    * const players = await prisma.player.findMany()
+    * // Fetch zero or more Blocks
+    * const blocks = await prisma.block.findMany()
     * ```
     */
-  get player(): Prisma.PlayerDelegate<ExtArgs, ClientOptions>;
+  get block(): Prisma.BlockDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.queueEntry`: Exposes CRUD operations for the **QueueEntry** model.
+   * `prisma.gameInvite`: Exposes CRUD operations for the **GameInvite** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more QueueEntries
-    * const queueEntries = await prisma.queueEntry.findMany()
+    * // Fetch zero or more GameInvites
+    * const gameInvites = await prisma.gameInvite.findMany()
     * ```
     */
-  get queueEntry(): Prisma.QueueEntryDelegate<ExtArgs, ClientOptions>;
+  get gameInvite(): Prisma.GameInviteDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.game`: Exposes CRUD operations for the **Game** model.
+   * `prisma.friendship`: Exposes CRUD operations for the **Friendship** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more Games
-    * const games = await prisma.game.findMany()
+    * // Fetch zero or more Friendships
+    * const friendships = await prisma.friendship.findMany()
     * ```
     */
-  get game(): Prisma.GameDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.gamePlayer`: Exposes CRUD operations for the **GamePlayer** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more GamePlayers
-    * const gamePlayers = await prisma.gamePlayer.findMany()
-    * ```
-    */
-  get gamePlayer(): Prisma.GamePlayerDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.gameState`: Exposes CRUD operations for the **GameState** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more GameStates
-    * const gameStates = await prisma.gameState.findMany()
-    * ```
-    */
-  get gameState(): Prisma.GameStateDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.tournament`: Exposes CRUD operations for the **Tournament** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more Tournaments
-    * const tournaments = await prisma.tournament.findMany()
-    * ```
-    */
-  get tournament(): Prisma.TournamentDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.tournamentMatch`: Exposes CRUD operations for the **TournamentMatch** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more TournamentMatches
-    * const tournamentMatches = await prisma.tournamentMatch.findMany()
-    * ```
-    */
-  get tournamentMatch(): Prisma.TournamentMatchDelegate<ExtArgs, ClientOptions>;
+  get friendship(): Prisma.FriendshipDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -316,8 +249,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 6.13.0
-   * Query Engine version: 361e86d0ea4987e9f53a565309b3eed797a6bcbd
+   * Prisma Client JS version: 6.14.0
+   * Query Engine version: 717184b7b35ea05dfa71a3236b7af656013e1e49
    */
   export type PrismaVersion = {
     client: string
@@ -698,14 +631,10 @@ export namespace Prisma {
 
 
   export const ModelName: {
-    User: 'User',
-    Player: 'Player',
-    QueueEntry: 'QueueEntry',
-    Game: 'Game',
-    GamePlayer: 'GamePlayer',
-    GameState: 'GameState',
-    Tournament: 'Tournament',
-    TournamentMatch: 'TournamentMatch'
+    Message: 'Message',
+    Block: 'Block',
+    GameInvite: 'GameInvite',
+    Friendship: 'Friendship'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -724,599 +653,303 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "player" | "queueEntry" | "game" | "gamePlayer" | "gameState" | "tournament" | "tournamentMatch"
+      modelProps: "message" | "block" | "gameInvite" | "friendship"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
-      User: {
-        payload: Prisma.$UserPayload<ExtArgs>
-        fields: Prisma.UserFieldRefs
+      Message: {
+        payload: Prisma.$MessagePayload<ExtArgs>
+        fields: Prisma.MessageFieldRefs
         operations: {
           findUnique: {
-            args: Prisma.UserFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload> | null
+            args: Prisma.MessageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload> | null
           }
           findUniqueOrThrow: {
-            args: Prisma.UserFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>
+            args: Prisma.MessageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>
           }
           findFirst: {
-            args: Prisma.UserFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload> | null
+            args: Prisma.MessageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload> | null
           }
           findFirstOrThrow: {
-            args: Prisma.UserFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>
+            args: Prisma.MessageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>
           }
           findMany: {
-            args: Prisma.UserFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>[]
+            args: Prisma.MessageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>[]
           }
           create: {
-            args: Prisma.UserCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>
+            args: Prisma.MessageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>
           }
           createMany: {
-            args: Prisma.UserCreateManyArgs<ExtArgs>
+            args: Prisma.MessageCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
           createManyAndReturn: {
-            args: Prisma.UserCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>[]
+            args: Prisma.MessageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>[]
           }
           delete: {
-            args: Prisma.UserDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>
+            args: Prisma.MessageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>
           }
           update: {
-            args: Prisma.UserUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>
+            args: Prisma.MessageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>
           }
           deleteMany: {
-            args: Prisma.UserDeleteManyArgs<ExtArgs>
+            args: Prisma.MessageDeleteManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateMany: {
-            args: Prisma.UserUpdateManyArgs<ExtArgs>
+            args: Prisma.MessageUpdateManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateManyAndReturn: {
-            args: Prisma.UserUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>[]
+            args: Prisma.MessageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>[]
           }
           upsert: {
-            args: Prisma.UserUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$UserPayload>
+            args: Prisma.MessageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MessagePayload>
           }
           aggregate: {
-            args: Prisma.UserAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateUser>
+            args: Prisma.MessageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMessage>
           }
           groupBy: {
-            args: Prisma.UserGroupByArgs<ExtArgs>
-            result: $Utils.Optional<UserGroupByOutputType>[]
+            args: Prisma.MessageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MessageGroupByOutputType>[]
           }
           count: {
-            args: Prisma.UserCountArgs<ExtArgs>
-            result: $Utils.Optional<UserCountAggregateOutputType> | number
+            args: Prisma.MessageCountArgs<ExtArgs>
+            result: $Utils.Optional<MessageCountAggregateOutputType> | number
           }
         }
       }
-      Player: {
-        payload: Prisma.$PlayerPayload<ExtArgs>
-        fields: Prisma.PlayerFieldRefs
+      Block: {
+        payload: Prisma.$BlockPayload<ExtArgs>
+        fields: Prisma.BlockFieldRefs
         operations: {
           findUnique: {
-            args: Prisma.PlayerFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload> | null
+            args: Prisma.BlockFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload> | null
           }
           findUniqueOrThrow: {
-            args: Prisma.PlayerFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>
+            args: Prisma.BlockFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
           }
           findFirst: {
-            args: Prisma.PlayerFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload> | null
+            args: Prisma.BlockFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload> | null
           }
           findFirstOrThrow: {
-            args: Prisma.PlayerFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>
+            args: Prisma.BlockFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
           }
           findMany: {
-            args: Prisma.PlayerFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>[]
+            args: Prisma.BlockFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>[]
           }
           create: {
-            args: Prisma.PlayerCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>
+            args: Prisma.BlockCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
           }
           createMany: {
-            args: Prisma.PlayerCreateManyArgs<ExtArgs>
+            args: Prisma.BlockCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
           createManyAndReturn: {
-            args: Prisma.PlayerCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>[]
+            args: Prisma.BlockCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>[]
           }
           delete: {
-            args: Prisma.PlayerDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>
+            args: Prisma.BlockDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
           }
           update: {
-            args: Prisma.PlayerUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>
+            args: Prisma.BlockUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
           }
           deleteMany: {
-            args: Prisma.PlayerDeleteManyArgs<ExtArgs>
+            args: Prisma.BlockDeleteManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateMany: {
-            args: Prisma.PlayerUpdateManyArgs<ExtArgs>
+            args: Prisma.BlockUpdateManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateManyAndReturn: {
-            args: Prisma.PlayerUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>[]
+            args: Prisma.BlockUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>[]
           }
           upsert: {
-            args: Prisma.PlayerUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$PlayerPayload>
+            args: Prisma.BlockUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
           }
           aggregate: {
-            args: Prisma.PlayerAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregatePlayer>
+            args: Prisma.BlockAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBlock>
           }
           groupBy: {
-            args: Prisma.PlayerGroupByArgs<ExtArgs>
-            result: $Utils.Optional<PlayerGroupByOutputType>[]
+            args: Prisma.BlockGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BlockGroupByOutputType>[]
           }
           count: {
-            args: Prisma.PlayerCountArgs<ExtArgs>
-            result: $Utils.Optional<PlayerCountAggregateOutputType> | number
+            args: Prisma.BlockCountArgs<ExtArgs>
+            result: $Utils.Optional<BlockCountAggregateOutputType> | number
           }
         }
       }
-      QueueEntry: {
-        payload: Prisma.$QueueEntryPayload<ExtArgs>
-        fields: Prisma.QueueEntryFieldRefs
+      GameInvite: {
+        payload: Prisma.$GameInvitePayload<ExtArgs>
+        fields: Prisma.GameInviteFieldRefs
         operations: {
           findUnique: {
-            args: Prisma.QueueEntryFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload> | null
+            args: Prisma.GameInviteFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload> | null
           }
           findUniqueOrThrow: {
-            args: Prisma.QueueEntryFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>
+            args: Prisma.GameInviteFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>
           }
           findFirst: {
-            args: Prisma.QueueEntryFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload> | null
+            args: Prisma.GameInviteFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload> | null
           }
           findFirstOrThrow: {
-            args: Prisma.QueueEntryFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>
+            args: Prisma.GameInviteFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>
           }
           findMany: {
-            args: Prisma.QueueEntryFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>[]
+            args: Prisma.GameInviteFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>[]
           }
           create: {
-            args: Prisma.QueueEntryCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>
+            args: Prisma.GameInviteCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>
           }
           createMany: {
-            args: Prisma.QueueEntryCreateManyArgs<ExtArgs>
+            args: Prisma.GameInviteCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
           createManyAndReturn: {
-            args: Prisma.QueueEntryCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>[]
+            args: Prisma.GameInviteCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>[]
           }
           delete: {
-            args: Prisma.QueueEntryDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>
+            args: Prisma.GameInviteDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>
           }
           update: {
-            args: Prisma.QueueEntryUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>
+            args: Prisma.GameInviteUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>
           }
           deleteMany: {
-            args: Prisma.QueueEntryDeleteManyArgs<ExtArgs>
+            args: Prisma.GameInviteDeleteManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateMany: {
-            args: Prisma.QueueEntryUpdateManyArgs<ExtArgs>
+            args: Prisma.GameInviteUpdateManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateManyAndReturn: {
-            args: Prisma.QueueEntryUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>[]
+            args: Prisma.GameInviteUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>[]
           }
           upsert: {
-            args: Prisma.QueueEntryUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$QueueEntryPayload>
+            args: Prisma.GameInviteUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$GameInvitePayload>
           }
           aggregate: {
-            args: Prisma.QueueEntryAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateQueueEntry>
+            args: Prisma.GameInviteAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateGameInvite>
           }
           groupBy: {
-            args: Prisma.QueueEntryGroupByArgs<ExtArgs>
-            result: $Utils.Optional<QueueEntryGroupByOutputType>[]
+            args: Prisma.GameInviteGroupByArgs<ExtArgs>
+            result: $Utils.Optional<GameInviteGroupByOutputType>[]
           }
           count: {
-            args: Prisma.QueueEntryCountArgs<ExtArgs>
-            result: $Utils.Optional<QueueEntryCountAggregateOutputType> | number
+            args: Prisma.GameInviteCountArgs<ExtArgs>
+            result: $Utils.Optional<GameInviteCountAggregateOutputType> | number
           }
         }
       }
-      Game: {
-        payload: Prisma.$GamePayload<ExtArgs>
-        fields: Prisma.GameFieldRefs
+      Friendship: {
+        payload: Prisma.$FriendshipPayload<ExtArgs>
+        fields: Prisma.FriendshipFieldRefs
         operations: {
           findUnique: {
-            args: Prisma.GameFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload> | null
+            args: Prisma.FriendshipFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload> | null
           }
           findUniqueOrThrow: {
-            args: Prisma.GameFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>
+            args: Prisma.FriendshipFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
           }
           findFirst: {
-            args: Prisma.GameFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload> | null
+            args: Prisma.FriendshipFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload> | null
           }
           findFirstOrThrow: {
-            args: Prisma.GameFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>
+            args: Prisma.FriendshipFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
           }
           findMany: {
-            args: Prisma.GameFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>[]
+            args: Prisma.FriendshipFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
           }
           create: {
-            args: Prisma.GameCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>
+            args: Prisma.FriendshipCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
           }
           createMany: {
-            args: Prisma.GameCreateManyArgs<ExtArgs>
+            args: Prisma.FriendshipCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
           createManyAndReturn: {
-            args: Prisma.GameCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>[]
+            args: Prisma.FriendshipCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
           }
           delete: {
-            args: Prisma.GameDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>
+            args: Prisma.FriendshipDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
           }
           update: {
-            args: Prisma.GameUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>
+            args: Prisma.FriendshipUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
           }
           deleteMany: {
-            args: Prisma.GameDeleteManyArgs<ExtArgs>
+            args: Prisma.FriendshipDeleteManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateMany: {
-            args: Prisma.GameUpdateManyArgs<ExtArgs>
+            args: Prisma.FriendshipUpdateManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateManyAndReturn: {
-            args: Prisma.GameUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>[]
+            args: Prisma.FriendshipUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
           }
           upsert: {
-            args: Prisma.GameUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePayload>
+            args: Prisma.FriendshipUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
           }
           aggregate: {
-            args: Prisma.GameAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateGame>
+            args: Prisma.FriendshipAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFriendship>
           }
           groupBy: {
-            args: Prisma.GameGroupByArgs<ExtArgs>
-            result: $Utils.Optional<GameGroupByOutputType>[]
+            args: Prisma.FriendshipGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FriendshipGroupByOutputType>[]
           }
           count: {
-            args: Prisma.GameCountArgs<ExtArgs>
-            result: $Utils.Optional<GameCountAggregateOutputType> | number
-          }
-        }
-      }
-      GamePlayer: {
-        payload: Prisma.$GamePlayerPayload<ExtArgs>
-        fields: Prisma.GamePlayerFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.GamePlayerFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.GamePlayerFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>
-          }
-          findFirst: {
-            args: Prisma.GamePlayerFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.GamePlayerFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>
-          }
-          findMany: {
-            args: Prisma.GamePlayerFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>[]
-          }
-          create: {
-            args: Prisma.GamePlayerCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>
-          }
-          createMany: {
-            args: Prisma.GamePlayerCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.GamePlayerCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>[]
-          }
-          delete: {
-            args: Prisma.GamePlayerDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>
-          }
-          update: {
-            args: Prisma.GamePlayerUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>
-          }
-          deleteMany: {
-            args: Prisma.GamePlayerDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.GamePlayerUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.GamePlayerUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>[]
-          }
-          upsert: {
-            args: Prisma.GamePlayerUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GamePlayerPayload>
-          }
-          aggregate: {
-            args: Prisma.GamePlayerAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateGamePlayer>
-          }
-          groupBy: {
-            args: Prisma.GamePlayerGroupByArgs<ExtArgs>
-            result: $Utils.Optional<GamePlayerGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.GamePlayerCountArgs<ExtArgs>
-            result: $Utils.Optional<GamePlayerCountAggregateOutputType> | number
-          }
-        }
-      }
-      GameState: {
-        payload: Prisma.$GameStatePayload<ExtArgs>
-        fields: Prisma.GameStateFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.GameStateFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.GameStateFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>
-          }
-          findFirst: {
-            args: Prisma.GameStateFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.GameStateFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>
-          }
-          findMany: {
-            args: Prisma.GameStateFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>[]
-          }
-          create: {
-            args: Prisma.GameStateCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>
-          }
-          createMany: {
-            args: Prisma.GameStateCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.GameStateCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>[]
-          }
-          delete: {
-            args: Prisma.GameStateDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>
-          }
-          update: {
-            args: Prisma.GameStateUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>
-          }
-          deleteMany: {
-            args: Prisma.GameStateDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.GameStateUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.GameStateUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>[]
-          }
-          upsert: {
-            args: Prisma.GameStateUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$GameStatePayload>
-          }
-          aggregate: {
-            args: Prisma.GameStateAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateGameState>
-          }
-          groupBy: {
-            args: Prisma.GameStateGroupByArgs<ExtArgs>
-            result: $Utils.Optional<GameStateGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.GameStateCountArgs<ExtArgs>
-            result: $Utils.Optional<GameStateCountAggregateOutputType> | number
-          }
-        }
-      }
-      Tournament: {
-        payload: Prisma.$TournamentPayload<ExtArgs>
-        fields: Prisma.TournamentFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.TournamentFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.TournamentFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>
-          }
-          findFirst: {
-            args: Prisma.TournamentFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.TournamentFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>
-          }
-          findMany: {
-            args: Prisma.TournamentFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>[]
-          }
-          create: {
-            args: Prisma.TournamentCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>
-          }
-          createMany: {
-            args: Prisma.TournamentCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.TournamentCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>[]
-          }
-          delete: {
-            args: Prisma.TournamentDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>
-          }
-          update: {
-            args: Prisma.TournamentUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>
-          }
-          deleteMany: {
-            args: Prisma.TournamentDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.TournamentUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.TournamentUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>[]
-          }
-          upsert: {
-            args: Prisma.TournamentUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentPayload>
-          }
-          aggregate: {
-            args: Prisma.TournamentAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateTournament>
-          }
-          groupBy: {
-            args: Prisma.TournamentGroupByArgs<ExtArgs>
-            result: $Utils.Optional<TournamentGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.TournamentCountArgs<ExtArgs>
-            result: $Utils.Optional<TournamentCountAggregateOutputType> | number
-          }
-        }
-      }
-      TournamentMatch: {
-        payload: Prisma.$TournamentMatchPayload<ExtArgs>
-        fields: Prisma.TournamentMatchFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.TournamentMatchFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.TournamentMatchFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
-          }
-          findFirst: {
-            args: Prisma.TournamentMatchFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.TournamentMatchFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
-          }
-          findMany: {
-            args: Prisma.TournamentMatchFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>[]
-          }
-          create: {
-            args: Prisma.TournamentMatchCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
-          }
-          createMany: {
-            args: Prisma.TournamentMatchCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.TournamentMatchCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>[]
-          }
-          delete: {
-            args: Prisma.TournamentMatchDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
-          }
-          update: {
-            args: Prisma.TournamentMatchUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
-          }
-          deleteMany: {
-            args: Prisma.TournamentMatchDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.TournamentMatchUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.TournamentMatchUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>[]
-          }
-          upsert: {
-            args: Prisma.TournamentMatchUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
-          }
-          aggregate: {
-            args: Prisma.TournamentMatchAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateTournamentMatch>
-          }
-          groupBy: {
-            args: Prisma.TournamentMatchGroupByArgs<ExtArgs>
-            result: $Utils.Optional<TournamentMatchGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.TournamentMatchCountArgs<ExtArgs>
-            result: $Utils.Optional<TournamentMatchCountAggregateOutputType> | number
+            args: Prisma.FriendshipCountArgs<ExtArgs>
+            result: $Utils.Optional<FriendshipCountAggregateOutputType> | number
           }
         }
       }
@@ -1412,14 +1045,10 @@ export namespace Prisma {
     omit?: Prisma.GlobalOmitConfig
   }
   export type GlobalOmitConfig = {
-    user?: UserOmit
-    player?: PlayerOmit
-    queueEntry?: QueueEntryOmit
-    game?: GameOmit
-    gamePlayer?: GamePlayerOmit
-    gameState?: GameStateOmit
-    tournament?: TournamentOmit
-    tournamentMatch?: TournamentMatchOmit
+    message?: MessageOmit
+    block?: BlockOmit
+    gameInvite?: GameInviteOmit
+    friendship?: FriendshipOmit
   }
 
   /* Types for Logging */
@@ -1478,25 +1107,6 @@ export namespace Prisma {
     | 'findRaw'
     | 'groupBy'
 
-  /**
-   * These options are being passed into the middleware as "params"
-   */
-  export type MiddlewareParams = {
-    model?: ModelName
-    action: PrismaAction
-    args: any
-    dataPath: string[]
-    runInTransaction: boolean
-  }
-
-  /**
-   * The `T` type makes sure, that the `return proceed` is not forgotten in the middleware implementation
-   */
-  export type Middleware<T = any> = (
-    params: MiddlewareParams,
-    next: (params: MiddlewareParams) => $Utils.JsPromise<T>,
-  ) => $Utils.JsPromise<T>
-
   // tested in getLogLevel.test.ts
   export function getLogLevel(log: Array<LogLevel | LogDefinition>): LogLevel | undefined;
 
@@ -1515,167 +1125,33 @@ export namespace Prisma {
 
 
   /**
-   * Count Type PlayerCountOutputType
+   * Count Type GameInviteCountOutputType
    */
 
-  export type PlayerCountOutputType = {
-    wonTournaments: number
-    games: number
-    wonGames: number
-    tournamentMatchesWon: number
-    tournamentMatches2: number
-    tournamentMatches1: number
-    queueEntries: number
+  export type GameInviteCountOutputType = {
+    messages: number
   }
 
-  export type PlayerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    wonTournaments?: boolean | PlayerCountOutputTypeCountWonTournamentsArgs
-    games?: boolean | PlayerCountOutputTypeCountGamesArgs
-    wonGames?: boolean | PlayerCountOutputTypeCountWonGamesArgs
-    tournamentMatchesWon?: boolean | PlayerCountOutputTypeCountTournamentMatchesWonArgs
-    tournamentMatches2?: boolean | PlayerCountOutputTypeCountTournamentMatches2Args
-    tournamentMatches1?: boolean | PlayerCountOutputTypeCountTournamentMatches1Args
-    queueEntries?: boolean | PlayerCountOutputTypeCountQueueEntriesArgs
+  export type GameInviteCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    messages?: boolean | GameInviteCountOutputTypeCountMessagesArgs
   }
 
   // Custom InputTypes
   /**
-   * PlayerCountOutputType without action
+   * GameInviteCountOutputType without action
    */
-  export type PlayerCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type GameInviteCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the PlayerCountOutputType
+     * Select specific fields to fetch from the GameInviteCountOutputType
      */
-    select?: PlayerCountOutputTypeSelect<ExtArgs> | null
+    select?: GameInviteCountOutputTypeSelect<ExtArgs> | null
   }
 
   /**
-   * PlayerCountOutputType without action
+   * GameInviteCountOutputType without action
    */
-  export type PlayerCountOutputTypeCountWonTournamentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentWhereInput
-  }
-
-  /**
-   * PlayerCountOutputType without action
-   */
-  export type PlayerCountOutputTypeCountGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GamePlayerWhereInput
-  }
-
-  /**
-   * PlayerCountOutputType without action
-   */
-  export type PlayerCountOutputTypeCountWonGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GameWhereInput
-  }
-
-  /**
-   * PlayerCountOutputType without action
-   */
-  export type PlayerCountOutputTypeCountTournamentMatchesWonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentMatchWhereInput
-  }
-
-  /**
-   * PlayerCountOutputType without action
-   */
-  export type PlayerCountOutputTypeCountTournamentMatches2Args<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentMatchWhereInput
-  }
-
-  /**
-   * PlayerCountOutputType without action
-   */
-  export type PlayerCountOutputTypeCountTournamentMatches1Args<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentMatchWhereInput
-  }
-
-  /**
-   * PlayerCountOutputType without action
-   */
-  export type PlayerCountOutputTypeCountQueueEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: QueueEntryWhereInput
-  }
-
-
-  /**
-   * Count Type GameCountOutputType
-   */
-
-  export type GameCountOutputType = {
-    players: number
-    tournament_matches: number
-  }
-
-  export type GameCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    players?: boolean | GameCountOutputTypeCountPlayersArgs
-    tournament_matches?: boolean | GameCountOutputTypeCountTournament_matchesArgs
-  }
-
-  // Custom InputTypes
-  /**
-   * GameCountOutputType without action
-   */
-  export type GameCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameCountOutputType
-     */
-    select?: GameCountOutputTypeSelect<ExtArgs> | null
-  }
-
-  /**
-   * GameCountOutputType without action
-   */
-  export type GameCountOutputTypeCountPlayersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GamePlayerWhereInput
-  }
-
-  /**
-   * GameCountOutputType without action
-   */
-  export type GameCountOutputTypeCountTournament_matchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentMatchWhereInput
-  }
-
-
-  /**
-   * Count Type TournamentCountOutputType
-   */
-
-  export type TournamentCountOutputType = {
-    matches: number
-    players: number
-  }
-
-  export type TournamentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    matches?: boolean | TournamentCountOutputTypeCountMatchesArgs
-    players?: boolean | TournamentCountOutputTypeCountPlayersArgs
-  }
-
-  // Custom InputTypes
-  /**
-   * TournamentCountOutputType without action
-   */
-  export type TournamentCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentCountOutputType
-     */
-    select?: TournamentCountOutputTypeSelect<ExtArgs> | null
-  }
-
-  /**
-   * TournamentCountOutputType without action
-   */
-  export type TournamentCountOutputTypeCountMatchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentMatchWhereInput
-  }
-
-  /**
-   * TournamentCountOutputType without action
-   */
-  export type TournamentCountOutputTypeCountPlayersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: PlayerWhereInput
+  export type GameInviteCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MessageWhereInput
   }
 
 
@@ -1684,418 +1160,1518 @@ export namespace Prisma {
    */
 
   /**
-   * Model User
+   * Model Message
    */
 
-  export type AggregateUser = {
-    _count: UserCountAggregateOutputType | null
-    _avg: UserAvgAggregateOutputType | null
-    _sum: UserSumAggregateOutputType | null
-    _min: UserMinAggregateOutputType | null
-    _max: UserMaxAggregateOutputType | null
+  export type AggregateMessage = {
+    _count: MessageCountAggregateOutputType | null
+    _avg: MessageAvgAggregateOutputType | null
+    _sum: MessageSumAggregateOutputType | null
+    _min: MessageMinAggregateOutputType | null
+    _max: MessageMaxAggregateOutputType | null
   }
 
-  export type UserAvgAggregateOutputType = {
-    id: number | null
+  export type MessageAvgAggregateOutputType = {
+    senderId: number | null
+    receiverId: number | null
   }
 
-  export type UserSumAggregateOutputType = {
-    id: number | null
+  export type MessageSumAggregateOutputType = {
+    senderId: number | null
+    receiverId: number | null
   }
 
-  export type UserMinAggregateOutputType = {
-    id: number | null
-    email: string | null
-    passwordHash: string | null
+  export type MessageMinAggregateOutputType = {
+    id: string | null
+    content: string | null
+    senderId: number | null
+    receiverId: number | null
+    type: string | null
+    gameInviteId: string | null
     createdAt: Date | null
     updatedAt: Date | null
-    isTwoFactorEnabled: boolean | null
-    twoFactorSecret: string | null
-    isRegisteredPassword: boolean | null
-    isConnectedWithGoogle: boolean | null
   }
 
-  export type UserMaxAggregateOutputType = {
-    id: number | null
-    email: string | null
-    passwordHash: string | null
+  export type MessageMaxAggregateOutputType = {
+    id: string | null
+    content: string | null
+    senderId: number | null
+    receiverId: number | null
+    type: string | null
+    gameInviteId: string | null
     createdAt: Date | null
     updatedAt: Date | null
-    isTwoFactorEnabled: boolean | null
-    twoFactorSecret: string | null
-    isRegisteredPassword: boolean | null
-    isConnectedWithGoogle: boolean | null
   }
 
-  export type UserCountAggregateOutputType = {
+  export type MessageCountAggregateOutputType = {
     id: number
-    email: number
-    passwordHash: number
+    content: number
+    senderId: number
+    receiverId: number
+    type: number
+    gameInviteId: number
     createdAt: number
     updatedAt: number
-    isTwoFactorEnabled: number
-    twoFactorSecret: number
-    isRegisteredPassword: number
-    isConnectedWithGoogle: number
     _all: number
   }
 
 
-  export type UserAvgAggregateInputType = {
-    id?: true
+  export type MessageAvgAggregateInputType = {
+    senderId?: true
+    receiverId?: true
   }
 
-  export type UserSumAggregateInputType = {
-    id?: true
+  export type MessageSumAggregateInputType = {
+    senderId?: true
+    receiverId?: true
   }
 
-  export type UserMinAggregateInputType = {
+  export type MessageMinAggregateInputType = {
     id?: true
-    email?: true
-    passwordHash?: true
+    content?: true
+    senderId?: true
+    receiverId?: true
+    type?: true
+    gameInviteId?: true
     createdAt?: true
     updatedAt?: true
-    isTwoFactorEnabled?: true
-    twoFactorSecret?: true
-    isRegisteredPassword?: true
-    isConnectedWithGoogle?: true
   }
 
-  export type UserMaxAggregateInputType = {
+  export type MessageMaxAggregateInputType = {
     id?: true
-    email?: true
-    passwordHash?: true
+    content?: true
+    senderId?: true
+    receiverId?: true
+    type?: true
+    gameInviteId?: true
     createdAt?: true
     updatedAt?: true
-    isTwoFactorEnabled?: true
-    twoFactorSecret?: true
-    isRegisteredPassword?: true
-    isConnectedWithGoogle?: true
   }
 
-  export type UserCountAggregateInputType = {
+  export type MessageCountAggregateInputType = {
     id?: true
-    email?: true
-    passwordHash?: true
+    content?: true
+    senderId?: true
+    receiverId?: true
+    type?: true
+    gameInviteId?: true
     createdAt?: true
     updatedAt?: true
-    isTwoFactorEnabled?: true
-    twoFactorSecret?: true
-    isRegisteredPassword?: true
-    isConnectedWithGoogle?: true
     _all?: true
   }
 
-  export type UserAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MessageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which User to aggregate.
+     * Filter which Message to aggregate.
      */
-    where?: UserWhereInput
+    where?: MessageWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Users to fetch.
+     * Determine the order of Messages to fetch.
      */
-    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    orderBy?: MessageOrderByWithRelationInput | MessageOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
      * Sets the start position
      */
-    cursor?: UserWhereUniqueInput
+    cursor?: MessageWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Users from the position of the cursor.
+     * Take `±n` Messages from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Users.
+     * Skip the first `n` Messages.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Count returned Users
+     * Count returned Messages
     **/
-    _count?: true | UserCountAggregateInputType
+    _count?: true | MessageCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to average
     **/
-    _avg?: UserAvgAggregateInputType
+    _avg?: MessageAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to sum
     **/
-    _sum?: UserSumAggregateInputType
+    _sum?: MessageSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the minimum value
     **/
-    _min?: UserMinAggregateInputType
+    _min?: MessageMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the maximum value
     **/
-    _max?: UserMaxAggregateInputType
+    _max?: MessageMaxAggregateInputType
   }
 
-  export type GetUserAggregateType<T extends UserAggregateArgs> = {
-        [P in keyof T & keyof AggregateUser]: P extends '_count' | 'count'
+  export type GetMessageAggregateType<T extends MessageAggregateArgs> = {
+        [P in keyof T & keyof AggregateMessage]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
-        : GetScalarType<T[P], AggregateUser[P]>
-      : GetScalarType<T[P], AggregateUser[P]>
+        : GetScalarType<T[P], AggregateMessage[P]>
+      : GetScalarType<T[P], AggregateMessage[P]>
   }
 
 
 
 
-  export type UserGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: UserWhereInput
-    orderBy?: UserOrderByWithAggregationInput | UserOrderByWithAggregationInput[]
-    by: UserScalarFieldEnum[] | UserScalarFieldEnum
-    having?: UserScalarWhereWithAggregatesInput
+  export type MessageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MessageWhereInput
+    orderBy?: MessageOrderByWithAggregationInput | MessageOrderByWithAggregationInput[]
+    by: MessageScalarFieldEnum[] | MessageScalarFieldEnum
+    having?: MessageScalarWhereWithAggregatesInput
     take?: number
     skip?: number
-    _count?: UserCountAggregateInputType | true
-    _avg?: UserAvgAggregateInputType
-    _sum?: UserSumAggregateInputType
-    _min?: UserMinAggregateInputType
-    _max?: UserMaxAggregateInputType
+    _count?: MessageCountAggregateInputType | true
+    _avg?: MessageAvgAggregateInputType
+    _sum?: MessageSumAggregateInputType
+    _min?: MessageMinAggregateInputType
+    _max?: MessageMaxAggregateInputType
   }
 
-  export type UserGroupByOutputType = {
-    id: number
-    email: string
-    passwordHash: string
+  export type MessageGroupByOutputType = {
+    id: string
+    content: string
+    senderId: number
+    receiverId: number
+    type: string
+    gameInviteId: string | null
     createdAt: Date
     updatedAt: Date
-    isTwoFactorEnabled: boolean
-    twoFactorSecret: string | null
-    isRegisteredPassword: boolean
-    isConnectedWithGoogle: boolean
-    _count: UserCountAggregateOutputType | null
-    _avg: UserAvgAggregateOutputType | null
-    _sum: UserSumAggregateOutputType | null
-    _min: UserMinAggregateOutputType | null
-    _max: UserMaxAggregateOutputType | null
+    _count: MessageCountAggregateOutputType | null
+    _avg: MessageAvgAggregateOutputType | null
+    _sum: MessageSumAggregateOutputType | null
+    _min: MessageMinAggregateOutputType | null
+    _max: MessageMaxAggregateOutputType | null
   }
 
-  type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
+  type GetMessageGroupByPayload<T extends MessageGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<UserGroupByOutputType, T['by']> &
+      PickEnumerable<MessageGroupByOutputType, T['by']> &
         {
-          [P in ((keyof T) & (keyof UserGroupByOutputType))]: P extends '_count'
+          [P in ((keyof T) & (keyof MessageGroupByOutputType))]: P extends '_count'
             ? T[P] extends boolean
               ? number
-              : GetScalarType<T[P], UserGroupByOutputType[P]>
-            : GetScalarType<T[P], UserGroupByOutputType[P]>
+              : GetScalarType<T[P], MessageGroupByOutputType[P]>
+            : GetScalarType<T[P], MessageGroupByOutputType[P]>
         }
       >
     >
 
 
-  export type UserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type MessageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    email?: boolean
-    passwordHash?: boolean
+    content?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    type?: boolean
+    gameInviteId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    isTwoFactorEnabled?: boolean
-    twoFactorSecret?: boolean
-    isRegisteredPassword?: boolean
-    isConnectedWithGoogle?: boolean
-  }, ExtArgs["result"]["user"]>
+    gameInvite?: boolean | Message$gameInviteArgs<ExtArgs>
+  }, ExtArgs["result"]["message"]>
 
-  export type UserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type MessageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    email?: boolean
-    passwordHash?: boolean
+    content?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    type?: boolean
+    gameInviteId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    isTwoFactorEnabled?: boolean
-    twoFactorSecret?: boolean
-    isRegisteredPassword?: boolean
-    isConnectedWithGoogle?: boolean
-  }, ExtArgs["result"]["user"]>
+    gameInvite?: boolean | Message$gameInviteArgs<ExtArgs>
+  }, ExtArgs["result"]["message"]>
 
-  export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type MessageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    email?: boolean
-    passwordHash?: boolean
+    content?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    type?: boolean
+    gameInviteId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    isTwoFactorEnabled?: boolean
-    twoFactorSecret?: boolean
-    isRegisteredPassword?: boolean
-    isConnectedWithGoogle?: boolean
-  }, ExtArgs["result"]["user"]>
+    gameInvite?: boolean | Message$gameInviteArgs<ExtArgs>
+  }, ExtArgs["result"]["message"]>
 
-  export type UserSelectScalar = {
+  export type MessageSelectScalar = {
     id?: boolean
-    email?: boolean
-    passwordHash?: boolean
+    content?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    type?: boolean
+    gameInviteId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    isTwoFactorEnabled?: boolean
-    twoFactorSecret?: boolean
-    isRegisteredPassword?: boolean
-    isConnectedWithGoogle?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "createdAt" | "updatedAt" | "isTwoFactorEnabled" | "twoFactorSecret" | "isRegisteredPassword" | "isConnectedWithGoogle", ExtArgs["result"]["user"]>
+  export type MessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "content" | "senderId" | "receiverId" | "type" | "gameInviteId" | "createdAt" | "updatedAt", ExtArgs["result"]["message"]>
+  export type MessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    gameInvite?: boolean | Message$gameInviteArgs<ExtArgs>
+  }
+  export type MessageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    gameInvite?: boolean | Message$gameInviteArgs<ExtArgs>
+  }
+  export type MessageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    gameInvite?: boolean | Message$gameInviteArgs<ExtArgs>
+  }
 
-  export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "User"
+  export type $MessagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Message"
+    objects: {
+      gameInvite: Prisma.$GameInvitePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      content: string
+      senderId: number
+      receiverId: number
+      type: string
+      gameInviteId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["message"]>
+    composites: {}
+  }
+
+  type MessageGetPayload<S extends boolean | null | undefined | MessageDefaultArgs> = $Result.GetResult<Prisma.$MessagePayload, S>
+
+  type MessageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MessageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MessageCountAggregateInputType | true
+    }
+
+  export interface MessageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Message'], meta: { name: 'Message' } }
+    /**
+     * Find zero or one Message that matches the filter.
+     * @param {MessageFindUniqueArgs} args - Arguments to find a Message
+     * @example
+     * // Get one Message
+     * const message = await prisma.message.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends MessageFindUniqueArgs>(args: SelectSubset<T, MessageFindUniqueArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Message that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {MessageFindUniqueOrThrowArgs} args - Arguments to find a Message
+     * @example
+     * // Get one Message
+     * const message = await prisma.message.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends MessageFindUniqueOrThrowArgs>(args: SelectSubset<T, MessageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Message that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MessageFindFirstArgs} args - Arguments to find a Message
+     * @example
+     * // Get one Message
+     * const message = await prisma.message.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends MessageFindFirstArgs>(args?: SelectSubset<T, MessageFindFirstArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Message that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MessageFindFirstOrThrowArgs} args - Arguments to find a Message
+     * @example
+     * // Get one Message
+     * const message = await prisma.message.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends MessageFindFirstOrThrowArgs>(args?: SelectSubset<T, MessageFindFirstOrThrowArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Messages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MessageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Messages
+     * const messages = await prisma.message.findMany()
+     * 
+     * // Get first 10 Messages
+     * const messages = await prisma.message.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const messageWithIdOnly = await prisma.message.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends MessageFindManyArgs>(args?: SelectSubset<T, MessageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Message.
+     * @param {MessageCreateArgs} args - Arguments to create a Message.
+     * @example
+     * // Create one Message
+     * const Message = await prisma.message.create({
+     *   data: {
+     *     // ... data to create a Message
+     *   }
+     * })
+     * 
+     */
+    create<T extends MessageCreateArgs>(args: SelectSubset<T, MessageCreateArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Messages.
+     * @param {MessageCreateManyArgs} args - Arguments to create many Messages.
+     * @example
+     * // Create many Messages
+     * const message = await prisma.message.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends MessageCreateManyArgs>(args?: SelectSubset<T, MessageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Messages and returns the data saved in the database.
+     * @param {MessageCreateManyAndReturnArgs} args - Arguments to create many Messages.
+     * @example
+     * // Create many Messages
+     * const message = await prisma.message.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Messages and only return the `id`
+     * const messageWithIdOnly = await prisma.message.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends MessageCreateManyAndReturnArgs>(args?: SelectSubset<T, MessageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Message.
+     * @param {MessageDeleteArgs} args - Arguments to delete one Message.
+     * @example
+     * // Delete one Message
+     * const Message = await prisma.message.delete({
+     *   where: {
+     *     // ... filter to delete one Message
+     *   }
+     * })
+     * 
+     */
+    delete<T extends MessageDeleteArgs>(args: SelectSubset<T, MessageDeleteArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Message.
+     * @param {MessageUpdateArgs} args - Arguments to update one Message.
+     * @example
+     * // Update one Message
+     * const message = await prisma.message.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends MessageUpdateArgs>(args: SelectSubset<T, MessageUpdateArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Messages.
+     * @param {MessageDeleteManyArgs} args - Arguments to filter Messages to delete.
+     * @example
+     * // Delete a few Messages
+     * const { count } = await prisma.message.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends MessageDeleteManyArgs>(args?: SelectSubset<T, MessageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Messages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MessageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Messages
+     * const message = await prisma.message.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends MessageUpdateManyArgs>(args: SelectSubset<T, MessageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Messages and returns the data updated in the database.
+     * @param {MessageUpdateManyAndReturnArgs} args - Arguments to update many Messages.
+     * @example
+     * // Update many Messages
+     * const message = await prisma.message.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Messages and only return the `id`
+     * const messageWithIdOnly = await prisma.message.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends MessageUpdateManyAndReturnArgs>(args: SelectSubset<T, MessageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Message.
+     * @param {MessageUpsertArgs} args - Arguments to update or create a Message.
+     * @example
+     * // Update or create a Message
+     * const message = await prisma.message.upsert({
+     *   create: {
+     *     // ... data to create a Message
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Message we want to update
+     *   }
+     * })
+     */
+    upsert<T extends MessageUpsertArgs>(args: SelectSubset<T, MessageUpsertArgs<ExtArgs>>): Prisma__MessageClient<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Messages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MessageCountArgs} args - Arguments to filter Messages to count.
+     * @example
+     * // Count the number of Messages
+     * const count = await prisma.message.count({
+     *   where: {
+     *     // ... the filter for the Messages we want to count
+     *   }
+     * })
+    **/
+    count<T extends MessageCountArgs>(
+      args?: Subset<T, MessageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], MessageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Message.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MessageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends MessageAggregateArgs>(args: Subset<T, MessageAggregateArgs>): Prisma.PrismaPromise<GetMessageAggregateType<T>>
+
+    /**
+     * Group by Message.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {MessageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends MessageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: MessageGroupByArgs['orderBy'] }
+        : { orderBy?: MessageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, MessageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMessageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Message model
+   */
+  readonly fields: MessageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Message.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__MessageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    gameInvite<T extends Message$gameInviteArgs<ExtArgs> = {}>(args?: Subset<T, Message$gameInviteArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Message model
+   */
+  interface MessageFieldRefs {
+    readonly id: FieldRef<"Message", 'String'>
+    readonly content: FieldRef<"Message", 'String'>
+    readonly senderId: FieldRef<"Message", 'Int'>
+    readonly receiverId: FieldRef<"Message", 'Int'>
+    readonly type: FieldRef<"Message", 'String'>
+    readonly gameInviteId: FieldRef<"Message", 'String'>
+    readonly createdAt: FieldRef<"Message", 'DateTime'>
+    readonly updatedAt: FieldRef<"Message", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Message findUnique
+   */
+  export type MessageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * Filter, which Message to fetch.
+     */
+    where: MessageWhereUniqueInput
+  }
+
+  /**
+   * Message findUniqueOrThrow
+   */
+  export type MessageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * Filter, which Message to fetch.
+     */
+    where: MessageWhereUniqueInput
+  }
+
+  /**
+   * Message findFirst
+   */
+  export type MessageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * Filter, which Message to fetch.
+     */
+    where?: MessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Messages to fetch.
+     */
+    orderBy?: MessageOrderByWithRelationInput | MessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Messages.
+     */
+    cursor?: MessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Messages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Messages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Messages.
+     */
+    distinct?: MessageScalarFieldEnum | MessageScalarFieldEnum[]
+  }
+
+  /**
+   * Message findFirstOrThrow
+   */
+  export type MessageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * Filter, which Message to fetch.
+     */
+    where?: MessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Messages to fetch.
+     */
+    orderBy?: MessageOrderByWithRelationInput | MessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Messages.
+     */
+    cursor?: MessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Messages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Messages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Messages.
+     */
+    distinct?: MessageScalarFieldEnum | MessageScalarFieldEnum[]
+  }
+
+  /**
+   * Message findMany
+   */
+  export type MessageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * Filter, which Messages to fetch.
+     */
+    where?: MessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Messages to fetch.
+     */
+    orderBy?: MessageOrderByWithRelationInput | MessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Messages.
+     */
+    cursor?: MessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Messages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Messages.
+     */
+    skip?: number
+    distinct?: MessageScalarFieldEnum | MessageScalarFieldEnum[]
+  }
+
+  /**
+   * Message create
+   */
+  export type MessageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Message.
+     */
+    data: XOR<MessageCreateInput, MessageUncheckedCreateInput>
+  }
+
+  /**
+   * Message createMany
+   */
+  export type MessageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Messages.
+     */
+    data: MessageCreateManyInput | MessageCreateManyInput[]
+  }
+
+  /**
+   * Message createManyAndReturn
+   */
+  export type MessageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * The data used to create many Messages.
+     */
+    data: MessageCreateManyInput | MessageCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Message update
+   */
+  export type MessageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Message.
+     */
+    data: XOR<MessageUpdateInput, MessageUncheckedUpdateInput>
+    /**
+     * Choose, which Message to update.
+     */
+    where: MessageWhereUniqueInput
+  }
+
+  /**
+   * Message updateMany
+   */
+  export type MessageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Messages.
+     */
+    data: XOR<MessageUpdateManyMutationInput, MessageUncheckedUpdateManyInput>
+    /**
+     * Filter which Messages to update
+     */
+    where?: MessageWhereInput
+    /**
+     * Limit how many Messages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Message updateManyAndReturn
+   */
+  export type MessageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * The data used to update Messages.
+     */
+    data: XOR<MessageUpdateManyMutationInput, MessageUncheckedUpdateManyInput>
+    /**
+     * Filter which Messages to update
+     */
+    where?: MessageWhereInput
+    /**
+     * Limit how many Messages to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Message upsert
+   */
+  export type MessageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Message to update in case it exists.
+     */
+    where: MessageWhereUniqueInput
+    /**
+     * In case the Message found by the `where` argument doesn't exist, create a new Message with this data.
+     */
+    create: XOR<MessageCreateInput, MessageUncheckedCreateInput>
+    /**
+     * In case the Message was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<MessageUpdateInput, MessageUncheckedUpdateInput>
+  }
+
+  /**
+   * Message delete
+   */
+  export type MessageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    /**
+     * Filter which Message to delete.
+     */
+    where: MessageWhereUniqueInput
+  }
+
+  /**
+   * Message deleteMany
+   */
+  export type MessageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Messages to delete
+     */
+    where?: MessageWhereInput
+    /**
+     * Limit how many Messages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Message.gameInvite
+   */
+  export type Message$gameInviteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    where?: GameInviteWhereInput
+  }
+
+  /**
+   * Message without action
+   */
+  export type MessageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Block
+   */
+
+  export type AggregateBlock = {
+    _count: BlockCountAggregateOutputType | null
+    _avg: BlockAvgAggregateOutputType | null
+    _sum: BlockSumAggregateOutputType | null
+    _min: BlockMinAggregateOutputType | null
+    _max: BlockMaxAggregateOutputType | null
+  }
+
+  export type BlockAvgAggregateOutputType = {
+    id: number | null
+    blockerId: number | null
+    blockedId: number | null
+  }
+
+  export type BlockSumAggregateOutputType = {
+    id: number | null
+    blockerId: number | null
+    blockedId: number | null
+  }
+
+  export type BlockMinAggregateOutputType = {
+    id: number | null
+    blockerId: number | null
+    blockedId: number | null
+    createdAt: Date | null
+  }
+
+  export type BlockMaxAggregateOutputType = {
+    id: number | null
+    blockerId: number | null
+    blockedId: number | null
+    createdAt: Date | null
+  }
+
+  export type BlockCountAggregateOutputType = {
+    id: number
+    blockerId: number
+    blockedId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type BlockAvgAggregateInputType = {
+    id?: true
+    blockerId?: true
+    blockedId?: true
+  }
+
+  export type BlockSumAggregateInputType = {
+    id?: true
+    blockerId?: true
+    blockedId?: true
+  }
+
+  export type BlockMinAggregateInputType = {
+    id?: true
+    blockerId?: true
+    blockedId?: true
+    createdAt?: true
+  }
+
+  export type BlockMaxAggregateInputType = {
+    id?: true
+    blockerId?: true
+    blockedId?: true
+    createdAt?: true
+  }
+
+  export type BlockCountAggregateInputType = {
+    id?: true
+    blockerId?: true
+    blockedId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type BlockAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Block to aggregate.
+     */
+    where?: BlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Blocks to fetch.
+     */
+    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Blocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Blocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Blocks
+    **/
+    _count?: true | BlockCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BlockAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BlockSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BlockMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BlockMaxAggregateInputType
+  }
+
+  export type GetBlockAggregateType<T extends BlockAggregateArgs> = {
+        [P in keyof T & keyof AggregateBlock]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBlock[P]>
+      : GetScalarType<T[P], AggregateBlock[P]>
+  }
+
+
+
+
+  export type BlockGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BlockWhereInput
+    orderBy?: BlockOrderByWithAggregationInput | BlockOrderByWithAggregationInput[]
+    by: BlockScalarFieldEnum[] | BlockScalarFieldEnum
+    having?: BlockScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BlockCountAggregateInputType | true
+    _avg?: BlockAvgAggregateInputType
+    _sum?: BlockSumAggregateInputType
+    _min?: BlockMinAggregateInputType
+    _max?: BlockMaxAggregateInputType
+  }
+
+  export type BlockGroupByOutputType = {
+    id: number
+    blockerId: number
+    blockedId: number
+    createdAt: Date
+    _count: BlockCountAggregateOutputType | null
+    _avg: BlockAvgAggregateOutputType | null
+    _sum: BlockSumAggregateOutputType | null
+    _min: BlockMinAggregateOutputType | null
+    _max: BlockMaxAggregateOutputType | null
+  }
+
+  type GetBlockGroupByPayload<T extends BlockGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BlockGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BlockGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BlockGroupByOutputType[P]>
+            : GetScalarType<T[P], BlockGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BlockSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    blockerId?: boolean
+    blockedId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["block"]>
+
+  export type BlockSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    blockerId?: boolean
+    blockedId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["block"]>
+
+  export type BlockSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    blockerId?: boolean
+    blockedId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["block"]>
+
+  export type BlockSelectScalar = {
+    id?: boolean
+    blockerId?: boolean
+    blockedId?: boolean
+    createdAt?: boolean
+  }
+
+  export type BlockOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "blockerId" | "blockedId" | "createdAt", ExtArgs["result"]["block"]>
+
+  export type $BlockPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Block"
     objects: {}
     scalars: $Extensions.GetPayloadResult<{
       id: number
-      email: string
-      passwordHash: string
+      blockerId: number
+      blockedId: number
       createdAt: Date
-      updatedAt: Date
-      isTwoFactorEnabled: boolean
-      twoFactorSecret: string | null
-      isRegisteredPassword: boolean
-      isConnectedWithGoogle: boolean
-    }, ExtArgs["result"]["user"]>
+    }, ExtArgs["result"]["block"]>
     composites: {}
   }
 
-  type UserGetPayload<S extends boolean | null | undefined | UserDefaultArgs> = $Result.GetResult<Prisma.$UserPayload, S>
+  type BlockGetPayload<S extends boolean | null | undefined | BlockDefaultArgs> = $Result.GetResult<Prisma.$BlockPayload, S>
 
-  type UserCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<UserFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: UserCountAggregateInputType | true
+  type BlockCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BlockFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BlockCountAggregateInputType | true
     }
 
-  export interface UserDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['User'], meta: { name: 'User' } }
+  export interface BlockDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Block'], meta: { name: 'Block' } }
     /**
-     * Find zero or one User that matches the filter.
-     * @param {UserFindUniqueArgs} args - Arguments to find a User
+     * Find zero or one Block that matches the filter.
+     * @param {BlockFindUniqueArgs} args - Arguments to find a Block
      * @example
-     * // Get one User
-     * const user = await prisma.user.findUnique({
+     * // Get one Block
+     * const block = await prisma.block.findUnique({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUnique<T extends UserFindUniqueArgs>(args: SelectSubset<T, UserFindUniqueArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findUnique<T extends BlockFindUniqueArgs>(args: SelectSubset<T, BlockFindUniqueArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find one User that matches the filter or throw an error with `error.code='P2025'`
+     * Find one Block that matches the filter or throw an error with `error.code='P2025'`
      * if no matches were found.
-     * @param {UserFindUniqueOrThrowArgs} args - Arguments to find a User
+     * @param {BlockFindUniqueOrThrowArgs} args - Arguments to find a Block
      * @example
-     * // Get one User
-     * const user = await prisma.user.findUniqueOrThrow({
+     * // Get one Block
+     * const block = await prisma.block.findUniqueOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUniqueOrThrow<T extends UserFindUniqueOrThrowArgs>(args: SelectSubset<T, UserFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findUniqueOrThrow<T extends BlockFindUniqueOrThrowArgs>(args: SelectSubset<T, BlockFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first User that matches the filter.
+     * Find the first Block that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {UserFindFirstArgs} args - Arguments to find a User
+     * @param {BlockFindFirstArgs} args - Arguments to find a Block
      * @example
-     * // Get one User
-     * const user = await prisma.user.findFirst({
+     * // Get one Block
+     * const block = await prisma.block.findFirst({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirst<T extends UserFindFirstArgs>(args?: SelectSubset<T, UserFindFirstArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findFirst<T extends BlockFindFirstArgs>(args?: SelectSubset<T, BlockFindFirstArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first User that matches the filter or
+     * Find the first Block that matches the filter or
      * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {UserFindFirstOrThrowArgs} args - Arguments to find a User
+     * @param {BlockFindFirstOrThrowArgs} args - Arguments to find a Block
      * @example
-     * // Get one User
-     * const user = await prisma.user.findFirstOrThrow({
+     * // Get one Block
+     * const block = await prisma.block.findFirstOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirstOrThrow<T extends UserFindFirstOrThrowArgs>(args?: SelectSubset<T, UserFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findFirstOrThrow<T extends BlockFindFirstOrThrowArgs>(args?: SelectSubset<T, BlockFindFirstOrThrowArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find zero or more Users that matches the filter.
+     * Find zero or more Blocks that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {UserFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @param {BlockFindManyArgs} args - Arguments to filter and select certain fields only.
      * @example
-     * // Get all Users
-     * const users = await prisma.user.findMany()
+     * // Get all Blocks
+     * const blocks = await prisma.block.findMany()
      * 
-     * // Get first 10 Users
-     * const users = await prisma.user.findMany({ take: 10 })
+     * // Get first 10 Blocks
+     * const blocks = await prisma.block.findMany({ take: 10 })
      * 
      * // Only select the `id`
-     * const userWithIdOnly = await prisma.user.findMany({ select: { id: true } })
+     * const blockWithIdOnly = await prisma.block.findMany({ select: { id: true } })
      * 
      */
-    findMany<T extends UserFindManyArgs>(args?: SelectSubset<T, UserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+    findMany<T extends BlockFindManyArgs>(args?: SelectSubset<T, BlockFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
-     * Create a User.
-     * @param {UserCreateArgs} args - Arguments to create a User.
+     * Create a Block.
+     * @param {BlockCreateArgs} args - Arguments to create a Block.
      * @example
-     * // Create one User
-     * const User = await prisma.user.create({
+     * // Create one Block
+     * const Block = await prisma.block.create({
      *   data: {
-     *     // ... data to create a User
+     *     // ... data to create a Block
      *   }
      * })
      * 
      */
-    create<T extends UserCreateArgs>(args: SelectSubset<T, UserCreateArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    create<T extends BlockCreateArgs>(args: SelectSubset<T, BlockCreateArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Create many Users.
-     * @param {UserCreateManyArgs} args - Arguments to create many Users.
+     * Create many Blocks.
+     * @param {BlockCreateManyArgs} args - Arguments to create many Blocks.
      * @example
-     * // Create many Users
-     * const user = await prisma.user.createMany({
+     * // Create many Blocks
+     * const block = await prisma.block.createMany({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      *     
      */
-    createMany<T extends UserCreateManyArgs>(args?: SelectSubset<T, UserCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends BlockCreateManyArgs>(args?: SelectSubset<T, BlockCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Create many Users and returns the data saved in the database.
-     * @param {UserCreateManyAndReturnArgs} args - Arguments to create many Users.
+     * Create many Blocks and returns the data saved in the database.
+     * @param {BlockCreateManyAndReturnArgs} args - Arguments to create many Blocks.
      * @example
-     * // Create many Users
-     * const user = await prisma.user.createManyAndReturn({
+     * // Create many Blocks
+     * const block = await prisma.block.createManyAndReturn({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      * 
-     * // Create many Users and only return the `id`
-     * const userWithIdOnly = await prisma.user.createManyAndReturn({
+     * // Create many Blocks and only return the `id`
+     * const blockWithIdOnly = await prisma.block.createManyAndReturn({
      *   select: { id: true },
      *   data: [
      *     // ... provide data here
@@ -2105,28 +2681,28 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends UserCreateManyAndReturnArgs>(args?: SelectSubset<T, UserCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+    createManyAndReturn<T extends BlockCreateManyAndReturnArgs>(args?: SelectSubset<T, BlockCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Delete a User.
-     * @param {UserDeleteArgs} args - Arguments to delete one User.
+     * Delete a Block.
+     * @param {BlockDeleteArgs} args - Arguments to delete one Block.
      * @example
-     * // Delete one User
-     * const User = await prisma.user.delete({
+     * // Delete one Block
+     * const Block = await prisma.block.delete({
      *   where: {
-     *     // ... filter to delete one User
+     *     // ... filter to delete one Block
      *   }
      * })
      * 
      */
-    delete<T extends UserDeleteArgs>(args: SelectSubset<T, UserDeleteArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    delete<T extends BlockDeleteArgs>(args: SelectSubset<T, BlockDeleteArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Update one User.
-     * @param {UserUpdateArgs} args - Arguments to update one User.
+     * Update one Block.
+     * @param {BlockUpdateArgs} args - Arguments to update one Block.
      * @example
-     * // Update one User
-     * const user = await prisma.user.update({
+     * // Update one Block
+     * const block = await prisma.block.update({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -2136,30 +2712,30 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends UserUpdateArgs>(args: SelectSubset<T, UserUpdateArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    update<T extends BlockUpdateArgs>(args: SelectSubset<T, BlockUpdateArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Delete zero or more Users.
-     * @param {UserDeleteManyArgs} args - Arguments to filter Users to delete.
+     * Delete zero or more Blocks.
+     * @param {BlockDeleteManyArgs} args - Arguments to filter Blocks to delete.
      * @example
-     * // Delete a few Users
-     * const { count } = await prisma.user.deleteMany({
+     * // Delete a few Blocks
+     * const { count } = await prisma.block.deleteMany({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      * 
      */
-    deleteMany<T extends UserDeleteManyArgs>(args?: SelectSubset<T, UserDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends BlockDeleteManyArgs>(args?: SelectSubset<T, BlockDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Users.
+     * Update zero or more Blocks.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {UserUpdateManyArgs} args - Arguments to update one or more rows.
+     * @param {BlockUpdateManyArgs} args - Arguments to update one or more rows.
      * @example
-     * // Update many Users
-     * const user = await prisma.user.updateMany({
+     * // Update many Blocks
+     * const block = await prisma.block.updateMany({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -2169,14 +2745,14 @@ export namespace Prisma {
      * })
      * 
      */
-    updateMany<T extends UserUpdateManyArgs>(args: SelectSubset<T, UserUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends BlockUpdateManyArgs>(args: SelectSubset<T, BlockUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Users and returns the data updated in the database.
-     * @param {UserUpdateManyAndReturnArgs} args - Arguments to update many Users.
+     * Update zero or more Blocks and returns the data updated in the database.
+     * @param {BlockUpdateManyAndReturnArgs} args - Arguments to update many Blocks.
      * @example
-     * // Update many Users
-     * const user = await prisma.user.updateManyAndReturn({
+     * // Update many Blocks
+     * const block = await prisma.block.updateManyAndReturn({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -2185,8 +2761,8 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Users and only return the `id`
-     * const userWithIdOnly = await prisma.user.updateManyAndReturn({
+     * // Update zero or more Blocks and only return the `id`
+     * const blockWithIdOnly = await prisma.block.updateManyAndReturn({
      *   select: { id: true },
      *   where: {
      *     // ... provide filter here
@@ -2199,56 +2775,56 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends UserUpdateManyAndReturnArgs>(args: SelectSubset<T, UserUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+    updateManyAndReturn<T extends BlockUpdateManyAndReturnArgs>(args: SelectSubset<T, BlockUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Create or update one User.
-     * @param {UserUpsertArgs} args - Arguments to update or create a User.
+     * Create or update one Block.
+     * @param {BlockUpsertArgs} args - Arguments to update or create a Block.
      * @example
-     * // Update or create a User
-     * const user = await prisma.user.upsert({
+     * // Update or create a Block
+     * const block = await prisma.block.upsert({
      *   create: {
-     *     // ... data to create a User
+     *     // ... data to create a Block
      *   },
      *   update: {
      *     // ... in case it already exists, update
      *   },
      *   where: {
-     *     // ... the filter for the User we want to update
+     *     // ... the filter for the Block we want to update
      *   }
      * })
      */
-    upsert<T extends UserUpsertArgs>(args: SelectSubset<T, UserUpsertArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    upsert<T extends BlockUpsertArgs>(args: SelectSubset<T, BlockUpsertArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
-     * Count the number of Users.
+     * Count the number of Blocks.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {UserCountArgs} args - Arguments to filter Users to count.
+     * @param {BlockCountArgs} args - Arguments to filter Blocks to count.
      * @example
-     * // Count the number of Users
-     * const count = await prisma.user.count({
+     * // Count the number of Blocks
+     * const count = await prisma.block.count({
      *   where: {
-     *     // ... the filter for the Users we want to count
+     *     // ... the filter for the Blocks we want to count
      *   }
      * })
     **/
-    count<T extends UserCountArgs>(
-      args?: Subset<T, UserCountArgs>,
+    count<T extends BlockCountArgs>(
+      args?: Subset<T, BlockCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
           ? number
-          : GetScalarType<T['select'], UserCountAggregateOutputType>
+          : GetScalarType<T['select'], BlockCountAggregateOutputType>
         : number
     >
 
     /**
-     * Allows you to perform aggregations operations on a User.
+     * Allows you to perform aggregations operations on a Block.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {UserAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @param {BlockAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
      * @example
      * // Ordered by age ascending
      * // Where email contains prisma.io
@@ -2268,13 +2844,13 @@ export namespace Prisma {
      *   take: 10,
      * })
     **/
-    aggregate<T extends UserAggregateArgs>(args: Subset<T, UserAggregateArgs>): Prisma.PrismaPromise<GetUserAggregateType<T>>
+    aggregate<T extends BlockAggregateArgs>(args: Subset<T, BlockAggregateArgs>): Prisma.PrismaPromise<GetBlockAggregateType<T>>
 
     /**
-     * Group by User.
+     * Group by Block.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {UserGroupByArgs} args - Group by arguments.
+     * @param {BlockGroupByArgs} args - Group by arguments.
      * @example
      * // Group by city, order by createdAt, get count
      * const result = await prisma.user.groupBy({
@@ -2289,14 +2865,14 @@ export namespace Prisma {
      * 
     **/
     groupBy<
-      T extends UserGroupByArgs,
+      T extends BlockGroupByArgs,
       HasSelectOrTake extends Or<
         Extends<'skip', Keys<T>>,
         Extends<'take', Keys<T>>
       >,
       OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: UserGroupByArgs['orderBy'] }
-        : { orderBy?: UserGroupByArgs['orderBy'] },
+        ? { orderBy: BlockGroupByArgs['orderBy'] }
+        : { orderBy?: BlockGroupByArgs['orderBy'] },
       OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
       ByFields extends MaybeTupleToUnion<T['by']>,
       ByValid extends Has<ByFields, OrderFields>,
@@ -2345,20 +2921,20 @@ export namespace Prisma {
             ? never
             : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
         }[OrderFields]
-    >(args: SubsetIntersection<T, UserGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+    >(args: SubsetIntersection<T, BlockGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBlockGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
   /**
-   * Fields of the User model
+   * Fields of the Block model
    */
-  readonly fields: UserFieldRefs;
+  readonly fields: BlockFieldRefs;
   }
 
   /**
-   * The delegate class that acts as a "Promise-like" for User.
+   * The delegate class that acts as a "Promise-like" for Block.
    * Why is this prefixed with `Prisma__`?
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__BlockClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2386,804 +2962,1894 @@ export namespace Prisma {
 
 
   /**
-   * Fields of the User model
+   * Fields of the Block model
    */
-  interface UserFieldRefs {
-    readonly id: FieldRef<"User", 'Int'>
-    readonly email: FieldRef<"User", 'String'>
-    readonly passwordHash: FieldRef<"User", 'String'>
-    readonly createdAt: FieldRef<"User", 'DateTime'>
-    readonly updatedAt: FieldRef<"User", 'DateTime'>
-    readonly isTwoFactorEnabled: FieldRef<"User", 'Boolean'>
-    readonly twoFactorSecret: FieldRef<"User", 'String'>
-    readonly isRegisteredPassword: FieldRef<"User", 'Boolean'>
-    readonly isConnectedWithGoogle: FieldRef<"User", 'Boolean'>
+  interface BlockFieldRefs {
+    readonly id: FieldRef<"Block", 'Int'>
+    readonly blockerId: FieldRef<"Block", 'Int'>
+    readonly blockedId: FieldRef<"Block", 'Int'>
+    readonly createdAt: FieldRef<"Block", 'DateTime'>
   }
     
 
   // Custom InputTypes
   /**
-   * User findUnique
+   * Block findUnique
    */
-  export type UserFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * Filter, which User to fetch.
+     * Filter, which Block to fetch.
      */
-    where: UserWhereUniqueInput
+    where: BlockWhereUniqueInput
   }
 
   /**
-   * User findUniqueOrThrow
+   * Block findUniqueOrThrow
    */
-  export type UserFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * Filter, which User to fetch.
+     * Filter, which Block to fetch.
      */
-    where: UserWhereUniqueInput
+    where: BlockWhereUniqueInput
   }
 
   /**
-   * User findFirst
+   * Block findFirst
    */
-  export type UserFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * Filter, which User to fetch.
+     * Filter, which Block to fetch.
      */
-    where?: UserWhereInput
+    where?: BlockWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Users to fetch.
+     * Determine the order of Blocks to fetch.
      */
-    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Users.
+     * Sets the position for searching for Blocks.
      */
-    cursor?: UserWhereUniqueInput
+    cursor?: BlockWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Users from the position of the cursor.
+     * Take `±n` Blocks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Users.
+     * Skip the first `n` Blocks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Users.
+     * Filter by unique combinations of Blocks.
      */
-    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
+    distinct?: BlockScalarFieldEnum | BlockScalarFieldEnum[]
   }
 
   /**
-   * User findFirstOrThrow
+   * Block findFirstOrThrow
    */
-  export type UserFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * Filter, which User to fetch.
+     * Filter, which Block to fetch.
      */
-    where?: UserWhereInput
+    where?: BlockWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Users to fetch.
+     * Determine the order of Blocks to fetch.
      */
-    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Users.
+     * Sets the position for searching for Blocks.
      */
-    cursor?: UserWhereUniqueInput
+    cursor?: BlockWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Users from the position of the cursor.
+     * Take `±n` Blocks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Users.
+     * Skip the first `n` Blocks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Users.
+     * Filter by unique combinations of Blocks.
      */
-    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
+    distinct?: BlockScalarFieldEnum | BlockScalarFieldEnum[]
   }
 
   /**
-   * User findMany
+   * Block findMany
    */
-  export type UserFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * Filter, which Users to fetch.
+     * Filter, which Blocks to fetch.
      */
-    where?: UserWhereInput
+    where?: BlockWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Users to fetch.
+     * Determine the order of Blocks to fetch.
      */
-    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for listing Users.
+     * Sets the position for listing Blocks.
      */
-    cursor?: UserWhereUniqueInput
+    cursor?: BlockWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Users from the position of the cursor.
+     * Take `±n` Blocks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Users.
+     * Skip the first `n` Blocks.
      */
     skip?: number
-    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
+    distinct?: BlockScalarFieldEnum | BlockScalarFieldEnum[]
   }
 
   /**
-   * User create
+   * Block create
    */
-  export type UserCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * The data needed to create a User.
+     * The data needed to create a Block.
      */
-    data: XOR<UserCreateInput, UserUncheckedCreateInput>
+    data: XOR<BlockCreateInput, BlockUncheckedCreateInput>
   }
 
   /**
-   * User createMany
+   * Block createMany
    */
-  export type UserCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to create many Users.
+     * The data used to create many Blocks.
      */
-    data: UserCreateManyInput | UserCreateManyInput[]
+    data: BlockCreateManyInput | BlockCreateManyInput[]
   }
 
   /**
-   * User createManyAndReturn
+   * Block createManyAndReturn
    */
-  export type UserCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelectCreateManyAndReturn<ExtArgs> | null
+    select?: BlockSelectCreateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * The data used to create many Users.
+     * The data used to create many Blocks.
      */
-    data: UserCreateManyInput | UserCreateManyInput[]
+    data: BlockCreateManyInput | BlockCreateManyInput[]
   }
 
   /**
-   * User update
+   * Block update
    */
-  export type UserUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * The data needed to update a User.
+     * The data needed to update a Block.
      */
-    data: XOR<UserUpdateInput, UserUncheckedUpdateInput>
+    data: XOR<BlockUpdateInput, BlockUncheckedUpdateInput>
     /**
-     * Choose, which User to update.
+     * Choose, which Block to update.
      */
-    where: UserWhereUniqueInput
+    where: BlockWhereUniqueInput
   }
 
   /**
-   * User updateMany
+   * Block updateMany
    */
-  export type UserUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to update Users.
+     * The data used to update Blocks.
      */
-    data: XOR<UserUpdateManyMutationInput, UserUncheckedUpdateManyInput>
+    data: XOR<BlockUpdateManyMutationInput, BlockUncheckedUpdateManyInput>
     /**
-     * Filter which Users to update
+     * Filter which Blocks to update
      */
-    where?: UserWhereInput
+    where?: BlockWhereInput
     /**
-     * Limit how many Users to update.
+     * Limit how many Blocks to update.
      */
     limit?: number
   }
 
   /**
-   * User updateManyAndReturn
+   * Block updateManyAndReturn
    */
-  export type UserUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelectUpdateManyAndReturn<ExtArgs> | null
+    select?: BlockSelectUpdateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * The data used to update Users.
+     * The data used to update Blocks.
      */
-    data: XOR<UserUpdateManyMutationInput, UserUncheckedUpdateManyInput>
+    data: XOR<BlockUpdateManyMutationInput, BlockUncheckedUpdateManyInput>
     /**
-     * Filter which Users to update
+     * Filter which Blocks to update
      */
-    where?: UserWhereInput
+    where?: BlockWhereInput
     /**
-     * Limit how many Users to update.
+     * Limit how many Blocks to update.
      */
     limit?: number
   }
 
   /**
-   * User upsert
+   * Block upsert
    */
-  export type UserUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * The filter to search for the User to update in case it exists.
+     * The filter to search for the Block to update in case it exists.
      */
-    where: UserWhereUniqueInput
+    where: BlockWhereUniqueInput
     /**
-     * In case the User found by the `where` argument doesn't exist, create a new User with this data.
+     * In case the Block found by the `where` argument doesn't exist, create a new Block with this data.
      */
-    create: XOR<UserCreateInput, UserUncheckedCreateInput>
+    create: XOR<BlockCreateInput, BlockUncheckedCreateInput>
     /**
-     * In case the User was found with the provided `where` argument, update it with this data.
+     * In case the Block was found with the provided `where` argument, update it with this data.
      */
-    update: XOR<UserUpdateInput, UserUncheckedUpdateInput>
+    update: XOR<BlockUpdateInput, BlockUncheckedUpdateInput>
   }
 
   /**
-   * User delete
+   * Block delete
    */
-  export type UserDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
     /**
-     * Filter which User to delete.
+     * Filter which Block to delete.
      */
-    where: UserWhereUniqueInput
+    where: BlockWhereUniqueInput
   }
 
   /**
-   * User deleteMany
+   * Block deleteMany
    */
-  export type UserDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which Users to delete
+     * Filter which Blocks to delete
      */
-    where?: UserWhereInput
+    where?: BlockWhereInput
     /**
-     * Limit how many Users to delete.
+     * Limit how many Blocks to delete.
      */
     limit?: number
   }
 
   /**
-   * User without action
+   * Block without action
    */
-  export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type BlockDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the User
+     * Select specific fields to fetch from the Block
      */
-    select?: UserSelect<ExtArgs> | null
+    select?: BlockSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the User
+     * Omit specific fields from the Block
      */
-    omit?: UserOmit<ExtArgs> | null
+    omit?: BlockOmit<ExtArgs> | null
   }
 
 
   /**
-   * Model Player
+   * Model GameInvite
    */
 
-  export type AggregatePlayer = {
-    _count: PlayerCountAggregateOutputType | null
-    _avg: PlayerAvgAggregateOutputType | null
-    _sum: PlayerSumAggregateOutputType | null
-    _min: PlayerMinAggregateOutputType | null
-    _max: PlayerMaxAggregateOutputType | null
+  export type AggregateGameInvite = {
+    _count: GameInviteCountAggregateOutputType | null
+    _avg: GameInviteAvgAggregateOutputType | null
+    _sum: GameInviteSumAggregateOutputType | null
+    _min: GameInviteMinAggregateOutputType | null
+    _max: GameInviteMaxAggregateOutputType | null
   }
 
-  export type PlayerAvgAggregateOutputType = {
-    id: number | null
-    tournamentId: number | null
-    userId: number | null
+  export type GameInviteAvgAggregateOutputType = {
+    inviterId: number | null
+    inviteeId: number | null
   }
 
-  export type PlayerSumAggregateOutputType = {
-    id: number | null
-    tournamentId: number | null
-    userId: number | null
+  export type GameInviteSumAggregateOutputType = {
+    inviterId: number | null
+    inviteeId: number | null
   }
 
-  export type PlayerMinAggregateOutputType = {
-    id: number | null
-    alias: string | null
-    tournamentId: number | null
-    userId: number | null
+  export type GameInviteMinAggregateOutputType = {
+    id: string | null
+    inviterId: number | null
+    inviteeId: number | null
+    status: string | null
+    expiresAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
-  export type PlayerMaxAggregateOutputType = {
-    id: number | null
-    alias: string | null
-    tournamentId: number | null
-    userId: number | null
+  export type GameInviteMaxAggregateOutputType = {
+    id: string | null
+    inviterId: number | null
+    inviteeId: number | null
+    status: string | null
+    expiresAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
-  export type PlayerCountAggregateOutputType = {
+  export type GameInviteCountAggregateOutputType = {
     id: number
-    alias: number
-    tournamentId: number
-    userId: number
+    inviterId: number
+    inviteeId: number
+    status: number
+    expiresAt: number
     createdAt: number
     updatedAt: number
     _all: number
   }
 
 
-  export type PlayerAvgAggregateInputType = {
-    id?: true
-    tournamentId?: true
-    userId?: true
+  export type GameInviteAvgAggregateInputType = {
+    inviterId?: true
+    inviteeId?: true
   }
 
-  export type PlayerSumAggregateInputType = {
-    id?: true
-    tournamentId?: true
-    userId?: true
+  export type GameInviteSumAggregateInputType = {
+    inviterId?: true
+    inviteeId?: true
   }
 
-  export type PlayerMinAggregateInputType = {
+  export type GameInviteMinAggregateInputType = {
     id?: true
-    alias?: true
-    tournamentId?: true
-    userId?: true
+    inviterId?: true
+    inviteeId?: true
+    status?: true
+    expiresAt?: true
     createdAt?: true
     updatedAt?: true
   }
 
-  export type PlayerMaxAggregateInputType = {
+  export type GameInviteMaxAggregateInputType = {
     id?: true
-    alias?: true
-    tournamentId?: true
-    userId?: true
+    inviterId?: true
+    inviteeId?: true
+    status?: true
+    expiresAt?: true
     createdAt?: true
     updatedAt?: true
   }
 
-  export type PlayerCountAggregateInputType = {
+  export type GameInviteCountAggregateInputType = {
     id?: true
-    alias?: true
-    tournamentId?: true
-    userId?: true
+    inviterId?: true
+    inviteeId?: true
+    status?: true
+    expiresAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
   }
 
-  export type PlayerAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type GameInviteAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which Player to aggregate.
+     * Filter which GameInvite to aggregate.
      */
-    where?: PlayerWhereInput
+    where?: GameInviteWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Players to fetch.
+     * Determine the order of GameInvites to fetch.
      */
-    orderBy?: PlayerOrderByWithRelationInput | PlayerOrderByWithRelationInput[]
+    orderBy?: GameInviteOrderByWithRelationInput | GameInviteOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
      * Sets the start position
      */
-    cursor?: PlayerWhereUniqueInput
+    cursor?: GameInviteWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Players from the position of the cursor.
+     * Take `±n` GameInvites from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Players.
+     * Skip the first `n` GameInvites.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Count returned Players
+     * Count returned GameInvites
     **/
-    _count?: true | PlayerCountAggregateInputType
+    _count?: true | GameInviteCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to average
     **/
-    _avg?: PlayerAvgAggregateInputType
+    _avg?: GameInviteAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to sum
     **/
-    _sum?: PlayerSumAggregateInputType
+    _sum?: GameInviteSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the minimum value
     **/
-    _min?: PlayerMinAggregateInputType
+    _min?: GameInviteMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the maximum value
     **/
-    _max?: PlayerMaxAggregateInputType
+    _max?: GameInviteMaxAggregateInputType
   }
 
-  export type GetPlayerAggregateType<T extends PlayerAggregateArgs> = {
-        [P in keyof T & keyof AggregatePlayer]: P extends '_count' | 'count'
+  export type GetGameInviteAggregateType<T extends GameInviteAggregateArgs> = {
+        [P in keyof T & keyof AggregateGameInvite]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
-        : GetScalarType<T[P], AggregatePlayer[P]>
-      : GetScalarType<T[P], AggregatePlayer[P]>
+        : GetScalarType<T[P], AggregateGameInvite[P]>
+      : GetScalarType<T[P], AggregateGameInvite[P]>
   }
 
 
 
 
-  export type PlayerGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: PlayerWhereInput
-    orderBy?: PlayerOrderByWithAggregationInput | PlayerOrderByWithAggregationInput[]
-    by: PlayerScalarFieldEnum[] | PlayerScalarFieldEnum
-    having?: PlayerScalarWhereWithAggregatesInput
+  export type GameInviteGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: GameInviteWhereInput
+    orderBy?: GameInviteOrderByWithAggregationInput | GameInviteOrderByWithAggregationInput[]
+    by: GameInviteScalarFieldEnum[] | GameInviteScalarFieldEnum
+    having?: GameInviteScalarWhereWithAggregatesInput
     take?: number
     skip?: number
-    _count?: PlayerCountAggregateInputType | true
-    _avg?: PlayerAvgAggregateInputType
-    _sum?: PlayerSumAggregateInputType
-    _min?: PlayerMinAggregateInputType
-    _max?: PlayerMaxAggregateInputType
+    _count?: GameInviteCountAggregateInputType | true
+    _avg?: GameInviteAvgAggregateInputType
+    _sum?: GameInviteSumAggregateInputType
+    _min?: GameInviteMinAggregateInputType
+    _max?: GameInviteMaxAggregateInputType
   }
 
-  export type PlayerGroupByOutputType = {
-    id: number
-    alias: string
-    tournamentId: number
-    userId: number | null
+  export type GameInviteGroupByOutputType = {
+    id: string
+    inviterId: number
+    inviteeId: number
+    status: string
+    expiresAt: Date
     createdAt: Date
     updatedAt: Date
-    _count: PlayerCountAggregateOutputType | null
-    _avg: PlayerAvgAggregateOutputType | null
-    _sum: PlayerSumAggregateOutputType | null
-    _min: PlayerMinAggregateOutputType | null
-    _max: PlayerMaxAggregateOutputType | null
+    _count: GameInviteCountAggregateOutputType | null
+    _avg: GameInviteAvgAggregateOutputType | null
+    _sum: GameInviteSumAggregateOutputType | null
+    _min: GameInviteMinAggregateOutputType | null
+    _max: GameInviteMaxAggregateOutputType | null
   }
 
-  type GetPlayerGroupByPayload<T extends PlayerGroupByArgs> = Prisma.PrismaPromise<
+  type GetGameInviteGroupByPayload<T extends GameInviteGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<PlayerGroupByOutputType, T['by']> &
+      PickEnumerable<GameInviteGroupByOutputType, T['by']> &
         {
-          [P in ((keyof T) & (keyof PlayerGroupByOutputType))]: P extends '_count'
+          [P in ((keyof T) & (keyof GameInviteGroupByOutputType))]: P extends '_count'
             ? T[P] extends boolean
               ? number
-              : GetScalarType<T[P], PlayerGroupByOutputType[P]>
-            : GetScalarType<T[P], PlayerGroupByOutputType[P]>
+              : GetScalarType<T[P], GameInviteGroupByOutputType[P]>
+            : GetScalarType<T[P], GameInviteGroupByOutputType[P]>
         }
       >
     >
 
 
-  export type PlayerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type GameInviteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    alias?: boolean
-    tournamentId?: boolean
-    userId?: boolean
+    inviterId?: boolean
+    inviteeId?: boolean
+    status?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-    wonTournaments?: boolean | Player$wonTournamentsArgs<ExtArgs>
-    games?: boolean | Player$gamesArgs<ExtArgs>
-    wonGames?: boolean | Player$wonGamesArgs<ExtArgs>
-    tournamentMatchesWon?: boolean | Player$tournamentMatchesWonArgs<ExtArgs>
-    tournamentMatches2?: boolean | Player$tournamentMatches2Args<ExtArgs>
-    tournamentMatches1?: boolean | Player$tournamentMatches1Args<ExtArgs>
-    queueEntries?: boolean | Player$queueEntriesArgs<ExtArgs>
-    _count?: boolean | PlayerCountOutputTypeDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["player"]>
+    messages?: boolean | GameInvite$messagesArgs<ExtArgs>
+    _count?: boolean | GameInviteCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["gameInvite"]>
 
-  export type PlayerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type GameInviteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    alias?: boolean
-    tournamentId?: boolean
-    userId?: boolean
+    inviterId?: boolean
+    inviteeId?: boolean
+    status?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["player"]>
+  }, ExtArgs["result"]["gameInvite"]>
 
-  export type PlayerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type GameInviteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    alias?: boolean
-    tournamentId?: boolean
-    userId?: boolean
+    inviterId?: boolean
+    inviteeId?: boolean
+    status?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["player"]>
+  }, ExtArgs["result"]["gameInvite"]>
 
-  export type PlayerSelectScalar = {
+  export type GameInviteSelectScalar = {
     id?: boolean
-    alias?: boolean
-    tournamentId?: boolean
-    userId?: boolean
+    inviterId?: boolean
+    inviteeId?: boolean
+    status?: boolean
+    expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PlayerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "alias" | "tournamentId" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["player"]>
-  export type PlayerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-    wonTournaments?: boolean | Player$wonTournamentsArgs<ExtArgs>
-    games?: boolean | Player$gamesArgs<ExtArgs>
-    wonGames?: boolean | Player$wonGamesArgs<ExtArgs>
-    tournamentMatchesWon?: boolean | Player$tournamentMatchesWonArgs<ExtArgs>
-    tournamentMatches2?: boolean | Player$tournamentMatches2Args<ExtArgs>
-    tournamentMatches1?: boolean | Player$tournamentMatches1Args<ExtArgs>
-    queueEntries?: boolean | Player$queueEntriesArgs<ExtArgs>
-    _count?: boolean | PlayerCountOutputTypeDefaultArgs<ExtArgs>
+  export type GameInviteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "inviterId" | "inviteeId" | "status" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["gameInvite"]>
+  export type GameInviteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    messages?: boolean | GameInvite$messagesArgs<ExtArgs>
+    _count?: boolean | GameInviteCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type PlayerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }
-  export type PlayerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }
+  export type GameInviteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type GameInviteIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
-  export type $PlayerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Player"
+  export type $GameInvitePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "GameInvite"
     objects: {
-      tournament: Prisma.$TournamentPayload<ExtArgs>
-      wonTournaments: Prisma.$TournamentPayload<ExtArgs>[]
-      games: Prisma.$GamePlayerPayload<ExtArgs>[]
-      wonGames: Prisma.$GamePayload<ExtArgs>[]
-      tournamentMatchesWon: Prisma.$TournamentMatchPayload<ExtArgs>[]
-      tournamentMatches2: Prisma.$TournamentMatchPayload<ExtArgs>[]
-      tournamentMatches1: Prisma.$TournamentMatchPayload<ExtArgs>[]
-      queueEntries: Prisma.$QueueEntryPayload<ExtArgs>[]
+      messages: Prisma.$MessagePayload<ExtArgs>[]
     }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      inviterId: number
+      inviteeId: number
+      status: string
+      expiresAt: Date
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["gameInvite"]>
+    composites: {}
+  }
+
+  type GameInviteGetPayload<S extends boolean | null | undefined | GameInviteDefaultArgs> = $Result.GetResult<Prisma.$GameInvitePayload, S>
+
+  type GameInviteCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<GameInviteFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: GameInviteCountAggregateInputType | true
+    }
+
+  export interface GameInviteDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GameInvite'], meta: { name: 'GameInvite' } }
+    /**
+     * Find zero or one GameInvite that matches the filter.
+     * @param {GameInviteFindUniqueArgs} args - Arguments to find a GameInvite
+     * @example
+     * // Get one GameInvite
+     * const gameInvite = await prisma.gameInvite.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends GameInviteFindUniqueArgs>(args: SelectSubset<T, GameInviteFindUniqueArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one GameInvite that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {GameInviteFindUniqueOrThrowArgs} args - Arguments to find a GameInvite
+     * @example
+     * // Get one GameInvite
+     * const gameInvite = await prisma.gameInvite.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends GameInviteFindUniqueOrThrowArgs>(args: SelectSubset<T, GameInviteFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GameInvite that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GameInviteFindFirstArgs} args - Arguments to find a GameInvite
+     * @example
+     * // Get one GameInvite
+     * const gameInvite = await prisma.gameInvite.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends GameInviteFindFirstArgs>(args?: SelectSubset<T, GameInviteFindFirstArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first GameInvite that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GameInviteFindFirstOrThrowArgs} args - Arguments to find a GameInvite
+     * @example
+     * // Get one GameInvite
+     * const gameInvite = await prisma.gameInvite.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends GameInviteFindFirstOrThrowArgs>(args?: SelectSubset<T, GameInviteFindFirstOrThrowArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more GameInvites that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GameInviteFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all GameInvites
+     * const gameInvites = await prisma.gameInvite.findMany()
+     * 
+     * // Get first 10 GameInvites
+     * const gameInvites = await prisma.gameInvite.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const gameInviteWithIdOnly = await prisma.gameInvite.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends GameInviteFindManyArgs>(args?: SelectSubset<T, GameInviteFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a GameInvite.
+     * @param {GameInviteCreateArgs} args - Arguments to create a GameInvite.
+     * @example
+     * // Create one GameInvite
+     * const GameInvite = await prisma.gameInvite.create({
+     *   data: {
+     *     // ... data to create a GameInvite
+     *   }
+     * })
+     * 
+     */
+    create<T extends GameInviteCreateArgs>(args: SelectSubset<T, GameInviteCreateArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many GameInvites.
+     * @param {GameInviteCreateManyArgs} args - Arguments to create many GameInvites.
+     * @example
+     * // Create many GameInvites
+     * const gameInvite = await prisma.gameInvite.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends GameInviteCreateManyArgs>(args?: SelectSubset<T, GameInviteCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many GameInvites and returns the data saved in the database.
+     * @param {GameInviteCreateManyAndReturnArgs} args - Arguments to create many GameInvites.
+     * @example
+     * // Create many GameInvites
+     * const gameInvite = await prisma.gameInvite.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many GameInvites and only return the `id`
+     * const gameInviteWithIdOnly = await prisma.gameInvite.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends GameInviteCreateManyAndReturnArgs>(args?: SelectSubset<T, GameInviteCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a GameInvite.
+     * @param {GameInviteDeleteArgs} args - Arguments to delete one GameInvite.
+     * @example
+     * // Delete one GameInvite
+     * const GameInvite = await prisma.gameInvite.delete({
+     *   where: {
+     *     // ... filter to delete one GameInvite
+     *   }
+     * })
+     * 
+     */
+    delete<T extends GameInviteDeleteArgs>(args: SelectSubset<T, GameInviteDeleteArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one GameInvite.
+     * @param {GameInviteUpdateArgs} args - Arguments to update one GameInvite.
+     * @example
+     * // Update one GameInvite
+     * const gameInvite = await prisma.gameInvite.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends GameInviteUpdateArgs>(args: SelectSubset<T, GameInviteUpdateArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more GameInvites.
+     * @param {GameInviteDeleteManyArgs} args - Arguments to filter GameInvites to delete.
+     * @example
+     * // Delete a few GameInvites
+     * const { count } = await prisma.gameInvite.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends GameInviteDeleteManyArgs>(args?: SelectSubset<T, GameInviteDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GameInvites.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GameInviteUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many GameInvites
+     * const gameInvite = await prisma.gameInvite.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends GameInviteUpdateManyArgs>(args: SelectSubset<T, GameInviteUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more GameInvites and returns the data updated in the database.
+     * @param {GameInviteUpdateManyAndReturnArgs} args - Arguments to update many GameInvites.
+     * @example
+     * // Update many GameInvites
+     * const gameInvite = await prisma.gameInvite.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more GameInvites and only return the `id`
+     * const gameInviteWithIdOnly = await prisma.gameInvite.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends GameInviteUpdateManyAndReturnArgs>(args: SelectSubset<T, GameInviteUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one GameInvite.
+     * @param {GameInviteUpsertArgs} args - Arguments to update or create a GameInvite.
+     * @example
+     * // Update or create a GameInvite
+     * const gameInvite = await prisma.gameInvite.upsert({
+     *   create: {
+     *     // ... data to create a GameInvite
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the GameInvite we want to update
+     *   }
+     * })
+     */
+    upsert<T extends GameInviteUpsertArgs>(args: SelectSubset<T, GameInviteUpsertArgs<ExtArgs>>): Prisma__GameInviteClient<$Result.GetResult<Prisma.$GameInvitePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of GameInvites.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GameInviteCountArgs} args - Arguments to filter GameInvites to count.
+     * @example
+     * // Count the number of GameInvites
+     * const count = await prisma.gameInvite.count({
+     *   where: {
+     *     // ... the filter for the GameInvites we want to count
+     *   }
+     * })
+    **/
+    count<T extends GameInviteCountArgs>(
+      args?: Subset<T, GameInviteCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], GameInviteCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a GameInvite.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GameInviteAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends GameInviteAggregateArgs>(args: Subset<T, GameInviteAggregateArgs>): Prisma.PrismaPromise<GetGameInviteAggregateType<T>>
+
+    /**
+     * Group by GameInvite.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {GameInviteGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends GameInviteGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: GameInviteGroupByArgs['orderBy'] }
+        : { orderBy?: GameInviteGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, GameInviteGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGameInviteGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the GameInvite model
+   */
+  readonly fields: GameInviteFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for GameInvite.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__GameInviteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    messages<T extends GameInvite$messagesArgs<ExtArgs> = {}>(args?: Subset<T, GameInvite$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the GameInvite model
+   */
+  interface GameInviteFieldRefs {
+    readonly id: FieldRef<"GameInvite", 'String'>
+    readonly inviterId: FieldRef<"GameInvite", 'Int'>
+    readonly inviteeId: FieldRef<"GameInvite", 'Int'>
+    readonly status: FieldRef<"GameInvite", 'String'>
+    readonly expiresAt: FieldRef<"GameInvite", 'DateTime'>
+    readonly createdAt: FieldRef<"GameInvite", 'DateTime'>
+    readonly updatedAt: FieldRef<"GameInvite", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * GameInvite findUnique
+   */
+  export type GameInviteFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GameInvite to fetch.
+     */
+    where: GameInviteWhereUniqueInput
+  }
+
+  /**
+   * GameInvite findUniqueOrThrow
+   */
+  export type GameInviteFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GameInvite to fetch.
+     */
+    where: GameInviteWhereUniqueInput
+  }
+
+  /**
+   * GameInvite findFirst
+   */
+  export type GameInviteFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GameInvite to fetch.
+     */
+    where?: GameInviteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GameInvites to fetch.
+     */
+    orderBy?: GameInviteOrderByWithRelationInput | GameInviteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GameInvites.
+     */
+    cursor?: GameInviteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GameInvites from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GameInvites.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GameInvites.
+     */
+    distinct?: GameInviteScalarFieldEnum | GameInviteScalarFieldEnum[]
+  }
+
+  /**
+   * GameInvite findFirstOrThrow
+   */
+  export type GameInviteFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GameInvite to fetch.
+     */
+    where?: GameInviteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GameInvites to fetch.
+     */
+    orderBy?: GameInviteOrderByWithRelationInput | GameInviteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for GameInvites.
+     */
+    cursor?: GameInviteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GameInvites from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GameInvites.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of GameInvites.
+     */
+    distinct?: GameInviteScalarFieldEnum | GameInviteScalarFieldEnum[]
+  }
+
+  /**
+   * GameInvite findMany
+   */
+  export type GameInviteFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * Filter, which GameInvites to fetch.
+     */
+    where?: GameInviteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of GameInvites to fetch.
+     */
+    orderBy?: GameInviteOrderByWithRelationInput | GameInviteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing GameInvites.
+     */
+    cursor?: GameInviteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` GameInvites from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` GameInvites.
+     */
+    skip?: number
+    distinct?: GameInviteScalarFieldEnum | GameInviteScalarFieldEnum[]
+  }
+
+  /**
+   * GameInvite create
+   */
+  export type GameInviteCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * The data needed to create a GameInvite.
+     */
+    data: XOR<GameInviteCreateInput, GameInviteUncheckedCreateInput>
+  }
+
+  /**
+   * GameInvite createMany
+   */
+  export type GameInviteCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many GameInvites.
+     */
+    data: GameInviteCreateManyInput | GameInviteCreateManyInput[]
+  }
+
+  /**
+   * GameInvite createManyAndReturn
+   */
+  export type GameInviteCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * The data used to create many GameInvites.
+     */
+    data: GameInviteCreateManyInput | GameInviteCreateManyInput[]
+  }
+
+  /**
+   * GameInvite update
+   */
+  export type GameInviteUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * The data needed to update a GameInvite.
+     */
+    data: XOR<GameInviteUpdateInput, GameInviteUncheckedUpdateInput>
+    /**
+     * Choose, which GameInvite to update.
+     */
+    where: GameInviteWhereUniqueInput
+  }
+
+  /**
+   * GameInvite updateMany
+   */
+  export type GameInviteUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update GameInvites.
+     */
+    data: XOR<GameInviteUpdateManyMutationInput, GameInviteUncheckedUpdateManyInput>
+    /**
+     * Filter which GameInvites to update
+     */
+    where?: GameInviteWhereInput
+    /**
+     * Limit how many GameInvites to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GameInvite updateManyAndReturn
+   */
+  export type GameInviteUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * The data used to update GameInvites.
+     */
+    data: XOR<GameInviteUpdateManyMutationInput, GameInviteUncheckedUpdateManyInput>
+    /**
+     * Filter which GameInvites to update
+     */
+    where?: GameInviteWhereInput
+    /**
+     * Limit how many GameInvites to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * GameInvite upsert
+   */
+  export type GameInviteUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * The filter to search for the GameInvite to update in case it exists.
+     */
+    where: GameInviteWhereUniqueInput
+    /**
+     * In case the GameInvite found by the `where` argument doesn't exist, create a new GameInvite with this data.
+     */
+    create: XOR<GameInviteCreateInput, GameInviteUncheckedCreateInput>
+    /**
+     * In case the GameInvite was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<GameInviteUpdateInput, GameInviteUncheckedUpdateInput>
+  }
+
+  /**
+   * GameInvite delete
+   */
+  export type GameInviteDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+    /**
+     * Filter which GameInvite to delete.
+     */
+    where: GameInviteWhereUniqueInput
+  }
+
+  /**
+   * GameInvite deleteMany
+   */
+  export type GameInviteDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which GameInvites to delete
+     */
+    where?: GameInviteWhereInput
+    /**
+     * Limit how many GameInvites to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * GameInvite.messages
+   */
+  export type GameInvite$messagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Message
+     */
+    select?: MessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Message
+     */
+    omit?: MessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MessageInclude<ExtArgs> | null
+    where?: MessageWhereInput
+    orderBy?: MessageOrderByWithRelationInput | MessageOrderByWithRelationInput[]
+    cursor?: MessageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: MessageScalarFieldEnum | MessageScalarFieldEnum[]
+  }
+
+  /**
+   * GameInvite without action
+   */
+  export type GameInviteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the GameInvite
+     */
+    select?: GameInviteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the GameInvite
+     */
+    omit?: GameInviteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: GameInviteInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Friendship
+   */
+
+  export type AggregateFriendship = {
+    _count: FriendshipCountAggregateOutputType | null
+    _avg: FriendshipAvgAggregateOutputType | null
+    _sum: FriendshipSumAggregateOutputType | null
+    _min: FriendshipMinAggregateOutputType | null
+    _max: FriendshipMaxAggregateOutputType | null
+  }
+
+  export type FriendshipAvgAggregateOutputType = {
+    id: number | null
+    requesterId: number | null
+    receiverId: number | null
+  }
+
+  export type FriendshipSumAggregateOutputType = {
+    id: number | null
+    requesterId: number | null
+    receiverId: number | null
+  }
+
+  export type FriendshipMinAggregateOutputType = {
+    id: number | null
+    requesterId: number | null
+    receiverId: number | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FriendshipMaxAggregateOutputType = {
+    id: number | null
+    requesterId: number | null
+    receiverId: number | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FriendshipCountAggregateOutputType = {
+    id: number
+    requesterId: number
+    receiverId: number
+    status: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FriendshipAvgAggregateInputType = {
+    id?: true
+    requesterId?: true
+    receiverId?: true
+  }
+
+  export type FriendshipSumAggregateInputType = {
+    id?: true
+    requesterId?: true
+    receiverId?: true
+  }
+
+  export type FriendshipMinAggregateInputType = {
+    id?: true
+    requesterId?: true
+    receiverId?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FriendshipMaxAggregateInputType = {
+    id?: true
+    requesterId?: true
+    receiverId?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FriendshipCountAggregateInputType = {
+    id?: true
+    requesterId?: true
+    receiverId?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FriendshipAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Friendship to aggregate.
+     */
+    where?: FriendshipWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Friendships to fetch.
+     */
+    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FriendshipWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Friendships from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Friendships.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Friendships
+    **/
+    _count?: true | FriendshipCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FriendshipAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FriendshipSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FriendshipMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FriendshipMaxAggregateInputType
+  }
+
+  export type GetFriendshipAggregateType<T extends FriendshipAggregateArgs> = {
+        [P in keyof T & keyof AggregateFriendship]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFriendship[P]>
+      : GetScalarType<T[P], AggregateFriendship[P]>
+  }
+
+
+
+
+  export type FriendshipGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FriendshipWhereInput
+    orderBy?: FriendshipOrderByWithAggregationInput | FriendshipOrderByWithAggregationInput[]
+    by: FriendshipScalarFieldEnum[] | FriendshipScalarFieldEnum
+    having?: FriendshipScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FriendshipCountAggregateInputType | true
+    _avg?: FriendshipAvgAggregateInputType
+    _sum?: FriendshipSumAggregateInputType
+    _min?: FriendshipMinAggregateInputType
+    _max?: FriendshipMaxAggregateInputType
+  }
+
+  export type FriendshipGroupByOutputType = {
+    id: number
+    requesterId: number
+    receiverId: number
+    status: string
+    createdAt: Date
+    updatedAt: Date
+    _count: FriendshipCountAggregateOutputType | null
+    _avg: FriendshipAvgAggregateOutputType | null
+    _sum: FriendshipSumAggregateOutputType | null
+    _min: FriendshipMinAggregateOutputType | null
+    _max: FriendshipMaxAggregateOutputType | null
+  }
+
+  type GetFriendshipGroupByPayload<T extends FriendshipGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FriendshipGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FriendshipGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FriendshipGroupByOutputType[P]>
+            : GetScalarType<T[P], FriendshipGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FriendshipSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    requesterId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["friendship"]>
+
+  export type FriendshipSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    requesterId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["friendship"]>
+
+  export type FriendshipSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    requesterId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["friendship"]>
+
+  export type FriendshipSelectScalar = {
+    id?: boolean
+    requesterId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FriendshipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "requesterId" | "receiverId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["friendship"]>
+
+  export type $FriendshipPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Friendship"
+    objects: {}
     scalars: $Extensions.GetPayloadResult<{
       id: number
-      alias: string
-      tournamentId: number
-      userId: number | null
+      requesterId: number
+      receiverId: number
+      status: string
       createdAt: Date
       updatedAt: Date
-    }, ExtArgs["result"]["player"]>
+    }, ExtArgs["result"]["friendship"]>
     composites: {}
   }
 
-  type PlayerGetPayload<S extends boolean | null | undefined | PlayerDefaultArgs> = $Result.GetResult<Prisma.$PlayerPayload, S>
+  type FriendshipGetPayload<S extends boolean | null | undefined | FriendshipDefaultArgs> = $Result.GetResult<Prisma.$FriendshipPayload, S>
 
-  type PlayerCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<PlayerFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: PlayerCountAggregateInputType | true
+  type FriendshipCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FriendshipFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FriendshipCountAggregateInputType | true
     }
 
-  export interface PlayerDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Player'], meta: { name: 'Player' } }
+  export interface FriendshipDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Friendship'], meta: { name: 'Friendship' } }
     /**
-     * Find zero or one Player that matches the filter.
-     * @param {PlayerFindUniqueArgs} args - Arguments to find a Player
+     * Find zero or one Friendship that matches the filter.
+     * @param {FriendshipFindUniqueArgs} args - Arguments to find a Friendship
      * @example
-     * // Get one Player
-     * const player = await prisma.player.findUnique({
+     * // Get one Friendship
+     * const friendship = await prisma.friendship.findUnique({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUnique<T extends PlayerFindUniqueArgs>(args: SelectSubset<T, PlayerFindUniqueArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findUnique<T extends FriendshipFindUniqueArgs>(args: SelectSubset<T, FriendshipFindUniqueArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find one Player that matches the filter or throw an error with `error.code='P2025'`
+     * Find one Friendship that matches the filter or throw an error with `error.code='P2025'`
      * if no matches were found.
-     * @param {PlayerFindUniqueOrThrowArgs} args - Arguments to find a Player
+     * @param {FriendshipFindUniqueOrThrowArgs} args - Arguments to find a Friendship
      * @example
-     * // Get one Player
-     * const player = await prisma.player.findUniqueOrThrow({
+     * // Get one Friendship
+     * const friendship = await prisma.friendship.findUniqueOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUniqueOrThrow<T extends PlayerFindUniqueOrThrowArgs>(args: SelectSubset<T, PlayerFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findUniqueOrThrow<T extends FriendshipFindUniqueOrThrowArgs>(args: SelectSubset<T, FriendshipFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first Player that matches the filter.
+     * Find the first Friendship that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {PlayerFindFirstArgs} args - Arguments to find a Player
+     * @param {FriendshipFindFirstArgs} args - Arguments to find a Friendship
      * @example
-     * // Get one Player
-     * const player = await prisma.player.findFirst({
+     * // Get one Friendship
+     * const friendship = await prisma.friendship.findFirst({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirst<T extends PlayerFindFirstArgs>(args?: SelectSubset<T, PlayerFindFirstArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findFirst<T extends FriendshipFindFirstArgs>(args?: SelectSubset<T, FriendshipFindFirstArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first Player that matches the filter or
+     * Find the first Friendship that matches the filter or
      * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {PlayerFindFirstOrThrowArgs} args - Arguments to find a Player
+     * @param {FriendshipFindFirstOrThrowArgs} args - Arguments to find a Friendship
      * @example
-     * // Get one Player
-     * const player = await prisma.player.findFirstOrThrow({
+     * // Get one Friendship
+     * const friendship = await prisma.friendship.findFirstOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirstOrThrow<T extends PlayerFindFirstOrThrowArgs>(args?: SelectSubset<T, PlayerFindFirstOrThrowArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findFirstOrThrow<T extends FriendshipFindFirstOrThrowArgs>(args?: SelectSubset<T, FriendshipFindFirstOrThrowArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find zero or more Players that matches the filter.
+     * Find zero or more Friendships that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {PlayerFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @param {FriendshipFindManyArgs} args - Arguments to filter and select certain fields only.
      * @example
-     * // Get all Players
-     * const players = await prisma.player.findMany()
+     * // Get all Friendships
+     * const friendships = await prisma.friendship.findMany()
      * 
-     * // Get first 10 Players
-     * const players = await prisma.player.findMany({ take: 10 })
+     * // Get first 10 Friendships
+     * const friendships = await prisma.friendship.findMany({ take: 10 })
      * 
      * // Only select the `id`
-     * const playerWithIdOnly = await prisma.player.findMany({ select: { id: true } })
+     * const friendshipWithIdOnly = await prisma.friendship.findMany({ select: { id: true } })
      * 
      */
-    findMany<T extends PlayerFindManyArgs>(args?: SelectSubset<T, PlayerFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+    findMany<T extends FriendshipFindManyArgs>(args?: SelectSubset<T, FriendshipFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
-     * Create a Player.
-     * @param {PlayerCreateArgs} args - Arguments to create a Player.
+     * Create a Friendship.
+     * @param {FriendshipCreateArgs} args - Arguments to create a Friendship.
      * @example
-     * // Create one Player
-     * const Player = await prisma.player.create({
+     * // Create one Friendship
+     * const Friendship = await prisma.friendship.create({
      *   data: {
-     *     // ... data to create a Player
+     *     // ... data to create a Friendship
      *   }
      * })
      * 
      */
-    create<T extends PlayerCreateArgs>(args: SelectSubset<T, PlayerCreateArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    create<T extends FriendshipCreateArgs>(args: SelectSubset<T, FriendshipCreateArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Create many Players.
-     * @param {PlayerCreateManyArgs} args - Arguments to create many Players.
+     * Create many Friendships.
+     * @param {FriendshipCreateManyArgs} args - Arguments to create many Friendships.
      * @example
-     * // Create many Players
-     * const player = await prisma.player.createMany({
+     * // Create many Friendships
+     * const friendship = await prisma.friendship.createMany({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      *     
      */
-    createMany<T extends PlayerCreateManyArgs>(args?: SelectSubset<T, PlayerCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends FriendshipCreateManyArgs>(args?: SelectSubset<T, FriendshipCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Create many Players and returns the data saved in the database.
-     * @param {PlayerCreateManyAndReturnArgs} args - Arguments to create many Players.
+     * Create many Friendships and returns the data saved in the database.
+     * @param {FriendshipCreateManyAndReturnArgs} args - Arguments to create many Friendships.
      * @example
-     * // Create many Players
-     * const player = await prisma.player.createManyAndReturn({
+     * // Create many Friendships
+     * const friendship = await prisma.friendship.createManyAndReturn({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      * 
-     * // Create many Players and only return the `id`
-     * const playerWithIdOnly = await prisma.player.createManyAndReturn({
+     * // Create many Friendships and only return the `id`
+     * const friendshipWithIdOnly = await prisma.friendship.createManyAndReturn({
      *   select: { id: true },
      *   data: [
      *     // ... provide data here
@@ -3193,28 +4859,28 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends PlayerCreateManyAndReturnArgs>(args?: SelectSubset<T, PlayerCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+    createManyAndReturn<T extends FriendshipCreateManyAndReturnArgs>(args?: SelectSubset<T, FriendshipCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Delete a Player.
-     * @param {PlayerDeleteArgs} args - Arguments to delete one Player.
+     * Delete a Friendship.
+     * @param {FriendshipDeleteArgs} args - Arguments to delete one Friendship.
      * @example
-     * // Delete one Player
-     * const Player = await prisma.player.delete({
+     * // Delete one Friendship
+     * const Friendship = await prisma.friendship.delete({
      *   where: {
-     *     // ... filter to delete one Player
+     *     // ... filter to delete one Friendship
      *   }
      * })
      * 
      */
-    delete<T extends PlayerDeleteArgs>(args: SelectSubset<T, PlayerDeleteArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    delete<T extends FriendshipDeleteArgs>(args: SelectSubset<T, FriendshipDeleteArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Update one Player.
-     * @param {PlayerUpdateArgs} args - Arguments to update one Player.
+     * Update one Friendship.
+     * @param {FriendshipUpdateArgs} args - Arguments to update one Friendship.
      * @example
-     * // Update one Player
-     * const player = await prisma.player.update({
+     * // Update one Friendship
+     * const friendship = await prisma.friendship.update({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -3224,30 +4890,30 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends PlayerUpdateArgs>(args: SelectSubset<T, PlayerUpdateArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    update<T extends FriendshipUpdateArgs>(args: SelectSubset<T, FriendshipUpdateArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Delete zero or more Players.
-     * @param {PlayerDeleteManyArgs} args - Arguments to filter Players to delete.
+     * Delete zero or more Friendships.
+     * @param {FriendshipDeleteManyArgs} args - Arguments to filter Friendships to delete.
      * @example
-     * // Delete a few Players
-     * const { count } = await prisma.player.deleteMany({
+     * // Delete a few Friendships
+     * const { count } = await prisma.friendship.deleteMany({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      * 
      */
-    deleteMany<T extends PlayerDeleteManyArgs>(args?: SelectSubset<T, PlayerDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends FriendshipDeleteManyArgs>(args?: SelectSubset<T, FriendshipDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Players.
+     * Update zero or more Friendships.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {PlayerUpdateManyArgs} args - Arguments to update one or more rows.
+     * @param {FriendshipUpdateManyArgs} args - Arguments to update one or more rows.
      * @example
-     * // Update many Players
-     * const player = await prisma.player.updateMany({
+     * // Update many Friendships
+     * const friendship = await prisma.friendship.updateMany({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -3257,14 +4923,14 @@ export namespace Prisma {
      * })
      * 
      */
-    updateMany<T extends PlayerUpdateManyArgs>(args: SelectSubset<T, PlayerUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends FriendshipUpdateManyArgs>(args: SelectSubset<T, FriendshipUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Players and returns the data updated in the database.
-     * @param {PlayerUpdateManyAndReturnArgs} args - Arguments to update many Players.
+     * Update zero or more Friendships and returns the data updated in the database.
+     * @param {FriendshipUpdateManyAndReturnArgs} args - Arguments to update many Friendships.
      * @example
-     * // Update many Players
-     * const player = await prisma.player.updateManyAndReturn({
+     * // Update many Friendships
+     * const friendship = await prisma.friendship.updateManyAndReturn({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -3273,8 +4939,8 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Players and only return the `id`
-     * const playerWithIdOnly = await prisma.player.updateManyAndReturn({
+     * // Update zero or more Friendships and only return the `id`
+     * const friendshipWithIdOnly = await prisma.friendship.updateManyAndReturn({
      *   select: { id: true },
      *   where: {
      *     // ... provide filter here
@@ -3287,56 +4953,56 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends PlayerUpdateManyAndReturnArgs>(args: SelectSubset<T, PlayerUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+    updateManyAndReturn<T extends FriendshipUpdateManyAndReturnArgs>(args: SelectSubset<T, FriendshipUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Create or update one Player.
-     * @param {PlayerUpsertArgs} args - Arguments to update or create a Player.
+     * Create or update one Friendship.
+     * @param {FriendshipUpsertArgs} args - Arguments to update or create a Friendship.
      * @example
-     * // Update or create a Player
-     * const player = await prisma.player.upsert({
+     * // Update or create a Friendship
+     * const friendship = await prisma.friendship.upsert({
      *   create: {
-     *     // ... data to create a Player
+     *     // ... data to create a Friendship
      *   },
      *   update: {
      *     // ... in case it already exists, update
      *   },
      *   where: {
-     *     // ... the filter for the Player we want to update
+     *     // ... the filter for the Friendship we want to update
      *   }
      * })
      */
-    upsert<T extends PlayerUpsertArgs>(args: SelectSubset<T, PlayerUpsertArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    upsert<T extends FriendshipUpsertArgs>(args: SelectSubset<T, FriendshipUpsertArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
-     * Count the number of Players.
+     * Count the number of Friendships.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {PlayerCountArgs} args - Arguments to filter Players to count.
+     * @param {FriendshipCountArgs} args - Arguments to filter Friendships to count.
      * @example
-     * // Count the number of Players
-     * const count = await prisma.player.count({
+     * // Count the number of Friendships
+     * const count = await prisma.friendship.count({
      *   where: {
-     *     // ... the filter for the Players we want to count
+     *     // ... the filter for the Friendships we want to count
      *   }
      * })
     **/
-    count<T extends PlayerCountArgs>(
-      args?: Subset<T, PlayerCountArgs>,
+    count<T extends FriendshipCountArgs>(
+      args?: Subset<T, FriendshipCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
           ? number
-          : GetScalarType<T['select'], PlayerCountAggregateOutputType>
+          : GetScalarType<T['select'], FriendshipCountAggregateOutputType>
         : number
     >
 
     /**
-     * Allows you to perform aggregations operations on a Player.
+     * Allows you to perform aggregations operations on a Friendship.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {PlayerAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @param {FriendshipAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
      * @example
      * // Ordered by age ascending
      * // Where email contains prisma.io
@@ -3356,13 +5022,13 @@ export namespace Prisma {
      *   take: 10,
      * })
     **/
-    aggregate<T extends PlayerAggregateArgs>(args: Subset<T, PlayerAggregateArgs>): Prisma.PrismaPromise<GetPlayerAggregateType<T>>
+    aggregate<T extends FriendshipAggregateArgs>(args: Subset<T, FriendshipAggregateArgs>): Prisma.PrismaPromise<GetFriendshipAggregateType<T>>
 
     /**
-     * Group by Player.
+     * Group by Friendship.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {PlayerGroupByArgs} args - Group by arguments.
+     * @param {FriendshipGroupByArgs} args - Group by arguments.
      * @example
      * // Group by city, order by createdAt, get count
      * const result = await prisma.user.groupBy({
@@ -3377,14 +5043,14 @@ export namespace Prisma {
      * 
     **/
     groupBy<
-      T extends PlayerGroupByArgs,
+      T extends FriendshipGroupByArgs,
       HasSelectOrTake extends Or<
         Extends<'skip', Keys<T>>,
         Extends<'take', Keys<T>>
       >,
       OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: PlayerGroupByArgs['orderBy'] }
-        : { orderBy?: PlayerGroupByArgs['orderBy'] },
+        ? { orderBy: FriendshipGroupByArgs['orderBy'] }
+        : { orderBy?: FriendshipGroupByArgs['orderBy'] },
       OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
       ByFields extends MaybeTupleToUnion<T['by']>,
       ByValid extends Has<ByFields, OrderFields>,
@@ -3433,29 +5099,21 @@ export namespace Prisma {
             ? never
             : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
         }[OrderFields]
-    >(args: SubsetIntersection<T, PlayerGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPlayerGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+    >(args: SubsetIntersection<T, FriendshipGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFriendshipGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
   /**
-   * Fields of the Player model
+   * Fields of the Friendship model
    */
-  readonly fields: PlayerFieldRefs;
+  readonly fields: FriendshipFieldRefs;
   }
 
   /**
-   * The delegate class that acts as a "Promise-like" for Player.
+   * The delegate class that acts as a "Promise-like" for Friendship.
    * Why is this prefixed with `Prisma__`?
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__PlayerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__FriendshipClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    tournament<T extends TournamentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TournamentDefaultArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    wonTournaments<T extends Player$wonTournamentsArgs<ExtArgs> = {}>(args?: Subset<T, Player$wonTournamentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    games<T extends Player$gamesArgs<ExtArgs> = {}>(args?: Subset<T, Player$gamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    wonGames<T extends Player$wonGamesArgs<ExtArgs> = {}>(args?: Subset<T, Player$wonGamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    tournamentMatchesWon<T extends Player$tournamentMatchesWonArgs<ExtArgs> = {}>(args?: Subset<T, Player$tournamentMatchesWonArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    tournamentMatches2<T extends Player$tournamentMatches2Args<ExtArgs> = {}>(args?: Subset<T, Player$tournamentMatches2Args<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    tournamentMatches1<T extends Player$tournamentMatches1Args<ExtArgs> = {}>(args?: Subset<T, Player$tournamentMatches1Args<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    queueEntries<T extends Player$queueEntriesArgs<ExtArgs> = {}>(args?: Subset<T, Player$queueEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3482,7514 +5140,376 @@ export namespace Prisma {
 
 
   /**
-   * Fields of the Player model
+   * Fields of the Friendship model
    */
-  interface PlayerFieldRefs {
-    readonly id: FieldRef<"Player", 'Int'>
-    readonly alias: FieldRef<"Player", 'String'>
-    readonly tournamentId: FieldRef<"Player", 'Int'>
-    readonly userId: FieldRef<"Player", 'Int'>
-    readonly createdAt: FieldRef<"Player", 'DateTime'>
-    readonly updatedAt: FieldRef<"Player", 'DateTime'>
+  interface FriendshipFieldRefs {
+    readonly id: FieldRef<"Friendship", 'Int'>
+    readonly requesterId: FieldRef<"Friendship", 'Int'>
+    readonly receiverId: FieldRef<"Friendship", 'Int'>
+    readonly status: FieldRef<"Friendship", 'String'>
+    readonly createdAt: FieldRef<"Friendship", 'DateTime'>
+    readonly updatedAt: FieldRef<"Friendship", 'DateTime'>
   }
     
 
   // Custom InputTypes
   /**
-   * Player findUnique
+   * Friendship findUnique
    */
-  export type PlayerFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * Filter, which Friendship to fetch.
      */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which Player to fetch.
-     */
-    where: PlayerWhereUniqueInput
+    where: FriendshipWhereUniqueInput
   }
 
   /**
-   * Player findUniqueOrThrow
+   * Friendship findUniqueOrThrow
    */
-  export type PlayerFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * Filter, which Friendship to fetch.
      */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which Player to fetch.
-     */
-    where: PlayerWhereUniqueInput
+    where: FriendshipWhereUniqueInput
   }
 
   /**
-   * Player findFirst
+   * Friendship findFirst
    */
-  export type PlayerFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * Filter, which Friendship to fetch.
      */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which Player to fetch.
-     */
-    where?: PlayerWhereInput
+    where?: FriendshipWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Players to fetch.
+     * Determine the order of Friendships to fetch.
      */
-    orderBy?: PlayerOrderByWithRelationInput | PlayerOrderByWithRelationInput[]
+    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Players.
+     * Sets the position for searching for Friendships.
      */
-    cursor?: PlayerWhereUniqueInput
+    cursor?: FriendshipWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Players from the position of the cursor.
+     * Take `±n` Friendships from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Players.
+     * Skip the first `n` Friendships.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Players.
+     * Filter by unique combinations of Friendships.
      */
-    distinct?: PlayerScalarFieldEnum | PlayerScalarFieldEnum[]
+    distinct?: FriendshipScalarFieldEnum | FriendshipScalarFieldEnum[]
   }
 
   /**
-   * Player findFirstOrThrow
+   * Friendship findFirstOrThrow
    */
-  export type PlayerFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * Filter, which Friendship to fetch.
      */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which Player to fetch.
-     */
-    where?: PlayerWhereInput
+    where?: FriendshipWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Players to fetch.
+     * Determine the order of Friendships to fetch.
      */
-    orderBy?: PlayerOrderByWithRelationInput | PlayerOrderByWithRelationInput[]
+    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Players.
+     * Sets the position for searching for Friendships.
      */
-    cursor?: PlayerWhereUniqueInput
+    cursor?: FriendshipWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Players from the position of the cursor.
+     * Take `±n` Friendships from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Players.
+     * Skip the first `n` Friendships.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Players.
+     * Filter by unique combinations of Friendships.
      */
-    distinct?: PlayerScalarFieldEnum | PlayerScalarFieldEnum[]
+    distinct?: FriendshipScalarFieldEnum | FriendshipScalarFieldEnum[]
   }
 
   /**
-   * Player findMany
+   * Friendship findMany
    */
-  export type PlayerFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * Filter, which Friendships to fetch.
      */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which Players to fetch.
-     */
-    where?: PlayerWhereInput
+    where?: FriendshipWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Players to fetch.
+     * Determine the order of Friendships to fetch.
      */
-    orderBy?: PlayerOrderByWithRelationInput | PlayerOrderByWithRelationInput[]
+    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for listing Players.
+     * Sets the position for listing Friendships.
      */
-    cursor?: PlayerWhereUniqueInput
+    cursor?: FriendshipWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Players from the position of the cursor.
+     * Take `±n` Friendships from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Players.
+     * Skip the first `n` Friendships.
      */
     skip?: number
-    distinct?: PlayerScalarFieldEnum | PlayerScalarFieldEnum[]
+    distinct?: FriendshipScalarFieldEnum | FriendshipScalarFieldEnum[]
   }
 
   /**
-   * Player create
+   * Friendship create
    */
-  export type PlayerCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * The data needed to create a Friendship.
      */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * The data needed to create a Player.
-     */
-    data: XOR<PlayerCreateInput, PlayerUncheckedCreateInput>
+    data: XOR<FriendshipCreateInput, FriendshipUncheckedCreateInput>
   }
 
   /**
-   * Player createMany
+   * Friendship createMany
    */
-  export type PlayerCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to create many Players.
+     * The data used to create many Friendships.
      */
-    data: PlayerCreateManyInput | PlayerCreateManyInput[]
+    data: FriendshipCreateManyInput | FriendshipCreateManyInput[]
   }
 
   /**
-   * Player createManyAndReturn
+   * Friendship createManyAndReturn
    */
-  export type PlayerCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelectCreateManyAndReturn<ExtArgs> | null
+    select?: FriendshipSelectCreateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * The data used to create many Players.
+     * The data used to create many Friendships.
      */
-    data: PlayerCreateManyInput | PlayerCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerIncludeCreateManyAndReturn<ExtArgs> | null
+    data: FriendshipCreateManyInput | FriendshipCreateManyInput[]
   }
 
   /**
-   * Player update
+   * Friendship update
    */
-  export type PlayerUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * The data needed to update a Friendship.
      */
-    include?: PlayerInclude<ExtArgs> | null
+    data: XOR<FriendshipUpdateInput, FriendshipUncheckedUpdateInput>
     /**
-     * The data needed to update a Player.
+     * Choose, which Friendship to update.
      */
-    data: XOR<PlayerUpdateInput, PlayerUncheckedUpdateInput>
-    /**
-     * Choose, which Player to update.
-     */
-    where: PlayerWhereUniqueInput
+    where: FriendshipWhereUniqueInput
   }
 
   /**
-   * Player updateMany
+   * Friendship updateMany
    */
-  export type PlayerUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to update Players.
+     * The data used to update Friendships.
      */
-    data: XOR<PlayerUpdateManyMutationInput, PlayerUncheckedUpdateManyInput>
+    data: XOR<FriendshipUpdateManyMutationInput, FriendshipUncheckedUpdateManyInput>
     /**
-     * Filter which Players to update
+     * Filter which Friendships to update
      */
-    where?: PlayerWhereInput
+    where?: FriendshipWhereInput
     /**
-     * Limit how many Players to update.
+     * Limit how many Friendships to update.
      */
     limit?: number
   }
 
   /**
-   * Player updateManyAndReturn
+   * Friendship updateManyAndReturn
    */
-  export type PlayerUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Player
+     * Select specific fields to fetch from the Friendship
      */
-    select?: PlayerSelectUpdateManyAndReturn<ExtArgs> | null
+    select?: FriendshipSelectUpdateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the Player
+     * Omit specific fields from the Friendship
      */
-    omit?: PlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * The data used to update Players.
+     * The data used to update Friendships.
      */
-    data: XOR<PlayerUpdateManyMutationInput, PlayerUncheckedUpdateManyInput>
+    data: XOR<FriendshipUpdateManyMutationInput, FriendshipUncheckedUpdateManyInput>
     /**
-     * Filter which Players to update
+     * Filter which Friendships to update
      */
-    where?: PlayerWhereInput
+    where?: FriendshipWhereInput
     /**
-     * Limit how many Players to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * Player upsert
-   */
-  export type PlayerUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * The filter to search for the Player to update in case it exists.
-     */
-    where: PlayerWhereUniqueInput
-    /**
-     * In case the Player found by the `where` argument doesn't exist, create a new Player with this data.
-     */
-    create: XOR<PlayerCreateInput, PlayerUncheckedCreateInput>
-    /**
-     * In case the Player was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<PlayerUpdateInput, PlayerUncheckedUpdateInput>
-  }
-
-  /**
-   * Player delete
-   */
-  export type PlayerDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    /**
-     * Filter which Player to delete.
-     */
-    where: PlayerWhereUniqueInput
-  }
-
-  /**
-   * Player deleteMany
-   */
-  export type PlayerDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Players to delete
-     */
-    where?: PlayerWhereInput
-    /**
-     * Limit how many Players to delete.
+     * Limit how many Friendships to update.
      */
     limit?: number
   }
 
   /**
-   * Player.wonTournaments
+   * Friendship upsert
    */
-  export type Player$wonTournamentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Tournament
+     * Select specific fields to fetch from the Friendship
      */
-    select?: TournamentSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Tournament
+     * Omit specific fields from the Friendship
      */
-    omit?: TournamentOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * The filter to search for the Friendship to update in case it exists.
      */
-    include?: TournamentInclude<ExtArgs> | null
-    where?: TournamentWhereInput
-    orderBy?: TournamentOrderByWithRelationInput | TournamentOrderByWithRelationInput[]
-    cursor?: TournamentWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TournamentScalarFieldEnum | TournamentScalarFieldEnum[]
+    where: FriendshipWhereUniqueInput
+    /**
+     * In case the Friendship found by the `where` argument doesn't exist, create a new Friendship with this data.
+     */
+    create: XOR<FriendshipCreateInput, FriendshipUncheckedCreateInput>
+    /**
+     * In case the Friendship was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FriendshipUpdateInput, FriendshipUncheckedUpdateInput>
   }
 
   /**
-   * Player.games
+   * Friendship delete
    */
-  export type Player$gamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the GamePlayer
+     * Select specific fields to fetch from the Friendship
      */
-    select?: GamePlayerSelect<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the GamePlayer
+     * Omit specific fields from the Friendship
      */
-    omit?: GamePlayerOmit<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
+     * Filter which Friendship to delete.
      */
-    include?: GamePlayerInclude<ExtArgs> | null
-    where?: GamePlayerWhereInput
-    orderBy?: GamePlayerOrderByWithRelationInput | GamePlayerOrderByWithRelationInput[]
-    cursor?: GamePlayerWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: GamePlayerScalarFieldEnum | GamePlayerScalarFieldEnum[]
+    where: FriendshipWhereUniqueInput
   }
 
   /**
-   * Player.wonGames
+   * Friendship deleteMany
    */
-  export type Player$wonGamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Game
+     * Filter which Friendships to delete
      */
-    select?: GameSelect<ExtArgs> | null
+    where?: FriendshipWhereInput
     /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    where?: GameWhereInput
-    orderBy?: GameOrderByWithRelationInput | GameOrderByWithRelationInput[]
-    cursor?: GameWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: GameScalarFieldEnum | GameScalarFieldEnum[]
-  }
-
-  /**
-   * Player.tournamentMatchesWon
-   */
-  export type Player$tournamentMatchesWonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    where?: TournamentMatchWhereInput
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    cursor?: TournamentMatchWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * Player.tournamentMatches2
-   */
-  export type Player$tournamentMatches2Args<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    where?: TournamentMatchWhereInput
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    cursor?: TournamentMatchWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * Player.tournamentMatches1
-   */
-  export type Player$tournamentMatches1Args<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    where?: TournamentMatchWhereInput
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    cursor?: TournamentMatchWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * Player.queueEntries
-   */
-  export type Player$queueEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    where?: QueueEntryWhereInput
-    orderBy?: QueueEntryOrderByWithRelationInput | QueueEntryOrderByWithRelationInput[]
-    cursor?: QueueEntryWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: QueueEntryScalarFieldEnum | QueueEntryScalarFieldEnum[]
-  }
-
-  /**
-   * Player without action
-   */
-  export type PlayerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model QueueEntry
-   */
-
-  export type AggregateQueueEntry = {
-    _count: QueueEntryCountAggregateOutputType | null
-    _avg: QueueEntryAvgAggregateOutputType | null
-    _sum: QueueEntrySumAggregateOutputType | null
-    _min: QueueEntryMinAggregateOutputType | null
-    _max: QueueEntryMaxAggregateOutputType | null
-  }
-
-  export type QueueEntryAvgAggregateOutputType = {
-    playerId: number | null
-    skill: number | null
-  }
-
-  export type QueueEntrySumAggregateOutputType = {
-    playerId: number | null
-    skill: number | null
-  }
-
-  export type QueueEntryMinAggregateOutputType = {
-    id: string | null
-    playerId: number | null
-    queueType: string | null
-    skill: number | null
-    joinedAt: Date | null
-    preferences: string | null
-  }
-
-  export type QueueEntryMaxAggregateOutputType = {
-    id: string | null
-    playerId: number | null
-    queueType: string | null
-    skill: number | null
-    joinedAt: Date | null
-    preferences: string | null
-  }
-
-  export type QueueEntryCountAggregateOutputType = {
-    id: number
-    playerId: number
-    queueType: number
-    skill: number
-    joinedAt: number
-    preferences: number
-    _all: number
-  }
-
-
-  export type QueueEntryAvgAggregateInputType = {
-    playerId?: true
-    skill?: true
-  }
-
-  export type QueueEntrySumAggregateInputType = {
-    playerId?: true
-    skill?: true
-  }
-
-  export type QueueEntryMinAggregateInputType = {
-    id?: true
-    playerId?: true
-    queueType?: true
-    skill?: true
-    joinedAt?: true
-    preferences?: true
-  }
-
-  export type QueueEntryMaxAggregateInputType = {
-    id?: true
-    playerId?: true
-    queueType?: true
-    skill?: true
-    joinedAt?: true
-    preferences?: true
-  }
-
-  export type QueueEntryCountAggregateInputType = {
-    id?: true
-    playerId?: true
-    queueType?: true
-    skill?: true
-    joinedAt?: true
-    preferences?: true
-    _all?: true
-  }
-
-  export type QueueEntryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which QueueEntry to aggregate.
-     */
-    where?: QueueEntryWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of QueueEntries to fetch.
-     */
-    orderBy?: QueueEntryOrderByWithRelationInput | QueueEntryOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: QueueEntryWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` QueueEntries from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` QueueEntries.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned QueueEntries
-    **/
-    _count?: true | QueueEntryCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: QueueEntryAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: QueueEntrySumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: QueueEntryMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: QueueEntryMaxAggregateInputType
-  }
-
-  export type GetQueueEntryAggregateType<T extends QueueEntryAggregateArgs> = {
-        [P in keyof T & keyof AggregateQueueEntry]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateQueueEntry[P]>
-      : GetScalarType<T[P], AggregateQueueEntry[P]>
-  }
-
-
-
-
-  export type QueueEntryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: QueueEntryWhereInput
-    orderBy?: QueueEntryOrderByWithAggregationInput | QueueEntryOrderByWithAggregationInput[]
-    by: QueueEntryScalarFieldEnum[] | QueueEntryScalarFieldEnum
-    having?: QueueEntryScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: QueueEntryCountAggregateInputType | true
-    _avg?: QueueEntryAvgAggregateInputType
-    _sum?: QueueEntrySumAggregateInputType
-    _min?: QueueEntryMinAggregateInputType
-    _max?: QueueEntryMaxAggregateInputType
-  }
-
-  export type QueueEntryGroupByOutputType = {
-    id: string
-    playerId: number
-    queueType: string
-    skill: number
-    joinedAt: Date
-    preferences: string | null
-    _count: QueueEntryCountAggregateOutputType | null
-    _avg: QueueEntryAvgAggregateOutputType | null
-    _sum: QueueEntrySumAggregateOutputType | null
-    _min: QueueEntryMinAggregateOutputType | null
-    _max: QueueEntryMaxAggregateOutputType | null
-  }
-
-  type GetQueueEntryGroupByPayload<T extends QueueEntryGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<QueueEntryGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof QueueEntryGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], QueueEntryGroupByOutputType[P]>
-            : GetScalarType<T[P], QueueEntryGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type QueueEntrySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    playerId?: boolean
-    queueType?: boolean
-    skill?: boolean
-    joinedAt?: boolean
-    preferences?: boolean
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["queueEntry"]>
-
-  export type QueueEntrySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    playerId?: boolean
-    queueType?: boolean
-    skill?: boolean
-    joinedAt?: boolean
-    preferences?: boolean
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["queueEntry"]>
-
-  export type QueueEntrySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    playerId?: boolean
-    queueType?: boolean
-    skill?: boolean
-    joinedAt?: boolean
-    preferences?: boolean
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["queueEntry"]>
-
-  export type QueueEntrySelectScalar = {
-    id?: boolean
-    playerId?: boolean
-    queueType?: boolean
-    skill?: boolean
-    joinedAt?: boolean
-    preferences?: boolean
-  }
-
-  export type QueueEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "playerId" | "queueType" | "skill" | "joinedAt" | "preferences", ExtArgs["result"]["queueEntry"]>
-  export type QueueEntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-  }
-  export type QueueEntryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-  }
-  export type QueueEntryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-  }
-
-  export type $QueueEntryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "QueueEntry"
-    objects: {
-      player: Prisma.$PlayerPayload<ExtArgs>
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      playerId: number
-      queueType: string
-      skill: number
-      joinedAt: Date
-      preferences: string | null
-    }, ExtArgs["result"]["queueEntry"]>
-    composites: {}
-  }
-
-  type QueueEntryGetPayload<S extends boolean | null | undefined | QueueEntryDefaultArgs> = $Result.GetResult<Prisma.$QueueEntryPayload, S>
-
-  type QueueEntryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<QueueEntryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: QueueEntryCountAggregateInputType | true
-    }
-
-  export interface QueueEntryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['QueueEntry'], meta: { name: 'QueueEntry' } }
-    /**
-     * Find zero or one QueueEntry that matches the filter.
-     * @param {QueueEntryFindUniqueArgs} args - Arguments to find a QueueEntry
-     * @example
-     * // Get one QueueEntry
-     * const queueEntry = await prisma.queueEntry.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends QueueEntryFindUniqueArgs>(args: SelectSubset<T, QueueEntryFindUniqueArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one QueueEntry that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {QueueEntryFindUniqueOrThrowArgs} args - Arguments to find a QueueEntry
-     * @example
-     * // Get one QueueEntry
-     * const queueEntry = await prisma.queueEntry.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends QueueEntryFindUniqueOrThrowArgs>(args: SelectSubset<T, QueueEntryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first QueueEntry that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {QueueEntryFindFirstArgs} args - Arguments to find a QueueEntry
-     * @example
-     * // Get one QueueEntry
-     * const queueEntry = await prisma.queueEntry.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends QueueEntryFindFirstArgs>(args?: SelectSubset<T, QueueEntryFindFirstArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first QueueEntry that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {QueueEntryFindFirstOrThrowArgs} args - Arguments to find a QueueEntry
-     * @example
-     * // Get one QueueEntry
-     * const queueEntry = await prisma.queueEntry.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends QueueEntryFindFirstOrThrowArgs>(args?: SelectSubset<T, QueueEntryFindFirstOrThrowArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more QueueEntries that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {QueueEntryFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all QueueEntries
-     * const queueEntries = await prisma.queueEntry.findMany()
-     * 
-     * // Get first 10 QueueEntries
-     * const queueEntries = await prisma.queueEntry.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const queueEntryWithIdOnly = await prisma.queueEntry.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends QueueEntryFindManyArgs>(args?: SelectSubset<T, QueueEntryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a QueueEntry.
-     * @param {QueueEntryCreateArgs} args - Arguments to create a QueueEntry.
-     * @example
-     * // Create one QueueEntry
-     * const QueueEntry = await prisma.queueEntry.create({
-     *   data: {
-     *     // ... data to create a QueueEntry
-     *   }
-     * })
-     * 
-     */
-    create<T extends QueueEntryCreateArgs>(args: SelectSubset<T, QueueEntryCreateArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many QueueEntries.
-     * @param {QueueEntryCreateManyArgs} args - Arguments to create many QueueEntries.
-     * @example
-     * // Create many QueueEntries
-     * const queueEntry = await prisma.queueEntry.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends QueueEntryCreateManyArgs>(args?: SelectSubset<T, QueueEntryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many QueueEntries and returns the data saved in the database.
-     * @param {QueueEntryCreateManyAndReturnArgs} args - Arguments to create many QueueEntries.
-     * @example
-     * // Create many QueueEntries
-     * const queueEntry = await prisma.queueEntry.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many QueueEntries and only return the `id`
-     * const queueEntryWithIdOnly = await prisma.queueEntry.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends QueueEntryCreateManyAndReturnArgs>(args?: SelectSubset<T, QueueEntryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a QueueEntry.
-     * @param {QueueEntryDeleteArgs} args - Arguments to delete one QueueEntry.
-     * @example
-     * // Delete one QueueEntry
-     * const QueueEntry = await prisma.queueEntry.delete({
-     *   where: {
-     *     // ... filter to delete one QueueEntry
-     *   }
-     * })
-     * 
-     */
-    delete<T extends QueueEntryDeleteArgs>(args: SelectSubset<T, QueueEntryDeleteArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one QueueEntry.
-     * @param {QueueEntryUpdateArgs} args - Arguments to update one QueueEntry.
-     * @example
-     * // Update one QueueEntry
-     * const queueEntry = await prisma.queueEntry.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends QueueEntryUpdateArgs>(args: SelectSubset<T, QueueEntryUpdateArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more QueueEntries.
-     * @param {QueueEntryDeleteManyArgs} args - Arguments to filter QueueEntries to delete.
-     * @example
-     * // Delete a few QueueEntries
-     * const { count } = await prisma.queueEntry.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends QueueEntryDeleteManyArgs>(args?: SelectSubset<T, QueueEntryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more QueueEntries.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {QueueEntryUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many QueueEntries
-     * const queueEntry = await prisma.queueEntry.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends QueueEntryUpdateManyArgs>(args: SelectSubset<T, QueueEntryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more QueueEntries and returns the data updated in the database.
-     * @param {QueueEntryUpdateManyAndReturnArgs} args - Arguments to update many QueueEntries.
-     * @example
-     * // Update many QueueEntries
-     * const queueEntry = await prisma.queueEntry.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more QueueEntries and only return the `id`
-     * const queueEntryWithIdOnly = await prisma.queueEntry.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends QueueEntryUpdateManyAndReturnArgs>(args: SelectSubset<T, QueueEntryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one QueueEntry.
-     * @param {QueueEntryUpsertArgs} args - Arguments to update or create a QueueEntry.
-     * @example
-     * // Update or create a QueueEntry
-     * const queueEntry = await prisma.queueEntry.upsert({
-     *   create: {
-     *     // ... data to create a QueueEntry
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the QueueEntry we want to update
-     *   }
-     * })
-     */
-    upsert<T extends QueueEntryUpsertArgs>(args: SelectSubset<T, QueueEntryUpsertArgs<ExtArgs>>): Prisma__QueueEntryClient<$Result.GetResult<Prisma.$QueueEntryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of QueueEntries.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {QueueEntryCountArgs} args - Arguments to filter QueueEntries to count.
-     * @example
-     * // Count the number of QueueEntries
-     * const count = await prisma.queueEntry.count({
-     *   where: {
-     *     // ... the filter for the QueueEntries we want to count
-     *   }
-     * })
-    **/
-    count<T extends QueueEntryCountArgs>(
-      args?: Subset<T, QueueEntryCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], QueueEntryCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a QueueEntry.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {QueueEntryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends QueueEntryAggregateArgs>(args: Subset<T, QueueEntryAggregateArgs>): Prisma.PrismaPromise<GetQueueEntryAggregateType<T>>
-
-    /**
-     * Group by QueueEntry.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {QueueEntryGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends QueueEntryGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: QueueEntryGroupByArgs['orderBy'] }
-        : { orderBy?: QueueEntryGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, QueueEntryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetQueueEntryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the QueueEntry model
-   */
-  readonly fields: QueueEntryFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for QueueEntry.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__QueueEntryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    player<T extends PlayerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PlayerDefaultArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the QueueEntry model
-   */
-  interface QueueEntryFieldRefs {
-    readonly id: FieldRef<"QueueEntry", 'String'>
-    readonly playerId: FieldRef<"QueueEntry", 'Int'>
-    readonly queueType: FieldRef<"QueueEntry", 'String'>
-    readonly skill: FieldRef<"QueueEntry", 'Int'>
-    readonly joinedAt: FieldRef<"QueueEntry", 'DateTime'>
-    readonly preferences: FieldRef<"QueueEntry", 'String'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * QueueEntry findUnique
-   */
-  export type QueueEntryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * Filter, which QueueEntry to fetch.
-     */
-    where: QueueEntryWhereUniqueInput
-  }
-
-  /**
-   * QueueEntry findUniqueOrThrow
-   */
-  export type QueueEntryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * Filter, which QueueEntry to fetch.
-     */
-    where: QueueEntryWhereUniqueInput
-  }
-
-  /**
-   * QueueEntry findFirst
-   */
-  export type QueueEntryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * Filter, which QueueEntry to fetch.
-     */
-    where?: QueueEntryWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of QueueEntries to fetch.
-     */
-    orderBy?: QueueEntryOrderByWithRelationInput | QueueEntryOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for QueueEntries.
-     */
-    cursor?: QueueEntryWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` QueueEntries from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` QueueEntries.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of QueueEntries.
-     */
-    distinct?: QueueEntryScalarFieldEnum | QueueEntryScalarFieldEnum[]
-  }
-
-  /**
-   * QueueEntry findFirstOrThrow
-   */
-  export type QueueEntryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * Filter, which QueueEntry to fetch.
-     */
-    where?: QueueEntryWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of QueueEntries to fetch.
-     */
-    orderBy?: QueueEntryOrderByWithRelationInput | QueueEntryOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for QueueEntries.
-     */
-    cursor?: QueueEntryWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` QueueEntries from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` QueueEntries.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of QueueEntries.
-     */
-    distinct?: QueueEntryScalarFieldEnum | QueueEntryScalarFieldEnum[]
-  }
-
-  /**
-   * QueueEntry findMany
-   */
-  export type QueueEntryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * Filter, which QueueEntries to fetch.
-     */
-    where?: QueueEntryWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of QueueEntries to fetch.
-     */
-    orderBy?: QueueEntryOrderByWithRelationInput | QueueEntryOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing QueueEntries.
-     */
-    cursor?: QueueEntryWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` QueueEntries from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` QueueEntries.
-     */
-    skip?: number
-    distinct?: QueueEntryScalarFieldEnum | QueueEntryScalarFieldEnum[]
-  }
-
-  /**
-   * QueueEntry create
-   */
-  export type QueueEntryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * The data needed to create a QueueEntry.
-     */
-    data: XOR<QueueEntryCreateInput, QueueEntryUncheckedCreateInput>
-  }
-
-  /**
-   * QueueEntry createMany
-   */
-  export type QueueEntryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many QueueEntries.
-     */
-    data: QueueEntryCreateManyInput | QueueEntryCreateManyInput[]
-  }
-
-  /**
-   * QueueEntry createManyAndReturn
-   */
-  export type QueueEntryCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * The data used to create many QueueEntries.
-     */
-    data: QueueEntryCreateManyInput | QueueEntryCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * QueueEntry update
-   */
-  export type QueueEntryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * The data needed to update a QueueEntry.
-     */
-    data: XOR<QueueEntryUpdateInput, QueueEntryUncheckedUpdateInput>
-    /**
-     * Choose, which QueueEntry to update.
-     */
-    where: QueueEntryWhereUniqueInput
-  }
-
-  /**
-   * QueueEntry updateMany
-   */
-  export type QueueEntryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update QueueEntries.
-     */
-    data: XOR<QueueEntryUpdateManyMutationInput, QueueEntryUncheckedUpdateManyInput>
-    /**
-     * Filter which QueueEntries to update
-     */
-    where?: QueueEntryWhereInput
-    /**
-     * Limit how many QueueEntries to update.
+     * Limit how many Friendships to delete.
      */
     limit?: number
   }
 
   /**
-   * QueueEntry updateManyAndReturn
+   * Friendship without action
    */
-  export type QueueEntryUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type FriendshipDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the QueueEntry
+     * Select specific fields to fetch from the Friendship
      */
-    select?: QueueEntrySelectUpdateManyAndReturn<ExtArgs> | null
+    select?: FriendshipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the QueueEntry
+     * Omit specific fields from the Friendship
      */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * The data used to update QueueEntries.
-     */
-    data: XOR<QueueEntryUpdateManyMutationInput, QueueEntryUncheckedUpdateManyInput>
-    /**
-     * Filter which QueueEntries to update
-     */
-    where?: QueueEntryWhereInput
-    /**
-     * Limit how many QueueEntries to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * QueueEntry upsert
-   */
-  export type QueueEntryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * The filter to search for the QueueEntry to update in case it exists.
-     */
-    where: QueueEntryWhereUniqueInput
-    /**
-     * In case the QueueEntry found by the `where` argument doesn't exist, create a new QueueEntry with this data.
-     */
-    create: XOR<QueueEntryCreateInput, QueueEntryUncheckedCreateInput>
-    /**
-     * In case the QueueEntry was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<QueueEntryUpdateInput, QueueEntryUncheckedUpdateInput>
-  }
-
-  /**
-   * QueueEntry delete
-   */
-  export type QueueEntryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-    /**
-     * Filter which QueueEntry to delete.
-     */
-    where: QueueEntryWhereUniqueInput
-  }
-
-  /**
-   * QueueEntry deleteMany
-   */
-  export type QueueEntryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which QueueEntries to delete
-     */
-    where?: QueueEntryWhereInput
-    /**
-     * Limit how many QueueEntries to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * QueueEntry without action
-   */
-  export type QueueEntryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the QueueEntry
-     */
-    select?: QueueEntrySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the QueueEntry
-     */
-    omit?: QueueEntryOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: QueueEntryInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model Game
-   */
-
-  export type AggregateGame = {
-    _count: GameCountAggregateOutputType | null
-    _avg: GameAvgAggregateOutputType | null
-    _sum: GameSumAggregateOutputType | null
-    _min: GameMinAggregateOutputType | null
-    _max: GameMaxAggregateOutputType | null
-  }
-
-  export type GameAvgAggregateOutputType = {
-    winnerId: number | null
-  }
-
-  export type GameSumAggregateOutputType = {
-    winnerId: number | null
-  }
-
-  export type GameMinAggregateOutputType = {
-    id: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-    status: string | null
-    type: string | null
-    winnerId: number | null
-    matchId: string | null
-    metadata: string | null
-  }
-
-  export type GameMaxAggregateOutputType = {
-    id: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-    status: string | null
-    type: string | null
-    winnerId: number | null
-    matchId: string | null
-    metadata: string | null
-  }
-
-  export type GameCountAggregateOutputType = {
-    id: number
-    createdAt: number
-    updatedAt: number
-    status: number
-    type: number
-    winnerId: number
-    matchId: number
-    metadata: number
-    _all: number
-  }
-
-
-  export type GameAvgAggregateInputType = {
-    winnerId?: true
-  }
-
-  export type GameSumAggregateInputType = {
-    winnerId?: true
-  }
-
-  export type GameMinAggregateInputType = {
-    id?: true
-    createdAt?: true
-    updatedAt?: true
-    status?: true
-    type?: true
-    winnerId?: true
-    matchId?: true
-    metadata?: true
-  }
-
-  export type GameMaxAggregateInputType = {
-    id?: true
-    createdAt?: true
-    updatedAt?: true
-    status?: true
-    type?: true
-    winnerId?: true
-    matchId?: true
-    metadata?: true
-  }
-
-  export type GameCountAggregateInputType = {
-    id?: true
-    createdAt?: true
-    updatedAt?: true
-    status?: true
-    type?: true
-    winnerId?: true
-    matchId?: true
-    metadata?: true
-    _all?: true
-  }
-
-  export type GameAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Game to aggregate.
-     */
-    where?: GameWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Games to fetch.
-     */
-    orderBy?: GameOrderByWithRelationInput | GameOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: GameWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Games from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Games.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned Games
-    **/
-    _count?: true | GameCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: GameAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: GameSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: GameMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: GameMaxAggregateInputType
-  }
-
-  export type GetGameAggregateType<T extends GameAggregateArgs> = {
-        [P in keyof T & keyof AggregateGame]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateGame[P]>
-      : GetScalarType<T[P], AggregateGame[P]>
-  }
-
-
-
-
-  export type GameGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GameWhereInput
-    orderBy?: GameOrderByWithAggregationInput | GameOrderByWithAggregationInput[]
-    by: GameScalarFieldEnum[] | GameScalarFieldEnum
-    having?: GameScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: GameCountAggregateInputType | true
-    _avg?: GameAvgAggregateInputType
-    _sum?: GameSumAggregateInputType
-    _min?: GameMinAggregateInputType
-    _max?: GameMaxAggregateInputType
-  }
-
-  export type GameGroupByOutputType = {
-    id: string
-    createdAt: Date
-    updatedAt: Date
-    status: string
-    type: string
-    winnerId: number | null
-    matchId: string | null
-    metadata: string | null
-    _count: GameCountAggregateOutputType | null
-    _avg: GameAvgAggregateOutputType | null
-    _sum: GameSumAggregateOutputType | null
-    _min: GameMinAggregateOutputType | null
-    _max: GameMaxAggregateOutputType | null
-  }
-
-  type GetGameGroupByPayload<T extends GameGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<GameGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof GameGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], GameGroupByOutputType[P]>
-            : GetScalarType<T[P], GameGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type GameSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    type?: boolean
-    winnerId?: boolean
-    matchId?: boolean
-    metadata?: boolean
-    players?: boolean | Game$playersArgs<ExtArgs>
-    state?: boolean | Game$stateArgs<ExtArgs>
-    winner?: boolean | Game$winnerArgs<ExtArgs>
-    tournament_matches?: boolean | Game$tournament_matchesArgs<ExtArgs>
-    _count?: boolean | GameCountOutputTypeDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["game"]>
-
-  export type GameSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    type?: boolean
-    winnerId?: boolean
-    matchId?: boolean
-    metadata?: boolean
-    winner?: boolean | Game$winnerArgs<ExtArgs>
-  }, ExtArgs["result"]["game"]>
-
-  export type GameSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    type?: boolean
-    winnerId?: boolean
-    matchId?: boolean
-    metadata?: boolean
-    winner?: boolean | Game$winnerArgs<ExtArgs>
-  }, ExtArgs["result"]["game"]>
-
-  export type GameSelectScalar = {
-    id?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    type?: boolean
-    winnerId?: boolean
-    matchId?: boolean
-    metadata?: boolean
-  }
-
-  export type GameOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "status" | "type" | "winnerId" | "matchId" | "metadata", ExtArgs["result"]["game"]>
-  export type GameInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    players?: boolean | Game$playersArgs<ExtArgs>
-    state?: boolean | Game$stateArgs<ExtArgs>
-    winner?: boolean | Game$winnerArgs<ExtArgs>
-    tournament_matches?: boolean | Game$tournament_matchesArgs<ExtArgs>
-    _count?: boolean | GameCountOutputTypeDefaultArgs<ExtArgs>
-  }
-  export type GameIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    winner?: boolean | Game$winnerArgs<ExtArgs>
-  }
-  export type GameIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    winner?: boolean | Game$winnerArgs<ExtArgs>
-  }
-
-  export type $GamePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Game"
-    objects: {
-      players: Prisma.$GamePlayerPayload<ExtArgs>[]
-      state: Prisma.$GameStatePayload<ExtArgs> | null
-      winner: Prisma.$PlayerPayload<ExtArgs> | null
-      tournament_matches: Prisma.$TournamentMatchPayload<ExtArgs>[]
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      createdAt: Date
-      updatedAt: Date
-      status: string
-      type: string
-      winnerId: number | null
-      matchId: string | null
-      metadata: string | null
-    }, ExtArgs["result"]["game"]>
-    composites: {}
-  }
-
-  type GameGetPayload<S extends boolean | null | undefined | GameDefaultArgs> = $Result.GetResult<Prisma.$GamePayload, S>
-
-  type GameCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<GameFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: GameCountAggregateInputType | true
-    }
-
-  export interface GameDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Game'], meta: { name: 'Game' } }
-    /**
-     * Find zero or one Game that matches the filter.
-     * @param {GameFindUniqueArgs} args - Arguments to find a Game
-     * @example
-     * // Get one Game
-     * const game = await prisma.game.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends GameFindUniqueArgs>(args: SelectSubset<T, GameFindUniqueArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one Game that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {GameFindUniqueOrThrowArgs} args - Arguments to find a Game
-     * @example
-     * // Get one Game
-     * const game = await prisma.game.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends GameFindUniqueOrThrowArgs>(args: SelectSubset<T, GameFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Game that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameFindFirstArgs} args - Arguments to find a Game
-     * @example
-     * // Get one Game
-     * const game = await prisma.game.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends GameFindFirstArgs>(args?: SelectSubset<T, GameFindFirstArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Game that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameFindFirstOrThrowArgs} args - Arguments to find a Game
-     * @example
-     * // Get one Game
-     * const game = await prisma.game.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends GameFindFirstOrThrowArgs>(args?: SelectSubset<T, GameFindFirstOrThrowArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more Games that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all Games
-     * const games = await prisma.game.findMany()
-     * 
-     * // Get first 10 Games
-     * const games = await prisma.game.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const gameWithIdOnly = await prisma.game.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends GameFindManyArgs>(args?: SelectSubset<T, GameFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a Game.
-     * @param {GameCreateArgs} args - Arguments to create a Game.
-     * @example
-     * // Create one Game
-     * const Game = await prisma.game.create({
-     *   data: {
-     *     // ... data to create a Game
-     *   }
-     * })
-     * 
-     */
-    create<T extends GameCreateArgs>(args: SelectSubset<T, GameCreateArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many Games.
-     * @param {GameCreateManyArgs} args - Arguments to create many Games.
-     * @example
-     * // Create many Games
-     * const game = await prisma.game.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends GameCreateManyArgs>(args?: SelectSubset<T, GameCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many Games and returns the data saved in the database.
-     * @param {GameCreateManyAndReturnArgs} args - Arguments to create many Games.
-     * @example
-     * // Create many Games
-     * const game = await prisma.game.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many Games and only return the `id`
-     * const gameWithIdOnly = await prisma.game.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends GameCreateManyAndReturnArgs>(args?: SelectSubset<T, GameCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a Game.
-     * @param {GameDeleteArgs} args - Arguments to delete one Game.
-     * @example
-     * // Delete one Game
-     * const Game = await prisma.game.delete({
-     *   where: {
-     *     // ... filter to delete one Game
-     *   }
-     * })
-     * 
-     */
-    delete<T extends GameDeleteArgs>(args: SelectSubset<T, GameDeleteArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one Game.
-     * @param {GameUpdateArgs} args - Arguments to update one Game.
-     * @example
-     * // Update one Game
-     * const game = await prisma.game.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends GameUpdateArgs>(args: SelectSubset<T, GameUpdateArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more Games.
-     * @param {GameDeleteManyArgs} args - Arguments to filter Games to delete.
-     * @example
-     * // Delete a few Games
-     * const { count } = await prisma.game.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends GameDeleteManyArgs>(args?: SelectSubset<T, GameDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Games.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many Games
-     * const game = await prisma.game.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends GameUpdateManyArgs>(args: SelectSubset<T, GameUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Games and returns the data updated in the database.
-     * @param {GameUpdateManyAndReturnArgs} args - Arguments to update many Games.
-     * @example
-     * // Update many Games
-     * const game = await prisma.game.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more Games and only return the `id`
-     * const gameWithIdOnly = await prisma.game.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends GameUpdateManyAndReturnArgs>(args: SelectSubset<T, GameUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one Game.
-     * @param {GameUpsertArgs} args - Arguments to update or create a Game.
-     * @example
-     * // Update or create a Game
-     * const game = await prisma.game.upsert({
-     *   create: {
-     *     // ... data to create a Game
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the Game we want to update
-     *   }
-     * })
-     */
-    upsert<T extends GameUpsertArgs>(args: SelectSubset<T, GameUpsertArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of Games.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameCountArgs} args - Arguments to filter Games to count.
-     * @example
-     * // Count the number of Games
-     * const count = await prisma.game.count({
-     *   where: {
-     *     // ... the filter for the Games we want to count
-     *   }
-     * })
-    **/
-    count<T extends GameCountArgs>(
-      args?: Subset<T, GameCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], GameCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a Game.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends GameAggregateArgs>(args: Subset<T, GameAggregateArgs>): Prisma.PrismaPromise<GetGameAggregateType<T>>
-
-    /**
-     * Group by Game.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends GameGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: GameGroupByArgs['orderBy'] }
-        : { orderBy?: GameGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, GameGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGameGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the Game model
-   */
-  readonly fields: GameFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for Game.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__GameClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    players<T extends Game$playersArgs<ExtArgs> = {}>(args?: Subset<T, Game$playersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    state<T extends Game$stateArgs<ExtArgs> = {}>(args?: Subset<T, Game$stateArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    winner<T extends Game$winnerArgs<ExtArgs> = {}>(args?: Subset<T, Game$winnerArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    tournament_matches<T extends Game$tournament_matchesArgs<ExtArgs> = {}>(args?: Subset<T, Game$tournament_matchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the Game model
-   */
-  interface GameFieldRefs {
-    readonly id: FieldRef<"Game", 'String'>
-    readonly createdAt: FieldRef<"Game", 'DateTime'>
-    readonly updatedAt: FieldRef<"Game", 'DateTime'>
-    readonly status: FieldRef<"Game", 'String'>
-    readonly type: FieldRef<"Game", 'String'>
-    readonly winnerId: FieldRef<"Game", 'Int'>
-    readonly matchId: FieldRef<"Game", 'String'>
-    readonly metadata: FieldRef<"Game", 'String'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * Game findUnique
-   */
-  export type GameFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * Filter, which Game to fetch.
-     */
-    where: GameWhereUniqueInput
-  }
-
-  /**
-   * Game findUniqueOrThrow
-   */
-  export type GameFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * Filter, which Game to fetch.
-     */
-    where: GameWhereUniqueInput
-  }
-
-  /**
-   * Game findFirst
-   */
-  export type GameFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * Filter, which Game to fetch.
-     */
-    where?: GameWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Games to fetch.
-     */
-    orderBy?: GameOrderByWithRelationInput | GameOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Games.
-     */
-    cursor?: GameWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Games from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Games.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Games.
-     */
-    distinct?: GameScalarFieldEnum | GameScalarFieldEnum[]
-  }
-
-  /**
-   * Game findFirstOrThrow
-   */
-  export type GameFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * Filter, which Game to fetch.
-     */
-    where?: GameWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Games to fetch.
-     */
-    orderBy?: GameOrderByWithRelationInput | GameOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Games.
-     */
-    cursor?: GameWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Games from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Games.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Games.
-     */
-    distinct?: GameScalarFieldEnum | GameScalarFieldEnum[]
-  }
-
-  /**
-   * Game findMany
-   */
-  export type GameFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * Filter, which Games to fetch.
-     */
-    where?: GameWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Games to fetch.
-     */
-    orderBy?: GameOrderByWithRelationInput | GameOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing Games.
-     */
-    cursor?: GameWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Games from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Games.
-     */
-    skip?: number
-    distinct?: GameScalarFieldEnum | GameScalarFieldEnum[]
-  }
-
-  /**
-   * Game create
-   */
-  export type GameCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * The data needed to create a Game.
-     */
-    data: XOR<GameCreateInput, GameUncheckedCreateInput>
-  }
-
-  /**
-   * Game createMany
-   */
-  export type GameCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many Games.
-     */
-    data: GameCreateManyInput | GameCreateManyInput[]
-  }
-
-  /**
-   * Game createManyAndReturn
-   */
-  export type GameCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * The data used to create many Games.
-     */
-    data: GameCreateManyInput | GameCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * Game update
-   */
-  export type GameUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * The data needed to update a Game.
-     */
-    data: XOR<GameUpdateInput, GameUncheckedUpdateInput>
-    /**
-     * Choose, which Game to update.
-     */
-    where: GameWhereUniqueInput
-  }
-
-  /**
-   * Game updateMany
-   */
-  export type GameUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update Games.
-     */
-    data: XOR<GameUpdateManyMutationInput, GameUncheckedUpdateManyInput>
-    /**
-     * Filter which Games to update
-     */
-    where?: GameWhereInput
-    /**
-     * Limit how many Games to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Game updateManyAndReturn
-   */
-  export type GameUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * The data used to update Games.
-     */
-    data: XOR<GameUpdateManyMutationInput, GameUncheckedUpdateManyInput>
-    /**
-     * Filter which Games to update
-     */
-    where?: GameWhereInput
-    /**
-     * Limit how many Games to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * Game upsert
-   */
-  export type GameUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * The filter to search for the Game to update in case it exists.
-     */
-    where: GameWhereUniqueInput
-    /**
-     * In case the Game found by the `where` argument doesn't exist, create a new Game with this data.
-     */
-    create: XOR<GameCreateInput, GameUncheckedCreateInput>
-    /**
-     * In case the Game was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<GameUpdateInput, GameUncheckedUpdateInput>
-  }
-
-  /**
-   * Game delete
-   */
-  export type GameDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    /**
-     * Filter which Game to delete.
-     */
-    where: GameWhereUniqueInput
-  }
-
-  /**
-   * Game deleteMany
-   */
-  export type GameDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Games to delete
-     */
-    where?: GameWhereInput
-    /**
-     * Limit how many Games to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * Game.players
-   */
-  export type Game$playersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    where?: GamePlayerWhereInput
-    orderBy?: GamePlayerOrderByWithRelationInput | GamePlayerOrderByWithRelationInput[]
-    cursor?: GamePlayerWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: GamePlayerScalarFieldEnum | GamePlayerScalarFieldEnum[]
-  }
-
-  /**
-   * Game.state
-   */
-  export type Game$stateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    where?: GameStateWhereInput
-  }
-
-  /**
-   * Game.winner
-   */
-  export type Game$winnerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    where?: PlayerWhereInput
-  }
-
-  /**
-   * Game.tournament_matches
-   */
-  export type Game$tournament_matchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    where?: TournamentMatchWhereInput
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    cursor?: TournamentMatchWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * Game without action
-   */
-  export type GameDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model GamePlayer
-   */
-
-  export type AggregateGamePlayer = {
-    _count: GamePlayerCountAggregateOutputType | null
-    _avg: GamePlayerAvgAggregateOutputType | null
-    _sum: GamePlayerSumAggregateOutputType | null
-    _min: GamePlayerMinAggregateOutputType | null
-    _max: GamePlayerMaxAggregateOutputType | null
-  }
-
-  export type GamePlayerAvgAggregateOutputType = {
-    playerId: number | null
-    score: number | null
-  }
-
-  export type GamePlayerSumAggregateOutputType = {
-    playerId: number | null
-    score: number | null
-  }
-
-  export type GamePlayerMinAggregateOutputType = {
-    gameId: string | null
-    playerId: number | null
-    score: number | null
-  }
-
-  export type GamePlayerMaxAggregateOutputType = {
-    gameId: string | null
-    playerId: number | null
-    score: number | null
-  }
-
-  export type GamePlayerCountAggregateOutputType = {
-    gameId: number
-    playerId: number
-    score: number
-    _all: number
-  }
-
-
-  export type GamePlayerAvgAggregateInputType = {
-    playerId?: true
-    score?: true
-  }
-
-  export type GamePlayerSumAggregateInputType = {
-    playerId?: true
-    score?: true
-  }
-
-  export type GamePlayerMinAggregateInputType = {
-    gameId?: true
-    playerId?: true
-    score?: true
-  }
-
-  export type GamePlayerMaxAggregateInputType = {
-    gameId?: true
-    playerId?: true
-    score?: true
-  }
-
-  export type GamePlayerCountAggregateInputType = {
-    gameId?: true
-    playerId?: true
-    score?: true
-    _all?: true
-  }
-
-  export type GamePlayerAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which GamePlayer to aggregate.
-     */
-    where?: GamePlayerWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GamePlayers to fetch.
-     */
-    orderBy?: GamePlayerOrderByWithRelationInput | GamePlayerOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: GamePlayerWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GamePlayers from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GamePlayers.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned GamePlayers
-    **/
-    _count?: true | GamePlayerCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: GamePlayerAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: GamePlayerSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: GamePlayerMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: GamePlayerMaxAggregateInputType
-  }
-
-  export type GetGamePlayerAggregateType<T extends GamePlayerAggregateArgs> = {
-        [P in keyof T & keyof AggregateGamePlayer]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateGamePlayer[P]>
-      : GetScalarType<T[P], AggregateGamePlayer[P]>
-  }
-
-
-
-
-  export type GamePlayerGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GamePlayerWhereInput
-    orderBy?: GamePlayerOrderByWithAggregationInput | GamePlayerOrderByWithAggregationInput[]
-    by: GamePlayerScalarFieldEnum[] | GamePlayerScalarFieldEnum
-    having?: GamePlayerScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: GamePlayerCountAggregateInputType | true
-    _avg?: GamePlayerAvgAggregateInputType
-    _sum?: GamePlayerSumAggregateInputType
-    _min?: GamePlayerMinAggregateInputType
-    _max?: GamePlayerMaxAggregateInputType
-  }
-
-  export type GamePlayerGroupByOutputType = {
-    gameId: string
-    playerId: number
-    score: number
-    _count: GamePlayerCountAggregateOutputType | null
-    _avg: GamePlayerAvgAggregateOutputType | null
-    _sum: GamePlayerSumAggregateOutputType | null
-    _min: GamePlayerMinAggregateOutputType | null
-    _max: GamePlayerMaxAggregateOutputType | null
-  }
-
-  type GetGamePlayerGroupByPayload<T extends GamePlayerGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<GamePlayerGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof GamePlayerGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], GamePlayerGroupByOutputType[P]>
-            : GetScalarType<T[P], GamePlayerGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type GamePlayerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    gameId?: boolean
-    playerId?: boolean
-    score?: boolean
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["gamePlayer"]>
-
-  export type GamePlayerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    gameId?: boolean
-    playerId?: boolean
-    score?: boolean
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["gamePlayer"]>
-
-  export type GamePlayerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    gameId?: boolean
-    playerId?: boolean
-    score?: boolean
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["gamePlayer"]>
-
-  export type GamePlayerSelectScalar = {
-    gameId?: boolean
-    playerId?: boolean
-    score?: boolean
-  }
-
-  export type GamePlayerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"gameId" | "playerId" | "score", ExtArgs["result"]["gamePlayer"]>
-  export type GamePlayerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }
-  export type GamePlayerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }
-  export type GamePlayerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    player?: boolean | PlayerDefaultArgs<ExtArgs>
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }
-
-  export type $GamePlayerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "GamePlayer"
-    objects: {
-      player: Prisma.$PlayerPayload<ExtArgs>
-      game: Prisma.$GamePayload<ExtArgs>
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      gameId: string
-      playerId: number
-      score: number
-    }, ExtArgs["result"]["gamePlayer"]>
-    composites: {}
-  }
-
-  type GamePlayerGetPayload<S extends boolean | null | undefined | GamePlayerDefaultArgs> = $Result.GetResult<Prisma.$GamePlayerPayload, S>
-
-  type GamePlayerCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<GamePlayerFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: GamePlayerCountAggregateInputType | true
-    }
-
-  export interface GamePlayerDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GamePlayer'], meta: { name: 'GamePlayer' } }
-    /**
-     * Find zero or one GamePlayer that matches the filter.
-     * @param {GamePlayerFindUniqueArgs} args - Arguments to find a GamePlayer
-     * @example
-     * // Get one GamePlayer
-     * const gamePlayer = await prisma.gamePlayer.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends GamePlayerFindUniqueArgs>(args: SelectSubset<T, GamePlayerFindUniqueArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one GamePlayer that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {GamePlayerFindUniqueOrThrowArgs} args - Arguments to find a GamePlayer
-     * @example
-     * // Get one GamePlayer
-     * const gamePlayer = await prisma.gamePlayer.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends GamePlayerFindUniqueOrThrowArgs>(args: SelectSubset<T, GamePlayerFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first GamePlayer that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GamePlayerFindFirstArgs} args - Arguments to find a GamePlayer
-     * @example
-     * // Get one GamePlayer
-     * const gamePlayer = await prisma.gamePlayer.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends GamePlayerFindFirstArgs>(args?: SelectSubset<T, GamePlayerFindFirstArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first GamePlayer that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GamePlayerFindFirstOrThrowArgs} args - Arguments to find a GamePlayer
-     * @example
-     * // Get one GamePlayer
-     * const gamePlayer = await prisma.gamePlayer.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends GamePlayerFindFirstOrThrowArgs>(args?: SelectSubset<T, GamePlayerFindFirstOrThrowArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more GamePlayers that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GamePlayerFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all GamePlayers
-     * const gamePlayers = await prisma.gamePlayer.findMany()
-     * 
-     * // Get first 10 GamePlayers
-     * const gamePlayers = await prisma.gamePlayer.findMany({ take: 10 })
-     * 
-     * // Only select the `gameId`
-     * const gamePlayerWithGameIdOnly = await prisma.gamePlayer.findMany({ select: { gameId: true } })
-     * 
-     */
-    findMany<T extends GamePlayerFindManyArgs>(args?: SelectSubset<T, GamePlayerFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a GamePlayer.
-     * @param {GamePlayerCreateArgs} args - Arguments to create a GamePlayer.
-     * @example
-     * // Create one GamePlayer
-     * const GamePlayer = await prisma.gamePlayer.create({
-     *   data: {
-     *     // ... data to create a GamePlayer
-     *   }
-     * })
-     * 
-     */
-    create<T extends GamePlayerCreateArgs>(args: SelectSubset<T, GamePlayerCreateArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many GamePlayers.
-     * @param {GamePlayerCreateManyArgs} args - Arguments to create many GamePlayers.
-     * @example
-     * // Create many GamePlayers
-     * const gamePlayer = await prisma.gamePlayer.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends GamePlayerCreateManyArgs>(args?: SelectSubset<T, GamePlayerCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many GamePlayers and returns the data saved in the database.
-     * @param {GamePlayerCreateManyAndReturnArgs} args - Arguments to create many GamePlayers.
-     * @example
-     * // Create many GamePlayers
-     * const gamePlayer = await prisma.gamePlayer.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many GamePlayers and only return the `gameId`
-     * const gamePlayerWithGameIdOnly = await prisma.gamePlayer.createManyAndReturn({
-     *   select: { gameId: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends GamePlayerCreateManyAndReturnArgs>(args?: SelectSubset<T, GamePlayerCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a GamePlayer.
-     * @param {GamePlayerDeleteArgs} args - Arguments to delete one GamePlayer.
-     * @example
-     * // Delete one GamePlayer
-     * const GamePlayer = await prisma.gamePlayer.delete({
-     *   where: {
-     *     // ... filter to delete one GamePlayer
-     *   }
-     * })
-     * 
-     */
-    delete<T extends GamePlayerDeleteArgs>(args: SelectSubset<T, GamePlayerDeleteArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one GamePlayer.
-     * @param {GamePlayerUpdateArgs} args - Arguments to update one GamePlayer.
-     * @example
-     * // Update one GamePlayer
-     * const gamePlayer = await prisma.gamePlayer.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends GamePlayerUpdateArgs>(args: SelectSubset<T, GamePlayerUpdateArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more GamePlayers.
-     * @param {GamePlayerDeleteManyArgs} args - Arguments to filter GamePlayers to delete.
-     * @example
-     * // Delete a few GamePlayers
-     * const { count } = await prisma.gamePlayer.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends GamePlayerDeleteManyArgs>(args?: SelectSubset<T, GamePlayerDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more GamePlayers.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GamePlayerUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many GamePlayers
-     * const gamePlayer = await prisma.gamePlayer.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends GamePlayerUpdateManyArgs>(args: SelectSubset<T, GamePlayerUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more GamePlayers and returns the data updated in the database.
-     * @param {GamePlayerUpdateManyAndReturnArgs} args - Arguments to update many GamePlayers.
-     * @example
-     * // Update many GamePlayers
-     * const gamePlayer = await prisma.gamePlayer.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more GamePlayers and only return the `gameId`
-     * const gamePlayerWithGameIdOnly = await prisma.gamePlayer.updateManyAndReturn({
-     *   select: { gameId: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends GamePlayerUpdateManyAndReturnArgs>(args: SelectSubset<T, GamePlayerUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one GamePlayer.
-     * @param {GamePlayerUpsertArgs} args - Arguments to update or create a GamePlayer.
-     * @example
-     * // Update or create a GamePlayer
-     * const gamePlayer = await prisma.gamePlayer.upsert({
-     *   create: {
-     *     // ... data to create a GamePlayer
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the GamePlayer we want to update
-     *   }
-     * })
-     */
-    upsert<T extends GamePlayerUpsertArgs>(args: SelectSubset<T, GamePlayerUpsertArgs<ExtArgs>>): Prisma__GamePlayerClient<$Result.GetResult<Prisma.$GamePlayerPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of GamePlayers.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GamePlayerCountArgs} args - Arguments to filter GamePlayers to count.
-     * @example
-     * // Count the number of GamePlayers
-     * const count = await prisma.gamePlayer.count({
-     *   where: {
-     *     // ... the filter for the GamePlayers we want to count
-     *   }
-     * })
-    **/
-    count<T extends GamePlayerCountArgs>(
-      args?: Subset<T, GamePlayerCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], GamePlayerCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a GamePlayer.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GamePlayerAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends GamePlayerAggregateArgs>(args: Subset<T, GamePlayerAggregateArgs>): Prisma.PrismaPromise<GetGamePlayerAggregateType<T>>
-
-    /**
-     * Group by GamePlayer.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GamePlayerGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends GamePlayerGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: GamePlayerGroupByArgs['orderBy'] }
-        : { orderBy?: GamePlayerGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, GamePlayerGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGamePlayerGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the GamePlayer model
-   */
-  readonly fields: GamePlayerFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for GamePlayer.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__GamePlayerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    player<T extends PlayerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PlayerDefaultArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    game<T extends GameDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GameDefaultArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the GamePlayer model
-   */
-  interface GamePlayerFieldRefs {
-    readonly gameId: FieldRef<"GamePlayer", 'String'>
-    readonly playerId: FieldRef<"GamePlayer", 'Int'>
-    readonly score: FieldRef<"GamePlayer", 'Int'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * GamePlayer findUnique
-   */
-  export type GamePlayerFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which GamePlayer to fetch.
-     */
-    where: GamePlayerWhereUniqueInput
-  }
-
-  /**
-   * GamePlayer findUniqueOrThrow
-   */
-  export type GamePlayerFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which GamePlayer to fetch.
-     */
-    where: GamePlayerWhereUniqueInput
-  }
-
-  /**
-   * GamePlayer findFirst
-   */
-  export type GamePlayerFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which GamePlayer to fetch.
-     */
-    where?: GamePlayerWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GamePlayers to fetch.
-     */
-    orderBy?: GamePlayerOrderByWithRelationInput | GamePlayerOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for GamePlayers.
-     */
-    cursor?: GamePlayerWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GamePlayers from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GamePlayers.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of GamePlayers.
-     */
-    distinct?: GamePlayerScalarFieldEnum | GamePlayerScalarFieldEnum[]
-  }
-
-  /**
-   * GamePlayer findFirstOrThrow
-   */
-  export type GamePlayerFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which GamePlayer to fetch.
-     */
-    where?: GamePlayerWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GamePlayers to fetch.
-     */
-    orderBy?: GamePlayerOrderByWithRelationInput | GamePlayerOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for GamePlayers.
-     */
-    cursor?: GamePlayerWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GamePlayers from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GamePlayers.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of GamePlayers.
-     */
-    distinct?: GamePlayerScalarFieldEnum | GamePlayerScalarFieldEnum[]
-  }
-
-  /**
-   * GamePlayer findMany
-   */
-  export type GamePlayerFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * Filter, which GamePlayers to fetch.
-     */
-    where?: GamePlayerWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GamePlayers to fetch.
-     */
-    orderBy?: GamePlayerOrderByWithRelationInput | GamePlayerOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing GamePlayers.
-     */
-    cursor?: GamePlayerWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GamePlayers from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GamePlayers.
-     */
-    skip?: number
-    distinct?: GamePlayerScalarFieldEnum | GamePlayerScalarFieldEnum[]
-  }
-
-  /**
-   * GamePlayer create
-   */
-  export type GamePlayerCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * The data needed to create a GamePlayer.
-     */
-    data: XOR<GamePlayerCreateInput, GamePlayerUncheckedCreateInput>
-  }
-
-  /**
-   * GamePlayer createMany
-   */
-  export type GamePlayerCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many GamePlayers.
-     */
-    data: GamePlayerCreateManyInput | GamePlayerCreateManyInput[]
-  }
-
-  /**
-   * GamePlayer createManyAndReturn
-   */
-  export type GamePlayerCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * The data used to create many GamePlayers.
-     */
-    data: GamePlayerCreateManyInput | GamePlayerCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * GamePlayer update
-   */
-  export type GamePlayerUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * The data needed to update a GamePlayer.
-     */
-    data: XOR<GamePlayerUpdateInput, GamePlayerUncheckedUpdateInput>
-    /**
-     * Choose, which GamePlayer to update.
-     */
-    where: GamePlayerWhereUniqueInput
-  }
-
-  /**
-   * GamePlayer updateMany
-   */
-  export type GamePlayerUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update GamePlayers.
-     */
-    data: XOR<GamePlayerUpdateManyMutationInput, GamePlayerUncheckedUpdateManyInput>
-    /**
-     * Filter which GamePlayers to update
-     */
-    where?: GamePlayerWhereInput
-    /**
-     * Limit how many GamePlayers to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * GamePlayer updateManyAndReturn
-   */
-  export type GamePlayerUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * The data used to update GamePlayers.
-     */
-    data: XOR<GamePlayerUpdateManyMutationInput, GamePlayerUncheckedUpdateManyInput>
-    /**
-     * Filter which GamePlayers to update
-     */
-    where?: GamePlayerWhereInput
-    /**
-     * Limit how many GamePlayers to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * GamePlayer upsert
-   */
-  export type GamePlayerUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * The filter to search for the GamePlayer to update in case it exists.
-     */
-    where: GamePlayerWhereUniqueInput
-    /**
-     * In case the GamePlayer found by the `where` argument doesn't exist, create a new GamePlayer with this data.
-     */
-    create: XOR<GamePlayerCreateInput, GamePlayerUncheckedCreateInput>
-    /**
-     * In case the GamePlayer was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<GamePlayerUpdateInput, GamePlayerUncheckedUpdateInput>
-  }
-
-  /**
-   * GamePlayer delete
-   */
-  export type GamePlayerDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-    /**
-     * Filter which GamePlayer to delete.
-     */
-    where: GamePlayerWhereUniqueInput
-  }
-
-  /**
-   * GamePlayer deleteMany
-   */
-  export type GamePlayerDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which GamePlayers to delete
-     */
-    where?: GamePlayerWhereInput
-    /**
-     * Limit how many GamePlayers to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * GamePlayer without action
-   */
-  export type GamePlayerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GamePlayer
-     */
-    select?: GamePlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GamePlayer
-     */
-    omit?: GamePlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GamePlayerInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model GameState
-   */
-
-  export type AggregateGameState = {
-    _count: GameStateCountAggregateOutputType | null
-    _min: GameStateMinAggregateOutputType | null
-    _max: GameStateMaxAggregateOutputType | null
-  }
-
-  export type GameStateMinAggregateOutputType = {
-    gameId: string | null
-    players: string | null
-    ball: string | null
-    lastUpdate: Date | null
-  }
-
-  export type GameStateMaxAggregateOutputType = {
-    gameId: string | null
-    players: string | null
-    ball: string | null
-    lastUpdate: Date | null
-  }
-
-  export type GameStateCountAggregateOutputType = {
-    gameId: number
-    players: number
-    ball: number
-    lastUpdate: number
-    _all: number
-  }
-
-
-  export type GameStateMinAggregateInputType = {
-    gameId?: true
-    players?: true
-    ball?: true
-    lastUpdate?: true
-  }
-
-  export type GameStateMaxAggregateInputType = {
-    gameId?: true
-    players?: true
-    ball?: true
-    lastUpdate?: true
-  }
-
-  export type GameStateCountAggregateInputType = {
-    gameId?: true
-    players?: true
-    ball?: true
-    lastUpdate?: true
-    _all?: true
-  }
-
-  export type GameStateAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which GameState to aggregate.
-     */
-    where?: GameStateWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GameStates to fetch.
-     */
-    orderBy?: GameStateOrderByWithRelationInput | GameStateOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: GameStateWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GameStates from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GameStates.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned GameStates
-    **/
-    _count?: true | GameStateCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: GameStateMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: GameStateMaxAggregateInputType
-  }
-
-  export type GetGameStateAggregateType<T extends GameStateAggregateArgs> = {
-        [P in keyof T & keyof AggregateGameState]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateGameState[P]>
-      : GetScalarType<T[P], AggregateGameState[P]>
-  }
-
-
-
-
-  export type GameStateGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: GameStateWhereInput
-    orderBy?: GameStateOrderByWithAggregationInput | GameStateOrderByWithAggregationInput[]
-    by: GameStateScalarFieldEnum[] | GameStateScalarFieldEnum
-    having?: GameStateScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: GameStateCountAggregateInputType | true
-    _min?: GameStateMinAggregateInputType
-    _max?: GameStateMaxAggregateInputType
-  }
-
-  export type GameStateGroupByOutputType = {
-    gameId: string
-    players: string
-    ball: string
-    lastUpdate: Date
-    _count: GameStateCountAggregateOutputType | null
-    _min: GameStateMinAggregateOutputType | null
-    _max: GameStateMaxAggregateOutputType | null
-  }
-
-  type GetGameStateGroupByPayload<T extends GameStateGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<GameStateGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof GameStateGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], GameStateGroupByOutputType[P]>
-            : GetScalarType<T[P], GameStateGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type GameStateSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    gameId?: boolean
-    players?: boolean
-    ball?: boolean
-    lastUpdate?: boolean
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["gameState"]>
-
-  export type GameStateSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    gameId?: boolean
-    players?: boolean
-    ball?: boolean
-    lastUpdate?: boolean
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["gameState"]>
-
-  export type GameStateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    gameId?: boolean
-    players?: boolean
-    ball?: boolean
-    lastUpdate?: boolean
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["gameState"]>
-
-  export type GameStateSelectScalar = {
-    gameId?: boolean
-    players?: boolean
-    ball?: boolean
-    lastUpdate?: boolean
-  }
-
-  export type GameStateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"gameId" | "players" | "ball" | "lastUpdate", ExtArgs["result"]["gameState"]>
-  export type GameStateInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }
-  export type GameStateIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }
-  export type GameStateIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    game?: boolean | GameDefaultArgs<ExtArgs>
-  }
-
-  export type $GameStatePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "GameState"
-    objects: {
-      game: Prisma.$GamePayload<ExtArgs>
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      gameId: string
-      players: string
-      ball: string
-      lastUpdate: Date
-    }, ExtArgs["result"]["gameState"]>
-    composites: {}
-  }
-
-  type GameStateGetPayload<S extends boolean | null | undefined | GameStateDefaultArgs> = $Result.GetResult<Prisma.$GameStatePayload, S>
-
-  type GameStateCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<GameStateFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: GameStateCountAggregateInputType | true
-    }
-
-  export interface GameStateDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['GameState'], meta: { name: 'GameState' } }
-    /**
-     * Find zero or one GameState that matches the filter.
-     * @param {GameStateFindUniqueArgs} args - Arguments to find a GameState
-     * @example
-     * // Get one GameState
-     * const gameState = await prisma.gameState.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends GameStateFindUniqueArgs>(args: SelectSubset<T, GameStateFindUniqueArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one GameState that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {GameStateFindUniqueOrThrowArgs} args - Arguments to find a GameState
-     * @example
-     * // Get one GameState
-     * const gameState = await prisma.gameState.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends GameStateFindUniqueOrThrowArgs>(args: SelectSubset<T, GameStateFindUniqueOrThrowArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first GameState that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameStateFindFirstArgs} args - Arguments to find a GameState
-     * @example
-     * // Get one GameState
-     * const gameState = await prisma.gameState.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends GameStateFindFirstArgs>(args?: SelectSubset<T, GameStateFindFirstArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first GameState that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameStateFindFirstOrThrowArgs} args - Arguments to find a GameState
-     * @example
-     * // Get one GameState
-     * const gameState = await prisma.gameState.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends GameStateFindFirstOrThrowArgs>(args?: SelectSubset<T, GameStateFindFirstOrThrowArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more GameStates that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameStateFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all GameStates
-     * const gameStates = await prisma.gameState.findMany()
-     * 
-     * // Get first 10 GameStates
-     * const gameStates = await prisma.gameState.findMany({ take: 10 })
-     * 
-     * // Only select the `gameId`
-     * const gameStateWithGameIdOnly = await prisma.gameState.findMany({ select: { gameId: true } })
-     * 
-     */
-    findMany<T extends GameStateFindManyArgs>(args?: SelectSubset<T, GameStateFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a GameState.
-     * @param {GameStateCreateArgs} args - Arguments to create a GameState.
-     * @example
-     * // Create one GameState
-     * const GameState = await prisma.gameState.create({
-     *   data: {
-     *     // ... data to create a GameState
-     *   }
-     * })
-     * 
-     */
-    create<T extends GameStateCreateArgs>(args: SelectSubset<T, GameStateCreateArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many GameStates.
-     * @param {GameStateCreateManyArgs} args - Arguments to create many GameStates.
-     * @example
-     * // Create many GameStates
-     * const gameState = await prisma.gameState.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends GameStateCreateManyArgs>(args?: SelectSubset<T, GameStateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many GameStates and returns the data saved in the database.
-     * @param {GameStateCreateManyAndReturnArgs} args - Arguments to create many GameStates.
-     * @example
-     * // Create many GameStates
-     * const gameState = await prisma.gameState.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many GameStates and only return the `gameId`
-     * const gameStateWithGameIdOnly = await prisma.gameState.createManyAndReturn({
-     *   select: { gameId: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends GameStateCreateManyAndReturnArgs>(args?: SelectSubset<T, GameStateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a GameState.
-     * @param {GameStateDeleteArgs} args - Arguments to delete one GameState.
-     * @example
-     * // Delete one GameState
-     * const GameState = await prisma.gameState.delete({
-     *   where: {
-     *     // ... filter to delete one GameState
-     *   }
-     * })
-     * 
-     */
-    delete<T extends GameStateDeleteArgs>(args: SelectSubset<T, GameStateDeleteArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one GameState.
-     * @param {GameStateUpdateArgs} args - Arguments to update one GameState.
-     * @example
-     * // Update one GameState
-     * const gameState = await prisma.gameState.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends GameStateUpdateArgs>(args: SelectSubset<T, GameStateUpdateArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more GameStates.
-     * @param {GameStateDeleteManyArgs} args - Arguments to filter GameStates to delete.
-     * @example
-     * // Delete a few GameStates
-     * const { count } = await prisma.gameState.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends GameStateDeleteManyArgs>(args?: SelectSubset<T, GameStateDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more GameStates.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameStateUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many GameStates
-     * const gameState = await prisma.gameState.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends GameStateUpdateManyArgs>(args: SelectSubset<T, GameStateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more GameStates and returns the data updated in the database.
-     * @param {GameStateUpdateManyAndReturnArgs} args - Arguments to update many GameStates.
-     * @example
-     * // Update many GameStates
-     * const gameState = await prisma.gameState.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more GameStates and only return the `gameId`
-     * const gameStateWithGameIdOnly = await prisma.gameState.updateManyAndReturn({
-     *   select: { gameId: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends GameStateUpdateManyAndReturnArgs>(args: SelectSubset<T, GameStateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one GameState.
-     * @param {GameStateUpsertArgs} args - Arguments to update or create a GameState.
-     * @example
-     * // Update or create a GameState
-     * const gameState = await prisma.gameState.upsert({
-     *   create: {
-     *     // ... data to create a GameState
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the GameState we want to update
-     *   }
-     * })
-     */
-    upsert<T extends GameStateUpsertArgs>(args: SelectSubset<T, GameStateUpsertArgs<ExtArgs>>): Prisma__GameStateClient<$Result.GetResult<Prisma.$GameStatePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of GameStates.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameStateCountArgs} args - Arguments to filter GameStates to count.
-     * @example
-     * // Count the number of GameStates
-     * const count = await prisma.gameState.count({
-     *   where: {
-     *     // ... the filter for the GameStates we want to count
-     *   }
-     * })
-    **/
-    count<T extends GameStateCountArgs>(
-      args?: Subset<T, GameStateCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], GameStateCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a GameState.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameStateAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends GameStateAggregateArgs>(args: Subset<T, GameStateAggregateArgs>): Prisma.PrismaPromise<GetGameStateAggregateType<T>>
-
-    /**
-     * Group by GameState.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {GameStateGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends GameStateGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: GameStateGroupByArgs['orderBy'] }
-        : { orderBy?: GameStateGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, GameStateGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetGameStateGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the GameState model
-   */
-  readonly fields: GameStateFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for GameState.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__GameStateClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    game<T extends GameDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GameDefaultArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the GameState model
-   */
-  interface GameStateFieldRefs {
-    readonly gameId: FieldRef<"GameState", 'String'>
-    readonly players: FieldRef<"GameState", 'String'>
-    readonly ball: FieldRef<"GameState", 'String'>
-    readonly lastUpdate: FieldRef<"GameState", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * GameState findUnique
-   */
-  export type GameStateFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * Filter, which GameState to fetch.
-     */
-    where: GameStateWhereUniqueInput
-  }
-
-  /**
-   * GameState findUniqueOrThrow
-   */
-  export type GameStateFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * Filter, which GameState to fetch.
-     */
-    where: GameStateWhereUniqueInput
-  }
-
-  /**
-   * GameState findFirst
-   */
-  export type GameStateFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * Filter, which GameState to fetch.
-     */
-    where?: GameStateWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GameStates to fetch.
-     */
-    orderBy?: GameStateOrderByWithRelationInput | GameStateOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for GameStates.
-     */
-    cursor?: GameStateWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GameStates from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GameStates.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of GameStates.
-     */
-    distinct?: GameStateScalarFieldEnum | GameStateScalarFieldEnum[]
-  }
-
-  /**
-   * GameState findFirstOrThrow
-   */
-  export type GameStateFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * Filter, which GameState to fetch.
-     */
-    where?: GameStateWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GameStates to fetch.
-     */
-    orderBy?: GameStateOrderByWithRelationInput | GameStateOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for GameStates.
-     */
-    cursor?: GameStateWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GameStates from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GameStates.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of GameStates.
-     */
-    distinct?: GameStateScalarFieldEnum | GameStateScalarFieldEnum[]
-  }
-
-  /**
-   * GameState findMany
-   */
-  export type GameStateFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * Filter, which GameStates to fetch.
-     */
-    where?: GameStateWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of GameStates to fetch.
-     */
-    orderBy?: GameStateOrderByWithRelationInput | GameStateOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing GameStates.
-     */
-    cursor?: GameStateWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` GameStates from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` GameStates.
-     */
-    skip?: number
-    distinct?: GameStateScalarFieldEnum | GameStateScalarFieldEnum[]
-  }
-
-  /**
-   * GameState create
-   */
-  export type GameStateCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * The data needed to create a GameState.
-     */
-    data: XOR<GameStateCreateInput, GameStateUncheckedCreateInput>
-  }
-
-  /**
-   * GameState createMany
-   */
-  export type GameStateCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many GameStates.
-     */
-    data: GameStateCreateManyInput | GameStateCreateManyInput[]
-  }
-
-  /**
-   * GameState createManyAndReturn
-   */
-  export type GameStateCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * The data used to create many GameStates.
-     */
-    data: GameStateCreateManyInput | GameStateCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * GameState update
-   */
-  export type GameStateUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * The data needed to update a GameState.
-     */
-    data: XOR<GameStateUpdateInput, GameStateUncheckedUpdateInput>
-    /**
-     * Choose, which GameState to update.
-     */
-    where: GameStateWhereUniqueInput
-  }
-
-  /**
-   * GameState updateMany
-   */
-  export type GameStateUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update GameStates.
-     */
-    data: XOR<GameStateUpdateManyMutationInput, GameStateUncheckedUpdateManyInput>
-    /**
-     * Filter which GameStates to update
-     */
-    where?: GameStateWhereInput
-    /**
-     * Limit how many GameStates to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * GameState updateManyAndReturn
-   */
-  export type GameStateUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * The data used to update GameStates.
-     */
-    data: XOR<GameStateUpdateManyMutationInput, GameStateUncheckedUpdateManyInput>
-    /**
-     * Filter which GameStates to update
-     */
-    where?: GameStateWhereInput
-    /**
-     * Limit how many GameStates to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * GameState upsert
-   */
-  export type GameStateUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * The filter to search for the GameState to update in case it exists.
-     */
-    where: GameStateWhereUniqueInput
-    /**
-     * In case the GameState found by the `where` argument doesn't exist, create a new GameState with this data.
-     */
-    create: XOR<GameStateCreateInput, GameStateUncheckedCreateInput>
-    /**
-     * In case the GameState was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<GameStateUpdateInput, GameStateUncheckedUpdateInput>
-  }
-
-  /**
-   * GameState delete
-   */
-  export type GameStateDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-    /**
-     * Filter which GameState to delete.
-     */
-    where: GameStateWhereUniqueInput
-  }
-
-  /**
-   * GameState deleteMany
-   */
-  export type GameStateDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which GameStates to delete
-     */
-    where?: GameStateWhereInput
-    /**
-     * Limit how many GameStates to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * GameState without action
-   */
-  export type GameStateDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the GameState
-     */
-    select?: GameStateSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the GameState
-     */
-    omit?: GameStateOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameStateInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model Tournament
-   */
-
-  export type AggregateTournament = {
-    _count: TournamentCountAggregateOutputType | null
-    _avg: TournamentAvgAggregateOutputType | null
-    _sum: TournamentSumAggregateOutputType | null
-    _min: TournamentMinAggregateOutputType | null
-    _max: TournamentMaxAggregateOutputType | null
-  }
-
-  export type TournamentAvgAggregateOutputType = {
-    id: number | null
-    currentRound: number | null
-    winnerId: number | null
-  }
-
-  export type TournamentSumAggregateOutputType = {
-    id: number | null
-    currentRound: number | null
-    winnerId: number | null
-  }
-
-  export type TournamentMinAggregateOutputType = {
-    id: number | null
-    name: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-    status: string | null
-    currentRound: number | null
-    winnerId: number | null
-  }
-
-  export type TournamentMaxAggregateOutputType = {
-    id: number | null
-    name: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-    status: string | null
-    currentRound: number | null
-    winnerId: number | null
-  }
-
-  export type TournamentCountAggregateOutputType = {
-    id: number
-    name: number
-    createdAt: number
-    updatedAt: number
-    status: number
-    currentRound: number
-    winnerId: number
-    _all: number
-  }
-
-
-  export type TournamentAvgAggregateInputType = {
-    id?: true
-    currentRound?: true
-    winnerId?: true
-  }
-
-  export type TournamentSumAggregateInputType = {
-    id?: true
-    currentRound?: true
-    winnerId?: true
-  }
-
-  export type TournamentMinAggregateInputType = {
-    id?: true
-    name?: true
-    createdAt?: true
-    updatedAt?: true
-    status?: true
-    currentRound?: true
-    winnerId?: true
-  }
-
-  export type TournamentMaxAggregateInputType = {
-    id?: true
-    name?: true
-    createdAt?: true
-    updatedAt?: true
-    status?: true
-    currentRound?: true
-    winnerId?: true
-  }
-
-  export type TournamentCountAggregateInputType = {
-    id?: true
-    name?: true
-    createdAt?: true
-    updatedAt?: true
-    status?: true
-    currentRound?: true
-    winnerId?: true
-    _all?: true
-  }
-
-  export type TournamentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Tournament to aggregate.
-     */
-    where?: TournamentWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tournaments to fetch.
-     */
-    orderBy?: TournamentOrderByWithRelationInput | TournamentOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: TournamentWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tournaments from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tournaments.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned Tournaments
-    **/
-    _count?: true | TournamentCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: TournamentAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: TournamentSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: TournamentMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: TournamentMaxAggregateInputType
-  }
-
-  export type GetTournamentAggregateType<T extends TournamentAggregateArgs> = {
-        [P in keyof T & keyof AggregateTournament]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateTournament[P]>
-      : GetScalarType<T[P], AggregateTournament[P]>
-  }
-
-
-
-
-  export type TournamentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentWhereInput
-    orderBy?: TournamentOrderByWithAggregationInput | TournamentOrderByWithAggregationInput[]
-    by: TournamentScalarFieldEnum[] | TournamentScalarFieldEnum
-    having?: TournamentScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: TournamentCountAggregateInputType | true
-    _avg?: TournamentAvgAggregateInputType
-    _sum?: TournamentSumAggregateInputType
-    _min?: TournamentMinAggregateInputType
-    _max?: TournamentMaxAggregateInputType
-  }
-
-  export type TournamentGroupByOutputType = {
-    id: number
-    name: string
-    createdAt: Date
-    updatedAt: Date
-    status: string
-    currentRound: number
-    winnerId: number | null
-    _count: TournamentCountAggregateOutputType | null
-    _avg: TournamentAvgAggregateOutputType | null
-    _sum: TournamentSumAggregateOutputType | null
-    _min: TournamentMinAggregateOutputType | null
-    _max: TournamentMaxAggregateOutputType | null
-  }
-
-  type GetTournamentGroupByPayload<T extends TournamentGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<TournamentGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof TournamentGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], TournamentGroupByOutputType[P]>
-            : GetScalarType<T[P], TournamentGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type TournamentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    name?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    currentRound?: boolean
-    winnerId?: boolean
-    matches?: boolean | Tournament$matchesArgs<ExtArgs>
-    players?: boolean | Tournament$playersArgs<ExtArgs>
-    winner?: boolean | Tournament$winnerArgs<ExtArgs>
-    _count?: boolean | TournamentCountOutputTypeDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tournament"]>
-
-  export type TournamentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    name?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    currentRound?: boolean
-    winnerId?: boolean
-    winner?: boolean | Tournament$winnerArgs<ExtArgs>
-  }, ExtArgs["result"]["tournament"]>
-
-  export type TournamentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    name?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    currentRound?: boolean
-    winnerId?: boolean
-    winner?: boolean | Tournament$winnerArgs<ExtArgs>
-  }, ExtArgs["result"]["tournament"]>
-
-  export type TournamentSelectScalar = {
-    id?: boolean
-    name?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-    status?: boolean
-    currentRound?: boolean
-    winnerId?: boolean
-  }
-
-  export type TournamentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "createdAt" | "updatedAt" | "status" | "currentRound" | "winnerId", ExtArgs["result"]["tournament"]>
-  export type TournamentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    matches?: boolean | Tournament$matchesArgs<ExtArgs>
-    players?: boolean | Tournament$playersArgs<ExtArgs>
-    winner?: boolean | Tournament$winnerArgs<ExtArgs>
-    _count?: boolean | TournamentCountOutputTypeDefaultArgs<ExtArgs>
-  }
-  export type TournamentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    winner?: boolean | Tournament$winnerArgs<ExtArgs>
-  }
-  export type TournamentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    winner?: boolean | Tournament$winnerArgs<ExtArgs>
-  }
-
-  export type $TournamentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Tournament"
-    objects: {
-      matches: Prisma.$TournamentMatchPayload<ExtArgs>[]
-      players: Prisma.$PlayerPayload<ExtArgs>[]
-      winner: Prisma.$PlayerPayload<ExtArgs> | null
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: number
-      name: string
-      createdAt: Date
-      updatedAt: Date
-      status: string
-      currentRound: number
-      winnerId: number | null
-    }, ExtArgs["result"]["tournament"]>
-    composites: {}
-  }
-
-  type TournamentGetPayload<S extends boolean | null | undefined | TournamentDefaultArgs> = $Result.GetResult<Prisma.$TournamentPayload, S>
-
-  type TournamentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<TournamentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: TournamentCountAggregateInputType | true
-    }
-
-  export interface TournamentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Tournament'], meta: { name: 'Tournament' } }
-    /**
-     * Find zero or one Tournament that matches the filter.
-     * @param {TournamentFindUniqueArgs} args - Arguments to find a Tournament
-     * @example
-     * // Get one Tournament
-     * const tournament = await prisma.tournament.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends TournamentFindUniqueArgs>(args: SelectSubset<T, TournamentFindUniqueArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one Tournament that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {TournamentFindUniqueOrThrowArgs} args - Arguments to find a Tournament
-     * @example
-     * // Get one Tournament
-     * const tournament = await prisma.tournament.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends TournamentFindUniqueOrThrowArgs>(args: SelectSubset<T, TournamentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Tournament that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentFindFirstArgs} args - Arguments to find a Tournament
-     * @example
-     * // Get one Tournament
-     * const tournament = await prisma.tournament.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends TournamentFindFirstArgs>(args?: SelectSubset<T, TournamentFindFirstArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Tournament that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentFindFirstOrThrowArgs} args - Arguments to find a Tournament
-     * @example
-     * // Get one Tournament
-     * const tournament = await prisma.tournament.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends TournamentFindFirstOrThrowArgs>(args?: SelectSubset<T, TournamentFindFirstOrThrowArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more Tournaments that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all Tournaments
-     * const tournaments = await prisma.tournament.findMany()
-     * 
-     * // Get first 10 Tournaments
-     * const tournaments = await prisma.tournament.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const tournamentWithIdOnly = await prisma.tournament.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends TournamentFindManyArgs>(args?: SelectSubset<T, TournamentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a Tournament.
-     * @param {TournamentCreateArgs} args - Arguments to create a Tournament.
-     * @example
-     * // Create one Tournament
-     * const Tournament = await prisma.tournament.create({
-     *   data: {
-     *     // ... data to create a Tournament
-     *   }
-     * })
-     * 
-     */
-    create<T extends TournamentCreateArgs>(args: SelectSubset<T, TournamentCreateArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many Tournaments.
-     * @param {TournamentCreateManyArgs} args - Arguments to create many Tournaments.
-     * @example
-     * // Create many Tournaments
-     * const tournament = await prisma.tournament.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends TournamentCreateManyArgs>(args?: SelectSubset<T, TournamentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many Tournaments and returns the data saved in the database.
-     * @param {TournamentCreateManyAndReturnArgs} args - Arguments to create many Tournaments.
-     * @example
-     * // Create many Tournaments
-     * const tournament = await prisma.tournament.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many Tournaments and only return the `id`
-     * const tournamentWithIdOnly = await prisma.tournament.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends TournamentCreateManyAndReturnArgs>(args?: SelectSubset<T, TournamentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a Tournament.
-     * @param {TournamentDeleteArgs} args - Arguments to delete one Tournament.
-     * @example
-     * // Delete one Tournament
-     * const Tournament = await prisma.tournament.delete({
-     *   where: {
-     *     // ... filter to delete one Tournament
-     *   }
-     * })
-     * 
-     */
-    delete<T extends TournamentDeleteArgs>(args: SelectSubset<T, TournamentDeleteArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one Tournament.
-     * @param {TournamentUpdateArgs} args - Arguments to update one Tournament.
-     * @example
-     * // Update one Tournament
-     * const tournament = await prisma.tournament.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends TournamentUpdateArgs>(args: SelectSubset<T, TournamentUpdateArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more Tournaments.
-     * @param {TournamentDeleteManyArgs} args - Arguments to filter Tournaments to delete.
-     * @example
-     * // Delete a few Tournaments
-     * const { count } = await prisma.tournament.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends TournamentDeleteManyArgs>(args?: SelectSubset<T, TournamentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Tournaments.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many Tournaments
-     * const tournament = await prisma.tournament.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends TournamentUpdateManyArgs>(args: SelectSubset<T, TournamentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Tournaments and returns the data updated in the database.
-     * @param {TournamentUpdateManyAndReturnArgs} args - Arguments to update many Tournaments.
-     * @example
-     * // Update many Tournaments
-     * const tournament = await prisma.tournament.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more Tournaments and only return the `id`
-     * const tournamentWithIdOnly = await prisma.tournament.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends TournamentUpdateManyAndReturnArgs>(args: SelectSubset<T, TournamentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one Tournament.
-     * @param {TournamentUpsertArgs} args - Arguments to update or create a Tournament.
-     * @example
-     * // Update or create a Tournament
-     * const tournament = await prisma.tournament.upsert({
-     *   create: {
-     *     // ... data to create a Tournament
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the Tournament we want to update
-     *   }
-     * })
-     */
-    upsert<T extends TournamentUpsertArgs>(args: SelectSubset<T, TournamentUpsertArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of Tournaments.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentCountArgs} args - Arguments to filter Tournaments to count.
-     * @example
-     * // Count the number of Tournaments
-     * const count = await prisma.tournament.count({
-     *   where: {
-     *     // ... the filter for the Tournaments we want to count
-     *   }
-     * })
-    **/
-    count<T extends TournamentCountArgs>(
-      args?: Subset<T, TournamentCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], TournamentCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a Tournament.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends TournamentAggregateArgs>(args: Subset<T, TournamentAggregateArgs>): Prisma.PrismaPromise<GetTournamentAggregateType<T>>
-
-    /**
-     * Group by Tournament.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends TournamentGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: TournamentGroupByArgs['orderBy'] }
-        : { orderBy?: TournamentGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, TournamentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTournamentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the Tournament model
-   */
-  readonly fields: TournamentFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for Tournament.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__TournamentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    matches<T extends Tournament$matchesArgs<ExtArgs> = {}>(args?: Subset<T, Tournament$matchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    players<T extends Tournament$playersArgs<ExtArgs> = {}>(args?: Subset<T, Tournament$playersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    winner<T extends Tournament$winnerArgs<ExtArgs> = {}>(args?: Subset<T, Tournament$winnerArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the Tournament model
-   */
-  interface TournamentFieldRefs {
-    readonly id: FieldRef<"Tournament", 'Int'>
-    readonly name: FieldRef<"Tournament", 'String'>
-    readonly createdAt: FieldRef<"Tournament", 'DateTime'>
-    readonly updatedAt: FieldRef<"Tournament", 'DateTime'>
-    readonly status: FieldRef<"Tournament", 'String'>
-    readonly currentRound: FieldRef<"Tournament", 'Int'>
-    readonly winnerId: FieldRef<"Tournament", 'Int'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * Tournament findUnique
-   */
-  export type TournamentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * Filter, which Tournament to fetch.
-     */
-    where: TournamentWhereUniqueInput
-  }
-
-  /**
-   * Tournament findUniqueOrThrow
-   */
-  export type TournamentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * Filter, which Tournament to fetch.
-     */
-    where: TournamentWhereUniqueInput
-  }
-
-  /**
-   * Tournament findFirst
-   */
-  export type TournamentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * Filter, which Tournament to fetch.
-     */
-    where?: TournamentWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tournaments to fetch.
-     */
-    orderBy?: TournamentOrderByWithRelationInput | TournamentOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Tournaments.
-     */
-    cursor?: TournamentWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tournaments from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tournaments.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Tournaments.
-     */
-    distinct?: TournamentScalarFieldEnum | TournamentScalarFieldEnum[]
-  }
-
-  /**
-   * Tournament findFirstOrThrow
-   */
-  export type TournamentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * Filter, which Tournament to fetch.
-     */
-    where?: TournamentWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tournaments to fetch.
-     */
-    orderBy?: TournamentOrderByWithRelationInput | TournamentOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Tournaments.
-     */
-    cursor?: TournamentWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tournaments from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tournaments.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Tournaments.
-     */
-    distinct?: TournamentScalarFieldEnum | TournamentScalarFieldEnum[]
-  }
-
-  /**
-   * Tournament findMany
-   */
-  export type TournamentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * Filter, which Tournaments to fetch.
-     */
-    where?: TournamentWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Tournaments to fetch.
-     */
-    orderBy?: TournamentOrderByWithRelationInput | TournamentOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing Tournaments.
-     */
-    cursor?: TournamentWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Tournaments from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Tournaments.
-     */
-    skip?: number
-    distinct?: TournamentScalarFieldEnum | TournamentScalarFieldEnum[]
-  }
-
-  /**
-   * Tournament create
-   */
-  export type TournamentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * The data needed to create a Tournament.
-     */
-    data: XOR<TournamentCreateInput, TournamentUncheckedCreateInput>
-  }
-
-  /**
-   * Tournament createMany
-   */
-  export type TournamentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many Tournaments.
-     */
-    data: TournamentCreateManyInput | TournamentCreateManyInput[]
-  }
-
-  /**
-   * Tournament createManyAndReturn
-   */
-  export type TournamentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * The data used to create many Tournaments.
-     */
-    data: TournamentCreateManyInput | TournamentCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * Tournament update
-   */
-  export type TournamentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * The data needed to update a Tournament.
-     */
-    data: XOR<TournamentUpdateInput, TournamentUncheckedUpdateInput>
-    /**
-     * Choose, which Tournament to update.
-     */
-    where: TournamentWhereUniqueInput
-  }
-
-  /**
-   * Tournament updateMany
-   */
-  export type TournamentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update Tournaments.
-     */
-    data: XOR<TournamentUpdateManyMutationInput, TournamentUncheckedUpdateManyInput>
-    /**
-     * Filter which Tournaments to update
-     */
-    where?: TournamentWhereInput
-    /**
-     * Limit how many Tournaments to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Tournament updateManyAndReturn
-   */
-  export type TournamentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * The data used to update Tournaments.
-     */
-    data: XOR<TournamentUpdateManyMutationInput, TournamentUncheckedUpdateManyInput>
-    /**
-     * Filter which Tournaments to update
-     */
-    where?: TournamentWhereInput
-    /**
-     * Limit how many Tournaments to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * Tournament upsert
-   */
-  export type TournamentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * The filter to search for the Tournament to update in case it exists.
-     */
-    where: TournamentWhereUniqueInput
-    /**
-     * In case the Tournament found by the `where` argument doesn't exist, create a new Tournament with this data.
-     */
-    create: XOR<TournamentCreateInput, TournamentUncheckedCreateInput>
-    /**
-     * In case the Tournament was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<TournamentUpdateInput, TournamentUncheckedUpdateInput>
-  }
-
-  /**
-   * Tournament delete
-   */
-  export type TournamentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-    /**
-     * Filter which Tournament to delete.
-     */
-    where: TournamentWhereUniqueInput
-  }
-
-  /**
-   * Tournament deleteMany
-   */
-  export type TournamentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Tournaments to delete
-     */
-    where?: TournamentWhereInput
-    /**
-     * Limit how many Tournaments to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * Tournament.matches
-   */
-  export type Tournament$matchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    where?: TournamentMatchWhereInput
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    cursor?: TournamentMatchWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * Tournament.players
-   */
-  export type Tournament$playersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    where?: PlayerWhereInput
-    orderBy?: PlayerOrderByWithRelationInput | PlayerOrderByWithRelationInput[]
-    cursor?: PlayerWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: PlayerScalarFieldEnum | PlayerScalarFieldEnum[]
-  }
-
-  /**
-   * Tournament.winner
-   */
-  export type Tournament$winnerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    where?: PlayerWhereInput
-  }
-
-  /**
-   * Tournament without action
-   */
-  export type TournamentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Tournament
-     */
-    select?: TournamentSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Tournament
-     */
-    omit?: TournamentOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentInclude<ExtArgs> | null
-  }
-
-
-  /**
-   * Model TournamentMatch
-   */
-
-  export type AggregateTournamentMatch = {
-    _count: TournamentMatchCountAggregateOutputType | null
-    _avg: TournamentMatchAvgAggregateOutputType | null
-    _sum: TournamentMatchSumAggregateOutputType | null
-    _min: TournamentMatchMinAggregateOutputType | null
-    _max: TournamentMatchMaxAggregateOutputType | null
-  }
-
-  export type TournamentMatchAvgAggregateOutputType = {
-    tournamentId: number | null
-    round: number | null
-    player1Id: number | null
-    player2Id: number | null
-    winnerId: number | null
-  }
-
-  export type TournamentMatchSumAggregateOutputType = {
-    tournamentId: number | null
-    round: number | null
-    player1Id: number | null
-    player2Id: number | null
-    winnerId: number | null
-  }
-
-  export type TournamentMatchMinAggregateOutputType = {
-    id: string | null
-    tournamentId: number | null
-    gameId: string | null
-    round: number | null
-    player1Id: number | null
-    player2Id: number | null
-    winnerId: number | null
-    nextMatchId: string | null
-    status: string | null
-  }
-
-  export type TournamentMatchMaxAggregateOutputType = {
-    id: string | null
-    tournamentId: number | null
-    gameId: string | null
-    round: number | null
-    player1Id: number | null
-    player2Id: number | null
-    winnerId: number | null
-    nextMatchId: string | null
-    status: string | null
-  }
-
-  export type TournamentMatchCountAggregateOutputType = {
-    id: number
-    tournamentId: number
-    gameId: number
-    round: number
-    player1Id: number
-    player2Id: number
-    winnerId: number
-    nextMatchId: number
-    status: number
-    _all: number
-  }
-
-
-  export type TournamentMatchAvgAggregateInputType = {
-    tournamentId?: true
-    round?: true
-    player1Id?: true
-    player2Id?: true
-    winnerId?: true
-  }
-
-  export type TournamentMatchSumAggregateInputType = {
-    tournamentId?: true
-    round?: true
-    player1Id?: true
-    player2Id?: true
-    winnerId?: true
-  }
-
-  export type TournamentMatchMinAggregateInputType = {
-    id?: true
-    tournamentId?: true
-    gameId?: true
-    round?: true
-    player1Id?: true
-    player2Id?: true
-    winnerId?: true
-    nextMatchId?: true
-    status?: true
-  }
-
-  export type TournamentMatchMaxAggregateInputType = {
-    id?: true
-    tournamentId?: true
-    gameId?: true
-    round?: true
-    player1Id?: true
-    player2Id?: true
-    winnerId?: true
-    nextMatchId?: true
-    status?: true
-  }
-
-  export type TournamentMatchCountAggregateInputType = {
-    id?: true
-    tournamentId?: true
-    gameId?: true
-    round?: true
-    player1Id?: true
-    player2Id?: true
-    winnerId?: true
-    nextMatchId?: true
-    status?: true
-    _all?: true
-  }
-
-  export type TournamentMatchAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TournamentMatch to aggregate.
-     */
-    where?: TournamentMatchWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TournamentMatches to fetch.
-     */
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: TournamentMatchWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TournamentMatches from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TournamentMatches.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned TournamentMatches
-    **/
-    _count?: true | TournamentMatchCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: TournamentMatchAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: TournamentMatchSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: TournamentMatchMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: TournamentMatchMaxAggregateInputType
-  }
-
-  export type GetTournamentMatchAggregateType<T extends TournamentMatchAggregateArgs> = {
-        [P in keyof T & keyof AggregateTournamentMatch]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateTournamentMatch[P]>
-      : GetScalarType<T[P], AggregateTournamentMatch[P]>
-  }
-
-
-
-
-  export type TournamentMatchGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TournamentMatchWhereInput
-    orderBy?: TournamentMatchOrderByWithAggregationInput | TournamentMatchOrderByWithAggregationInput[]
-    by: TournamentMatchScalarFieldEnum[] | TournamentMatchScalarFieldEnum
-    having?: TournamentMatchScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: TournamentMatchCountAggregateInputType | true
-    _avg?: TournamentMatchAvgAggregateInputType
-    _sum?: TournamentMatchSumAggregateInputType
-    _min?: TournamentMatchMinAggregateInputType
-    _max?: TournamentMatchMaxAggregateInputType
-  }
-
-  export type TournamentMatchGroupByOutputType = {
-    id: string
-    tournamentId: number
-    gameId: string | null
-    round: number
-    player1Id: number | null
-    player2Id: number | null
-    winnerId: number | null
-    nextMatchId: string | null
-    status: string
-    _count: TournamentMatchCountAggregateOutputType | null
-    _avg: TournamentMatchAvgAggregateOutputType | null
-    _sum: TournamentMatchSumAggregateOutputType | null
-    _min: TournamentMatchMinAggregateOutputType | null
-    _max: TournamentMatchMaxAggregateOutputType | null
-  }
-
-  type GetTournamentMatchGroupByPayload<T extends TournamentMatchGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<TournamentMatchGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof TournamentMatchGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], TournamentMatchGroupByOutputType[P]>
-            : GetScalarType<T[P], TournamentMatchGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type TournamentMatchSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tournamentId?: boolean
-    gameId?: boolean
-    round?: boolean
-    player1Id?: boolean
-    player2Id?: boolean
-    winnerId?: boolean
-    nextMatchId?: boolean
-    status?: boolean
-    winner?: boolean | TournamentMatch$winnerArgs<ExtArgs>
-    player2?: boolean | TournamentMatch$player2Args<ExtArgs>
-    player1?: boolean | TournamentMatch$player1Args<ExtArgs>
-    game?: boolean | TournamentMatch$gameArgs<ExtArgs>
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tournamentMatch"]>
-
-  export type TournamentMatchSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tournamentId?: boolean
-    gameId?: boolean
-    round?: boolean
-    player1Id?: boolean
-    player2Id?: boolean
-    winnerId?: boolean
-    nextMatchId?: boolean
-    status?: boolean
-    winner?: boolean | TournamentMatch$winnerArgs<ExtArgs>
-    player2?: boolean | TournamentMatch$player2Args<ExtArgs>
-    player1?: boolean | TournamentMatch$player1Args<ExtArgs>
-    game?: boolean | TournamentMatch$gameArgs<ExtArgs>
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tournamentMatch"]>
-
-  export type TournamentMatchSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    tournamentId?: boolean
-    gameId?: boolean
-    round?: boolean
-    player1Id?: boolean
-    player2Id?: boolean
-    winnerId?: boolean
-    nextMatchId?: boolean
-    status?: boolean
-    winner?: boolean | TournamentMatch$winnerArgs<ExtArgs>
-    player2?: boolean | TournamentMatch$player2Args<ExtArgs>
-    player1?: boolean | TournamentMatch$player1Args<ExtArgs>
-    game?: boolean | TournamentMatch$gameArgs<ExtArgs>
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["tournamentMatch"]>
-
-  export type TournamentMatchSelectScalar = {
-    id?: boolean
-    tournamentId?: boolean
-    gameId?: boolean
-    round?: boolean
-    player1Id?: boolean
-    player2Id?: boolean
-    winnerId?: boolean
-    nextMatchId?: boolean
-    status?: boolean
-  }
-
-  export type TournamentMatchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tournamentId" | "gameId" | "round" | "player1Id" | "player2Id" | "winnerId" | "nextMatchId" | "status", ExtArgs["result"]["tournamentMatch"]>
-  export type TournamentMatchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    winner?: boolean | TournamentMatch$winnerArgs<ExtArgs>
-    player2?: boolean | TournamentMatch$player2Args<ExtArgs>
-    player1?: boolean | TournamentMatch$player1Args<ExtArgs>
-    game?: boolean | TournamentMatch$gameArgs<ExtArgs>
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }
-  export type TournamentMatchIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    winner?: boolean | TournamentMatch$winnerArgs<ExtArgs>
-    player2?: boolean | TournamentMatch$player2Args<ExtArgs>
-    player1?: boolean | TournamentMatch$player1Args<ExtArgs>
-    game?: boolean | TournamentMatch$gameArgs<ExtArgs>
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }
-  export type TournamentMatchIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    winner?: boolean | TournamentMatch$winnerArgs<ExtArgs>
-    player2?: boolean | TournamentMatch$player2Args<ExtArgs>
-    player1?: boolean | TournamentMatch$player1Args<ExtArgs>
-    game?: boolean | TournamentMatch$gameArgs<ExtArgs>
-    tournament?: boolean | TournamentDefaultArgs<ExtArgs>
-  }
-
-  export type $TournamentMatchPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "TournamentMatch"
-    objects: {
-      winner: Prisma.$PlayerPayload<ExtArgs> | null
-      player2: Prisma.$PlayerPayload<ExtArgs> | null
-      player1: Prisma.$PlayerPayload<ExtArgs> | null
-      game: Prisma.$GamePayload<ExtArgs> | null
-      tournament: Prisma.$TournamentPayload<ExtArgs>
-    }
-    scalars: $Extensions.GetPayloadResult<{
-      id: string
-      tournamentId: number
-      gameId: string | null
-      round: number
-      player1Id: number | null
-      player2Id: number | null
-      winnerId: number | null
-      nextMatchId: string | null
-      status: string
-    }, ExtArgs["result"]["tournamentMatch"]>
-    composites: {}
-  }
-
-  type TournamentMatchGetPayload<S extends boolean | null | undefined | TournamentMatchDefaultArgs> = $Result.GetResult<Prisma.$TournamentMatchPayload, S>
-
-  type TournamentMatchCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<TournamentMatchFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: TournamentMatchCountAggregateInputType | true
-    }
-
-  export interface TournamentMatchDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TournamentMatch'], meta: { name: 'TournamentMatch' } }
-    /**
-     * Find zero or one TournamentMatch that matches the filter.
-     * @param {TournamentMatchFindUniqueArgs} args - Arguments to find a TournamentMatch
-     * @example
-     * // Get one TournamentMatch
-     * const tournamentMatch = await prisma.tournamentMatch.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends TournamentMatchFindUniqueArgs>(args: SelectSubset<T, TournamentMatchFindUniqueArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one TournamentMatch that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {TournamentMatchFindUniqueOrThrowArgs} args - Arguments to find a TournamentMatch
-     * @example
-     * // Get one TournamentMatch
-     * const tournamentMatch = await prisma.tournamentMatch.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends TournamentMatchFindUniqueOrThrowArgs>(args: SelectSubset<T, TournamentMatchFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TournamentMatch that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentMatchFindFirstArgs} args - Arguments to find a TournamentMatch
-     * @example
-     * // Get one TournamentMatch
-     * const tournamentMatch = await prisma.tournamentMatch.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends TournamentMatchFindFirstArgs>(args?: SelectSubset<T, TournamentMatchFindFirstArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first TournamentMatch that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentMatchFindFirstOrThrowArgs} args - Arguments to find a TournamentMatch
-     * @example
-     * // Get one TournamentMatch
-     * const tournamentMatch = await prisma.tournamentMatch.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends TournamentMatchFindFirstOrThrowArgs>(args?: SelectSubset<T, TournamentMatchFindFirstOrThrowArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more TournamentMatches that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentMatchFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all TournamentMatches
-     * const tournamentMatches = await prisma.tournamentMatch.findMany()
-     * 
-     * // Get first 10 TournamentMatches
-     * const tournamentMatches = await prisma.tournamentMatch.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const tournamentMatchWithIdOnly = await prisma.tournamentMatch.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends TournamentMatchFindManyArgs>(args?: SelectSubset<T, TournamentMatchFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a TournamentMatch.
-     * @param {TournamentMatchCreateArgs} args - Arguments to create a TournamentMatch.
-     * @example
-     * // Create one TournamentMatch
-     * const TournamentMatch = await prisma.tournamentMatch.create({
-     *   data: {
-     *     // ... data to create a TournamentMatch
-     *   }
-     * })
-     * 
-     */
-    create<T extends TournamentMatchCreateArgs>(args: SelectSubset<T, TournamentMatchCreateArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many TournamentMatches.
-     * @param {TournamentMatchCreateManyArgs} args - Arguments to create many TournamentMatches.
-     * @example
-     * // Create many TournamentMatches
-     * const tournamentMatch = await prisma.tournamentMatch.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends TournamentMatchCreateManyArgs>(args?: SelectSubset<T, TournamentMatchCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many TournamentMatches and returns the data saved in the database.
-     * @param {TournamentMatchCreateManyAndReturnArgs} args - Arguments to create many TournamentMatches.
-     * @example
-     * // Create many TournamentMatches
-     * const tournamentMatch = await prisma.tournamentMatch.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many TournamentMatches and only return the `id`
-     * const tournamentMatchWithIdOnly = await prisma.tournamentMatch.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends TournamentMatchCreateManyAndReturnArgs>(args?: SelectSubset<T, TournamentMatchCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a TournamentMatch.
-     * @param {TournamentMatchDeleteArgs} args - Arguments to delete one TournamentMatch.
-     * @example
-     * // Delete one TournamentMatch
-     * const TournamentMatch = await prisma.tournamentMatch.delete({
-     *   where: {
-     *     // ... filter to delete one TournamentMatch
-     *   }
-     * })
-     * 
-     */
-    delete<T extends TournamentMatchDeleteArgs>(args: SelectSubset<T, TournamentMatchDeleteArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one TournamentMatch.
-     * @param {TournamentMatchUpdateArgs} args - Arguments to update one TournamentMatch.
-     * @example
-     * // Update one TournamentMatch
-     * const tournamentMatch = await prisma.tournamentMatch.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends TournamentMatchUpdateArgs>(args: SelectSubset<T, TournamentMatchUpdateArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more TournamentMatches.
-     * @param {TournamentMatchDeleteManyArgs} args - Arguments to filter TournamentMatches to delete.
-     * @example
-     * // Delete a few TournamentMatches
-     * const { count } = await prisma.tournamentMatch.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends TournamentMatchDeleteManyArgs>(args?: SelectSubset<T, TournamentMatchDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TournamentMatches.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentMatchUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many TournamentMatches
-     * const tournamentMatch = await prisma.tournamentMatch.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends TournamentMatchUpdateManyArgs>(args: SelectSubset<T, TournamentMatchUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more TournamentMatches and returns the data updated in the database.
-     * @param {TournamentMatchUpdateManyAndReturnArgs} args - Arguments to update many TournamentMatches.
-     * @example
-     * // Update many TournamentMatches
-     * const tournamentMatch = await prisma.tournamentMatch.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more TournamentMatches and only return the `id`
-     * const tournamentMatchWithIdOnly = await prisma.tournamentMatch.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends TournamentMatchUpdateManyAndReturnArgs>(args: SelectSubset<T, TournamentMatchUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one TournamentMatch.
-     * @param {TournamentMatchUpsertArgs} args - Arguments to update or create a TournamentMatch.
-     * @example
-     * // Update or create a TournamentMatch
-     * const tournamentMatch = await prisma.tournamentMatch.upsert({
-     *   create: {
-     *     // ... data to create a TournamentMatch
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the TournamentMatch we want to update
-     *   }
-     * })
-     */
-    upsert<T extends TournamentMatchUpsertArgs>(args: SelectSubset<T, TournamentMatchUpsertArgs<ExtArgs>>): Prisma__TournamentMatchClient<$Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of TournamentMatches.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentMatchCountArgs} args - Arguments to filter TournamentMatches to count.
-     * @example
-     * // Count the number of TournamentMatches
-     * const count = await prisma.tournamentMatch.count({
-     *   where: {
-     *     // ... the filter for the TournamentMatches we want to count
-     *   }
-     * })
-    **/
-    count<T extends TournamentMatchCountArgs>(
-      args?: Subset<T, TournamentMatchCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], TournamentMatchCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a TournamentMatch.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentMatchAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends TournamentMatchAggregateArgs>(args: Subset<T, TournamentMatchAggregateArgs>): Prisma.PrismaPromise<GetTournamentMatchAggregateType<T>>
-
-    /**
-     * Group by TournamentMatch.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {TournamentMatchGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends TournamentMatchGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: TournamentMatchGroupByArgs['orderBy'] }
-        : { orderBy?: TournamentMatchGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, TournamentMatchGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTournamentMatchGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the TournamentMatch model
-   */
-  readonly fields: TournamentMatchFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for TournamentMatch.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__TournamentMatchClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    winner<T extends TournamentMatch$winnerArgs<ExtArgs> = {}>(args?: Subset<T, TournamentMatch$winnerArgs<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    player2<T extends TournamentMatch$player2Args<ExtArgs> = {}>(args?: Subset<T, TournamentMatch$player2Args<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    player1<T extends TournamentMatch$player1Args<ExtArgs> = {}>(args?: Subset<T, TournamentMatch$player1Args<ExtArgs>>): Prisma__PlayerClient<$Result.GetResult<Prisma.$PlayerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    game<T extends TournamentMatch$gameArgs<ExtArgs> = {}>(args?: Subset<T, TournamentMatch$gameArgs<ExtArgs>>): Prisma__GameClient<$Result.GetResult<Prisma.$GamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    tournament<T extends TournamentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TournamentDefaultArgs<ExtArgs>>): Prisma__TournamentClient<$Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the TournamentMatch model
-   */
-  interface TournamentMatchFieldRefs {
-    readonly id: FieldRef<"TournamentMatch", 'String'>
-    readonly tournamentId: FieldRef<"TournamentMatch", 'Int'>
-    readonly gameId: FieldRef<"TournamentMatch", 'String'>
-    readonly round: FieldRef<"TournamentMatch", 'Int'>
-    readonly player1Id: FieldRef<"TournamentMatch", 'Int'>
-    readonly player2Id: FieldRef<"TournamentMatch", 'Int'>
-    readonly winnerId: FieldRef<"TournamentMatch", 'Int'>
-    readonly nextMatchId: FieldRef<"TournamentMatch", 'String'>
-    readonly status: FieldRef<"TournamentMatch", 'String'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * TournamentMatch findUnique
-   */
-  export type TournamentMatchFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * Filter, which TournamentMatch to fetch.
-     */
-    where: TournamentMatchWhereUniqueInput
-  }
-
-  /**
-   * TournamentMatch findUniqueOrThrow
-   */
-  export type TournamentMatchFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * Filter, which TournamentMatch to fetch.
-     */
-    where: TournamentMatchWhereUniqueInput
-  }
-
-  /**
-   * TournamentMatch findFirst
-   */
-  export type TournamentMatchFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * Filter, which TournamentMatch to fetch.
-     */
-    where?: TournamentMatchWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TournamentMatches to fetch.
-     */
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TournamentMatches.
-     */
-    cursor?: TournamentMatchWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TournamentMatches from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TournamentMatches.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TournamentMatches.
-     */
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * TournamentMatch findFirstOrThrow
-   */
-  export type TournamentMatchFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * Filter, which TournamentMatch to fetch.
-     */
-    where?: TournamentMatchWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TournamentMatches to fetch.
-     */
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for TournamentMatches.
-     */
-    cursor?: TournamentMatchWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TournamentMatches from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TournamentMatches.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of TournamentMatches.
-     */
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * TournamentMatch findMany
-   */
-  export type TournamentMatchFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * Filter, which TournamentMatches to fetch.
-     */
-    where?: TournamentMatchWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of TournamentMatches to fetch.
-     */
-    orderBy?: TournamentMatchOrderByWithRelationInput | TournamentMatchOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing TournamentMatches.
-     */
-    cursor?: TournamentMatchWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` TournamentMatches from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` TournamentMatches.
-     */
-    skip?: number
-    distinct?: TournamentMatchScalarFieldEnum | TournamentMatchScalarFieldEnum[]
-  }
-
-  /**
-   * TournamentMatch create
-   */
-  export type TournamentMatchCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * The data needed to create a TournamentMatch.
-     */
-    data: XOR<TournamentMatchCreateInput, TournamentMatchUncheckedCreateInput>
-  }
-
-  /**
-   * TournamentMatch createMany
-   */
-  export type TournamentMatchCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many TournamentMatches.
-     */
-    data: TournamentMatchCreateManyInput | TournamentMatchCreateManyInput[]
-  }
-
-  /**
-   * TournamentMatch createManyAndReturn
-   */
-  export type TournamentMatchCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * The data used to create many TournamentMatches.
-     */
-    data: TournamentMatchCreateManyInput | TournamentMatchCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchIncludeCreateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TournamentMatch update
-   */
-  export type TournamentMatchUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * The data needed to update a TournamentMatch.
-     */
-    data: XOR<TournamentMatchUpdateInput, TournamentMatchUncheckedUpdateInput>
-    /**
-     * Choose, which TournamentMatch to update.
-     */
-    where: TournamentMatchWhereUniqueInput
-  }
-
-  /**
-   * TournamentMatch updateMany
-   */
-  export type TournamentMatchUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update TournamentMatches.
-     */
-    data: XOR<TournamentMatchUpdateManyMutationInput, TournamentMatchUncheckedUpdateManyInput>
-    /**
-     * Filter which TournamentMatches to update
-     */
-    where?: TournamentMatchWhereInput
-    /**
-     * Limit how many TournamentMatches to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * TournamentMatch updateManyAndReturn
-   */
-  export type TournamentMatchUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * The data used to update TournamentMatches.
-     */
-    data: XOR<TournamentMatchUpdateManyMutationInput, TournamentMatchUncheckedUpdateManyInput>
-    /**
-     * Filter which TournamentMatches to update
-     */
-    where?: TournamentMatchWhereInput
-    /**
-     * Limit how many TournamentMatches to update.
-     */
-    limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchIncludeUpdateManyAndReturn<ExtArgs> | null
-  }
-
-  /**
-   * TournamentMatch upsert
-   */
-  export type TournamentMatchUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * The filter to search for the TournamentMatch to update in case it exists.
-     */
-    where: TournamentMatchWhereUniqueInput
-    /**
-     * In case the TournamentMatch found by the `where` argument doesn't exist, create a new TournamentMatch with this data.
-     */
-    create: XOR<TournamentMatchCreateInput, TournamentMatchUncheckedCreateInput>
-    /**
-     * In case the TournamentMatch was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<TournamentMatchUpdateInput, TournamentMatchUncheckedUpdateInput>
-  }
-
-  /**
-   * TournamentMatch delete
-   */
-  export type TournamentMatchDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
-    /**
-     * Filter which TournamentMatch to delete.
-     */
-    where: TournamentMatchWhereUniqueInput
-  }
-
-  /**
-   * TournamentMatch deleteMany
-   */
-  export type TournamentMatchDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which TournamentMatches to delete
-     */
-    where?: TournamentMatchWhereInput
-    /**
-     * Limit how many TournamentMatches to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * TournamentMatch.winner
-   */
-  export type TournamentMatch$winnerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    where?: PlayerWhereInput
-  }
-
-  /**
-   * TournamentMatch.player2
-   */
-  export type TournamentMatch$player2Args<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    where?: PlayerWhereInput
-  }
-
-  /**
-   * TournamentMatch.player1
-   */
-  export type TournamentMatch$player1Args<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Player
-     */
-    select?: PlayerSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Player
-     */
-    omit?: PlayerOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: PlayerInclude<ExtArgs> | null
-    where?: PlayerWhereInput
-  }
-
-  /**
-   * TournamentMatch.game
-   */
-  export type TournamentMatch$gameArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Game
-     */
-    select?: GameSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Game
-     */
-    omit?: GameOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: GameInclude<ExtArgs> | null
-    where?: GameWhereInput
-  }
-
-  /**
-   * TournamentMatch without action
-   */
-  export type TournamentMatchDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the TournamentMatch
-     */
-    select?: TournamentMatchSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the TournamentMatch
-     */
-    omit?: TournamentMatchOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: TournamentMatchInclude<ExtArgs> | null
+    omit?: FriendshipOmit<ExtArgs> | null
   }
 
 
@@ -11004,104 +5524,53 @@ export namespace Prisma {
   export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-  export const UserScalarFieldEnum: {
+  export const MessageScalarFieldEnum: {
     id: 'id',
-    email: 'email',
-    passwordHash: 'passwordHash',
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt',
-    isTwoFactorEnabled: 'isTwoFactorEnabled',
-    twoFactorSecret: 'twoFactorSecret',
-    isRegisteredPassword: 'isRegisteredPassword',
-    isConnectedWithGoogle: 'isConnectedWithGoogle'
-  };
-
-  export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
-
-
-  export const PlayerScalarFieldEnum: {
-    id: 'id',
-    alias: 'alias',
-    tournamentId: 'tournamentId',
-    userId: 'userId',
+    content: 'content',
+    senderId: 'senderId',
+    receiverId: 'receiverId',
+    type: 'type',
+    gameInviteId: 'gameInviteId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
-  export type PlayerScalarFieldEnum = (typeof PlayerScalarFieldEnum)[keyof typeof PlayerScalarFieldEnum]
+  export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
-  export const QueueEntryScalarFieldEnum: {
+  export const BlockScalarFieldEnum: {
     id: 'id',
-    playerId: 'playerId',
-    queueType: 'queueType',
-    skill: 'skill',
-    joinedAt: 'joinedAt',
-    preferences: 'preferences'
+    blockerId: 'blockerId',
+    blockedId: 'blockedId',
+    createdAt: 'createdAt'
   };
 
-  export type QueueEntryScalarFieldEnum = (typeof QueueEntryScalarFieldEnum)[keyof typeof QueueEntryScalarFieldEnum]
+  export type BlockScalarFieldEnum = (typeof BlockScalarFieldEnum)[keyof typeof BlockScalarFieldEnum]
 
 
-  export const GameScalarFieldEnum: {
+  export const GameInviteScalarFieldEnum: {
     id: 'id',
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt',
+    inviterId: 'inviterId',
+    inviteeId: 'inviteeId',
     status: 'status',
-    type: 'type',
-    winnerId: 'winnerId',
-    matchId: 'matchId',
-    metadata: 'metadata'
-  };
-
-  export type GameScalarFieldEnum = (typeof GameScalarFieldEnum)[keyof typeof GameScalarFieldEnum]
-
-
-  export const GamePlayerScalarFieldEnum: {
-    gameId: 'gameId',
-    playerId: 'playerId',
-    score: 'score'
-  };
-
-  export type GamePlayerScalarFieldEnum = (typeof GamePlayerScalarFieldEnum)[keyof typeof GamePlayerScalarFieldEnum]
-
-
-  export const GameStateScalarFieldEnum: {
-    gameId: 'gameId',
-    players: 'players',
-    ball: 'ball',
-    lastUpdate: 'lastUpdate'
-  };
-
-  export type GameStateScalarFieldEnum = (typeof GameStateScalarFieldEnum)[keyof typeof GameStateScalarFieldEnum]
-
-
-  export const TournamentScalarFieldEnum: {
-    id: 'id',
-    name: 'name',
+    expiresAt: 'expiresAt',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt',
-    status: 'status',
-    currentRound: 'currentRound',
-    winnerId: 'winnerId'
+    updatedAt: 'updatedAt'
   };
 
-  export type TournamentScalarFieldEnum = (typeof TournamentScalarFieldEnum)[keyof typeof TournamentScalarFieldEnum]
+  export type GameInviteScalarFieldEnum = (typeof GameInviteScalarFieldEnum)[keyof typeof GameInviteScalarFieldEnum]
 
 
-  export const TournamentMatchScalarFieldEnum: {
+  export const FriendshipScalarFieldEnum: {
     id: 'id',
-    tournamentId: 'tournamentId',
-    gameId: 'gameId',
-    round: 'round',
-    player1Id: 'player1Id',
-    player2Id: 'player2Id',
-    winnerId: 'winnerId',
-    nextMatchId: 'nextMatchId',
-    status: 'status'
+    requesterId: 'requesterId',
+    receiverId: 'receiverId',
+    status: 'status',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
   };
 
-  export type TournamentMatchScalarFieldEnum = (typeof TournamentMatchScalarFieldEnum)[keyof typeof TournamentMatchScalarFieldEnum]
+  export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -11126,13 +5595,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Int'
-   */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-  /**
    * Reference to a field of type 'String'
    */
   export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
@@ -11140,16 +5602,16 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'DateTime'
+   * Reference to a field of type 'Int'
    */
-  export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
     
 
 
   /**
-   * Reference to a field of type 'Boolean'
+   * Reference to a field of type 'DateTime'
    */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+  export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
     
 
 
@@ -11163,1139 +5625,509 @@ export namespace Prisma {
    */
 
 
-  export type UserWhereInput = {
-    AND?: UserWhereInput | UserWhereInput[]
-    OR?: UserWhereInput[]
-    NOT?: UserWhereInput | UserWhereInput[]
-    id?: IntFilter<"User"> | number
-    email?: StringFilter<"User"> | string
-    passwordHash?: StringFilter<"User"> | string
-    createdAt?: DateTimeFilter<"User"> | Date | string
-    updatedAt?: DateTimeFilter<"User"> | Date | string
-    isTwoFactorEnabled?: BoolFilter<"User"> | boolean
-    twoFactorSecret?: StringNullableFilter<"User"> | string | null
-    isRegisteredPassword?: BoolFilter<"User"> | boolean
-    isConnectedWithGoogle?: BoolFilter<"User"> | boolean
+  export type MessageWhereInput = {
+    AND?: MessageWhereInput | MessageWhereInput[]
+    OR?: MessageWhereInput[]
+    NOT?: MessageWhereInput | MessageWhereInput[]
+    id?: StringFilter<"Message"> | string
+    content?: StringFilter<"Message"> | string
+    senderId?: IntFilter<"Message"> | number
+    receiverId?: IntFilter<"Message"> | number
+    type?: StringFilter<"Message"> | string
+    gameInviteId?: StringNullableFilter<"Message"> | string | null
+    createdAt?: DateTimeFilter<"Message"> | Date | string
+    updatedAt?: DateTimeFilter<"Message"> | Date | string
+    gameInvite?: XOR<GameInviteNullableScalarRelationFilter, GameInviteWhereInput> | null
   }
 
-  export type UserOrderByWithRelationInput = {
+  export type MessageOrderByWithRelationInput = {
     id?: SortOrder
-    email?: SortOrder
-    passwordHash?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    isTwoFactorEnabled?: SortOrder
-    twoFactorSecret?: SortOrderInput | SortOrder
-    isRegisteredPassword?: SortOrder
-    isConnectedWithGoogle?: SortOrder
-  }
-
-  export type UserWhereUniqueInput = Prisma.AtLeast<{
-    id?: number
-    email?: string
-    AND?: UserWhereInput | UserWhereInput[]
-    OR?: UserWhereInput[]
-    NOT?: UserWhereInput | UserWhereInput[]
-    passwordHash?: StringFilter<"User"> | string
-    createdAt?: DateTimeFilter<"User"> | Date | string
-    updatedAt?: DateTimeFilter<"User"> | Date | string
-    isTwoFactorEnabled?: BoolFilter<"User"> | boolean
-    twoFactorSecret?: StringNullableFilter<"User"> | string | null
-    isRegisteredPassword?: BoolFilter<"User"> | boolean
-    isConnectedWithGoogle?: BoolFilter<"User"> | boolean
-  }, "id" | "email">
-
-  export type UserOrderByWithAggregationInput = {
-    id?: SortOrder
-    email?: SortOrder
-    passwordHash?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    isTwoFactorEnabled?: SortOrder
-    twoFactorSecret?: SortOrderInput | SortOrder
-    isRegisteredPassword?: SortOrder
-    isConnectedWithGoogle?: SortOrder
-    _count?: UserCountOrderByAggregateInput
-    _avg?: UserAvgOrderByAggregateInput
-    _max?: UserMaxOrderByAggregateInput
-    _min?: UserMinOrderByAggregateInput
-    _sum?: UserSumOrderByAggregateInput
-  }
-
-  export type UserScalarWhereWithAggregatesInput = {
-    AND?: UserScalarWhereWithAggregatesInput | UserScalarWhereWithAggregatesInput[]
-    OR?: UserScalarWhereWithAggregatesInput[]
-    NOT?: UserScalarWhereWithAggregatesInput | UserScalarWhereWithAggregatesInput[]
-    id?: IntWithAggregatesFilter<"User"> | number
-    email?: StringWithAggregatesFilter<"User"> | string
-    passwordHash?: StringWithAggregatesFilter<"User"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
-    isTwoFactorEnabled?: BoolWithAggregatesFilter<"User"> | boolean
-    twoFactorSecret?: StringNullableWithAggregatesFilter<"User"> | string | null
-    isRegisteredPassword?: BoolWithAggregatesFilter<"User"> | boolean
-    isConnectedWithGoogle?: BoolWithAggregatesFilter<"User"> | boolean
-  }
-
-  export type PlayerWhereInput = {
-    AND?: PlayerWhereInput | PlayerWhereInput[]
-    OR?: PlayerWhereInput[]
-    NOT?: PlayerWhereInput | PlayerWhereInput[]
-    id?: IntFilter<"Player"> | number
-    alias?: StringFilter<"Player"> | string
-    tournamentId?: IntFilter<"Player"> | number
-    userId?: IntNullableFilter<"Player"> | number | null
-    createdAt?: DateTimeFilter<"Player"> | Date | string
-    updatedAt?: DateTimeFilter<"Player"> | Date | string
-    tournament?: XOR<TournamentScalarRelationFilter, TournamentWhereInput>
-    wonTournaments?: TournamentListRelationFilter
-    games?: GamePlayerListRelationFilter
-    wonGames?: GameListRelationFilter
-    tournamentMatchesWon?: TournamentMatchListRelationFilter
-    tournamentMatches2?: TournamentMatchListRelationFilter
-    tournamentMatches1?: TournamentMatchListRelationFilter
-    queueEntries?: QueueEntryListRelationFilter
-  }
-
-  export type PlayerOrderByWithRelationInput = {
-    id?: SortOrder
-    alias?: SortOrder
-    tournamentId?: SortOrder
-    userId?: SortOrderInput | SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    tournament?: TournamentOrderByWithRelationInput
-    wonTournaments?: TournamentOrderByRelationAggregateInput
-    games?: GamePlayerOrderByRelationAggregateInput
-    wonGames?: GameOrderByRelationAggregateInput
-    tournamentMatchesWon?: TournamentMatchOrderByRelationAggregateInput
-    tournamentMatches2?: TournamentMatchOrderByRelationAggregateInput
-    tournamentMatches1?: TournamentMatchOrderByRelationAggregateInput
-    queueEntries?: QueueEntryOrderByRelationAggregateInput
-  }
-
-  export type PlayerWhereUniqueInput = Prisma.AtLeast<{
-    id?: number
-    alias_tournamentId?: PlayerAliasTournamentIdCompoundUniqueInput
-    AND?: PlayerWhereInput | PlayerWhereInput[]
-    OR?: PlayerWhereInput[]
-    NOT?: PlayerWhereInput | PlayerWhereInput[]
-    alias?: StringFilter<"Player"> | string
-    tournamentId?: IntFilter<"Player"> | number
-    userId?: IntNullableFilter<"Player"> | number | null
-    createdAt?: DateTimeFilter<"Player"> | Date | string
-    updatedAt?: DateTimeFilter<"Player"> | Date | string
-    tournament?: XOR<TournamentScalarRelationFilter, TournamentWhereInput>
-    wonTournaments?: TournamentListRelationFilter
-    games?: GamePlayerListRelationFilter
-    wonGames?: GameListRelationFilter
-    tournamentMatchesWon?: TournamentMatchListRelationFilter
-    tournamentMatches2?: TournamentMatchListRelationFilter
-    tournamentMatches1?: TournamentMatchListRelationFilter
-    queueEntries?: QueueEntryListRelationFilter
-  }, "id" | "alias_tournamentId">
-
-  export type PlayerOrderByWithAggregationInput = {
-    id?: SortOrder
-    alias?: SortOrder
-    tournamentId?: SortOrder
-    userId?: SortOrderInput | SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    _count?: PlayerCountOrderByAggregateInput
-    _avg?: PlayerAvgOrderByAggregateInput
-    _max?: PlayerMaxOrderByAggregateInput
-    _min?: PlayerMinOrderByAggregateInput
-    _sum?: PlayerSumOrderByAggregateInput
-  }
-
-  export type PlayerScalarWhereWithAggregatesInput = {
-    AND?: PlayerScalarWhereWithAggregatesInput | PlayerScalarWhereWithAggregatesInput[]
-    OR?: PlayerScalarWhereWithAggregatesInput[]
-    NOT?: PlayerScalarWhereWithAggregatesInput | PlayerScalarWhereWithAggregatesInput[]
-    id?: IntWithAggregatesFilter<"Player"> | number
-    alias?: StringWithAggregatesFilter<"Player"> | string
-    tournamentId?: IntWithAggregatesFilter<"Player"> | number
-    userId?: IntNullableWithAggregatesFilter<"Player"> | number | null
-    createdAt?: DateTimeWithAggregatesFilter<"Player"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Player"> | Date | string
-  }
-
-  export type QueueEntryWhereInput = {
-    AND?: QueueEntryWhereInput | QueueEntryWhereInput[]
-    OR?: QueueEntryWhereInput[]
-    NOT?: QueueEntryWhereInput | QueueEntryWhereInput[]
-    id?: StringFilter<"QueueEntry"> | string
-    playerId?: IntFilter<"QueueEntry"> | number
-    queueType?: StringFilter<"QueueEntry"> | string
-    skill?: IntFilter<"QueueEntry"> | number
-    joinedAt?: DateTimeFilter<"QueueEntry"> | Date | string
-    preferences?: StringNullableFilter<"QueueEntry"> | string | null
-    player?: XOR<PlayerScalarRelationFilter, PlayerWhereInput>
-  }
-
-  export type QueueEntryOrderByWithRelationInput = {
-    id?: SortOrder
-    playerId?: SortOrder
-    queueType?: SortOrder
-    skill?: SortOrder
-    joinedAt?: SortOrder
-    preferences?: SortOrderInput | SortOrder
-    player?: PlayerOrderByWithRelationInput
-  }
-
-  export type QueueEntryWhereUniqueInput = Prisma.AtLeast<{
-    id?: string
-    AND?: QueueEntryWhereInput | QueueEntryWhereInput[]
-    OR?: QueueEntryWhereInput[]
-    NOT?: QueueEntryWhereInput | QueueEntryWhereInput[]
-    playerId?: IntFilter<"QueueEntry"> | number
-    queueType?: StringFilter<"QueueEntry"> | string
-    skill?: IntFilter<"QueueEntry"> | number
-    joinedAt?: DateTimeFilter<"QueueEntry"> | Date | string
-    preferences?: StringNullableFilter<"QueueEntry"> | string | null
-    player?: XOR<PlayerScalarRelationFilter, PlayerWhereInput>
-  }, "id">
-
-  export type QueueEntryOrderByWithAggregationInput = {
-    id?: SortOrder
-    playerId?: SortOrder
-    queueType?: SortOrder
-    skill?: SortOrder
-    joinedAt?: SortOrder
-    preferences?: SortOrderInput | SortOrder
-    _count?: QueueEntryCountOrderByAggregateInput
-    _avg?: QueueEntryAvgOrderByAggregateInput
-    _max?: QueueEntryMaxOrderByAggregateInput
-    _min?: QueueEntryMinOrderByAggregateInput
-    _sum?: QueueEntrySumOrderByAggregateInput
-  }
-
-  export type QueueEntryScalarWhereWithAggregatesInput = {
-    AND?: QueueEntryScalarWhereWithAggregatesInput | QueueEntryScalarWhereWithAggregatesInput[]
-    OR?: QueueEntryScalarWhereWithAggregatesInput[]
-    NOT?: QueueEntryScalarWhereWithAggregatesInput | QueueEntryScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"QueueEntry"> | string
-    playerId?: IntWithAggregatesFilter<"QueueEntry"> | number
-    queueType?: StringWithAggregatesFilter<"QueueEntry"> | string
-    skill?: IntWithAggregatesFilter<"QueueEntry"> | number
-    joinedAt?: DateTimeWithAggregatesFilter<"QueueEntry"> | Date | string
-    preferences?: StringNullableWithAggregatesFilter<"QueueEntry"> | string | null
-  }
-
-  export type GameWhereInput = {
-    AND?: GameWhereInput | GameWhereInput[]
-    OR?: GameWhereInput[]
-    NOT?: GameWhereInput | GameWhereInput[]
-    id?: StringFilter<"Game"> | string
-    createdAt?: DateTimeFilter<"Game"> | Date | string
-    updatedAt?: DateTimeFilter<"Game"> | Date | string
-    status?: StringFilter<"Game"> | string
-    type?: StringFilter<"Game"> | string
-    winnerId?: IntNullableFilter<"Game"> | number | null
-    matchId?: StringNullableFilter<"Game"> | string | null
-    metadata?: StringNullableFilter<"Game"> | string | null
-    players?: GamePlayerListRelationFilter
-    state?: XOR<GameStateNullableScalarRelationFilter, GameStateWhereInput> | null
-    winner?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    tournament_matches?: TournamentMatchListRelationFilter
-  }
-
-  export type GameOrderByWithRelationInput = {
-    id?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    status?: SortOrder
+    content?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
     type?: SortOrder
-    winnerId?: SortOrderInput | SortOrder
-    matchId?: SortOrderInput | SortOrder
-    metadata?: SortOrderInput | SortOrder
-    players?: GamePlayerOrderByRelationAggregateInput
-    state?: GameStateOrderByWithRelationInput
-    winner?: PlayerOrderByWithRelationInput
-    tournament_matches?: TournamentMatchOrderByRelationAggregateInput
+    gameInviteId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    gameInvite?: GameInviteOrderByWithRelationInput
   }
 
-  export type GameWhereUniqueInput = Prisma.AtLeast<{
+  export type MessageWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    AND?: GameWhereInput | GameWhereInput[]
-    OR?: GameWhereInput[]
-    NOT?: GameWhereInput | GameWhereInput[]
-    createdAt?: DateTimeFilter<"Game"> | Date | string
-    updatedAt?: DateTimeFilter<"Game"> | Date | string
-    status?: StringFilter<"Game"> | string
-    type?: StringFilter<"Game"> | string
-    winnerId?: IntNullableFilter<"Game"> | number | null
-    matchId?: StringNullableFilter<"Game"> | string | null
-    metadata?: StringNullableFilter<"Game"> | string | null
-    players?: GamePlayerListRelationFilter
-    state?: XOR<GameStateNullableScalarRelationFilter, GameStateWhereInput> | null
-    winner?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    tournament_matches?: TournamentMatchListRelationFilter
+    AND?: MessageWhereInput | MessageWhereInput[]
+    OR?: MessageWhereInput[]
+    NOT?: MessageWhereInput | MessageWhereInput[]
+    content?: StringFilter<"Message"> | string
+    senderId?: IntFilter<"Message"> | number
+    receiverId?: IntFilter<"Message"> | number
+    type?: StringFilter<"Message"> | string
+    gameInviteId?: StringNullableFilter<"Message"> | string | null
+    createdAt?: DateTimeFilter<"Message"> | Date | string
+    updatedAt?: DateTimeFilter<"Message"> | Date | string
+    gameInvite?: XOR<GameInviteNullableScalarRelationFilter, GameInviteWhereInput> | null
   }, "id">
 
-  export type GameOrderByWithAggregationInput = {
+  export type MessageOrderByWithAggregationInput = {
     id?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    status?: SortOrder
+    content?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
     type?: SortOrder
-    winnerId?: SortOrderInput | SortOrder
-    matchId?: SortOrderInput | SortOrder
-    metadata?: SortOrderInput | SortOrder
-    _count?: GameCountOrderByAggregateInput
-    _avg?: GameAvgOrderByAggregateInput
-    _max?: GameMaxOrderByAggregateInput
-    _min?: GameMinOrderByAggregateInput
-    _sum?: GameSumOrderByAggregateInput
-  }
-
-  export type GameScalarWhereWithAggregatesInput = {
-    AND?: GameScalarWhereWithAggregatesInput | GameScalarWhereWithAggregatesInput[]
-    OR?: GameScalarWhereWithAggregatesInput[]
-    NOT?: GameScalarWhereWithAggregatesInput | GameScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"Game"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"Game"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Game"> | Date | string
-    status?: StringWithAggregatesFilter<"Game"> | string
-    type?: StringWithAggregatesFilter<"Game"> | string
-    winnerId?: IntNullableWithAggregatesFilter<"Game"> | number | null
-    matchId?: StringNullableWithAggregatesFilter<"Game"> | string | null
-    metadata?: StringNullableWithAggregatesFilter<"Game"> | string | null
-  }
-
-  export type GamePlayerWhereInput = {
-    AND?: GamePlayerWhereInput | GamePlayerWhereInput[]
-    OR?: GamePlayerWhereInput[]
-    NOT?: GamePlayerWhereInput | GamePlayerWhereInput[]
-    gameId?: StringFilter<"GamePlayer"> | string
-    playerId?: IntFilter<"GamePlayer"> | number
-    score?: IntFilter<"GamePlayer"> | number
-    player?: XOR<PlayerScalarRelationFilter, PlayerWhereInput>
-    game?: XOR<GameScalarRelationFilter, GameWhereInput>
-  }
-
-  export type GamePlayerOrderByWithRelationInput = {
-    gameId?: SortOrder
-    playerId?: SortOrder
-    score?: SortOrder
-    player?: PlayerOrderByWithRelationInput
-    game?: GameOrderByWithRelationInput
-  }
-
-  export type GamePlayerWhereUniqueInput = Prisma.AtLeast<{
-    gameId_playerId?: GamePlayerGameIdPlayerIdCompoundUniqueInput
-    AND?: GamePlayerWhereInput | GamePlayerWhereInput[]
-    OR?: GamePlayerWhereInput[]
-    NOT?: GamePlayerWhereInput | GamePlayerWhereInput[]
-    gameId?: StringFilter<"GamePlayer"> | string
-    playerId?: IntFilter<"GamePlayer"> | number
-    score?: IntFilter<"GamePlayer"> | number
-    player?: XOR<PlayerScalarRelationFilter, PlayerWhereInput>
-    game?: XOR<GameScalarRelationFilter, GameWhereInput>
-  }, "gameId_playerId">
-
-  export type GamePlayerOrderByWithAggregationInput = {
-    gameId?: SortOrder
-    playerId?: SortOrder
-    score?: SortOrder
-    _count?: GamePlayerCountOrderByAggregateInput
-    _avg?: GamePlayerAvgOrderByAggregateInput
-    _max?: GamePlayerMaxOrderByAggregateInput
-    _min?: GamePlayerMinOrderByAggregateInput
-    _sum?: GamePlayerSumOrderByAggregateInput
-  }
-
-  export type GamePlayerScalarWhereWithAggregatesInput = {
-    AND?: GamePlayerScalarWhereWithAggregatesInput | GamePlayerScalarWhereWithAggregatesInput[]
-    OR?: GamePlayerScalarWhereWithAggregatesInput[]
-    NOT?: GamePlayerScalarWhereWithAggregatesInput | GamePlayerScalarWhereWithAggregatesInput[]
-    gameId?: StringWithAggregatesFilter<"GamePlayer"> | string
-    playerId?: IntWithAggregatesFilter<"GamePlayer"> | number
-    score?: IntWithAggregatesFilter<"GamePlayer"> | number
-  }
-
-  export type GameStateWhereInput = {
-    AND?: GameStateWhereInput | GameStateWhereInput[]
-    OR?: GameStateWhereInput[]
-    NOT?: GameStateWhereInput | GameStateWhereInput[]
-    gameId?: StringFilter<"GameState"> | string
-    players?: StringFilter<"GameState"> | string
-    ball?: StringFilter<"GameState"> | string
-    lastUpdate?: DateTimeFilter<"GameState"> | Date | string
-    game?: XOR<GameScalarRelationFilter, GameWhereInput>
-  }
-
-  export type GameStateOrderByWithRelationInput = {
-    gameId?: SortOrder
-    players?: SortOrder
-    ball?: SortOrder
-    lastUpdate?: SortOrder
-    game?: GameOrderByWithRelationInput
-  }
-
-  export type GameStateWhereUniqueInput = Prisma.AtLeast<{
-    gameId?: string
-    AND?: GameStateWhereInput | GameStateWhereInput[]
-    OR?: GameStateWhereInput[]
-    NOT?: GameStateWhereInput | GameStateWhereInput[]
-    players?: StringFilter<"GameState"> | string
-    ball?: StringFilter<"GameState"> | string
-    lastUpdate?: DateTimeFilter<"GameState"> | Date | string
-    game?: XOR<GameScalarRelationFilter, GameWhereInput>
-  }, "gameId">
-
-  export type GameStateOrderByWithAggregationInput = {
-    gameId?: SortOrder
-    players?: SortOrder
-    ball?: SortOrder
-    lastUpdate?: SortOrder
-    _count?: GameStateCountOrderByAggregateInput
-    _max?: GameStateMaxOrderByAggregateInput
-    _min?: GameStateMinOrderByAggregateInput
-  }
-
-  export type GameStateScalarWhereWithAggregatesInput = {
-    AND?: GameStateScalarWhereWithAggregatesInput | GameStateScalarWhereWithAggregatesInput[]
-    OR?: GameStateScalarWhereWithAggregatesInput[]
-    NOT?: GameStateScalarWhereWithAggregatesInput | GameStateScalarWhereWithAggregatesInput[]
-    gameId?: StringWithAggregatesFilter<"GameState"> | string
-    players?: StringWithAggregatesFilter<"GameState"> | string
-    ball?: StringWithAggregatesFilter<"GameState"> | string
-    lastUpdate?: DateTimeWithAggregatesFilter<"GameState"> | Date | string
-  }
-
-  export type TournamentWhereInput = {
-    AND?: TournamentWhereInput | TournamentWhereInput[]
-    OR?: TournamentWhereInput[]
-    NOT?: TournamentWhereInput | TournamentWhereInput[]
-    id?: IntFilter<"Tournament"> | number
-    name?: StringFilter<"Tournament"> | string
-    createdAt?: DateTimeFilter<"Tournament"> | Date | string
-    updatedAt?: DateTimeFilter<"Tournament"> | Date | string
-    status?: StringFilter<"Tournament"> | string
-    currentRound?: IntFilter<"Tournament"> | number
-    winnerId?: IntNullableFilter<"Tournament"> | number | null
-    matches?: TournamentMatchListRelationFilter
-    players?: PlayerListRelationFilter
-    winner?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-  }
-
-  export type TournamentOrderByWithRelationInput = {
-    id?: SortOrder
-    name?: SortOrder
+    gameInviteId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    status?: SortOrder
-    currentRound?: SortOrder
-    winnerId?: SortOrderInput | SortOrder
-    matches?: TournamentMatchOrderByRelationAggregateInput
-    players?: PlayerOrderByRelationAggregateInput
-    winner?: PlayerOrderByWithRelationInput
+    _count?: MessageCountOrderByAggregateInput
+    _avg?: MessageAvgOrderByAggregateInput
+    _max?: MessageMaxOrderByAggregateInput
+    _min?: MessageMinOrderByAggregateInput
+    _sum?: MessageSumOrderByAggregateInput
   }
 
-  export type TournamentWhereUniqueInput = Prisma.AtLeast<{
+  export type MessageScalarWhereWithAggregatesInput = {
+    AND?: MessageScalarWhereWithAggregatesInput | MessageScalarWhereWithAggregatesInput[]
+    OR?: MessageScalarWhereWithAggregatesInput[]
+    NOT?: MessageScalarWhereWithAggregatesInput | MessageScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Message"> | string
+    content?: StringWithAggregatesFilter<"Message"> | string
+    senderId?: IntWithAggregatesFilter<"Message"> | number
+    receiverId?: IntWithAggregatesFilter<"Message"> | number
+    type?: StringWithAggregatesFilter<"Message"> | string
+    gameInviteId?: StringNullableWithAggregatesFilter<"Message"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Message"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Message"> | Date | string
+  }
+
+  export type BlockWhereInput = {
+    AND?: BlockWhereInput | BlockWhereInput[]
+    OR?: BlockWhereInput[]
+    NOT?: BlockWhereInput | BlockWhereInput[]
+    id?: IntFilter<"Block"> | number
+    blockerId?: IntFilter<"Block"> | number
+    blockedId?: IntFilter<"Block"> | number
+    createdAt?: DateTimeFilter<"Block"> | Date | string
+  }
+
+  export type BlockOrderByWithRelationInput = {
+    id?: SortOrder
+    blockerId?: SortOrder
+    blockedId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type BlockWhereUniqueInput = Prisma.AtLeast<{
     id?: number
-    AND?: TournamentWhereInput | TournamentWhereInput[]
-    OR?: TournamentWhereInput[]
-    NOT?: TournamentWhereInput | TournamentWhereInput[]
-    name?: StringFilter<"Tournament"> | string
-    createdAt?: DateTimeFilter<"Tournament"> | Date | string
-    updatedAt?: DateTimeFilter<"Tournament"> | Date | string
-    status?: StringFilter<"Tournament"> | string
-    currentRound?: IntFilter<"Tournament"> | number
-    winnerId?: IntNullableFilter<"Tournament"> | number | null
-    matches?: TournamentMatchListRelationFilter
-    players?: PlayerListRelationFilter
-    winner?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
+    blockerId_blockedId?: BlockBlockerIdBlockedIdCompoundUniqueInput
+    AND?: BlockWhereInput | BlockWhereInput[]
+    OR?: BlockWhereInput[]
+    NOT?: BlockWhereInput | BlockWhereInput[]
+    blockerId?: IntFilter<"Block"> | number
+    blockedId?: IntFilter<"Block"> | number
+    createdAt?: DateTimeFilter<"Block"> | Date | string
+  }, "id" | "blockerId_blockedId">
+
+  export type BlockOrderByWithAggregationInput = {
+    id?: SortOrder
+    blockerId?: SortOrder
+    blockedId?: SortOrder
+    createdAt?: SortOrder
+    _count?: BlockCountOrderByAggregateInput
+    _avg?: BlockAvgOrderByAggregateInput
+    _max?: BlockMaxOrderByAggregateInput
+    _min?: BlockMinOrderByAggregateInput
+    _sum?: BlockSumOrderByAggregateInput
+  }
+
+  export type BlockScalarWhereWithAggregatesInput = {
+    AND?: BlockScalarWhereWithAggregatesInput | BlockScalarWhereWithAggregatesInput[]
+    OR?: BlockScalarWhereWithAggregatesInput[]
+    NOT?: BlockScalarWhereWithAggregatesInput | BlockScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"Block"> | number
+    blockerId?: IntWithAggregatesFilter<"Block"> | number
+    blockedId?: IntWithAggregatesFilter<"Block"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"Block"> | Date | string
+  }
+
+  export type GameInviteWhereInput = {
+    AND?: GameInviteWhereInput | GameInviteWhereInput[]
+    OR?: GameInviteWhereInput[]
+    NOT?: GameInviteWhereInput | GameInviteWhereInput[]
+    id?: StringFilter<"GameInvite"> | string
+    inviterId?: IntFilter<"GameInvite"> | number
+    inviteeId?: IntFilter<"GameInvite"> | number
+    status?: StringFilter<"GameInvite"> | string
+    expiresAt?: DateTimeFilter<"GameInvite"> | Date | string
+    createdAt?: DateTimeFilter<"GameInvite"> | Date | string
+    updatedAt?: DateTimeFilter<"GameInvite"> | Date | string
+    messages?: MessageListRelationFilter
+  }
+
+  export type GameInviteOrderByWithRelationInput = {
+    id?: SortOrder
+    inviterId?: SortOrder
+    inviteeId?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    messages?: MessageOrderByRelationAggregateInput
+  }
+
+  export type GameInviteWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: GameInviteWhereInput | GameInviteWhereInput[]
+    OR?: GameInviteWhereInput[]
+    NOT?: GameInviteWhereInput | GameInviteWhereInput[]
+    inviterId?: IntFilter<"GameInvite"> | number
+    inviteeId?: IntFilter<"GameInvite"> | number
+    status?: StringFilter<"GameInvite"> | string
+    expiresAt?: DateTimeFilter<"GameInvite"> | Date | string
+    createdAt?: DateTimeFilter<"GameInvite"> | Date | string
+    updatedAt?: DateTimeFilter<"GameInvite"> | Date | string
+    messages?: MessageListRelationFilter
   }, "id">
 
-  export type TournamentOrderByWithAggregationInput = {
+  export type GameInviteOrderByWithAggregationInput = {
     id?: SortOrder
-    name?: SortOrder
+    inviterId?: SortOrder
+    inviteeId?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    status?: SortOrder
-    currentRound?: SortOrder
-    winnerId?: SortOrderInput | SortOrder
-    _count?: TournamentCountOrderByAggregateInput
-    _avg?: TournamentAvgOrderByAggregateInput
-    _max?: TournamentMaxOrderByAggregateInput
-    _min?: TournamentMinOrderByAggregateInput
-    _sum?: TournamentSumOrderByAggregateInput
+    _count?: GameInviteCountOrderByAggregateInput
+    _avg?: GameInviteAvgOrderByAggregateInput
+    _max?: GameInviteMaxOrderByAggregateInput
+    _min?: GameInviteMinOrderByAggregateInput
+    _sum?: GameInviteSumOrderByAggregateInput
   }
 
-  export type TournamentScalarWhereWithAggregatesInput = {
-    AND?: TournamentScalarWhereWithAggregatesInput | TournamentScalarWhereWithAggregatesInput[]
-    OR?: TournamentScalarWhereWithAggregatesInput[]
-    NOT?: TournamentScalarWhereWithAggregatesInput | TournamentScalarWhereWithAggregatesInput[]
-    id?: IntWithAggregatesFilter<"Tournament"> | number
-    name?: StringWithAggregatesFilter<"Tournament"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"Tournament"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Tournament"> | Date | string
-    status?: StringWithAggregatesFilter<"Tournament"> | string
-    currentRound?: IntWithAggregatesFilter<"Tournament"> | number
-    winnerId?: IntNullableWithAggregatesFilter<"Tournament"> | number | null
+  export type GameInviteScalarWhereWithAggregatesInput = {
+    AND?: GameInviteScalarWhereWithAggregatesInput | GameInviteScalarWhereWithAggregatesInput[]
+    OR?: GameInviteScalarWhereWithAggregatesInput[]
+    NOT?: GameInviteScalarWhereWithAggregatesInput | GameInviteScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"GameInvite"> | string
+    inviterId?: IntWithAggregatesFilter<"GameInvite"> | number
+    inviteeId?: IntWithAggregatesFilter<"GameInvite"> | number
+    status?: StringWithAggregatesFilter<"GameInvite"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"GameInvite"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"GameInvite"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"GameInvite"> | Date | string
   }
 
-  export type TournamentMatchWhereInput = {
-    AND?: TournamentMatchWhereInput | TournamentMatchWhereInput[]
-    OR?: TournamentMatchWhereInput[]
-    NOT?: TournamentMatchWhereInput | TournamentMatchWhereInput[]
-    id?: StringFilter<"TournamentMatch"> | string
-    tournamentId?: IntFilter<"TournamentMatch"> | number
-    gameId?: StringNullableFilter<"TournamentMatch"> | string | null
-    round?: IntFilter<"TournamentMatch"> | number
-    player1Id?: IntNullableFilter<"TournamentMatch"> | number | null
-    player2Id?: IntNullableFilter<"TournamentMatch"> | number | null
-    winnerId?: IntNullableFilter<"TournamentMatch"> | number | null
-    nextMatchId?: StringNullableFilter<"TournamentMatch"> | string | null
-    status?: StringFilter<"TournamentMatch"> | string
-    winner?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    player2?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    player1?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    game?: XOR<GameNullableScalarRelationFilter, GameWhereInput> | null
-    tournament?: XOR<TournamentScalarRelationFilter, TournamentWhereInput>
+  export type FriendshipWhereInput = {
+    AND?: FriendshipWhereInput | FriendshipWhereInput[]
+    OR?: FriendshipWhereInput[]
+    NOT?: FriendshipWhereInput | FriendshipWhereInput[]
+    id?: IntFilter<"Friendship"> | number
+    requesterId?: IntFilter<"Friendship"> | number
+    receiverId?: IntFilter<"Friendship"> | number
+    status?: StringFilter<"Friendship"> | string
+    createdAt?: DateTimeFilter<"Friendship"> | Date | string
+    updatedAt?: DateTimeFilter<"Friendship"> | Date | string
   }
 
-  export type TournamentMatchOrderByWithRelationInput = {
+  export type FriendshipOrderByWithRelationInput = {
     id?: SortOrder
-    tournamentId?: SortOrder
-    gameId?: SortOrderInput | SortOrder
-    round?: SortOrder
-    player1Id?: SortOrderInput | SortOrder
-    player2Id?: SortOrderInput | SortOrder
-    winnerId?: SortOrderInput | SortOrder
-    nextMatchId?: SortOrderInput | SortOrder
+    requesterId?: SortOrder
+    receiverId?: SortOrder
     status?: SortOrder
-    winner?: PlayerOrderByWithRelationInput
-    player2?: PlayerOrderByWithRelationInput
-    player1?: PlayerOrderByWithRelationInput
-    game?: GameOrderByWithRelationInput
-    tournament?: TournamentOrderByWithRelationInput
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
-  export type TournamentMatchWhereUniqueInput = Prisma.AtLeast<{
-    id_tournamentId?: TournamentMatchIdTournamentIdCompoundUniqueInput
-    AND?: TournamentMatchWhereInput | TournamentMatchWhereInput[]
-    OR?: TournamentMatchWhereInput[]
-    NOT?: TournamentMatchWhereInput | TournamentMatchWhereInput[]
-    id?: StringFilter<"TournamentMatch"> | string
-    tournamentId?: IntFilter<"TournamentMatch"> | number
-    gameId?: StringNullableFilter<"TournamentMatch"> | string | null
-    round?: IntFilter<"TournamentMatch"> | number
-    player1Id?: IntNullableFilter<"TournamentMatch"> | number | null
-    player2Id?: IntNullableFilter<"TournamentMatch"> | number | null
-    winnerId?: IntNullableFilter<"TournamentMatch"> | number | null
-    nextMatchId?: StringNullableFilter<"TournamentMatch"> | string | null
-    status?: StringFilter<"TournamentMatch"> | string
-    winner?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    player2?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    player1?: XOR<PlayerNullableScalarRelationFilter, PlayerWhereInput> | null
-    game?: XOR<GameNullableScalarRelationFilter, GameWhereInput> | null
-    tournament?: XOR<TournamentScalarRelationFilter, TournamentWhereInput>
-  }, "id_tournamentId">
+  export type FriendshipWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    requesterId_receiverId?: FriendshipRequesterIdReceiverIdCompoundUniqueInput
+    AND?: FriendshipWhereInput | FriendshipWhereInput[]
+    OR?: FriendshipWhereInput[]
+    NOT?: FriendshipWhereInput | FriendshipWhereInput[]
+    requesterId?: IntFilter<"Friendship"> | number
+    receiverId?: IntFilter<"Friendship"> | number
+    status?: StringFilter<"Friendship"> | string
+    createdAt?: DateTimeFilter<"Friendship"> | Date | string
+    updatedAt?: DateTimeFilter<"Friendship"> | Date | string
+  }, "id" | "requesterId_receiverId">
 
-  export type TournamentMatchOrderByWithAggregationInput = {
+  export type FriendshipOrderByWithAggregationInput = {
     id?: SortOrder
-    tournamentId?: SortOrder
-    gameId?: SortOrderInput | SortOrder
-    round?: SortOrder
-    player1Id?: SortOrderInput | SortOrder
-    player2Id?: SortOrderInput | SortOrder
-    winnerId?: SortOrderInput | SortOrder
-    nextMatchId?: SortOrderInput | SortOrder
+    requesterId?: SortOrder
+    receiverId?: SortOrder
     status?: SortOrder
-    _count?: TournamentMatchCountOrderByAggregateInput
-    _avg?: TournamentMatchAvgOrderByAggregateInput
-    _max?: TournamentMatchMaxOrderByAggregateInput
-    _min?: TournamentMatchMinOrderByAggregateInput
-    _sum?: TournamentMatchSumOrderByAggregateInput
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FriendshipCountOrderByAggregateInput
+    _avg?: FriendshipAvgOrderByAggregateInput
+    _max?: FriendshipMaxOrderByAggregateInput
+    _min?: FriendshipMinOrderByAggregateInput
+    _sum?: FriendshipSumOrderByAggregateInput
   }
 
-  export type TournamentMatchScalarWhereWithAggregatesInput = {
-    AND?: TournamentMatchScalarWhereWithAggregatesInput | TournamentMatchScalarWhereWithAggregatesInput[]
-    OR?: TournamentMatchScalarWhereWithAggregatesInput[]
-    NOT?: TournamentMatchScalarWhereWithAggregatesInput | TournamentMatchScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"TournamentMatch"> | string
-    tournamentId?: IntWithAggregatesFilter<"TournamentMatch"> | number
-    gameId?: StringNullableWithAggregatesFilter<"TournamentMatch"> | string | null
-    round?: IntWithAggregatesFilter<"TournamentMatch"> | number
-    player1Id?: IntNullableWithAggregatesFilter<"TournamentMatch"> | number | null
-    player2Id?: IntNullableWithAggregatesFilter<"TournamentMatch"> | number | null
-    winnerId?: IntNullableWithAggregatesFilter<"TournamentMatch"> | number | null
-    nextMatchId?: StringNullableWithAggregatesFilter<"TournamentMatch"> | string | null
-    status?: StringWithAggregatesFilter<"TournamentMatch"> | string
+  export type FriendshipScalarWhereWithAggregatesInput = {
+    AND?: FriendshipScalarWhereWithAggregatesInput | FriendshipScalarWhereWithAggregatesInput[]
+    OR?: FriendshipScalarWhereWithAggregatesInput[]
+    NOT?: FriendshipScalarWhereWithAggregatesInput | FriendshipScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"Friendship"> | number
+    requesterId?: IntWithAggregatesFilter<"Friendship"> | number
+    receiverId?: IntWithAggregatesFilter<"Friendship"> | number
+    status?: StringWithAggregatesFilter<"Friendship"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Friendship"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Friendship"> | Date | string
   }
 
-  export type UserCreateInput = {
-    email: string
-    passwordHash: string
+  export type MessageCreateInput = {
+    id?: string
+    content: string
+    senderId: number
+    receiverId: number
+    type?: string
     createdAt?: Date | string
     updatedAt?: Date | string
-    isTwoFactorEnabled?: boolean
-    twoFactorSecret?: string | null
-    isRegisteredPassword?: boolean
-    isConnectedWithGoogle?: boolean
+    gameInvite?: GameInviteCreateNestedOneWithoutMessagesInput
   }
 
-  export type UserUncheckedCreateInput = {
-    id?: number
-    email: string
-    passwordHash: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    isTwoFactorEnabled?: boolean
-    twoFactorSecret?: string | null
-    isRegisteredPassword?: boolean
-    isConnectedWithGoogle?: boolean
-  }
-
-  export type UserUpdateInput = {
-    email?: StringFieldUpdateOperationsInput | string
-    passwordHash?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
-    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
-    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
-    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type UserUncheckedUpdateInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    email?: StringFieldUpdateOperationsInput | string
-    passwordHash?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
-    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
-    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
-    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type UserCreateManyInput = {
-    id?: number
-    email: string
-    passwordHash: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    isTwoFactorEnabled?: boolean
-    twoFactorSecret?: string | null
-    isRegisteredPassword?: boolean
-    isConnectedWithGoogle?: boolean
-  }
-
-  export type UserUpdateManyMutationInput = {
-    email?: StringFieldUpdateOperationsInput | string
-    passwordHash?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
-    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
-    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
-    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type UserUncheckedUpdateManyInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    email?: StringFieldUpdateOperationsInput | string
-    passwordHash?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    isTwoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
-    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
-    isRegisteredPassword?: BoolFieldUpdateOperationsInput | boolean
-    isConnectedWithGoogle?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type PlayerCreateInput = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateInput = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUpdateInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerCreateManyInput = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
+  export type MessageUncheckedCreateInput = {
+    id?: string
+    content: string
+    senderId: number
+    receiverId: number
+    type?: string
+    gameInviteId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
 
-  export type PlayerUpdateManyMutationInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type PlayerUncheckedUpdateManyInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type QueueEntryCreateInput = {
-    id: string
-    queueType: string
-    skill: number
-    joinedAt: Date | string
-    preferences?: string | null
-    player: PlayerCreateNestedOneWithoutQueueEntriesInput
-  }
-
-  export type QueueEntryUncheckedCreateInput = {
-    id: string
-    playerId: number
-    queueType: string
-    skill: number
-    joinedAt: Date | string
-    preferences?: string | null
-  }
-
-  export type QueueEntryUpdateInput = {
+  export type MessageUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    queueType?: StringFieldUpdateOperationsInput | string
-    skill?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    preferences?: NullableStringFieldUpdateOperationsInput | string | null
-    player?: PlayerUpdateOneRequiredWithoutQueueEntriesNestedInput
-  }
-
-  export type QueueEntryUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    playerId?: IntFieldUpdateOperationsInput | number
-    queueType?: StringFieldUpdateOperationsInput | string
-    skill?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    preferences?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type QueueEntryCreateManyInput = {
-    id: string
-    playerId: number
-    queueType: string
-    skill: number
-    joinedAt: Date | string
-    preferences?: string | null
-  }
-
-  export type QueueEntryUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    queueType?: StringFieldUpdateOperationsInput | string
-    skill?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    preferences?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type QueueEntryUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    playerId?: IntFieldUpdateOperationsInput | number
-    queueType?: StringFieldUpdateOperationsInput | string
-    skill?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    preferences?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type GameCreateInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerCreateNestedManyWithoutGameInput
-    state?: GameStateCreateNestedOneWithoutGameInput
-    winner?: PlayerCreateNestedOneWithoutWonGamesInput
-    tournament_matches?: TournamentMatchCreateNestedManyWithoutGameInput
-  }
-
-  export type GameUncheckedCreateInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    winnerId?: number | null
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerUncheckedCreateNestedManyWithoutGameInput
-    state?: GameStateUncheckedCreateNestedOneWithoutGameInput
-    tournament_matches?: TournamentMatchUncheckedCreateNestedManyWithoutGameInput
-  }
-
-  export type GameUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    senderId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
     type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUpdateManyWithoutGameNestedInput
-    state?: GameStateUpdateOneWithoutGameNestedInput
-    winner?: PlayerUpdateOneWithoutWonGamesNestedInput
-    tournament_matches?: TournamentMatchUpdateManyWithoutGameNestedInput
-  }
-
-  export type GameUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUncheckedUpdateManyWithoutGameNestedInput
-    state?: GameStateUncheckedUpdateOneWithoutGameNestedInput
-    tournament_matches?: TournamentMatchUncheckedUpdateManyWithoutGameNestedInput
+    gameInvite?: GameInviteUpdateOneWithoutMessagesNestedInput
   }
 
-  export type GameCreateManyInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    winnerId?: number | null
-    matchId?: string | null
-    metadata?: string | null
-  }
-
-  export type GameUpdateManyMutationInput = {
+  export type MessageUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    senderId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    gameInviteId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
-  export type GameUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type GamePlayerCreateInput = {
-    score?: number
-    player: PlayerCreateNestedOneWithoutGamesInput
-    game: GameCreateNestedOneWithoutPlayersInput
-  }
-
-  export type GamePlayerUncheckedCreateInput = {
-    gameId: string
-    playerId: number
-    score?: number
-  }
-
-  export type GamePlayerUpdateInput = {
-    score?: IntFieldUpdateOperationsInput | number
-    player?: PlayerUpdateOneRequiredWithoutGamesNestedInput
-    game?: GameUpdateOneRequiredWithoutPlayersNestedInput
-  }
-
-  export type GamePlayerUncheckedUpdateInput = {
-    gameId?: StringFieldUpdateOperationsInput | string
-    playerId?: IntFieldUpdateOperationsInput | number
-    score?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type GamePlayerCreateManyInput = {
-    gameId: string
-    playerId: number
-    score?: number
-  }
-
-  export type GamePlayerUpdateManyMutationInput = {
-    score?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type GamePlayerUncheckedUpdateManyInput = {
-    gameId?: StringFieldUpdateOperationsInput | string
-    playerId?: IntFieldUpdateOperationsInput | number
-    score?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type GameStateCreateInput = {
-    players: string
-    ball: string
-    lastUpdate: Date | string
-    game: GameCreateNestedOneWithoutStateInput
-  }
-
-  export type GameStateUncheckedCreateInput = {
-    gameId: string
-    players: string
-    ball: string
-    lastUpdate: Date | string
-  }
-
-  export type GameStateUpdateInput = {
-    players?: StringFieldUpdateOperationsInput | string
-    ball?: StringFieldUpdateOperationsInput | string
-    lastUpdate?: DateTimeFieldUpdateOperationsInput | Date | string
-    game?: GameUpdateOneRequiredWithoutStateNestedInput
-  }
-
-  export type GameStateUncheckedUpdateInput = {
-    gameId?: StringFieldUpdateOperationsInput | string
-    players?: StringFieldUpdateOperationsInput | string
-    ball?: StringFieldUpdateOperationsInput | string
-    lastUpdate?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type GameStateCreateManyInput = {
-    gameId: string
-    players: string
-    ball: string
-    lastUpdate: Date | string
-  }
-
-  export type GameStateUpdateManyMutationInput = {
-    players?: StringFieldUpdateOperationsInput | string
-    ball?: StringFieldUpdateOperationsInput | string
-    lastUpdate?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type GameStateUncheckedUpdateManyInput = {
-    gameId?: StringFieldUpdateOperationsInput | string
-    players?: StringFieldUpdateOperationsInput | string
-    ball?: StringFieldUpdateOperationsInput | string
-    lastUpdate?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type TournamentCreateInput = {
-    name: string
+  export type MessageCreateManyInput = {
+    id?: string
+    content: string
+    senderId: number
+    receiverId: number
+    type?: string
+    gameInviteId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    matches?: TournamentMatchCreateNestedManyWithoutTournamentInput
-    players?: PlayerCreateNestedManyWithoutTournamentInput
-    winner?: PlayerCreateNestedOneWithoutWonTournamentsInput
   }
 
-  export type TournamentUncheckedCreateInput = {
+  export type MessageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    senderId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MessageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    senderId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    gameInviteId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BlockCreateInput = {
+    blockerId: number
+    blockedId: number
+    createdAt?: Date | string
+  }
+
+  export type BlockUncheckedCreateInput = {
     id?: number
-    name: string
+    blockerId: number
+    blockedId: number
     createdAt?: Date | string
-    updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    winnerId?: number | null
-    matches?: TournamentMatchUncheckedCreateNestedManyWithoutTournamentInput
-    players?: PlayerUncheckedCreateNestedManyWithoutTournamentInput
   }
 
-  export type TournamentUpdateInput = {
-    name?: StringFieldUpdateOperationsInput | string
+  export type BlockUpdateInput = {
+    blockerId?: IntFieldUpdateOperationsInput | number
+    blockedId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    matches?: TournamentMatchUpdateManyWithoutTournamentNestedInput
-    players?: PlayerUpdateManyWithoutTournamentNestedInput
-    winner?: PlayerUpdateOneWithoutWonTournamentsNestedInput
   }
 
-  export type TournamentUncheckedUpdateInput = {
+  export type BlockUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    blockerId?: IntFieldUpdateOperationsInput | number
+    blockedId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    matches?: TournamentMatchUncheckedUpdateManyWithoutTournamentNestedInput
-    players?: PlayerUncheckedUpdateManyWithoutTournamentNestedInput
   }
 
-  export type TournamentCreateManyInput = {
+  export type BlockCreateManyInput = {
     id?: number
-    name: string
+    blockerId: number
+    blockedId: number
+    createdAt?: Date | string
+  }
+
+  export type BlockUpdateManyMutationInput = {
+    blockerId?: IntFieldUpdateOperationsInput | number
+    blockedId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BlockUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    blockerId?: IntFieldUpdateOperationsInput | number
+    blockedId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GameInviteCreateInput = {
+    id?: string
+    inviterId: number
+    inviteeId: number
+    status?: string
+    expiresAt: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    winnerId?: number | null
+    messages?: MessageCreateNestedManyWithoutGameInviteInput
   }
 
-  export type TournamentUpdateManyMutationInput = {
-    name?: StringFieldUpdateOperationsInput | string
+  export type GameInviteUncheckedCreateInput = {
+    id?: string
+    inviterId: number
+    inviteeId: number
+    status?: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: MessageUncheckedCreateNestedManyWithoutGameInviteInput
+  }
+
+  export type GameInviteUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    inviterId?: IntFieldUpdateOperationsInput | number
+    inviteeId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
+    messages?: MessageUpdateManyWithoutGameInviteNestedInput
   }
 
-  export type TournamentUncheckedUpdateManyInput = {
+  export type GameInviteUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    inviterId?: IntFieldUpdateOperationsInput | number
+    inviteeId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: MessageUncheckedUpdateManyWithoutGameInviteNestedInput
+  }
+
+  export type GameInviteCreateManyInput = {
+    id?: string
+    inviterId: number
+    inviteeId: number
+    status?: string
+    expiresAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type GameInviteUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    inviterId?: IntFieldUpdateOperationsInput | number
+    inviteeId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GameInviteUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    inviterId?: IntFieldUpdateOperationsInput | number
+    inviteeId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FriendshipCreateInput = {
+    requesterId: number
+    receiverId: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FriendshipUncheckedCreateInput = {
+    id?: number
+    requesterId: number
+    receiverId: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FriendshipUpdateInput = {
+    requesterId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FriendshipUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
+    requesterId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FriendshipCreateManyInput = {
+    id?: number
+    requesterId: number
+    receiverId: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FriendshipUpdateManyMutationInput = {
+    requesterId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TournamentMatchCreateInput = {
-    id: string
-    round: number
-    nextMatchId?: string | null
-    status: string
-    winner?: PlayerCreateNestedOneWithoutTournamentMatchesWonInput
-    player2?: PlayerCreateNestedOneWithoutTournamentMatches2Input
-    player1?: PlayerCreateNestedOneWithoutTournamentMatches1Input
-    game?: GameCreateNestedOneWithoutTournament_matchesInput
-    tournament: TournamentCreateNestedOneWithoutMatchesInput
-  }
-
-  export type TournamentMatchUncheckedCreateInput = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    round?: IntFieldUpdateOperationsInput | number
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
+  export type FriendshipUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    requesterId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
-    winner?: PlayerUpdateOneWithoutTournamentMatchesWonNestedInput
-    player2?: PlayerUpdateOneWithoutTournamentMatches2NestedInput
-    player1?: PlayerUpdateOneWithoutTournamentMatches1NestedInput
-    game?: GameUpdateOneWithoutTournament_matchesNestedInput
-    tournament?: TournamentUpdateOneRequiredWithoutMatchesNestedInput
-  }
-
-  export type TournamentMatchUncheckedUpdateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchCreateManyInput = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchUpdateManyMutationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    round?: IntFieldUpdateOperationsInput | number
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUncheckedUpdateManyInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -12312,20 +6144,15 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
-  export type DateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type StringNullableFilter<$PrismaModel = never> = {
@@ -12342,69 +6169,68 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type DateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[]
+    notIn?: Date[] | string[]
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type GameInviteNullableScalarRelationFilter = {
+    is?: GameInviteWhereInput | null
+    isNot?: GameInviteWhereInput | null
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
   }
 
-  export type UserCountOrderByAggregateInput = {
+  export type MessageCountOrderByAggregateInput = {
     id?: SortOrder
-    email?: SortOrder
-    passwordHash?: SortOrder
+    content?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    type?: SortOrder
+    gameInviteId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    isTwoFactorEnabled?: SortOrder
-    twoFactorSecret?: SortOrder
-    isRegisteredPassword?: SortOrder
-    isConnectedWithGoogle?: SortOrder
   }
 
-  export type UserAvgOrderByAggregateInput = {
-    id?: SortOrder
+  export type MessageAvgOrderByAggregateInput = {
+    senderId?: SortOrder
+    receiverId?: SortOrder
   }
 
-  export type UserMaxOrderByAggregateInput = {
+  export type MessageMaxOrderByAggregateInput = {
     id?: SortOrder
-    email?: SortOrder
-    passwordHash?: SortOrder
+    content?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    type?: SortOrder
+    gameInviteId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    isTwoFactorEnabled?: SortOrder
-    twoFactorSecret?: SortOrder
-    isRegisteredPassword?: SortOrder
-    isConnectedWithGoogle?: SortOrder
   }
 
-  export type UserMinOrderByAggregateInput = {
+  export type MessageMinOrderByAggregateInput = {
     id?: SortOrder
-    email?: SortOrder
-    passwordHash?: SortOrder
+    content?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    type?: SortOrder
+    gameInviteId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    isTwoFactorEnabled?: SortOrder
-    twoFactorSecret?: SortOrder
-    isRegisteredPassword?: SortOrder
-    isConnectedWithGoogle?: SortOrder
   }
 
-  export type UserSumOrderByAggregateInput = {
-    id?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
+  export type MessageSumOrderByAggregateInput = {
+    senderId?: SortOrder
+    receiverId?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -12424,26 +6250,20 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
-  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
     _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -12463,412 +6283,160 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[]
+    notIn?: Date[] | string[]
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
-  export type TournamentScalarRelationFilter = {
-    is?: TournamentWhereInput
-    isNot?: TournamentWhereInput
+  export type BlockBlockerIdBlockedIdCompoundUniqueInput = {
+    blockerId: number
+    blockedId: number
   }
 
-  export type TournamentListRelationFilter = {
-    every?: TournamentWhereInput
-    some?: TournamentWhereInput
-    none?: TournamentWhereInput
+  export type BlockCountOrderByAggregateInput = {
+    id?: SortOrder
+    blockerId?: SortOrder
+    blockedId?: SortOrder
+    createdAt?: SortOrder
   }
 
-  export type GamePlayerListRelationFilter = {
-    every?: GamePlayerWhereInput
-    some?: GamePlayerWhereInput
-    none?: GamePlayerWhereInput
+  export type BlockAvgOrderByAggregateInput = {
+    id?: SortOrder
+    blockerId?: SortOrder
+    blockedId?: SortOrder
   }
 
-  export type GameListRelationFilter = {
-    every?: GameWhereInput
-    some?: GameWhereInput
-    none?: GameWhereInput
+  export type BlockMaxOrderByAggregateInput = {
+    id?: SortOrder
+    blockerId?: SortOrder
+    blockedId?: SortOrder
+    createdAt?: SortOrder
   }
 
-  export type TournamentMatchListRelationFilter = {
-    every?: TournamentMatchWhereInput
-    some?: TournamentMatchWhereInput
-    none?: TournamentMatchWhereInput
+  export type BlockMinOrderByAggregateInput = {
+    id?: SortOrder
+    blockerId?: SortOrder
+    blockedId?: SortOrder
+    createdAt?: SortOrder
   }
 
-  export type QueueEntryListRelationFilter = {
-    every?: QueueEntryWhereInput
-    some?: QueueEntryWhereInput
-    none?: QueueEntryWhereInput
+  export type BlockSumOrderByAggregateInput = {
+    id?: SortOrder
+    blockerId?: SortOrder
+    blockedId?: SortOrder
   }
 
-  export type TournamentOrderByRelationAggregateInput = {
+  export type MessageListRelationFilter = {
+    every?: MessageWhereInput
+    some?: MessageWhereInput
+    none?: MessageWhereInput
+  }
+
+  export type MessageOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
-  export type GamePlayerOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type GameOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type TournamentMatchOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type QueueEntryOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type PlayerAliasTournamentIdCompoundUniqueInput = {
-    alias: string
-    tournamentId: number
-  }
-
-  export type PlayerCountOrderByAggregateInput = {
+  export type GameInviteCountOrderByAggregateInput = {
     id?: SortOrder
-    alias?: SortOrder
-    tournamentId?: SortOrder
-    userId?: SortOrder
+    inviterId?: SortOrder
+    inviteeId?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type PlayerAvgOrderByAggregateInput = {
-    id?: SortOrder
-    tournamentId?: SortOrder
-    userId?: SortOrder
+  export type GameInviteAvgOrderByAggregateInput = {
+    inviterId?: SortOrder
+    inviteeId?: SortOrder
   }
 
-  export type PlayerMaxOrderByAggregateInput = {
+  export type GameInviteMaxOrderByAggregateInput = {
     id?: SortOrder
-    alias?: SortOrder
-    tournamentId?: SortOrder
-    userId?: SortOrder
+    inviterId?: SortOrder
+    inviteeId?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type PlayerMinOrderByAggregateInput = {
+  export type GameInviteMinOrderByAggregateInput = {
     id?: SortOrder
-    alias?: SortOrder
-    tournamentId?: SortOrder
-    userId?: SortOrder
+    inviterId?: SortOrder
+    inviteeId?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type PlayerSumOrderByAggregateInput = {
+  export type GameInviteSumOrderByAggregateInput = {
+    inviterId?: SortOrder
+    inviteeId?: SortOrder
+  }
+
+  export type FriendshipRequesterIdReceiverIdCompoundUniqueInput = {
+    requesterId: number
+    receiverId: number
+  }
+
+  export type FriendshipCountOrderByAggregateInput = {
     id?: SortOrder
-    tournamentId?: SortOrder
-    userId?: SortOrder
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type PlayerScalarRelationFilter = {
-    is?: PlayerWhereInput
-    isNot?: PlayerWhereInput
-  }
-
-  export type QueueEntryCountOrderByAggregateInput = {
-    id?: SortOrder
-    playerId?: SortOrder
-    queueType?: SortOrder
-    skill?: SortOrder
-    joinedAt?: SortOrder
-    preferences?: SortOrder
-  }
-
-  export type QueueEntryAvgOrderByAggregateInput = {
-    playerId?: SortOrder
-    skill?: SortOrder
-  }
-
-  export type QueueEntryMaxOrderByAggregateInput = {
-    id?: SortOrder
-    playerId?: SortOrder
-    queueType?: SortOrder
-    skill?: SortOrder
-    joinedAt?: SortOrder
-    preferences?: SortOrder
-  }
-
-  export type QueueEntryMinOrderByAggregateInput = {
-    id?: SortOrder
-    playerId?: SortOrder
-    queueType?: SortOrder
-    skill?: SortOrder
-    joinedAt?: SortOrder
-    preferences?: SortOrder
-  }
-
-  export type QueueEntrySumOrderByAggregateInput = {
-    playerId?: SortOrder
-    skill?: SortOrder
-  }
-
-  export type GameStateNullableScalarRelationFilter = {
-    is?: GameStateWhereInput | null
-    isNot?: GameStateWhereInput | null
-  }
-
-  export type PlayerNullableScalarRelationFilter = {
-    is?: PlayerWhereInput | null
-    isNot?: PlayerWhereInput | null
-  }
-
-  export type GameCountOrderByAggregateInput = {
-    id?: SortOrder
+    requesterId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    status?: SortOrder
-    type?: SortOrder
-    winnerId?: SortOrder
-    matchId?: SortOrder
-    metadata?: SortOrder
   }
 
-  export type GameAvgOrderByAggregateInput = {
-    winnerId?: SortOrder
-  }
-
-  export type GameMaxOrderByAggregateInput = {
+  export type FriendshipAvgOrderByAggregateInput = {
     id?: SortOrder
+    requesterId?: SortOrder
+    receiverId?: SortOrder
+  }
+
+  export type FriendshipMaxOrderByAggregateInput = {
+    id?: SortOrder
+    requesterId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    status?: SortOrder
-    type?: SortOrder
-    winnerId?: SortOrder
-    matchId?: SortOrder
-    metadata?: SortOrder
   }
 
-  export type GameMinOrderByAggregateInput = {
+  export type FriendshipMinOrderByAggregateInput = {
     id?: SortOrder
+    requesterId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    status?: SortOrder
-    type?: SortOrder
-    winnerId?: SortOrder
-    matchId?: SortOrder
-    metadata?: SortOrder
   }
 
-  export type GameSumOrderByAggregateInput = {
-    winnerId?: SortOrder
-  }
-
-  export type GameScalarRelationFilter = {
-    is?: GameWhereInput
-    isNot?: GameWhereInput
-  }
-
-  export type GamePlayerGameIdPlayerIdCompoundUniqueInput = {
-    gameId: string
-    playerId: number
-  }
-
-  export type GamePlayerCountOrderByAggregateInput = {
-    gameId?: SortOrder
-    playerId?: SortOrder
-    score?: SortOrder
-  }
-
-  export type GamePlayerAvgOrderByAggregateInput = {
-    playerId?: SortOrder
-    score?: SortOrder
-  }
-
-  export type GamePlayerMaxOrderByAggregateInput = {
-    gameId?: SortOrder
-    playerId?: SortOrder
-    score?: SortOrder
-  }
-
-  export type GamePlayerMinOrderByAggregateInput = {
-    gameId?: SortOrder
-    playerId?: SortOrder
-    score?: SortOrder
-  }
-
-  export type GamePlayerSumOrderByAggregateInput = {
-    playerId?: SortOrder
-    score?: SortOrder
-  }
-
-  export type GameStateCountOrderByAggregateInput = {
-    gameId?: SortOrder
-    players?: SortOrder
-    ball?: SortOrder
-    lastUpdate?: SortOrder
-  }
-
-  export type GameStateMaxOrderByAggregateInput = {
-    gameId?: SortOrder
-    players?: SortOrder
-    ball?: SortOrder
-    lastUpdate?: SortOrder
-  }
-
-  export type GameStateMinOrderByAggregateInput = {
-    gameId?: SortOrder
-    players?: SortOrder
-    ball?: SortOrder
-    lastUpdate?: SortOrder
-  }
-
-  export type PlayerListRelationFilter = {
-    every?: PlayerWhereInput
-    some?: PlayerWhereInput
-    none?: PlayerWhereInput
-  }
-
-  export type PlayerOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type TournamentCountOrderByAggregateInput = {
+  export type FriendshipSumOrderByAggregateInput = {
     id?: SortOrder
-    name?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    status?: SortOrder
-    currentRound?: SortOrder
-    winnerId?: SortOrder
+    requesterId?: SortOrder
+    receiverId?: SortOrder
   }
 
-  export type TournamentAvgOrderByAggregateInput = {
-    id?: SortOrder
-    currentRound?: SortOrder
-    winnerId?: SortOrder
-  }
-
-  export type TournamentMaxOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    status?: SortOrder
-    currentRound?: SortOrder
-    winnerId?: SortOrder
-  }
-
-  export type TournamentMinOrderByAggregateInput = {
-    id?: SortOrder
-    name?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    status?: SortOrder
-    currentRound?: SortOrder
-    winnerId?: SortOrder
-  }
-
-  export type TournamentSumOrderByAggregateInput = {
-    id?: SortOrder
-    currentRound?: SortOrder
-    winnerId?: SortOrder
-  }
-
-  export type GameNullableScalarRelationFilter = {
-    is?: GameWhereInput | null
-    isNot?: GameWhereInput | null
-  }
-
-  export type TournamentMatchIdTournamentIdCompoundUniqueInput = {
-    id: string
-    tournamentId: number
-  }
-
-  export type TournamentMatchCountOrderByAggregateInput = {
-    id?: SortOrder
-    tournamentId?: SortOrder
-    gameId?: SortOrder
-    round?: SortOrder
-    player1Id?: SortOrder
-    player2Id?: SortOrder
-    winnerId?: SortOrder
-    nextMatchId?: SortOrder
-    status?: SortOrder
-  }
-
-  export type TournamentMatchAvgOrderByAggregateInput = {
-    tournamentId?: SortOrder
-    round?: SortOrder
-    player1Id?: SortOrder
-    player2Id?: SortOrder
-    winnerId?: SortOrder
-  }
-
-  export type TournamentMatchMaxOrderByAggregateInput = {
-    id?: SortOrder
-    tournamentId?: SortOrder
-    gameId?: SortOrder
-    round?: SortOrder
-    player1Id?: SortOrder
-    player2Id?: SortOrder
-    winnerId?: SortOrder
-    nextMatchId?: SortOrder
-    status?: SortOrder
-  }
-
-  export type TournamentMatchMinOrderByAggregateInput = {
-    id?: SortOrder
-    tournamentId?: SortOrder
-    gameId?: SortOrder
-    round?: SortOrder
-    player1Id?: SortOrder
-    player2Id?: SortOrder
-    winnerId?: SortOrder
-    nextMatchId?: SortOrder
-    status?: SortOrder
-  }
-
-  export type TournamentMatchSumOrderByAggregateInput = {
-    tournamentId?: SortOrder
-    round?: SortOrder
-    player1Id?: SortOrder
-    player2Id?: SortOrder
-    winnerId?: SortOrder
+  export type GameInviteCreateNestedOneWithoutMessagesInput = {
+    create?: XOR<GameInviteCreateWithoutMessagesInput, GameInviteUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: GameInviteCreateOrConnectWithoutMessagesInput
+    connect?: GameInviteWhereUniqueInput
   }
 
   export type StringFieldUpdateOperationsInput = {
     set?: string
-  }
-
-  export type DateTimeFieldUpdateOperationsInput = {
-    set?: Date | string
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
-  }
-
-  export type NullableStringFieldUpdateOperationsInput = {
-    set?: string | null
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -12879,697 +6447,64 @@ export namespace Prisma {
     divide?: number
   }
 
-  export type TournamentCreateNestedOneWithoutPlayersInput = {
-    create?: XOR<TournamentCreateWithoutPlayersInput, TournamentUncheckedCreateWithoutPlayersInput>
-    connectOrCreate?: TournamentCreateOrConnectWithoutPlayersInput
-    connect?: TournamentWhereUniqueInput
-  }
-
-  export type TournamentCreateNestedManyWithoutWinnerInput = {
-    create?: XOR<TournamentCreateWithoutWinnerInput, TournamentUncheckedCreateWithoutWinnerInput> | TournamentCreateWithoutWinnerInput[] | TournamentUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentCreateOrConnectWithoutWinnerInput | TournamentCreateOrConnectWithoutWinnerInput[]
-    createMany?: TournamentCreateManyWinnerInputEnvelope
-    connect?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-  }
-
-  export type GamePlayerCreateNestedManyWithoutPlayerInput = {
-    create?: XOR<GamePlayerCreateWithoutPlayerInput, GamePlayerUncheckedCreateWithoutPlayerInput> | GamePlayerCreateWithoutPlayerInput[] | GamePlayerUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutPlayerInput | GamePlayerCreateOrConnectWithoutPlayerInput[]
-    createMany?: GamePlayerCreateManyPlayerInputEnvelope
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-  }
-
-  export type GameCreateNestedManyWithoutWinnerInput = {
-    create?: XOR<GameCreateWithoutWinnerInput, GameUncheckedCreateWithoutWinnerInput> | GameCreateWithoutWinnerInput[] | GameUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutWinnerInput | GameCreateOrConnectWithoutWinnerInput[]
-    createMany?: GameCreateManyWinnerInputEnvelope
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-  }
-
-  export type TournamentMatchCreateNestedManyWithoutWinnerInput = {
-    create?: XOR<TournamentMatchCreateWithoutWinnerInput, TournamentMatchUncheckedCreateWithoutWinnerInput> | TournamentMatchCreateWithoutWinnerInput[] | TournamentMatchUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutWinnerInput | TournamentMatchCreateOrConnectWithoutWinnerInput[]
-    createMany?: TournamentMatchCreateManyWinnerInputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type TournamentMatchCreateNestedManyWithoutPlayer2Input = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer2Input, TournamentMatchUncheckedCreateWithoutPlayer2Input> | TournamentMatchCreateWithoutPlayer2Input[] | TournamentMatchUncheckedCreateWithoutPlayer2Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer2Input | TournamentMatchCreateOrConnectWithoutPlayer2Input[]
-    createMany?: TournamentMatchCreateManyPlayer2InputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type TournamentMatchCreateNestedManyWithoutPlayer1Input = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer1Input, TournamentMatchUncheckedCreateWithoutPlayer1Input> | TournamentMatchCreateWithoutPlayer1Input[] | TournamentMatchUncheckedCreateWithoutPlayer1Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer1Input | TournamentMatchCreateOrConnectWithoutPlayer1Input[]
-    createMany?: TournamentMatchCreateManyPlayer1InputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type QueueEntryCreateNestedManyWithoutPlayerInput = {
-    create?: XOR<QueueEntryCreateWithoutPlayerInput, QueueEntryUncheckedCreateWithoutPlayerInput> | QueueEntryCreateWithoutPlayerInput[] | QueueEntryUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: QueueEntryCreateOrConnectWithoutPlayerInput | QueueEntryCreateOrConnectWithoutPlayerInput[]
-    createMany?: QueueEntryCreateManyPlayerInputEnvelope
-    connect?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-  }
-
-  export type TournamentUncheckedCreateNestedManyWithoutWinnerInput = {
-    create?: XOR<TournamentCreateWithoutWinnerInput, TournamentUncheckedCreateWithoutWinnerInput> | TournamentCreateWithoutWinnerInput[] | TournamentUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentCreateOrConnectWithoutWinnerInput | TournamentCreateOrConnectWithoutWinnerInput[]
-    createMany?: TournamentCreateManyWinnerInputEnvelope
-    connect?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-  }
-
-  export type GamePlayerUncheckedCreateNestedManyWithoutPlayerInput = {
-    create?: XOR<GamePlayerCreateWithoutPlayerInput, GamePlayerUncheckedCreateWithoutPlayerInput> | GamePlayerCreateWithoutPlayerInput[] | GamePlayerUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutPlayerInput | GamePlayerCreateOrConnectWithoutPlayerInput[]
-    createMany?: GamePlayerCreateManyPlayerInputEnvelope
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-  }
-
-  export type GameUncheckedCreateNestedManyWithoutWinnerInput = {
-    create?: XOR<GameCreateWithoutWinnerInput, GameUncheckedCreateWithoutWinnerInput> | GameCreateWithoutWinnerInput[] | GameUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutWinnerInput | GameCreateOrConnectWithoutWinnerInput[]
-    createMany?: GameCreateManyWinnerInputEnvelope
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-  }
-
-  export type TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput = {
-    create?: XOR<TournamentMatchCreateWithoutWinnerInput, TournamentMatchUncheckedCreateWithoutWinnerInput> | TournamentMatchCreateWithoutWinnerInput[] | TournamentMatchUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutWinnerInput | TournamentMatchCreateOrConnectWithoutWinnerInput[]
-    createMany?: TournamentMatchCreateManyWinnerInputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer2Input, TournamentMatchUncheckedCreateWithoutPlayer2Input> | TournamentMatchCreateWithoutPlayer2Input[] | TournamentMatchUncheckedCreateWithoutPlayer2Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer2Input | TournamentMatchCreateOrConnectWithoutPlayer2Input[]
-    createMany?: TournamentMatchCreateManyPlayer2InputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer1Input, TournamentMatchUncheckedCreateWithoutPlayer1Input> | TournamentMatchCreateWithoutPlayer1Input[] | TournamentMatchUncheckedCreateWithoutPlayer1Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer1Input | TournamentMatchCreateOrConnectWithoutPlayer1Input[]
-    createMany?: TournamentMatchCreateManyPlayer1InputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type QueueEntryUncheckedCreateNestedManyWithoutPlayerInput = {
-    create?: XOR<QueueEntryCreateWithoutPlayerInput, QueueEntryUncheckedCreateWithoutPlayerInput> | QueueEntryCreateWithoutPlayerInput[] | QueueEntryUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: QueueEntryCreateOrConnectWithoutPlayerInput | QueueEntryCreateOrConnectWithoutPlayerInput[]
-    createMany?: QueueEntryCreateManyPlayerInputEnvelope
-    connect?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-  }
-
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
-  export type TournamentUpdateOneRequiredWithoutPlayersNestedInput = {
-    create?: XOR<TournamentCreateWithoutPlayersInput, TournamentUncheckedCreateWithoutPlayersInput>
-    connectOrCreate?: TournamentCreateOrConnectWithoutPlayersInput
-    upsert?: TournamentUpsertWithoutPlayersInput
-    connect?: TournamentWhereUniqueInput
-    update?: XOR<XOR<TournamentUpdateToOneWithWhereWithoutPlayersInput, TournamentUpdateWithoutPlayersInput>, TournamentUncheckedUpdateWithoutPlayersInput>
-  }
-
-  export type TournamentUpdateManyWithoutWinnerNestedInput = {
-    create?: XOR<TournamentCreateWithoutWinnerInput, TournamentUncheckedCreateWithoutWinnerInput> | TournamentCreateWithoutWinnerInput[] | TournamentUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentCreateOrConnectWithoutWinnerInput | TournamentCreateOrConnectWithoutWinnerInput[]
-    upsert?: TournamentUpsertWithWhereUniqueWithoutWinnerInput | TournamentUpsertWithWhereUniqueWithoutWinnerInput[]
-    createMany?: TournamentCreateManyWinnerInputEnvelope
-    set?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    disconnect?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    delete?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    connect?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    update?: TournamentUpdateWithWhereUniqueWithoutWinnerInput | TournamentUpdateWithWhereUniqueWithoutWinnerInput[]
-    updateMany?: TournamentUpdateManyWithWhereWithoutWinnerInput | TournamentUpdateManyWithWhereWithoutWinnerInput[]
-    deleteMany?: TournamentScalarWhereInput | TournamentScalarWhereInput[]
-  }
-
-  export type GamePlayerUpdateManyWithoutPlayerNestedInput = {
-    create?: XOR<GamePlayerCreateWithoutPlayerInput, GamePlayerUncheckedCreateWithoutPlayerInput> | GamePlayerCreateWithoutPlayerInput[] | GamePlayerUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutPlayerInput | GamePlayerCreateOrConnectWithoutPlayerInput[]
-    upsert?: GamePlayerUpsertWithWhereUniqueWithoutPlayerInput | GamePlayerUpsertWithWhereUniqueWithoutPlayerInput[]
-    createMany?: GamePlayerCreateManyPlayerInputEnvelope
-    set?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    disconnect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    delete?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    update?: GamePlayerUpdateWithWhereUniqueWithoutPlayerInput | GamePlayerUpdateWithWhereUniqueWithoutPlayerInput[]
-    updateMany?: GamePlayerUpdateManyWithWhereWithoutPlayerInput | GamePlayerUpdateManyWithWhereWithoutPlayerInput[]
-    deleteMany?: GamePlayerScalarWhereInput | GamePlayerScalarWhereInput[]
-  }
-
-  export type GameUpdateManyWithoutWinnerNestedInput = {
-    create?: XOR<GameCreateWithoutWinnerInput, GameUncheckedCreateWithoutWinnerInput> | GameCreateWithoutWinnerInput[] | GameUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutWinnerInput | GameCreateOrConnectWithoutWinnerInput[]
-    upsert?: GameUpsertWithWhereUniqueWithoutWinnerInput | GameUpsertWithWhereUniqueWithoutWinnerInput[]
-    createMany?: GameCreateManyWinnerInputEnvelope
-    set?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    disconnect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    delete?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    update?: GameUpdateWithWhereUniqueWithoutWinnerInput | GameUpdateWithWhereUniqueWithoutWinnerInput[]
-    updateMany?: GameUpdateManyWithWhereWithoutWinnerInput | GameUpdateManyWithWhereWithoutWinnerInput[]
-    deleteMany?: GameScalarWhereInput | GameScalarWhereInput[]
-  }
-
-  export type TournamentMatchUpdateManyWithoutWinnerNestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutWinnerInput, TournamentMatchUncheckedCreateWithoutWinnerInput> | TournamentMatchCreateWithoutWinnerInput[] | TournamentMatchUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutWinnerInput | TournamentMatchCreateOrConnectWithoutWinnerInput[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutWinnerInput | TournamentMatchUpsertWithWhereUniqueWithoutWinnerInput[]
-    createMany?: TournamentMatchCreateManyWinnerInputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutWinnerInput | TournamentMatchUpdateWithWhereUniqueWithoutWinnerInput[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutWinnerInput | TournamentMatchUpdateManyWithWhereWithoutWinnerInput[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type TournamentMatchUpdateManyWithoutPlayer2NestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer2Input, TournamentMatchUncheckedCreateWithoutPlayer2Input> | TournamentMatchCreateWithoutPlayer2Input[] | TournamentMatchUncheckedCreateWithoutPlayer2Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer2Input | TournamentMatchCreateOrConnectWithoutPlayer2Input[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutPlayer2Input | TournamentMatchUpsertWithWhereUniqueWithoutPlayer2Input[]
-    createMany?: TournamentMatchCreateManyPlayer2InputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutPlayer2Input | TournamentMatchUpdateWithWhereUniqueWithoutPlayer2Input[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutPlayer2Input | TournamentMatchUpdateManyWithWhereWithoutPlayer2Input[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type TournamentMatchUpdateManyWithoutPlayer1NestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer1Input, TournamentMatchUncheckedCreateWithoutPlayer1Input> | TournamentMatchCreateWithoutPlayer1Input[] | TournamentMatchUncheckedCreateWithoutPlayer1Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer1Input | TournamentMatchCreateOrConnectWithoutPlayer1Input[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutPlayer1Input | TournamentMatchUpsertWithWhereUniqueWithoutPlayer1Input[]
-    createMany?: TournamentMatchCreateManyPlayer1InputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutPlayer1Input | TournamentMatchUpdateWithWhereUniqueWithoutPlayer1Input[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutPlayer1Input | TournamentMatchUpdateManyWithWhereWithoutPlayer1Input[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type QueueEntryUpdateManyWithoutPlayerNestedInput = {
-    create?: XOR<QueueEntryCreateWithoutPlayerInput, QueueEntryUncheckedCreateWithoutPlayerInput> | QueueEntryCreateWithoutPlayerInput[] | QueueEntryUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: QueueEntryCreateOrConnectWithoutPlayerInput | QueueEntryCreateOrConnectWithoutPlayerInput[]
-    upsert?: QueueEntryUpsertWithWhereUniqueWithoutPlayerInput | QueueEntryUpsertWithWhereUniqueWithoutPlayerInput[]
-    createMany?: QueueEntryCreateManyPlayerInputEnvelope
-    set?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    disconnect?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    delete?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    connect?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    update?: QueueEntryUpdateWithWhereUniqueWithoutPlayerInput | QueueEntryUpdateWithWhereUniqueWithoutPlayerInput[]
-    updateMany?: QueueEntryUpdateManyWithWhereWithoutPlayerInput | QueueEntryUpdateManyWithWhereWithoutPlayerInput[]
-    deleteMany?: QueueEntryScalarWhereInput | QueueEntryScalarWhereInput[]
-  }
-
-  export type TournamentUncheckedUpdateManyWithoutWinnerNestedInput = {
-    create?: XOR<TournamentCreateWithoutWinnerInput, TournamentUncheckedCreateWithoutWinnerInput> | TournamentCreateWithoutWinnerInput[] | TournamentUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentCreateOrConnectWithoutWinnerInput | TournamentCreateOrConnectWithoutWinnerInput[]
-    upsert?: TournamentUpsertWithWhereUniqueWithoutWinnerInput | TournamentUpsertWithWhereUniqueWithoutWinnerInput[]
-    createMany?: TournamentCreateManyWinnerInputEnvelope
-    set?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    disconnect?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    delete?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    connect?: TournamentWhereUniqueInput | TournamentWhereUniqueInput[]
-    update?: TournamentUpdateWithWhereUniqueWithoutWinnerInput | TournamentUpdateWithWhereUniqueWithoutWinnerInput[]
-    updateMany?: TournamentUpdateManyWithWhereWithoutWinnerInput | TournamentUpdateManyWithWhereWithoutWinnerInput[]
-    deleteMany?: TournamentScalarWhereInput | TournamentScalarWhereInput[]
-  }
-
-  export type GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput = {
-    create?: XOR<GamePlayerCreateWithoutPlayerInput, GamePlayerUncheckedCreateWithoutPlayerInput> | GamePlayerCreateWithoutPlayerInput[] | GamePlayerUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutPlayerInput | GamePlayerCreateOrConnectWithoutPlayerInput[]
-    upsert?: GamePlayerUpsertWithWhereUniqueWithoutPlayerInput | GamePlayerUpsertWithWhereUniqueWithoutPlayerInput[]
-    createMany?: GamePlayerCreateManyPlayerInputEnvelope
-    set?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    disconnect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    delete?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    update?: GamePlayerUpdateWithWhereUniqueWithoutPlayerInput | GamePlayerUpdateWithWhereUniqueWithoutPlayerInput[]
-    updateMany?: GamePlayerUpdateManyWithWhereWithoutPlayerInput | GamePlayerUpdateManyWithWhereWithoutPlayerInput[]
-    deleteMany?: GamePlayerScalarWhereInput | GamePlayerScalarWhereInput[]
-  }
-
-  export type GameUncheckedUpdateManyWithoutWinnerNestedInput = {
-    create?: XOR<GameCreateWithoutWinnerInput, GameUncheckedCreateWithoutWinnerInput> | GameCreateWithoutWinnerInput[] | GameUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: GameCreateOrConnectWithoutWinnerInput | GameCreateOrConnectWithoutWinnerInput[]
-    upsert?: GameUpsertWithWhereUniqueWithoutWinnerInput | GameUpsertWithWhereUniqueWithoutWinnerInput[]
-    createMany?: GameCreateManyWinnerInputEnvelope
-    set?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    disconnect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    delete?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    connect?: GameWhereUniqueInput | GameWhereUniqueInput[]
-    update?: GameUpdateWithWhereUniqueWithoutWinnerInput | GameUpdateWithWhereUniqueWithoutWinnerInput[]
-    updateMany?: GameUpdateManyWithWhereWithoutWinnerInput | GameUpdateManyWithWhereWithoutWinnerInput[]
-    deleteMany?: GameScalarWhereInput | GameScalarWhereInput[]
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutWinnerInput, TournamentMatchUncheckedCreateWithoutWinnerInput> | TournamentMatchCreateWithoutWinnerInput[] | TournamentMatchUncheckedCreateWithoutWinnerInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutWinnerInput | TournamentMatchCreateOrConnectWithoutWinnerInput[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutWinnerInput | TournamentMatchUpsertWithWhereUniqueWithoutWinnerInput[]
-    createMany?: TournamentMatchCreateManyWinnerInputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutWinnerInput | TournamentMatchUpdateWithWhereUniqueWithoutWinnerInput[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutWinnerInput | TournamentMatchUpdateManyWithWhereWithoutWinnerInput[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer2Input, TournamentMatchUncheckedCreateWithoutPlayer2Input> | TournamentMatchCreateWithoutPlayer2Input[] | TournamentMatchUncheckedCreateWithoutPlayer2Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer2Input | TournamentMatchCreateOrConnectWithoutPlayer2Input[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutPlayer2Input | TournamentMatchUpsertWithWhereUniqueWithoutPlayer2Input[]
-    createMany?: TournamentMatchCreateManyPlayer2InputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutPlayer2Input | TournamentMatchUpdateWithWhereUniqueWithoutPlayer2Input[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutPlayer2Input | TournamentMatchUpdateManyWithWhereWithoutPlayer2Input[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutPlayer1Input, TournamentMatchUncheckedCreateWithoutPlayer1Input> | TournamentMatchCreateWithoutPlayer1Input[] | TournamentMatchUncheckedCreateWithoutPlayer1Input[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutPlayer1Input | TournamentMatchCreateOrConnectWithoutPlayer1Input[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutPlayer1Input | TournamentMatchUpsertWithWhereUniqueWithoutPlayer1Input[]
-    createMany?: TournamentMatchCreateManyPlayer1InputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutPlayer1Input | TournamentMatchUpdateWithWhereUniqueWithoutPlayer1Input[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutPlayer1Input | TournamentMatchUpdateManyWithWhereWithoutPlayer1Input[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput = {
-    create?: XOR<QueueEntryCreateWithoutPlayerInput, QueueEntryUncheckedCreateWithoutPlayerInput> | QueueEntryCreateWithoutPlayerInput[] | QueueEntryUncheckedCreateWithoutPlayerInput[]
-    connectOrCreate?: QueueEntryCreateOrConnectWithoutPlayerInput | QueueEntryCreateOrConnectWithoutPlayerInput[]
-    upsert?: QueueEntryUpsertWithWhereUniqueWithoutPlayerInput | QueueEntryUpsertWithWhereUniqueWithoutPlayerInput[]
-    createMany?: QueueEntryCreateManyPlayerInputEnvelope
-    set?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    disconnect?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    delete?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    connect?: QueueEntryWhereUniqueInput | QueueEntryWhereUniqueInput[]
-    update?: QueueEntryUpdateWithWhereUniqueWithoutPlayerInput | QueueEntryUpdateWithWhereUniqueWithoutPlayerInput[]
-    updateMany?: QueueEntryUpdateManyWithWhereWithoutPlayerInput | QueueEntryUpdateManyWithWhereWithoutPlayerInput[]
-    deleteMany?: QueueEntryScalarWhereInput | QueueEntryScalarWhereInput[]
-  }
-
-  export type PlayerCreateNestedOneWithoutQueueEntriesInput = {
-    create?: XOR<PlayerCreateWithoutQueueEntriesInput, PlayerUncheckedCreateWithoutQueueEntriesInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutQueueEntriesInput
-    connect?: PlayerWhereUniqueInput
-  }
-
-  export type PlayerUpdateOneRequiredWithoutQueueEntriesNestedInput = {
-    create?: XOR<PlayerCreateWithoutQueueEntriesInput, PlayerUncheckedCreateWithoutQueueEntriesInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutQueueEntriesInput
-    upsert?: PlayerUpsertWithoutQueueEntriesInput
-    connect?: PlayerWhereUniqueInput
-    update?: XOR<XOR<PlayerUpdateToOneWithWhereWithoutQueueEntriesInput, PlayerUpdateWithoutQueueEntriesInput>, PlayerUncheckedUpdateWithoutQueueEntriesInput>
-  }
-
-  export type GamePlayerCreateNestedManyWithoutGameInput = {
-    create?: XOR<GamePlayerCreateWithoutGameInput, GamePlayerUncheckedCreateWithoutGameInput> | GamePlayerCreateWithoutGameInput[] | GamePlayerUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutGameInput | GamePlayerCreateOrConnectWithoutGameInput[]
-    createMany?: GamePlayerCreateManyGameInputEnvelope
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-  }
-
-  export type GameStateCreateNestedOneWithoutGameInput = {
-    create?: XOR<GameStateCreateWithoutGameInput, GameStateUncheckedCreateWithoutGameInput>
-    connectOrCreate?: GameStateCreateOrConnectWithoutGameInput
-    connect?: GameStateWhereUniqueInput
-  }
-
-  export type PlayerCreateNestedOneWithoutWonGamesInput = {
-    create?: XOR<PlayerCreateWithoutWonGamesInput, PlayerUncheckedCreateWithoutWonGamesInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutWonGamesInput
-    connect?: PlayerWhereUniqueInput
-  }
-
-  export type TournamentMatchCreateNestedManyWithoutGameInput = {
-    create?: XOR<TournamentMatchCreateWithoutGameInput, TournamentMatchUncheckedCreateWithoutGameInput> | TournamentMatchCreateWithoutGameInput[] | TournamentMatchUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutGameInput | TournamentMatchCreateOrConnectWithoutGameInput[]
-    createMany?: TournamentMatchCreateManyGameInputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type GamePlayerUncheckedCreateNestedManyWithoutGameInput = {
-    create?: XOR<GamePlayerCreateWithoutGameInput, GamePlayerUncheckedCreateWithoutGameInput> | GamePlayerCreateWithoutGameInput[] | GamePlayerUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutGameInput | GamePlayerCreateOrConnectWithoutGameInput[]
-    createMany?: GamePlayerCreateManyGameInputEnvelope
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-  }
-
-  export type GameStateUncheckedCreateNestedOneWithoutGameInput = {
-    create?: XOR<GameStateCreateWithoutGameInput, GameStateUncheckedCreateWithoutGameInput>
-    connectOrCreate?: GameStateCreateOrConnectWithoutGameInput
-    connect?: GameStateWhereUniqueInput
-  }
-
-  export type TournamentMatchUncheckedCreateNestedManyWithoutGameInput = {
-    create?: XOR<TournamentMatchCreateWithoutGameInput, TournamentMatchUncheckedCreateWithoutGameInput> | TournamentMatchCreateWithoutGameInput[] | TournamentMatchUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutGameInput | TournamentMatchCreateOrConnectWithoutGameInput[]
-    createMany?: TournamentMatchCreateManyGameInputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type GamePlayerUpdateManyWithoutGameNestedInput = {
-    create?: XOR<GamePlayerCreateWithoutGameInput, GamePlayerUncheckedCreateWithoutGameInput> | GamePlayerCreateWithoutGameInput[] | GamePlayerUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutGameInput | GamePlayerCreateOrConnectWithoutGameInput[]
-    upsert?: GamePlayerUpsertWithWhereUniqueWithoutGameInput | GamePlayerUpsertWithWhereUniqueWithoutGameInput[]
-    createMany?: GamePlayerCreateManyGameInputEnvelope
-    set?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    disconnect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    delete?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    update?: GamePlayerUpdateWithWhereUniqueWithoutGameInput | GamePlayerUpdateWithWhereUniqueWithoutGameInput[]
-    updateMany?: GamePlayerUpdateManyWithWhereWithoutGameInput | GamePlayerUpdateManyWithWhereWithoutGameInput[]
-    deleteMany?: GamePlayerScalarWhereInput | GamePlayerScalarWhereInput[]
-  }
-
-  export type GameStateUpdateOneWithoutGameNestedInput = {
-    create?: XOR<GameStateCreateWithoutGameInput, GameStateUncheckedCreateWithoutGameInput>
-    connectOrCreate?: GameStateCreateOrConnectWithoutGameInput
-    upsert?: GameStateUpsertWithoutGameInput
-    disconnect?: GameStateWhereInput | boolean
-    delete?: GameStateWhereInput | boolean
-    connect?: GameStateWhereUniqueInput
-    update?: XOR<XOR<GameStateUpdateToOneWithWhereWithoutGameInput, GameStateUpdateWithoutGameInput>, GameStateUncheckedUpdateWithoutGameInput>
-  }
-
-  export type PlayerUpdateOneWithoutWonGamesNestedInput = {
-    create?: XOR<PlayerCreateWithoutWonGamesInput, PlayerUncheckedCreateWithoutWonGamesInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutWonGamesInput
-    upsert?: PlayerUpsertWithoutWonGamesInput
-    disconnect?: PlayerWhereInput | boolean
-    delete?: PlayerWhereInput | boolean
-    connect?: PlayerWhereUniqueInput
-    update?: XOR<XOR<PlayerUpdateToOneWithWhereWithoutWonGamesInput, PlayerUpdateWithoutWonGamesInput>, PlayerUncheckedUpdateWithoutWonGamesInput>
-  }
-
-  export type TournamentMatchUpdateManyWithoutGameNestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutGameInput, TournamentMatchUncheckedCreateWithoutGameInput> | TournamentMatchCreateWithoutGameInput[] | TournamentMatchUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutGameInput | TournamentMatchCreateOrConnectWithoutGameInput[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutGameInput | TournamentMatchUpsertWithWhereUniqueWithoutGameInput[]
-    createMany?: TournamentMatchCreateManyGameInputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutGameInput | TournamentMatchUpdateWithWhereUniqueWithoutGameInput[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutGameInput | TournamentMatchUpdateManyWithWhereWithoutGameInput[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type GamePlayerUncheckedUpdateManyWithoutGameNestedInput = {
-    create?: XOR<GamePlayerCreateWithoutGameInput, GamePlayerUncheckedCreateWithoutGameInput> | GamePlayerCreateWithoutGameInput[] | GamePlayerUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: GamePlayerCreateOrConnectWithoutGameInput | GamePlayerCreateOrConnectWithoutGameInput[]
-    upsert?: GamePlayerUpsertWithWhereUniqueWithoutGameInput | GamePlayerUpsertWithWhereUniqueWithoutGameInput[]
-    createMany?: GamePlayerCreateManyGameInputEnvelope
-    set?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    disconnect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    delete?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    connect?: GamePlayerWhereUniqueInput | GamePlayerWhereUniqueInput[]
-    update?: GamePlayerUpdateWithWhereUniqueWithoutGameInput | GamePlayerUpdateWithWhereUniqueWithoutGameInput[]
-    updateMany?: GamePlayerUpdateManyWithWhereWithoutGameInput | GamePlayerUpdateManyWithWhereWithoutGameInput[]
-    deleteMany?: GamePlayerScalarWhereInput | GamePlayerScalarWhereInput[]
-  }
-
-  export type GameStateUncheckedUpdateOneWithoutGameNestedInput = {
-    create?: XOR<GameStateCreateWithoutGameInput, GameStateUncheckedCreateWithoutGameInput>
-    connectOrCreate?: GameStateCreateOrConnectWithoutGameInput
-    upsert?: GameStateUpsertWithoutGameInput
-    disconnect?: GameStateWhereInput | boolean
-    delete?: GameStateWhereInput | boolean
-    connect?: GameStateWhereUniqueInput
-    update?: XOR<XOR<GameStateUpdateToOneWithWhereWithoutGameInput, GameStateUpdateWithoutGameInput>, GameStateUncheckedUpdateWithoutGameInput>
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutGameNestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutGameInput, TournamentMatchUncheckedCreateWithoutGameInput> | TournamentMatchCreateWithoutGameInput[] | TournamentMatchUncheckedCreateWithoutGameInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutGameInput | TournamentMatchCreateOrConnectWithoutGameInput[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutGameInput | TournamentMatchUpsertWithWhereUniqueWithoutGameInput[]
-    createMany?: TournamentMatchCreateManyGameInputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutGameInput | TournamentMatchUpdateWithWhereUniqueWithoutGameInput[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutGameInput | TournamentMatchUpdateManyWithWhereWithoutGameInput[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type PlayerCreateNestedOneWithoutGamesInput = {
-    create?: XOR<PlayerCreateWithoutGamesInput, PlayerUncheckedCreateWithoutGamesInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutGamesInput
-    connect?: PlayerWhereUniqueInput
-  }
-
-  export type GameCreateNestedOneWithoutPlayersInput = {
-    create?: XOR<GameCreateWithoutPlayersInput, GameUncheckedCreateWithoutPlayersInput>
-    connectOrCreate?: GameCreateOrConnectWithoutPlayersInput
-    connect?: GameWhereUniqueInput
-  }
-
-  export type PlayerUpdateOneRequiredWithoutGamesNestedInput = {
-    create?: XOR<PlayerCreateWithoutGamesInput, PlayerUncheckedCreateWithoutGamesInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutGamesInput
-    upsert?: PlayerUpsertWithoutGamesInput
-    connect?: PlayerWhereUniqueInput
-    update?: XOR<XOR<PlayerUpdateToOneWithWhereWithoutGamesInput, PlayerUpdateWithoutGamesInput>, PlayerUncheckedUpdateWithoutGamesInput>
-  }
-
-  export type GameUpdateOneRequiredWithoutPlayersNestedInput = {
-    create?: XOR<GameCreateWithoutPlayersInput, GameUncheckedCreateWithoutPlayersInput>
-    connectOrCreate?: GameCreateOrConnectWithoutPlayersInput
-    upsert?: GameUpsertWithoutPlayersInput
-    connect?: GameWhereUniqueInput
-    update?: XOR<XOR<GameUpdateToOneWithWhereWithoutPlayersInput, GameUpdateWithoutPlayersInput>, GameUncheckedUpdateWithoutPlayersInput>
-  }
-
-  export type GameCreateNestedOneWithoutStateInput = {
-    create?: XOR<GameCreateWithoutStateInput, GameUncheckedCreateWithoutStateInput>
-    connectOrCreate?: GameCreateOrConnectWithoutStateInput
-    connect?: GameWhereUniqueInput
-  }
-
-  export type GameUpdateOneRequiredWithoutStateNestedInput = {
-    create?: XOR<GameCreateWithoutStateInput, GameUncheckedCreateWithoutStateInput>
-    connectOrCreate?: GameCreateOrConnectWithoutStateInput
-    upsert?: GameUpsertWithoutStateInput
-    connect?: GameWhereUniqueInput
-    update?: XOR<XOR<GameUpdateToOneWithWhereWithoutStateInput, GameUpdateWithoutStateInput>, GameUncheckedUpdateWithoutStateInput>
-  }
-
-  export type TournamentMatchCreateNestedManyWithoutTournamentInput = {
-    create?: XOR<TournamentMatchCreateWithoutTournamentInput, TournamentMatchUncheckedCreateWithoutTournamentInput> | TournamentMatchCreateWithoutTournamentInput[] | TournamentMatchUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutTournamentInput | TournamentMatchCreateOrConnectWithoutTournamentInput[]
-    createMany?: TournamentMatchCreateManyTournamentInputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type PlayerCreateNestedManyWithoutTournamentInput = {
-    create?: XOR<PlayerCreateWithoutTournamentInput, PlayerUncheckedCreateWithoutTournamentInput> | PlayerCreateWithoutTournamentInput[] | PlayerUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentInput | PlayerCreateOrConnectWithoutTournamentInput[]
-    createMany?: PlayerCreateManyTournamentInputEnvelope
-    connect?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-  }
-
-  export type PlayerCreateNestedOneWithoutWonTournamentsInput = {
-    create?: XOR<PlayerCreateWithoutWonTournamentsInput, PlayerUncheckedCreateWithoutWonTournamentsInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutWonTournamentsInput
-    connect?: PlayerWhereUniqueInput
-  }
-
-  export type TournamentMatchUncheckedCreateNestedManyWithoutTournamentInput = {
-    create?: XOR<TournamentMatchCreateWithoutTournamentInput, TournamentMatchUncheckedCreateWithoutTournamentInput> | TournamentMatchCreateWithoutTournamentInput[] | TournamentMatchUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutTournamentInput | TournamentMatchCreateOrConnectWithoutTournamentInput[]
-    createMany?: TournamentMatchCreateManyTournamentInputEnvelope
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-  }
-
-  export type PlayerUncheckedCreateNestedManyWithoutTournamentInput = {
-    create?: XOR<PlayerCreateWithoutTournamentInput, PlayerUncheckedCreateWithoutTournamentInput> | PlayerCreateWithoutTournamentInput[] | PlayerUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentInput | PlayerCreateOrConnectWithoutTournamentInput[]
-    createMany?: PlayerCreateManyTournamentInputEnvelope
-    connect?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-  }
-
-  export type TournamentMatchUpdateManyWithoutTournamentNestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutTournamentInput, TournamentMatchUncheckedCreateWithoutTournamentInput> | TournamentMatchCreateWithoutTournamentInput[] | TournamentMatchUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutTournamentInput | TournamentMatchCreateOrConnectWithoutTournamentInput[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutTournamentInput | TournamentMatchUpsertWithWhereUniqueWithoutTournamentInput[]
-    createMany?: TournamentMatchCreateManyTournamentInputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutTournamentInput | TournamentMatchUpdateWithWhereUniqueWithoutTournamentInput[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutTournamentInput | TournamentMatchUpdateManyWithWhereWithoutTournamentInput[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type PlayerUpdateManyWithoutTournamentNestedInput = {
-    create?: XOR<PlayerCreateWithoutTournamentInput, PlayerUncheckedCreateWithoutTournamentInput> | PlayerCreateWithoutTournamentInput[] | PlayerUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentInput | PlayerCreateOrConnectWithoutTournamentInput[]
-    upsert?: PlayerUpsertWithWhereUniqueWithoutTournamentInput | PlayerUpsertWithWhereUniqueWithoutTournamentInput[]
-    createMany?: PlayerCreateManyTournamentInputEnvelope
-    set?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    disconnect?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    delete?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    connect?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    update?: PlayerUpdateWithWhereUniqueWithoutTournamentInput | PlayerUpdateWithWhereUniqueWithoutTournamentInput[]
-    updateMany?: PlayerUpdateManyWithWhereWithoutTournamentInput | PlayerUpdateManyWithWhereWithoutTournamentInput[]
-    deleteMany?: PlayerScalarWhereInput | PlayerScalarWhereInput[]
-  }
-
-  export type PlayerUpdateOneWithoutWonTournamentsNestedInput = {
-    create?: XOR<PlayerCreateWithoutWonTournamentsInput, PlayerUncheckedCreateWithoutWonTournamentsInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutWonTournamentsInput
-    upsert?: PlayerUpsertWithoutWonTournamentsInput
-    disconnect?: PlayerWhereInput | boolean
-    delete?: PlayerWhereInput | boolean
-    connect?: PlayerWhereUniqueInput
-    update?: XOR<XOR<PlayerUpdateToOneWithWhereWithoutWonTournamentsInput, PlayerUpdateWithoutWonTournamentsInput>, PlayerUncheckedUpdateWithoutWonTournamentsInput>
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutTournamentNestedInput = {
-    create?: XOR<TournamentMatchCreateWithoutTournamentInput, TournamentMatchUncheckedCreateWithoutTournamentInput> | TournamentMatchCreateWithoutTournamentInput[] | TournamentMatchUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: TournamentMatchCreateOrConnectWithoutTournamentInput | TournamentMatchCreateOrConnectWithoutTournamentInput[]
-    upsert?: TournamentMatchUpsertWithWhereUniqueWithoutTournamentInput | TournamentMatchUpsertWithWhereUniqueWithoutTournamentInput[]
-    createMany?: TournamentMatchCreateManyTournamentInputEnvelope
-    set?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    disconnect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    delete?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    connect?: TournamentMatchWhereUniqueInput | TournamentMatchWhereUniqueInput[]
-    update?: TournamentMatchUpdateWithWhereUniqueWithoutTournamentInput | TournamentMatchUpdateWithWhereUniqueWithoutTournamentInput[]
-    updateMany?: TournamentMatchUpdateManyWithWhereWithoutTournamentInput | TournamentMatchUpdateManyWithWhereWithoutTournamentInput[]
-    deleteMany?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-  }
-
-  export type PlayerUncheckedUpdateManyWithoutTournamentNestedInput = {
-    create?: XOR<PlayerCreateWithoutTournamentInput, PlayerUncheckedCreateWithoutTournamentInput> | PlayerCreateWithoutTournamentInput[] | PlayerUncheckedCreateWithoutTournamentInput[]
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentInput | PlayerCreateOrConnectWithoutTournamentInput[]
-    upsert?: PlayerUpsertWithWhereUniqueWithoutTournamentInput | PlayerUpsertWithWhereUniqueWithoutTournamentInput[]
-    createMany?: PlayerCreateManyTournamentInputEnvelope
-    set?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    disconnect?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    delete?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    connect?: PlayerWhereUniqueInput | PlayerWhereUniqueInput[]
-    update?: PlayerUpdateWithWhereUniqueWithoutTournamentInput | PlayerUpdateWithWhereUniqueWithoutTournamentInput[]
-    updateMany?: PlayerUpdateManyWithWhereWithoutTournamentInput | PlayerUpdateManyWithWhereWithoutTournamentInput[]
-    deleteMany?: PlayerScalarWhereInput | PlayerScalarWhereInput[]
-  }
-
-  export type PlayerCreateNestedOneWithoutTournamentMatchesWonInput = {
-    create?: XOR<PlayerCreateWithoutTournamentMatchesWonInput, PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentMatchesWonInput
-    connect?: PlayerWhereUniqueInput
-  }
-
-  export type PlayerCreateNestedOneWithoutTournamentMatches2Input = {
-    create?: XOR<PlayerCreateWithoutTournamentMatches2Input, PlayerUncheckedCreateWithoutTournamentMatches2Input>
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentMatches2Input
-    connect?: PlayerWhereUniqueInput
-  }
-
-  export type PlayerCreateNestedOneWithoutTournamentMatches1Input = {
-    create?: XOR<PlayerCreateWithoutTournamentMatches1Input, PlayerUncheckedCreateWithoutTournamentMatches1Input>
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentMatches1Input
-    connect?: PlayerWhereUniqueInput
-  }
-
-  export type GameCreateNestedOneWithoutTournament_matchesInput = {
-    create?: XOR<GameCreateWithoutTournament_matchesInput, GameUncheckedCreateWithoutTournament_matchesInput>
-    connectOrCreate?: GameCreateOrConnectWithoutTournament_matchesInput
-    connect?: GameWhereUniqueInput
-  }
-
-  export type TournamentCreateNestedOneWithoutMatchesInput = {
-    create?: XOR<TournamentCreateWithoutMatchesInput, TournamentUncheckedCreateWithoutMatchesInput>
-    connectOrCreate?: TournamentCreateOrConnectWithoutMatchesInput
-    connect?: TournamentWhereUniqueInput
-  }
-
-  export type PlayerUpdateOneWithoutTournamentMatchesWonNestedInput = {
-    create?: XOR<PlayerCreateWithoutTournamentMatchesWonInput, PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentMatchesWonInput
-    upsert?: PlayerUpsertWithoutTournamentMatchesWonInput
-    disconnect?: PlayerWhereInput | boolean
-    delete?: PlayerWhereInput | boolean
-    connect?: PlayerWhereUniqueInput
-    update?: XOR<XOR<PlayerUpdateToOneWithWhereWithoutTournamentMatchesWonInput, PlayerUpdateWithoutTournamentMatchesWonInput>, PlayerUncheckedUpdateWithoutTournamentMatchesWonInput>
-  }
-
-  export type PlayerUpdateOneWithoutTournamentMatches2NestedInput = {
-    create?: XOR<PlayerCreateWithoutTournamentMatches2Input, PlayerUncheckedCreateWithoutTournamentMatches2Input>
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentMatches2Input
-    upsert?: PlayerUpsertWithoutTournamentMatches2Input
-    disconnect?: PlayerWhereInput | boolean
-    delete?: PlayerWhereInput | boolean
-    connect?: PlayerWhereUniqueInput
-    update?: XOR<XOR<PlayerUpdateToOneWithWhereWithoutTournamentMatches2Input, PlayerUpdateWithoutTournamentMatches2Input>, PlayerUncheckedUpdateWithoutTournamentMatches2Input>
-  }
-
-  export type PlayerUpdateOneWithoutTournamentMatches1NestedInput = {
-    create?: XOR<PlayerCreateWithoutTournamentMatches1Input, PlayerUncheckedCreateWithoutTournamentMatches1Input>
-    connectOrCreate?: PlayerCreateOrConnectWithoutTournamentMatches1Input
-    upsert?: PlayerUpsertWithoutTournamentMatches1Input
-    disconnect?: PlayerWhereInput | boolean
-    delete?: PlayerWhereInput | boolean
-    connect?: PlayerWhereUniqueInput
-    update?: XOR<XOR<PlayerUpdateToOneWithWhereWithoutTournamentMatches1Input, PlayerUpdateWithoutTournamentMatches1Input>, PlayerUncheckedUpdateWithoutTournamentMatches1Input>
-  }
-
-  export type GameUpdateOneWithoutTournament_matchesNestedInput = {
-    create?: XOR<GameCreateWithoutTournament_matchesInput, GameUncheckedCreateWithoutTournament_matchesInput>
-    connectOrCreate?: GameCreateOrConnectWithoutTournament_matchesInput
-    upsert?: GameUpsertWithoutTournament_matchesInput
-    disconnect?: GameWhereInput | boolean
-    delete?: GameWhereInput | boolean
-    connect?: GameWhereUniqueInput
-    update?: XOR<XOR<GameUpdateToOneWithWhereWithoutTournament_matchesInput, GameUpdateWithoutTournament_matchesInput>, GameUncheckedUpdateWithoutTournament_matchesInput>
-  }
-
-  export type TournamentUpdateOneRequiredWithoutMatchesNestedInput = {
-    create?: XOR<TournamentCreateWithoutMatchesInput, TournamentUncheckedCreateWithoutMatchesInput>
-    connectOrCreate?: TournamentCreateOrConnectWithoutMatchesInput
-    upsert?: TournamentUpsertWithoutMatchesInput
-    connect?: TournamentWhereUniqueInput
-    update?: XOR<XOR<TournamentUpdateToOneWithWhereWithoutMatchesInput, TournamentUpdateWithoutMatchesInput>, TournamentUncheckedUpdateWithoutMatchesInput>
-  }
-
-  export type NestedIntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[]
-    notIn?: number[]
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
+  export type DateTimeFieldUpdateOperationsInput = {
+    set?: Date | string
+  }
+
+  export type GameInviteUpdateOneWithoutMessagesNestedInput = {
+    create?: XOR<GameInviteCreateWithoutMessagesInput, GameInviteUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: GameInviteCreateOrConnectWithoutMessagesInput
+    upsert?: GameInviteUpsertWithoutMessagesInput
+    disconnect?: GameInviteWhereInput | boolean
+    delete?: GameInviteWhereInput | boolean
+    connect?: GameInviteWhereUniqueInput
+    update?: XOR<XOR<GameInviteUpdateToOneWithWhereWithoutMessagesInput, GameInviteUpdateWithoutMessagesInput>, GameInviteUncheckedUpdateWithoutMessagesInput>
+  }
+
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
+  export type MessageCreateNestedManyWithoutGameInviteInput = {
+    create?: XOR<MessageCreateWithoutGameInviteInput, MessageUncheckedCreateWithoutGameInviteInput> | MessageCreateWithoutGameInviteInput[] | MessageUncheckedCreateWithoutGameInviteInput[]
+    connectOrCreate?: MessageCreateOrConnectWithoutGameInviteInput | MessageCreateOrConnectWithoutGameInviteInput[]
+    createMany?: MessageCreateManyGameInviteInputEnvelope
+    connect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+  }
+
+  export type MessageUncheckedCreateNestedManyWithoutGameInviteInput = {
+    create?: XOR<MessageCreateWithoutGameInviteInput, MessageUncheckedCreateWithoutGameInviteInput> | MessageCreateWithoutGameInviteInput[] | MessageUncheckedCreateWithoutGameInviteInput[]
+    connectOrCreate?: MessageCreateOrConnectWithoutGameInviteInput | MessageCreateOrConnectWithoutGameInviteInput[]
+    createMany?: MessageCreateManyGameInviteInputEnvelope
+    connect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+  }
+
+  export type MessageUpdateManyWithoutGameInviteNestedInput = {
+    create?: XOR<MessageCreateWithoutGameInviteInput, MessageUncheckedCreateWithoutGameInviteInput> | MessageCreateWithoutGameInviteInput[] | MessageUncheckedCreateWithoutGameInviteInput[]
+    connectOrCreate?: MessageCreateOrConnectWithoutGameInviteInput | MessageCreateOrConnectWithoutGameInviteInput[]
+    upsert?: MessageUpsertWithWhereUniqueWithoutGameInviteInput | MessageUpsertWithWhereUniqueWithoutGameInviteInput[]
+    createMany?: MessageCreateManyGameInviteInputEnvelope
+    set?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    disconnect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    delete?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    connect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    update?: MessageUpdateWithWhereUniqueWithoutGameInviteInput | MessageUpdateWithWhereUniqueWithoutGameInviteInput[]
+    updateMany?: MessageUpdateManyWithWhereWithoutGameInviteInput | MessageUpdateManyWithWhereWithoutGameInviteInput[]
+    deleteMany?: MessageScalarWhereInput | MessageScalarWhereInput[]
+  }
+
+  export type MessageUncheckedUpdateManyWithoutGameInviteNestedInput = {
+    create?: XOR<MessageCreateWithoutGameInviteInput, MessageUncheckedCreateWithoutGameInviteInput> | MessageCreateWithoutGameInviteInput[] | MessageUncheckedCreateWithoutGameInviteInput[]
+    connectOrCreate?: MessageCreateOrConnectWithoutGameInviteInput | MessageCreateOrConnectWithoutGameInviteInput[]
+    upsert?: MessageUpsertWithWhereUniqueWithoutGameInviteInput | MessageUpsertWithWhereUniqueWithoutGameInviteInput[]
+    createMany?: MessageCreateManyGameInviteInputEnvelope
+    set?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    disconnect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    delete?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    connect?: MessageWhereUniqueInput | MessageWhereUniqueInput[]
+    update?: MessageUpdateWithWhereUniqueWithoutGameInviteInput | MessageUpdateWithWhereUniqueWithoutGameInviteInput[]
+    updateMany?: MessageUpdateManyWithWhereWithoutGameInviteInput | MessageUpdateManyWithWhereWithoutGameInviteInput[]
+    deleteMany?: MessageScalarWhereInput | MessageScalarWhereInput[]
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -13586,20 +6521,15 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
-  export type NestedDateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
-  }
-
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
+  export type NestedIntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type NestedStringNullableFilter<$PrismaModel = never> = {
@@ -13614,6 +6544,34 @@ export namespace Prisma {
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedDateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[]
+    notIn?: Date[] | string[]
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[]
+    notIn?: string[]
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringWithAggregatesFilter<$PrismaModel> | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedStringFilter<$PrismaModel>
+    _max?: NestedStringFilter<$PrismaModel>
   }
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -13641,45 +6599,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
-  export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel>
-    in?: string[]
-    notIn?: string[]
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringWithAggregatesFilter<$PrismaModel> | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedStringFilter<$PrismaModel>
-    _max?: NestedStringFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -13710,1901 +6629,171 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
-  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
+  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[]
+    notIn?: Date[] | string[]
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type TournamentCreateWithoutPlayersInput = {
-    name: string
+  export type GameInviteCreateWithoutMessagesInput = {
+    id?: string
+    inviterId: number
+    inviteeId: number
+    status?: string
+    expiresAt: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    matches?: TournamentMatchCreateNestedManyWithoutTournamentInput
-    winner?: PlayerCreateNestedOneWithoutWonTournamentsInput
   }
 
-  export type TournamentUncheckedCreateWithoutPlayersInput = {
-    id?: number
-    name: string
+  export type GameInviteUncheckedCreateWithoutMessagesInput = {
+    id?: string
+    inviterId: number
+    inviteeId: number
+    status?: string
+    expiresAt: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    winnerId?: number | null
-    matches?: TournamentMatchUncheckedCreateNestedManyWithoutTournamentInput
   }
 
-  export type TournamentCreateOrConnectWithoutPlayersInput = {
-    where: TournamentWhereUniqueInput
-    create: XOR<TournamentCreateWithoutPlayersInput, TournamentUncheckedCreateWithoutPlayersInput>
+  export type GameInviteCreateOrConnectWithoutMessagesInput = {
+    where: GameInviteWhereUniqueInput
+    create: XOR<GameInviteCreateWithoutMessagesInput, GameInviteUncheckedCreateWithoutMessagesInput>
   }
 
-  export type TournamentCreateWithoutWinnerInput = {
-    name: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    matches?: TournamentMatchCreateNestedManyWithoutTournamentInput
-    players?: PlayerCreateNestedManyWithoutTournamentInput
+  export type GameInviteUpsertWithoutMessagesInput = {
+    update: XOR<GameInviteUpdateWithoutMessagesInput, GameInviteUncheckedUpdateWithoutMessagesInput>
+    create: XOR<GameInviteCreateWithoutMessagesInput, GameInviteUncheckedCreateWithoutMessagesInput>
+    where?: GameInviteWhereInput
   }
 
-  export type TournamentUncheckedCreateWithoutWinnerInput = {
-    id?: number
-    name: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    matches?: TournamentMatchUncheckedCreateNestedManyWithoutTournamentInput
-    players?: PlayerUncheckedCreateNestedManyWithoutTournamentInput
+  export type GameInviteUpdateToOneWithWhereWithoutMessagesInput = {
+    where?: GameInviteWhereInput
+    data: XOR<GameInviteUpdateWithoutMessagesInput, GameInviteUncheckedUpdateWithoutMessagesInput>
   }
 
-  export type TournamentCreateOrConnectWithoutWinnerInput = {
-    where: TournamentWhereUniqueInput
-    create: XOR<TournamentCreateWithoutWinnerInput, TournamentUncheckedCreateWithoutWinnerInput>
-  }
-
-  export type TournamentCreateManyWinnerInputEnvelope = {
-    data: TournamentCreateManyWinnerInput | TournamentCreateManyWinnerInput[]
-  }
-
-  export type GamePlayerCreateWithoutPlayerInput = {
-    score?: number
-    game: GameCreateNestedOneWithoutPlayersInput
-  }
-
-  export type GamePlayerUncheckedCreateWithoutPlayerInput = {
-    gameId: string
-    score?: number
-  }
-
-  export type GamePlayerCreateOrConnectWithoutPlayerInput = {
-    where: GamePlayerWhereUniqueInput
-    create: XOR<GamePlayerCreateWithoutPlayerInput, GamePlayerUncheckedCreateWithoutPlayerInput>
-  }
-
-  export type GamePlayerCreateManyPlayerInputEnvelope = {
-    data: GamePlayerCreateManyPlayerInput | GamePlayerCreateManyPlayerInput[]
-  }
-
-  export type GameCreateWithoutWinnerInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerCreateNestedManyWithoutGameInput
-    state?: GameStateCreateNestedOneWithoutGameInput
-    tournament_matches?: TournamentMatchCreateNestedManyWithoutGameInput
-  }
-
-  export type GameUncheckedCreateWithoutWinnerInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerUncheckedCreateNestedManyWithoutGameInput
-    state?: GameStateUncheckedCreateNestedOneWithoutGameInput
-    tournament_matches?: TournamentMatchUncheckedCreateNestedManyWithoutGameInput
-  }
-
-  export type GameCreateOrConnectWithoutWinnerInput = {
-    where: GameWhereUniqueInput
-    create: XOR<GameCreateWithoutWinnerInput, GameUncheckedCreateWithoutWinnerInput>
-  }
-
-  export type GameCreateManyWinnerInputEnvelope = {
-    data: GameCreateManyWinnerInput | GameCreateManyWinnerInput[]
-  }
-
-  export type TournamentMatchCreateWithoutWinnerInput = {
-    id: string
-    round: number
-    nextMatchId?: string | null
-    status: string
-    player2?: PlayerCreateNestedOneWithoutTournamentMatches2Input
-    player1?: PlayerCreateNestedOneWithoutTournamentMatches1Input
-    game?: GameCreateNestedOneWithoutTournament_matchesInput
-    tournament: TournamentCreateNestedOneWithoutMatchesInput
-  }
-
-  export type TournamentMatchUncheckedCreateWithoutWinnerInput = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchCreateOrConnectWithoutWinnerInput = {
-    where: TournamentMatchWhereUniqueInput
-    create: XOR<TournamentMatchCreateWithoutWinnerInput, TournamentMatchUncheckedCreateWithoutWinnerInput>
-  }
-
-  export type TournamentMatchCreateManyWinnerInputEnvelope = {
-    data: TournamentMatchCreateManyWinnerInput | TournamentMatchCreateManyWinnerInput[]
-  }
-
-  export type TournamentMatchCreateWithoutPlayer2Input = {
-    id: string
-    round: number
-    nextMatchId?: string | null
-    status: string
-    winner?: PlayerCreateNestedOneWithoutTournamentMatchesWonInput
-    player1?: PlayerCreateNestedOneWithoutTournamentMatches1Input
-    game?: GameCreateNestedOneWithoutTournament_matchesInput
-    tournament: TournamentCreateNestedOneWithoutMatchesInput
-  }
-
-  export type TournamentMatchUncheckedCreateWithoutPlayer2Input = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchCreateOrConnectWithoutPlayer2Input = {
-    where: TournamentMatchWhereUniqueInput
-    create: XOR<TournamentMatchCreateWithoutPlayer2Input, TournamentMatchUncheckedCreateWithoutPlayer2Input>
-  }
-
-  export type TournamentMatchCreateManyPlayer2InputEnvelope = {
-    data: TournamentMatchCreateManyPlayer2Input | TournamentMatchCreateManyPlayer2Input[]
-  }
-
-  export type TournamentMatchCreateWithoutPlayer1Input = {
-    id: string
-    round: number
-    nextMatchId?: string | null
-    status: string
-    winner?: PlayerCreateNestedOneWithoutTournamentMatchesWonInput
-    player2?: PlayerCreateNestedOneWithoutTournamentMatches2Input
-    game?: GameCreateNestedOneWithoutTournament_matchesInput
-    tournament: TournamentCreateNestedOneWithoutMatchesInput
-  }
-
-  export type TournamentMatchUncheckedCreateWithoutPlayer1Input = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchCreateOrConnectWithoutPlayer1Input = {
-    where: TournamentMatchWhereUniqueInput
-    create: XOR<TournamentMatchCreateWithoutPlayer1Input, TournamentMatchUncheckedCreateWithoutPlayer1Input>
-  }
-
-  export type TournamentMatchCreateManyPlayer1InputEnvelope = {
-    data: TournamentMatchCreateManyPlayer1Input | TournamentMatchCreateManyPlayer1Input[]
-  }
-
-  export type QueueEntryCreateWithoutPlayerInput = {
-    id: string
-    queueType: string
-    skill: number
-    joinedAt: Date | string
-    preferences?: string | null
-  }
-
-  export type QueueEntryUncheckedCreateWithoutPlayerInput = {
-    id: string
-    queueType: string
-    skill: number
-    joinedAt: Date | string
-    preferences?: string | null
-  }
-
-  export type QueueEntryCreateOrConnectWithoutPlayerInput = {
-    where: QueueEntryWhereUniqueInput
-    create: XOR<QueueEntryCreateWithoutPlayerInput, QueueEntryUncheckedCreateWithoutPlayerInput>
-  }
-
-  export type QueueEntryCreateManyPlayerInputEnvelope = {
-    data: QueueEntryCreateManyPlayerInput | QueueEntryCreateManyPlayerInput[]
-  }
-
-  export type TournamentUpsertWithoutPlayersInput = {
-    update: XOR<TournamentUpdateWithoutPlayersInput, TournamentUncheckedUpdateWithoutPlayersInput>
-    create: XOR<TournamentCreateWithoutPlayersInput, TournamentUncheckedCreateWithoutPlayersInput>
-    where?: TournamentWhereInput
-  }
-
-  export type TournamentUpdateToOneWithWhereWithoutPlayersInput = {
-    where?: TournamentWhereInput
-    data: XOR<TournamentUpdateWithoutPlayersInput, TournamentUncheckedUpdateWithoutPlayersInput>
-  }
-
-  export type TournamentUpdateWithoutPlayersInput = {
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    matches?: TournamentMatchUpdateManyWithoutTournamentNestedInput
-    winner?: PlayerUpdateOneWithoutWonTournamentsNestedInput
-  }
-
-  export type TournamentUncheckedUpdateWithoutPlayersInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    matches?: TournamentMatchUncheckedUpdateManyWithoutTournamentNestedInput
-  }
-
-  export type TournamentUpsertWithWhereUniqueWithoutWinnerInput = {
-    where: TournamentWhereUniqueInput
-    update: XOR<TournamentUpdateWithoutWinnerInput, TournamentUncheckedUpdateWithoutWinnerInput>
-    create: XOR<TournamentCreateWithoutWinnerInput, TournamentUncheckedCreateWithoutWinnerInput>
-  }
-
-  export type TournamentUpdateWithWhereUniqueWithoutWinnerInput = {
-    where: TournamentWhereUniqueInput
-    data: XOR<TournamentUpdateWithoutWinnerInput, TournamentUncheckedUpdateWithoutWinnerInput>
-  }
-
-  export type TournamentUpdateManyWithWhereWithoutWinnerInput = {
-    where: TournamentScalarWhereInput
-    data: XOR<TournamentUpdateManyMutationInput, TournamentUncheckedUpdateManyWithoutWinnerInput>
-  }
-
-  export type TournamentScalarWhereInput = {
-    AND?: TournamentScalarWhereInput | TournamentScalarWhereInput[]
-    OR?: TournamentScalarWhereInput[]
-    NOT?: TournamentScalarWhereInput | TournamentScalarWhereInput[]
-    id?: IntFilter<"Tournament"> | number
-    name?: StringFilter<"Tournament"> | string
-    createdAt?: DateTimeFilter<"Tournament"> | Date | string
-    updatedAt?: DateTimeFilter<"Tournament"> | Date | string
-    status?: StringFilter<"Tournament"> | string
-    currentRound?: IntFilter<"Tournament"> | number
-    winnerId?: IntNullableFilter<"Tournament"> | number | null
-  }
-
-  export type GamePlayerUpsertWithWhereUniqueWithoutPlayerInput = {
-    where: GamePlayerWhereUniqueInput
-    update: XOR<GamePlayerUpdateWithoutPlayerInput, GamePlayerUncheckedUpdateWithoutPlayerInput>
-    create: XOR<GamePlayerCreateWithoutPlayerInput, GamePlayerUncheckedCreateWithoutPlayerInput>
-  }
-
-  export type GamePlayerUpdateWithWhereUniqueWithoutPlayerInput = {
-    where: GamePlayerWhereUniqueInput
-    data: XOR<GamePlayerUpdateWithoutPlayerInput, GamePlayerUncheckedUpdateWithoutPlayerInput>
-  }
-
-  export type GamePlayerUpdateManyWithWhereWithoutPlayerInput = {
-    where: GamePlayerScalarWhereInput
-    data: XOR<GamePlayerUpdateManyMutationInput, GamePlayerUncheckedUpdateManyWithoutPlayerInput>
-  }
-
-  export type GamePlayerScalarWhereInput = {
-    AND?: GamePlayerScalarWhereInput | GamePlayerScalarWhereInput[]
-    OR?: GamePlayerScalarWhereInput[]
-    NOT?: GamePlayerScalarWhereInput | GamePlayerScalarWhereInput[]
-    gameId?: StringFilter<"GamePlayer"> | string
-    playerId?: IntFilter<"GamePlayer"> | number
-    score?: IntFilter<"GamePlayer"> | number
-  }
-
-  export type GameUpsertWithWhereUniqueWithoutWinnerInput = {
-    where: GameWhereUniqueInput
-    update: XOR<GameUpdateWithoutWinnerInput, GameUncheckedUpdateWithoutWinnerInput>
-    create: XOR<GameCreateWithoutWinnerInput, GameUncheckedCreateWithoutWinnerInput>
-  }
-
-  export type GameUpdateWithWhereUniqueWithoutWinnerInput = {
-    where: GameWhereUniqueInput
-    data: XOR<GameUpdateWithoutWinnerInput, GameUncheckedUpdateWithoutWinnerInput>
-  }
-
-  export type GameUpdateManyWithWhereWithoutWinnerInput = {
-    where: GameScalarWhereInput
-    data: XOR<GameUpdateManyMutationInput, GameUncheckedUpdateManyWithoutWinnerInput>
-  }
-
-  export type GameScalarWhereInput = {
-    AND?: GameScalarWhereInput | GameScalarWhereInput[]
-    OR?: GameScalarWhereInput[]
-    NOT?: GameScalarWhereInput | GameScalarWhereInput[]
-    id?: StringFilter<"Game"> | string
-    createdAt?: DateTimeFilter<"Game"> | Date | string
-    updatedAt?: DateTimeFilter<"Game"> | Date | string
-    status?: StringFilter<"Game"> | string
-    type?: StringFilter<"Game"> | string
-    winnerId?: IntNullableFilter<"Game"> | number | null
-    matchId?: StringNullableFilter<"Game"> | string | null
-    metadata?: StringNullableFilter<"Game"> | string | null
-  }
-
-  export type TournamentMatchUpsertWithWhereUniqueWithoutWinnerInput = {
-    where: TournamentMatchWhereUniqueInput
-    update: XOR<TournamentMatchUpdateWithoutWinnerInput, TournamentMatchUncheckedUpdateWithoutWinnerInput>
-    create: XOR<TournamentMatchCreateWithoutWinnerInput, TournamentMatchUncheckedCreateWithoutWinnerInput>
-  }
-
-  export type TournamentMatchUpdateWithWhereUniqueWithoutWinnerInput = {
-    where: TournamentMatchWhereUniqueInput
-    data: XOR<TournamentMatchUpdateWithoutWinnerInput, TournamentMatchUncheckedUpdateWithoutWinnerInput>
-  }
-
-  export type TournamentMatchUpdateManyWithWhereWithoutWinnerInput = {
-    where: TournamentMatchScalarWhereInput
-    data: XOR<TournamentMatchUpdateManyMutationInput, TournamentMatchUncheckedUpdateManyWithoutWinnerInput>
-  }
-
-  export type TournamentMatchScalarWhereInput = {
-    AND?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-    OR?: TournamentMatchScalarWhereInput[]
-    NOT?: TournamentMatchScalarWhereInput | TournamentMatchScalarWhereInput[]
-    id?: StringFilter<"TournamentMatch"> | string
-    tournamentId?: IntFilter<"TournamentMatch"> | number
-    gameId?: StringNullableFilter<"TournamentMatch"> | string | null
-    round?: IntFilter<"TournamentMatch"> | number
-    player1Id?: IntNullableFilter<"TournamentMatch"> | number | null
-    player2Id?: IntNullableFilter<"TournamentMatch"> | number | null
-    winnerId?: IntNullableFilter<"TournamentMatch"> | number | null
-    nextMatchId?: StringNullableFilter<"TournamentMatch"> | string | null
-    status?: StringFilter<"TournamentMatch"> | string
-  }
-
-  export type TournamentMatchUpsertWithWhereUniqueWithoutPlayer2Input = {
-    where: TournamentMatchWhereUniqueInput
-    update: XOR<TournamentMatchUpdateWithoutPlayer2Input, TournamentMatchUncheckedUpdateWithoutPlayer2Input>
-    create: XOR<TournamentMatchCreateWithoutPlayer2Input, TournamentMatchUncheckedCreateWithoutPlayer2Input>
-  }
-
-  export type TournamentMatchUpdateWithWhereUniqueWithoutPlayer2Input = {
-    where: TournamentMatchWhereUniqueInput
-    data: XOR<TournamentMatchUpdateWithoutPlayer2Input, TournamentMatchUncheckedUpdateWithoutPlayer2Input>
-  }
-
-  export type TournamentMatchUpdateManyWithWhereWithoutPlayer2Input = {
-    where: TournamentMatchScalarWhereInput
-    data: XOR<TournamentMatchUpdateManyMutationInput, TournamentMatchUncheckedUpdateManyWithoutPlayer2Input>
-  }
-
-  export type TournamentMatchUpsertWithWhereUniqueWithoutPlayer1Input = {
-    where: TournamentMatchWhereUniqueInput
-    update: XOR<TournamentMatchUpdateWithoutPlayer1Input, TournamentMatchUncheckedUpdateWithoutPlayer1Input>
-    create: XOR<TournamentMatchCreateWithoutPlayer1Input, TournamentMatchUncheckedCreateWithoutPlayer1Input>
-  }
-
-  export type TournamentMatchUpdateWithWhereUniqueWithoutPlayer1Input = {
-    where: TournamentMatchWhereUniqueInput
-    data: XOR<TournamentMatchUpdateWithoutPlayer1Input, TournamentMatchUncheckedUpdateWithoutPlayer1Input>
-  }
-
-  export type TournamentMatchUpdateManyWithWhereWithoutPlayer1Input = {
-    where: TournamentMatchScalarWhereInput
-    data: XOR<TournamentMatchUpdateManyMutationInput, TournamentMatchUncheckedUpdateManyWithoutPlayer1Input>
-  }
-
-  export type QueueEntryUpsertWithWhereUniqueWithoutPlayerInput = {
-    where: QueueEntryWhereUniqueInput
-    update: XOR<QueueEntryUpdateWithoutPlayerInput, QueueEntryUncheckedUpdateWithoutPlayerInput>
-    create: XOR<QueueEntryCreateWithoutPlayerInput, QueueEntryUncheckedCreateWithoutPlayerInput>
-  }
-
-  export type QueueEntryUpdateWithWhereUniqueWithoutPlayerInput = {
-    where: QueueEntryWhereUniqueInput
-    data: XOR<QueueEntryUpdateWithoutPlayerInput, QueueEntryUncheckedUpdateWithoutPlayerInput>
-  }
-
-  export type QueueEntryUpdateManyWithWhereWithoutPlayerInput = {
-    where: QueueEntryScalarWhereInput
-    data: XOR<QueueEntryUpdateManyMutationInput, QueueEntryUncheckedUpdateManyWithoutPlayerInput>
-  }
-
-  export type QueueEntryScalarWhereInput = {
-    AND?: QueueEntryScalarWhereInput | QueueEntryScalarWhereInput[]
-    OR?: QueueEntryScalarWhereInput[]
-    NOT?: QueueEntryScalarWhereInput | QueueEntryScalarWhereInput[]
-    id?: StringFilter<"QueueEntry"> | string
-    playerId?: IntFilter<"QueueEntry"> | number
-    queueType?: StringFilter<"QueueEntry"> | string
-    skill?: IntFilter<"QueueEntry"> | number
-    joinedAt?: DateTimeFilter<"QueueEntry"> | Date | string
-    preferences?: StringNullableFilter<"QueueEntry"> | string | null
-  }
-
-  export type PlayerCreateWithoutQueueEntriesInput = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-  }
-
-  export type PlayerUncheckedCreateWithoutQueueEntriesInput = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-  }
-
-  export type PlayerCreateOrConnectWithoutQueueEntriesInput = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutQueueEntriesInput, PlayerUncheckedCreateWithoutQueueEntriesInput>
-  }
-
-  export type PlayerUpsertWithoutQueueEntriesInput = {
-    update: XOR<PlayerUpdateWithoutQueueEntriesInput, PlayerUncheckedUpdateWithoutQueueEntriesInput>
-    create: XOR<PlayerCreateWithoutQueueEntriesInput, PlayerUncheckedCreateWithoutQueueEntriesInput>
-    where?: PlayerWhereInput
-  }
-
-  export type PlayerUpdateToOneWithWhereWithoutQueueEntriesInput = {
-    where?: PlayerWhereInput
-    data: XOR<PlayerUpdateWithoutQueueEntriesInput, PlayerUncheckedUpdateWithoutQueueEntriesInput>
-  }
-
-  export type PlayerUpdateWithoutQueueEntriesInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutQueueEntriesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-  }
-
-  export type GamePlayerCreateWithoutGameInput = {
-    score?: number
-    player: PlayerCreateNestedOneWithoutGamesInput
-  }
-
-  export type GamePlayerUncheckedCreateWithoutGameInput = {
-    playerId: number
-    score?: number
-  }
-
-  export type GamePlayerCreateOrConnectWithoutGameInput = {
-    where: GamePlayerWhereUniqueInput
-    create: XOR<GamePlayerCreateWithoutGameInput, GamePlayerUncheckedCreateWithoutGameInput>
-  }
-
-  export type GamePlayerCreateManyGameInputEnvelope = {
-    data: GamePlayerCreateManyGameInput | GamePlayerCreateManyGameInput[]
-  }
-
-  export type GameStateCreateWithoutGameInput = {
-    players: string
-    ball: string
-    lastUpdate: Date | string
-  }
-
-  export type GameStateUncheckedCreateWithoutGameInput = {
-    players: string
-    ball: string
-    lastUpdate: Date | string
-  }
-
-  export type GameStateCreateOrConnectWithoutGameInput = {
-    where: GameStateWhereUniqueInput
-    create: XOR<GameStateCreateWithoutGameInput, GameStateUncheckedCreateWithoutGameInput>
-  }
-
-  export type PlayerCreateWithoutWonGamesInput = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateWithoutWonGamesInput = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerCreateOrConnectWithoutWonGamesInput = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutWonGamesInput, PlayerUncheckedCreateWithoutWonGamesInput>
-  }
-
-  export type TournamentMatchCreateWithoutGameInput = {
-    id: string
-    round: number
-    nextMatchId?: string | null
-    status: string
-    winner?: PlayerCreateNestedOneWithoutTournamentMatchesWonInput
-    player2?: PlayerCreateNestedOneWithoutTournamentMatches2Input
-    player1?: PlayerCreateNestedOneWithoutTournamentMatches1Input
-    tournament: TournamentCreateNestedOneWithoutMatchesInput
-  }
-
-  export type TournamentMatchUncheckedCreateWithoutGameInput = {
-    id: string
-    tournamentId: number
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchCreateOrConnectWithoutGameInput = {
-    where: TournamentMatchWhereUniqueInput
-    create: XOR<TournamentMatchCreateWithoutGameInput, TournamentMatchUncheckedCreateWithoutGameInput>
-  }
-
-  export type TournamentMatchCreateManyGameInputEnvelope = {
-    data: TournamentMatchCreateManyGameInput | TournamentMatchCreateManyGameInput[]
-  }
-
-  export type GamePlayerUpsertWithWhereUniqueWithoutGameInput = {
-    where: GamePlayerWhereUniqueInput
-    update: XOR<GamePlayerUpdateWithoutGameInput, GamePlayerUncheckedUpdateWithoutGameInput>
-    create: XOR<GamePlayerCreateWithoutGameInput, GamePlayerUncheckedCreateWithoutGameInput>
-  }
-
-  export type GamePlayerUpdateWithWhereUniqueWithoutGameInput = {
-    where: GamePlayerWhereUniqueInput
-    data: XOR<GamePlayerUpdateWithoutGameInput, GamePlayerUncheckedUpdateWithoutGameInput>
-  }
-
-  export type GamePlayerUpdateManyWithWhereWithoutGameInput = {
-    where: GamePlayerScalarWhereInput
-    data: XOR<GamePlayerUpdateManyMutationInput, GamePlayerUncheckedUpdateManyWithoutGameInput>
-  }
-
-  export type GameStateUpsertWithoutGameInput = {
-    update: XOR<GameStateUpdateWithoutGameInput, GameStateUncheckedUpdateWithoutGameInput>
-    create: XOR<GameStateCreateWithoutGameInput, GameStateUncheckedCreateWithoutGameInput>
-    where?: GameStateWhereInput
-  }
-
-  export type GameStateUpdateToOneWithWhereWithoutGameInput = {
-    where?: GameStateWhereInput
-    data: XOR<GameStateUpdateWithoutGameInput, GameStateUncheckedUpdateWithoutGameInput>
-  }
-
-  export type GameStateUpdateWithoutGameInput = {
-    players?: StringFieldUpdateOperationsInput | string
-    ball?: StringFieldUpdateOperationsInput | string
-    lastUpdate?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type GameStateUncheckedUpdateWithoutGameInput = {
-    players?: StringFieldUpdateOperationsInput | string
-    ball?: StringFieldUpdateOperationsInput | string
-    lastUpdate?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type PlayerUpsertWithoutWonGamesInput = {
-    update: XOR<PlayerUpdateWithoutWonGamesInput, PlayerUncheckedUpdateWithoutWonGamesInput>
-    create: XOR<PlayerCreateWithoutWonGamesInput, PlayerUncheckedCreateWithoutWonGamesInput>
-    where?: PlayerWhereInput
-  }
-
-  export type PlayerUpdateToOneWithWhereWithoutWonGamesInput = {
-    where?: PlayerWhereInput
-    data: XOR<PlayerUpdateWithoutWonGamesInput, PlayerUncheckedUpdateWithoutWonGamesInput>
-  }
-
-  export type PlayerUpdateWithoutWonGamesInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutWonGamesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type TournamentMatchUpsertWithWhereUniqueWithoutGameInput = {
-    where: TournamentMatchWhereUniqueInput
-    update: XOR<TournamentMatchUpdateWithoutGameInput, TournamentMatchUncheckedUpdateWithoutGameInput>
-    create: XOR<TournamentMatchCreateWithoutGameInput, TournamentMatchUncheckedCreateWithoutGameInput>
-  }
-
-  export type TournamentMatchUpdateWithWhereUniqueWithoutGameInput = {
-    where: TournamentMatchWhereUniqueInput
-    data: XOR<TournamentMatchUpdateWithoutGameInput, TournamentMatchUncheckedUpdateWithoutGameInput>
-  }
-
-  export type TournamentMatchUpdateManyWithWhereWithoutGameInput = {
-    where: TournamentMatchScalarWhereInput
-    data: XOR<TournamentMatchUpdateManyMutationInput, TournamentMatchUncheckedUpdateManyWithoutGameInput>
-  }
-
-  export type PlayerCreateWithoutGamesInput = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateWithoutGamesInput = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerCreateOrConnectWithoutGamesInput = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutGamesInput, PlayerUncheckedCreateWithoutGamesInput>
-  }
-
-  export type GameCreateWithoutPlayersInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    matchId?: string | null
-    metadata?: string | null
-    state?: GameStateCreateNestedOneWithoutGameInput
-    winner?: PlayerCreateNestedOneWithoutWonGamesInput
-    tournament_matches?: TournamentMatchCreateNestedManyWithoutGameInput
-  }
-
-  export type GameUncheckedCreateWithoutPlayersInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    winnerId?: number | null
-    matchId?: string | null
-    metadata?: string | null
-    state?: GameStateUncheckedCreateNestedOneWithoutGameInput
-    tournament_matches?: TournamentMatchUncheckedCreateNestedManyWithoutGameInput
-  }
-
-  export type GameCreateOrConnectWithoutPlayersInput = {
-    where: GameWhereUniqueInput
-    create: XOR<GameCreateWithoutPlayersInput, GameUncheckedCreateWithoutPlayersInput>
-  }
-
-  export type PlayerUpsertWithoutGamesInput = {
-    update: XOR<PlayerUpdateWithoutGamesInput, PlayerUncheckedUpdateWithoutGamesInput>
-    create: XOR<PlayerCreateWithoutGamesInput, PlayerUncheckedCreateWithoutGamesInput>
-    where?: PlayerWhereInput
-  }
-
-  export type PlayerUpdateToOneWithWhereWithoutGamesInput = {
-    where?: PlayerWhereInput
-    data: XOR<PlayerUpdateWithoutGamesInput, PlayerUncheckedUpdateWithoutGamesInput>
-  }
-
-  export type PlayerUpdateWithoutGamesInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutGamesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type GameUpsertWithoutPlayersInput = {
-    update: XOR<GameUpdateWithoutPlayersInput, GameUncheckedUpdateWithoutPlayersInput>
-    create: XOR<GameCreateWithoutPlayersInput, GameUncheckedCreateWithoutPlayersInput>
-    where?: GameWhereInput
-  }
-
-  export type GameUpdateToOneWithWhereWithoutPlayersInput = {
-    where?: GameWhereInput
-    data: XOR<GameUpdateWithoutPlayersInput, GameUncheckedUpdateWithoutPlayersInput>
-  }
-
-  export type GameUpdateWithoutPlayersInput = {
+  export type GameInviteUpdateWithoutMessagesInput = {
     id?: StringFieldUpdateOperationsInput | string
+    inviterId?: IntFieldUpdateOperationsInput | number
+    inviteeId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type GameInviteUncheckedUpdateWithoutMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    inviterId?: IntFieldUpdateOperationsInput | number
+    inviteeId?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type MessageCreateWithoutGameInviteInput = {
+    id?: string
+    content: string
+    senderId: number
+    receiverId: number
+    type?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MessageUncheckedCreateWithoutGameInviteInput = {
+    id?: string
+    content: string
+    senderId: number
+    receiverId: number
+    type?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MessageCreateOrConnectWithoutGameInviteInput = {
+    where: MessageWhereUniqueInput
+    create: XOR<MessageCreateWithoutGameInviteInput, MessageUncheckedCreateWithoutGameInviteInput>
+  }
+
+  export type MessageCreateManyGameInviteInputEnvelope = {
+    data: MessageCreateManyGameInviteInput | MessageCreateManyGameInviteInput[]
+  }
+
+  export type MessageUpsertWithWhereUniqueWithoutGameInviteInput = {
+    where: MessageWhereUniqueInput
+    update: XOR<MessageUpdateWithoutGameInviteInput, MessageUncheckedUpdateWithoutGameInviteInput>
+    create: XOR<MessageCreateWithoutGameInviteInput, MessageUncheckedCreateWithoutGameInviteInput>
+  }
+
+  export type MessageUpdateWithWhereUniqueWithoutGameInviteInput = {
+    where: MessageWhereUniqueInput
+    data: XOR<MessageUpdateWithoutGameInviteInput, MessageUncheckedUpdateWithoutGameInviteInput>
+  }
+
+  export type MessageUpdateManyWithWhereWithoutGameInviteInput = {
+    where: MessageScalarWhereInput
+    data: XOR<MessageUpdateManyMutationInput, MessageUncheckedUpdateManyWithoutGameInviteInput>
+  }
+
+  export type MessageScalarWhereInput = {
+    AND?: MessageScalarWhereInput | MessageScalarWhereInput[]
+    OR?: MessageScalarWhereInput[]
+    NOT?: MessageScalarWhereInput | MessageScalarWhereInput[]
+    id?: StringFilter<"Message"> | string
+    content?: StringFilter<"Message"> | string
+    senderId?: IntFilter<"Message"> | number
+    receiverId?: IntFilter<"Message"> | number
+    type?: StringFilter<"Message"> | string
+    gameInviteId?: StringNullableFilter<"Message"> | string | null
+    createdAt?: DateTimeFilter<"Message"> | Date | string
+    updatedAt?: DateTimeFilter<"Message"> | Date | string
+  }
+
+  export type MessageCreateManyGameInviteInput = {
+    id?: string
+    content: string
+    senderId: number
+    receiverId: number
+    type?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MessageUpdateWithoutGameInviteInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    senderId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
     type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    state?: GameStateUpdateOneWithoutGameNestedInput
-    winner?: PlayerUpdateOneWithoutWonGamesNestedInput
-    tournament_matches?: TournamentMatchUpdateManyWithoutGameNestedInput
-  }
-
-  export type GameUncheckedUpdateWithoutPlayersInput = {
-    id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type MessageUncheckedUpdateWithoutGameInviteInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    senderId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
     type?: StringFieldUpdateOperationsInput | string
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    state?: GameStateUncheckedUpdateOneWithoutGameNestedInput
-    tournament_matches?: TournamentMatchUncheckedUpdateManyWithoutGameNestedInput
-  }
-
-  export type GameCreateWithoutStateInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerCreateNestedManyWithoutGameInput
-    winner?: PlayerCreateNestedOneWithoutWonGamesInput
-    tournament_matches?: TournamentMatchCreateNestedManyWithoutGameInput
-  }
-
-  export type GameUncheckedCreateWithoutStateInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    winnerId?: number | null
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerUncheckedCreateNestedManyWithoutGameInput
-    tournament_matches?: TournamentMatchUncheckedCreateNestedManyWithoutGameInput
-  }
-
-  export type GameCreateOrConnectWithoutStateInput = {
-    where: GameWhereUniqueInput
-    create: XOR<GameCreateWithoutStateInput, GameUncheckedCreateWithoutStateInput>
-  }
-
-  export type GameUpsertWithoutStateInput = {
-    update: XOR<GameUpdateWithoutStateInput, GameUncheckedUpdateWithoutStateInput>
-    create: XOR<GameCreateWithoutStateInput, GameUncheckedCreateWithoutStateInput>
-    where?: GameWhereInput
-  }
-
-  export type GameUpdateToOneWithWhereWithoutStateInput = {
-    where?: GameWhereInput
-    data: XOR<GameUpdateWithoutStateInput, GameUncheckedUpdateWithoutStateInput>
-  }
-
-  export type GameUpdateWithoutStateInput = {
-    id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type MessageUncheckedUpdateManyWithoutGameInviteInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    content?: StringFieldUpdateOperationsInput | string
+    senderId?: IntFieldUpdateOperationsInput | number
+    receiverId?: IntFieldUpdateOperationsInput | number
     type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUpdateManyWithoutGameNestedInput
-    winner?: PlayerUpdateOneWithoutWonGamesNestedInput
-    tournament_matches?: TournamentMatchUpdateManyWithoutGameNestedInput
-  }
-
-  export type GameUncheckedUpdateWithoutStateInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUncheckedUpdateManyWithoutGameNestedInput
-    tournament_matches?: TournamentMatchUncheckedUpdateManyWithoutGameNestedInput
-  }
-
-  export type TournamentMatchCreateWithoutTournamentInput = {
-    id: string
-    round: number
-    nextMatchId?: string | null
-    status: string
-    winner?: PlayerCreateNestedOneWithoutTournamentMatchesWonInput
-    player2?: PlayerCreateNestedOneWithoutTournamentMatches2Input
-    player1?: PlayerCreateNestedOneWithoutTournamentMatches1Input
-    game?: GameCreateNestedOneWithoutTournament_matchesInput
-  }
-
-  export type TournamentMatchUncheckedCreateWithoutTournamentInput = {
-    id: string
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchCreateOrConnectWithoutTournamentInput = {
-    where: TournamentMatchWhereUniqueInput
-    create: XOR<TournamentMatchCreateWithoutTournamentInput, TournamentMatchUncheckedCreateWithoutTournamentInput>
-  }
-
-  export type TournamentMatchCreateManyTournamentInputEnvelope = {
-    data: TournamentMatchCreateManyTournamentInput | TournamentMatchCreateManyTournamentInput[]
-  }
-
-  export type PlayerCreateWithoutTournamentInput = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateWithoutTournamentInput = {
-    id?: number
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerCreateOrConnectWithoutTournamentInput = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutTournamentInput, PlayerUncheckedCreateWithoutTournamentInput>
-  }
-
-  export type PlayerCreateManyTournamentInputEnvelope = {
-    data: PlayerCreateManyTournamentInput | PlayerCreateManyTournamentInput[]
-  }
-
-  export type PlayerCreateWithoutWonTournamentsInput = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateWithoutWonTournamentsInput = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerCreateOrConnectWithoutWonTournamentsInput = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutWonTournamentsInput, PlayerUncheckedCreateWithoutWonTournamentsInput>
-  }
-
-  export type TournamentMatchUpsertWithWhereUniqueWithoutTournamentInput = {
-    where: TournamentMatchWhereUniqueInput
-    update: XOR<TournamentMatchUpdateWithoutTournamentInput, TournamentMatchUncheckedUpdateWithoutTournamentInput>
-    create: XOR<TournamentMatchCreateWithoutTournamentInput, TournamentMatchUncheckedCreateWithoutTournamentInput>
-  }
-
-  export type TournamentMatchUpdateWithWhereUniqueWithoutTournamentInput = {
-    where: TournamentMatchWhereUniqueInput
-    data: XOR<TournamentMatchUpdateWithoutTournamentInput, TournamentMatchUncheckedUpdateWithoutTournamentInput>
-  }
-
-  export type TournamentMatchUpdateManyWithWhereWithoutTournamentInput = {
-    where: TournamentMatchScalarWhereInput
-    data: XOR<TournamentMatchUpdateManyMutationInput, TournamentMatchUncheckedUpdateManyWithoutTournamentInput>
-  }
-
-  export type PlayerUpsertWithWhereUniqueWithoutTournamentInput = {
-    where: PlayerWhereUniqueInput
-    update: XOR<PlayerUpdateWithoutTournamentInput, PlayerUncheckedUpdateWithoutTournamentInput>
-    create: XOR<PlayerCreateWithoutTournamentInput, PlayerUncheckedCreateWithoutTournamentInput>
-  }
-
-  export type PlayerUpdateWithWhereUniqueWithoutTournamentInput = {
-    where: PlayerWhereUniqueInput
-    data: XOR<PlayerUpdateWithoutTournamentInput, PlayerUncheckedUpdateWithoutTournamentInput>
-  }
-
-  export type PlayerUpdateManyWithWhereWithoutTournamentInput = {
-    where: PlayerScalarWhereInput
-    data: XOR<PlayerUpdateManyMutationInput, PlayerUncheckedUpdateManyWithoutTournamentInput>
-  }
-
-  export type PlayerScalarWhereInput = {
-    AND?: PlayerScalarWhereInput | PlayerScalarWhereInput[]
-    OR?: PlayerScalarWhereInput[]
-    NOT?: PlayerScalarWhereInput | PlayerScalarWhereInput[]
-    id?: IntFilter<"Player"> | number
-    alias?: StringFilter<"Player"> | string
-    tournamentId?: IntFilter<"Player"> | number
-    userId?: IntNullableFilter<"Player"> | number | null
-    createdAt?: DateTimeFilter<"Player"> | Date | string
-    updatedAt?: DateTimeFilter<"Player"> | Date | string
-  }
-
-  export type PlayerUpsertWithoutWonTournamentsInput = {
-    update: XOR<PlayerUpdateWithoutWonTournamentsInput, PlayerUncheckedUpdateWithoutWonTournamentsInput>
-    create: XOR<PlayerCreateWithoutWonTournamentsInput, PlayerUncheckedCreateWithoutWonTournamentsInput>
-    where?: PlayerWhereInput
-  }
-
-  export type PlayerUpdateToOneWithWhereWithoutWonTournamentsInput = {
-    where?: PlayerWhereInput
-    data: XOR<PlayerUpdateWithoutWonTournamentsInput, PlayerUncheckedUpdateWithoutWonTournamentsInput>
-  }
-
-  export type PlayerUpdateWithoutWonTournamentsInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutWonTournamentsInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerCreateWithoutTournamentMatchesWonInput = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateWithoutTournamentMatchesWonInput = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerCreateOrConnectWithoutTournamentMatchesWonInput = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutTournamentMatchesWonInput, PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
-  }
-
-  export type PlayerCreateWithoutTournamentMatches2Input = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches1?: TournamentMatchCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateWithoutTournamentMatches2Input = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches1?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerCreateOrConnectWithoutTournamentMatches2Input = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutTournamentMatches2Input, PlayerUncheckedCreateWithoutTournamentMatches2Input>
-  }
-
-  export type PlayerCreateWithoutTournamentMatches1Input = {
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    tournament: TournamentCreateNestedOneWithoutPlayersInput
-    wonTournaments?: TournamentCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerCreateNestedManyWithoutPlayerInput
-    wonGames?: GameCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchCreateNestedManyWithoutPlayer2Input
-    queueEntries?: QueueEntryCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerUncheckedCreateWithoutTournamentMatches1Input = {
-    id?: number
-    alias: string
-    tournamentId: number
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    wonTournaments?: TournamentUncheckedCreateNestedManyWithoutWinnerInput
-    games?: GamePlayerUncheckedCreateNestedManyWithoutPlayerInput
-    wonGames?: GameUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatchesWon?: TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
-    tournamentMatches2?: TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
-    queueEntries?: QueueEntryUncheckedCreateNestedManyWithoutPlayerInput
-  }
-
-  export type PlayerCreateOrConnectWithoutTournamentMatches1Input = {
-    where: PlayerWhereUniqueInput
-    create: XOR<PlayerCreateWithoutTournamentMatches1Input, PlayerUncheckedCreateWithoutTournamentMatches1Input>
-  }
-
-  export type GameCreateWithoutTournament_matchesInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerCreateNestedManyWithoutGameInput
-    state?: GameStateCreateNestedOneWithoutGameInput
-    winner?: PlayerCreateNestedOneWithoutWonGamesInput
-  }
-
-  export type GameUncheckedCreateWithoutTournament_matchesInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    winnerId?: number | null
-    matchId?: string | null
-    metadata?: string | null
-    players?: GamePlayerUncheckedCreateNestedManyWithoutGameInput
-    state?: GameStateUncheckedCreateNestedOneWithoutGameInput
-  }
-
-  export type GameCreateOrConnectWithoutTournament_matchesInput = {
-    where: GameWhereUniqueInput
-    create: XOR<GameCreateWithoutTournament_matchesInput, GameUncheckedCreateWithoutTournament_matchesInput>
-  }
-
-  export type TournamentCreateWithoutMatchesInput = {
-    name: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    players?: PlayerCreateNestedManyWithoutTournamentInput
-    winner?: PlayerCreateNestedOneWithoutWonTournamentsInput
-  }
-
-  export type TournamentUncheckedCreateWithoutMatchesInput = {
-    id?: number
-    name: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    status: string
-    currentRound?: number
-    winnerId?: number | null
-    players?: PlayerUncheckedCreateNestedManyWithoutTournamentInput
-  }
-
-  export type TournamentCreateOrConnectWithoutMatchesInput = {
-    where: TournamentWhereUniqueInput
-    create: XOR<TournamentCreateWithoutMatchesInput, TournamentUncheckedCreateWithoutMatchesInput>
-  }
-
-  export type PlayerUpsertWithoutTournamentMatchesWonInput = {
-    update: XOR<PlayerUpdateWithoutTournamentMatchesWonInput, PlayerUncheckedUpdateWithoutTournamentMatchesWonInput>
-    create: XOR<PlayerCreateWithoutTournamentMatchesWonInput, PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
-    where?: PlayerWhereInput
-  }
-
-  export type PlayerUpdateToOneWithWhereWithoutTournamentMatchesWonInput = {
-    where?: PlayerWhereInput
-    data: XOR<PlayerUpdateWithoutTournamentMatchesWonInput, PlayerUncheckedUpdateWithoutTournamentMatchesWonInput>
-  }
-
-  export type PlayerUpdateWithoutTournamentMatchesWonInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutTournamentMatchesWonInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUpsertWithoutTournamentMatches2Input = {
-    update: XOR<PlayerUpdateWithoutTournamentMatches2Input, PlayerUncheckedUpdateWithoutTournamentMatches2Input>
-    create: XOR<PlayerCreateWithoutTournamentMatches2Input, PlayerUncheckedCreateWithoutTournamentMatches2Input>
-    where?: PlayerWhereInput
-  }
-
-  export type PlayerUpdateToOneWithWhereWithoutTournamentMatches2Input = {
-    where?: PlayerWhereInput
-    data: XOR<PlayerUpdateWithoutTournamentMatches2Input, PlayerUncheckedUpdateWithoutTournamentMatches2Input>
-  }
-
-  export type PlayerUpdateWithoutTournamentMatches2Input = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutTournamentMatches2Input = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUpsertWithoutTournamentMatches1Input = {
-    update: XOR<PlayerUpdateWithoutTournamentMatches1Input, PlayerUncheckedUpdateWithoutTournamentMatches1Input>
-    create: XOR<PlayerCreateWithoutTournamentMatches1Input, PlayerUncheckedCreateWithoutTournamentMatches1Input>
-    where?: PlayerWhereInput
-  }
-
-  export type PlayerUpdateToOneWithWhereWithoutTournamentMatches1Input = {
-    where?: PlayerWhereInput
-    data: XOR<PlayerUpdateWithoutTournamentMatches1Input, PlayerUncheckedUpdateWithoutTournamentMatches1Input>
-  }
-
-  export type PlayerUpdateWithoutTournamentMatches1Input = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tournament?: TournamentUpdateOneRequiredWithoutPlayersNestedInput
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutTournamentMatches1Input = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type GameUpsertWithoutTournament_matchesInput = {
-    update: XOR<GameUpdateWithoutTournament_matchesInput, GameUncheckedUpdateWithoutTournament_matchesInput>
-    create: XOR<GameCreateWithoutTournament_matchesInput, GameUncheckedCreateWithoutTournament_matchesInput>
-    where?: GameWhereInput
-  }
-
-  export type GameUpdateToOneWithWhereWithoutTournament_matchesInput = {
-    where?: GameWhereInput
-    data: XOR<GameUpdateWithoutTournament_matchesInput, GameUncheckedUpdateWithoutTournament_matchesInput>
-  }
-
-  export type GameUpdateWithoutTournament_matchesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUpdateManyWithoutGameNestedInput
-    state?: GameStateUpdateOneWithoutGameNestedInput
-    winner?: PlayerUpdateOneWithoutWonGamesNestedInput
-  }
-
-  export type GameUncheckedUpdateWithoutTournament_matchesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUncheckedUpdateManyWithoutGameNestedInput
-    state?: GameStateUncheckedUpdateOneWithoutGameNestedInput
-  }
-
-  export type TournamentUpsertWithoutMatchesInput = {
-    update: XOR<TournamentUpdateWithoutMatchesInput, TournamentUncheckedUpdateWithoutMatchesInput>
-    create: XOR<TournamentCreateWithoutMatchesInput, TournamentUncheckedCreateWithoutMatchesInput>
-    where?: TournamentWhereInput
-  }
-
-  export type TournamentUpdateToOneWithWhereWithoutMatchesInput = {
-    where?: TournamentWhereInput
-    data: XOR<TournamentUpdateWithoutMatchesInput, TournamentUncheckedUpdateWithoutMatchesInput>
-  }
-
-  export type TournamentUpdateWithoutMatchesInput = {
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    players?: PlayerUpdateManyWithoutTournamentNestedInput
-    winner?: PlayerUpdateOneWithoutWonTournamentsNestedInput
-  }
-
-  export type TournamentUncheckedUpdateWithoutMatchesInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    players?: PlayerUncheckedUpdateManyWithoutTournamentNestedInput
-  }
-
-  export type TournamentCreateManyWinnerInput = {
-    id?: number
-    name: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    status: string
-    currentRound?: number
-  }
-
-  export type GamePlayerCreateManyPlayerInput = {
-    gameId: string
-    score?: number
-  }
-
-  export type GameCreateManyWinnerInput = {
-    id: string
-    createdAt: Date | string
-    updatedAt: Date | string
-    status: string
-    type: string
-    matchId?: string | null
-    metadata?: string | null
-  }
-
-  export type TournamentMatchCreateManyWinnerInput = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchCreateManyPlayer2Input = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type TournamentMatchCreateManyPlayer1Input = {
-    id: string
-    tournamentId: number
-    gameId?: string | null
-    round: number
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type QueueEntryCreateManyPlayerInput = {
-    id: string
-    queueType: string
-    skill: number
-    joinedAt: Date | string
-    preferences?: string | null
-  }
-
-  export type TournamentUpdateWithoutWinnerInput = {
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    matches?: TournamentMatchUpdateManyWithoutTournamentNestedInput
-    players?: PlayerUpdateManyWithoutTournamentNestedInput
-  }
-
-  export type TournamentUncheckedUpdateWithoutWinnerInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-    matches?: TournamentMatchUncheckedUpdateManyWithoutTournamentNestedInput
-    players?: PlayerUncheckedUpdateManyWithoutTournamentNestedInput
-  }
-
-  export type TournamentUncheckedUpdateManyWithoutWinnerInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    name?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    currentRound?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type GamePlayerUpdateWithoutPlayerInput = {
-    score?: IntFieldUpdateOperationsInput | number
-    game?: GameUpdateOneRequiredWithoutPlayersNestedInput
-  }
-
-  export type GamePlayerUncheckedUpdateWithoutPlayerInput = {
-    gameId?: StringFieldUpdateOperationsInput | string
-    score?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type GamePlayerUncheckedUpdateManyWithoutPlayerInput = {
-    gameId?: StringFieldUpdateOperationsInput | string
-    score?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type GameUpdateWithoutWinnerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUpdateManyWithoutGameNestedInput
-    state?: GameStateUpdateOneWithoutGameNestedInput
-    tournament_matches?: TournamentMatchUpdateManyWithoutGameNestedInput
-  }
-
-  export type GameUncheckedUpdateWithoutWinnerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-    players?: GamePlayerUncheckedUpdateManyWithoutGameNestedInput
-    state?: GameStateUncheckedUpdateOneWithoutGameNestedInput
-    tournament_matches?: TournamentMatchUncheckedUpdateManyWithoutGameNestedInput
-  }
-
-  export type GameUncheckedUpdateManyWithoutWinnerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    status?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
-    matchId?: NullableStringFieldUpdateOperationsInput | string | null
-    metadata?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type TournamentMatchUpdateWithoutWinnerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    round?: IntFieldUpdateOperationsInput | number
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    player2?: PlayerUpdateOneWithoutTournamentMatches2NestedInput
-    player1?: PlayerUpdateOneWithoutTournamentMatches1NestedInput
-    game?: GameUpdateOneWithoutTournament_matchesNestedInput
-    tournament?: TournamentUpdateOneRequiredWithoutMatchesNestedInput
-  }
-
-  export type TournamentMatchUncheckedUpdateWithoutWinnerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutWinnerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUpdateWithoutPlayer2Input = {
-    id?: StringFieldUpdateOperationsInput | string
-    round?: IntFieldUpdateOperationsInput | number
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    winner?: PlayerUpdateOneWithoutTournamentMatchesWonNestedInput
-    player1?: PlayerUpdateOneWithoutTournamentMatches1NestedInput
-    game?: GameUpdateOneWithoutTournament_matchesNestedInput
-    tournament?: TournamentUpdateOneRequiredWithoutMatchesNestedInput
-  }
-
-  export type TournamentMatchUncheckedUpdateWithoutPlayer2Input = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutPlayer2Input = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUpdateWithoutPlayer1Input = {
-    id?: StringFieldUpdateOperationsInput | string
-    round?: IntFieldUpdateOperationsInput | number
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    winner?: PlayerUpdateOneWithoutTournamentMatchesWonNestedInput
-    player2?: PlayerUpdateOneWithoutTournamentMatches2NestedInput
-    game?: GameUpdateOneWithoutTournament_matchesNestedInput
-    tournament?: TournamentUpdateOneRequiredWithoutMatchesNestedInput
-  }
-
-  export type TournamentMatchUncheckedUpdateWithoutPlayer1Input = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutPlayer1Input = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type QueueEntryUpdateWithoutPlayerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    queueType?: StringFieldUpdateOperationsInput | string
-    skill?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    preferences?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type QueueEntryUncheckedUpdateWithoutPlayerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    queueType?: StringFieldUpdateOperationsInput | string
-    skill?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    preferences?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type QueueEntryUncheckedUpdateManyWithoutPlayerInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    queueType?: StringFieldUpdateOperationsInput | string
-    skill?: IntFieldUpdateOperationsInput | number
-    joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    preferences?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type GamePlayerCreateManyGameInput = {
-    playerId: number
-    score?: number
-  }
-
-  export type TournamentMatchCreateManyGameInput = {
-    id: string
-    tournamentId: number
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type GamePlayerUpdateWithoutGameInput = {
-    score?: IntFieldUpdateOperationsInput | number
-    player?: PlayerUpdateOneRequiredWithoutGamesNestedInput
-  }
-
-  export type GamePlayerUncheckedUpdateWithoutGameInput = {
-    playerId?: IntFieldUpdateOperationsInput | number
-    score?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type GamePlayerUncheckedUpdateManyWithoutGameInput = {
-    playerId?: IntFieldUpdateOperationsInput | number
-    score?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type TournamentMatchUpdateWithoutGameInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    round?: IntFieldUpdateOperationsInput | number
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    winner?: PlayerUpdateOneWithoutTournamentMatchesWonNestedInput
-    player2?: PlayerUpdateOneWithoutTournamentMatches2NestedInput
-    player1?: PlayerUpdateOneWithoutTournamentMatches1NestedInput
-    tournament?: TournamentUpdateOneRequiredWithoutMatchesNestedInput
-  }
-
-  export type TournamentMatchUncheckedUpdateWithoutGameInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutGameInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    tournamentId?: IntFieldUpdateOperationsInput | number
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchCreateManyTournamentInput = {
-    id: string
-    gameId?: string | null
-    round: number
-    player1Id?: number | null
-    player2Id?: number | null
-    winnerId?: number | null
-    nextMatchId?: string | null
-    status: string
-  }
-
-  export type PlayerCreateManyTournamentInput = {
-    id?: number
-    alias: string
-    userId?: number | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type TournamentMatchUpdateWithoutTournamentInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    round?: IntFieldUpdateOperationsInput | number
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-    winner?: PlayerUpdateOneWithoutTournamentMatchesWonNestedInput
-    player2?: PlayerUpdateOneWithoutTournamentMatches2NestedInput
-    player1?: PlayerUpdateOneWithoutTournamentMatches1NestedInput
-    game?: GameUpdateOneWithoutTournament_matchesNestedInput
-  }
-
-  export type TournamentMatchUncheckedUpdateWithoutTournamentInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type TournamentMatchUncheckedUpdateManyWithoutTournamentInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    gameId?: NullableStringFieldUpdateOperationsInput | string | null
-    round?: IntFieldUpdateOperationsInput | number
-    player1Id?: NullableIntFieldUpdateOperationsInput | number | null
-    player2Id?: NullableIntFieldUpdateOperationsInput | number | null
-    winnerId?: NullableIntFieldUpdateOperationsInput | number | null
-    nextMatchId?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type PlayerUpdateWithoutTournamentInput = {
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateWithoutTournamentInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    wonTournaments?: TournamentUncheckedUpdateManyWithoutWinnerNestedInput
-    games?: GamePlayerUncheckedUpdateManyWithoutPlayerNestedInput
-    wonGames?: GameUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatchesWon?: TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
-    tournamentMatches2?: TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
-    tournamentMatches1?: TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
-    queueEntries?: QueueEntryUncheckedUpdateManyWithoutPlayerNestedInput
-  }
-
-  export type PlayerUncheckedUpdateManyWithoutTournamentInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    alias?: StringFieldUpdateOperationsInput | string
-    userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

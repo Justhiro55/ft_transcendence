@@ -46,6 +46,12 @@ export const ProfilePageClassnames = {
   modalButtonGroup: 'flex justify-end gap-4 mt-4',
   modalConfirmButton: 'bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md',
   modalCancelButton: 'bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-md',
+  // Avatar & Display Name
+  displayNameLabel: 'block text-sm font-medium text-white mb-1',
+  displayNameInput: 'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white',
+  avatarLabel: 'block text-sm font-medium text-white mb-1',
+  avatarInput: 'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white',
+  avatarPreview: 'flex justify-center mb-4',
 };
 
 export const ProfilePageConfig = {

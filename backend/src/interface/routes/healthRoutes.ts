@@ -18,13 +18,8 @@ export default async function (fastify: FastifyInstance, options: any) {
         return reply.status(503 as any).send(healthResult);
       }
     } catch (error) {
-<<<<<<< HEAD
-      fastify.log.error(`Health check error: ${error}`);
-      return reply.status(503 as any).send({
-=======
       fastify.log.error(`Health check error:`);
       return reply.status(503).send({
->>>>>>> develop
         status: 'unhealthy',
         timestamp: new Date().toISOString(),
         services: {

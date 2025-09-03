@@ -30,8 +30,6 @@ const app = fastify({
 
 const start = async () => {
   try {
-    await app.register(import('@fastify/websocket'));
-
     await app.register((await import('./interface/routes/websocketRoutes.js')).default);
 
     await app.register(configPlugins);

@@ -167,38 +167,6 @@ export default async function chatRoutes(fastify: FastifyInstance, options: Fast
     await chatController.getMessages(request, reply);
   });
 
-  // Block user
-  fastify.post<{ Body: BlockUserBody }>('/block', {
-    onRequest: [fastify.authenticate],
-    schema: {
-      body: {
-        type: 'object',
-        required: ['blockedId'],
-        properties: {
-          blockedId: { type: 'number' }
-        }
-      }
-    }
-  }, async (request: FastifyRequest<{ Body: BlockUserBody }>, reply: FastifyReply) => {
-    await chatController.blockUser(request, reply);
-  });
-
-  // Unblock user
-  fastify.post<{ Body: BlockUserBody }>('/unblock', {
-    onRequest: [fastify.authenticate],
-    schema: {
-      body: {
-        type: 'object',
-        required: ['blockedId'],
-        properties: {
-          blockedId: { type: 'number' }
-        }
-      }
-    }
-  }, async (request: FastifyRequest<{ Body: BlockUserBody }>, reply: FastifyReply) => {
-    await chatController.unblockUser(request, reply);
-  });
-
   // Send game invite
   fastify.post<{ Body: SendGameInviteBody }>('/game-invite', {
     onRequest: [fastify.authenticate],

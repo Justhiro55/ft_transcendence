@@ -20,12 +20,12 @@ exports.Prisma = Prisma
 exports.$Enums = {}
 
 /**
- * Prisma Client JS version: 6.13.0
- * Query Engine version: 361e86d0ea4987e9f53a565309b3eed797a6bcbd
+ * Prisma Client JS version: 6.14.0
+ * Query Engine version: 717184b7b35ea05dfa71a3236b7af656013e1e49
  */
 Prisma.prismaVersion = {
-  client: "6.13.0",
-  engine: "361e86d0ea4987e9f53a565309b3eed797a6bcbd"
+  client: "6.14.0",
+  engine: "717184b7b35ea05dfa71a3236b7af656013e1e49"
 }
 
 Prisma.PrismaClientKnownRequestError = () => {
@@ -117,80 +117,41 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
-exports.Prisma.UserScalarFieldEnum = {
+exports.Prisma.MessageScalarFieldEnum = {
   id: 'id',
-  email: 'email',
-  passwordHash: 'passwordHash',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  isTwoFactorEnabled: 'isTwoFactorEnabled',
-  twoFactorSecret: 'twoFactorSecret',
-  isRegisteredPassword: 'isRegisteredPassword',
-  isConnectedWithGoogle: 'isConnectedWithGoogle'
-};
-
-exports.Prisma.PlayerScalarFieldEnum = {
-  id: 'id',
-  alias: 'alias',
-  tournamentId: 'tournamentId',
-  userId: 'userId',
+  content: 'content',
+  senderId: 'senderId',
+  receiverId: 'receiverId',
+  type: 'type',
+  gameInviteId: 'gameInviteId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.QueueEntryScalarFieldEnum = {
+exports.Prisma.BlockScalarFieldEnum = {
   id: 'id',
-  playerId: 'playerId',
-  queueType: 'queueType',
-  skill: 'skill',
-  joinedAt: 'joinedAt',
-  preferences: 'preferences'
+  blockerId: 'blockerId',
+  blockedId: 'blockedId',
+  createdAt: 'createdAt'
 };
 
-exports.Prisma.GameScalarFieldEnum = {
+exports.Prisma.GameInviteScalarFieldEnum = {
   id: 'id',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
+  inviterId: 'inviterId',
+  inviteeId: 'inviteeId',
   status: 'status',
-  type: 'type',
-  winnerId: 'winnerId',
-  matchId: 'matchId',
-  metadata: 'metadata'
-};
-
-exports.Prisma.GamePlayerScalarFieldEnum = {
-  gameId: 'gameId',
-  playerId: 'playerId',
-  score: 'score'
-};
-
-exports.Prisma.GameStateScalarFieldEnum = {
-  gameId: 'gameId',
-  players: 'players',
-  ball: 'ball',
-  lastUpdate: 'lastUpdate'
-};
-
-exports.Prisma.TournamentScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
+  expiresAt: 'expiresAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  status: 'status',
-  currentRound: 'currentRound',
-  winnerId: 'winnerId'
+  updatedAt: 'updatedAt'
 };
 
-exports.Prisma.TournamentMatchScalarFieldEnum = {
+exports.Prisma.FriendshipScalarFieldEnum = {
   id: 'id',
-  tournamentId: 'tournamentId',
-  gameId: 'gameId',
-  round: 'round',
-  player1Id: 'player1Id',
-  player2Id: 'player2Id',
-  winnerId: 'winnerId',
-  nextMatchId: 'nextMatchId',
-  status: 'status'
+  requesterId: 'requesterId',
+  receiverId: 'receiverId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -205,14 +166,10 @@ exports.Prisma.NullsOrder = {
 
 
 exports.Prisma.ModelName = {
-  User: 'User',
-  Player: 'Player',
-  QueueEntry: 'QueueEntry',
-  Game: 'Game',
-  GamePlayer: 'GamePlayer',
-  GameState: 'GameState',
-  Tournament: 'Tournament',
-  TournamentMatch: 'TournamentMatch'
+  Message: 'Message',
+  Block: 'Block',
+  GameInvite: 'GameInvite',
+  Friendship: 'Friendship'
 };
 
 /**

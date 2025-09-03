@@ -51,7 +51,7 @@ export class FriendStore extends Store<FriendState> {
         throw new Error('Authentication required');
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/friends`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -88,7 +88,7 @@ export class FriendStore extends Store<FriendState> {
         throw new Error('Authentication required');
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/requests`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/requests`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -125,7 +125,7 @@ export class FriendStore extends Store<FriendState> {
         throw new Error('Authentication required');
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/request`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -160,7 +160,7 @@ export class FriendStore extends Store<FriendState> {
     try {
       this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/request/${requestId}/accept`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request/${requestId}/accept`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${UserStore.getToken()}`
@@ -197,7 +197,7 @@ export class FriendStore extends Store<FriendState> {
     try {
       this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/request/${requestId}/decline`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request/${requestId}/decline`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${UserStore.getToken()}`
@@ -233,7 +233,7 @@ export class FriendStore extends Store<FriendState> {
     try {
       this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/${friendId}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/${friendId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${UserStore.getToken()}`
@@ -273,7 +273,7 @@ export class FriendStore extends Store<FriendState> {
         return;
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/users?limit=100`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/users?limit=100`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

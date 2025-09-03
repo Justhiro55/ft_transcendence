@@ -27,8 +27,8 @@ interface User {
 }
 
 interface UserWithProfile extends User {
-  name?: string;
-  avatarUrl?: string;
+  displayName?: string;
+  avatar?: string;
 }
 
 interface AuthResponse {
@@ -83,7 +83,8 @@ interface Game {
 // サービスごとのURL prefixを型で定義
 export enum ServiceUrl {
   Auth = '/auth/api',
-  Pingpong = '/pingpong/api'
+  Pingpong = '/pingpong/api',
+  Livechat = '/livechat/api'
 }
 
 export class Api {
@@ -224,8 +225,8 @@ export class Api {
       UserStore.login(data.token, {
         id: data.user?.id,
         email: data.user?.email,
-        name: (data.user as UserWithProfile)?.name,
-        avatarUrl: (data.user as UserWithProfile)?.avatarUrl,
+        displayName: (data.user as UserWithProfile)?.displayName,
+        avatar: (data.user as UserWithProfile)?.avatar,
       });
 
       return data;
@@ -287,7 +288,24 @@ export class Api {
     }
   }
 
-  async updateUserProfile(data: { isTwoFactorEnabled?: boolean }): Promise<User | null> {
+  // Get user profile by ID (for viewing other users' profiles)
+  async getUserProfileById(userId: string): Promise<UserWithProfile | null> {
+    try {
+      if (!UserStore.isAuthenticated()) {
+        console.warn('Attempting to get user profile by id while not authenticated');
+        return null;
+      }
+      return await this._request<User>(
+        ServiceUrl.Auth,
+        `/users/${userId}/profile`
+      );
+    } catch (error: unknown) {
+      console.error('Error fetching user profile by id:', error);
+      return null;
+    }
+  }
+
+  async updateUserProfile(data: { email?: string; displayName?: string; avatar?: string; isTwoFactorEnabled?: boolean }): Promise<User | null> {
     try {
       if (!UserStore.isAuthenticated()) {
         console.warn('Attempting to update user profile while not authenticated');
@@ -306,8 +324,8 @@ export class Api {
       UserStore.updateUserInfo({
         id: responseData.id,
         email: responseData.email,
-        name: responseData.name,
-        avatarUrl: responseData.avatarUrl,
+        displayName: responseData.displayName,
+        avatar: responseData.avatar,
       });
 
       return responseData;

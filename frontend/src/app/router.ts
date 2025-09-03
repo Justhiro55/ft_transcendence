@@ -5,6 +5,7 @@ import { GamePage } from '@features/game/pages/GamePage.js';
 import { TournamentListPage } from '@features/tournament/pages/TournamentListPage.js';
 import { TournamentDetailPage } from '@features/tournament/pages/TournamentDetailPage.js';
 import { ProfilePage } from '@features/user/pages/ProfilePage.js';
+import { ProfileViewPage } from '@features/user/pages/ProfileViewPage.js';
 import { ChatPage } from '@features/chat/pages/ChatPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 import { ErrorPage } from './pages/ErrorPage.js';
@@ -31,6 +32,8 @@ export class Router {
     { path: '/tournaments', component: TournamentListPage, requiresAuth: false },
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
+    { path: '/profile/view/:userId', component: ProfileViewPage, requiresAuth: true },
+    { path: '/profile/:userId', component: ProfileViewPage, requiresAuth: true },
     { path: '/chat', component: ChatPage, requiresAuth: true },
   ];
   private currentComponent: BasePage | null = null;

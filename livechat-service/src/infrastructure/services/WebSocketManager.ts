@@ -8,6 +8,7 @@ export interface WebSocketMessage {
 
 export class WebSocketManager {
   private connections = new Map<number, any>();
+  private jwts = new Map<number, string>();
   private fastify: FastifyInstance;
 
   constructor(fastify: FastifyInstance) {
@@ -38,6 +39,14 @@ export class WebSocketManager {
 
     // Update user online status
     this.updateUserOnlineStatus(userId, false);
+  }
+
+  public addJwt(userId: number, jwt: string) : void {
+    this.jwts.set(userId, jwt);
+  }
+
+  public removeJwt(userId: number): void {
+    this.jwts.delete(userId);
   }
 
   public sendToUser(userId: number, message: WebSocketMessage): boolean {

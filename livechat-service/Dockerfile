@@ -7,12 +7,12 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-COPY backend/package.json ./
+COPY livechat-service/package.json ./
 RUN npm install
 
-COPY backend/tsconfig.json ./
-COPY backend/prisma ./prisma
-COPY backend/src ./src
+COPY livechat-service/tsconfig.json ./
+COPY livechat-service/prisma ./prisma
+COPY livechat-service/src ./src
 COPY certs ./certs
 
 RUN chmod 644 ./certs/server.key ./certs/server.crt && \

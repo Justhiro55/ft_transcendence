@@ -12,11 +12,20 @@ declare module 'fastify' {
   }
 }
 
+import fs from "fs";
+
 async function middleware(app: FastifyInstance) {
   await app.register(jwt, {
-    secret: app.config.JWT_SECRET || 'supersecret',
+    secret: {
+      private: fs.readFileSync(process.env.JWT_PRIVATE_KEY_PATH ?? '/app/certs/jwt_private.pem'),
+      public: fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? '/app/certs/jwt_public.pem')
+    },
     sign: {
-      expiresIn: app.config.JWT_EXPIRES_IN || '24h'
+      expiresIn: process.env.JWT_EXPIRES_IN || "6h",
+      algorithm: 'RS256'
+    },
+    verify: {
+      algorithms: ['RS256']
     }
   } as FastifyJWTOptions);
 

@@ -1,6 +1,8 @@
 export interface UserProfile {
   email: string;
   isTwoFactorEnabled: boolean;
+  avatar: string | null;
+  displayName: string | null;
 }
 
 export interface UserState {

@@ -8,40 +8,41 @@ import fs from "fs";
 
 const loggerOptions = getLoggerOptions();
 
-const httpsOptions = {
-  key: fs.readFileSync('../certs/server.key'),
-  cert: fs.readFileSync('../certs/server.crt')
-};
+const httpsOptions = {};
 
 const app = fastify({
   logger: getLoggerOptions(),
   disableRequestLogging: true,
-  http2: true,
-  https: httpsOptions,
+  // http2: true,
+  // https: httpsOptions,
   ajv: {
     customOptions: {
       removeAdditional: true,
       useDefaults: true,
       coerceTypes: true,
-      allErrors: true
-    }
-  }
+      allErrors: true,
+    },
+  },
 });
 
 const start = async () => {
   try {
-    await app.register(import('@fastify/websocket'));
-
-    await app.register((await import('./interface/routes/websocketRoutes.js')).default);
-
+    await app.register(import("@fastify/websocket"));
     await app.register(configPlugins);
     await app.register(dbPlugin);
-    await app.register(routes, { prefix: '/api' });
+    await app.register(routes, { prefix: "/api" });
+
+    // middleware.plugin.tsでauthenticateをdecorate
+    await app.register(
+      (
+        await import("./interface/routes/websocketRoutes.js")
+      ).default
+    );
 
     await app.ready();
 
-    const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
-    await app.listen({ port, host: '0.0.0.0' });
+    const port = parseInt(process.env.BACKEND_PORT || "3000", 10);
+    await app.listen({ port, host: "0.0.0.0" });
   } catch (err) {
     app.log.error(err);
     process.exit(1);

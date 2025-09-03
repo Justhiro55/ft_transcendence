@@ -12,6 +12,10 @@ model User {
   id                 Int       @id @default(autoincrement())
   email              String    @unique
   passwordHash       String    @map("password_hash")
+  displayName        String?   @map("display_name")
+  avatar             String?
+  isOnline           Boolean   @default(false) @map("is_online")
+  lastSeen           DateTime? @map("last_seen")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at")
   isTwoFactorEnabled Boolean   @default(false) @map("is_two_factor_enabled")
@@ -19,4 +23,33 @@ model User {
   isRegisteredPassword  Boolean   @default(true) @map("is_registered_password")
   isConnectedWithGoogle Boolean   @default(false) @map("is_connected_with_google")
   @@map("users")
+
+  blocksBlocked   Block[]      @relation("Blocked")
+  blocksBlocker   Block[]      @relation("Blocker")
+  friendshipsRequested Friendship[] @relation("Requester")
+  friendshipsReceived Friendship[] @relation("Receiver")
+}
+
+model Block {
+  id        Int      @id @default(autoincrement())
+  blockerId Int      @map("blocker_id")
+  blockedId Int      @map("blocked_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  @@unique([blockerId, blockedId])
+  @@map("blocks")
+}
+
+model Friendship {
+  id          Int      @id @default(autoincrement())
+  requesterId Int      @map("requester_id")
+  receiverId  Int      @map("receiver_id")
+  status      String   @default("pending") // pending, accepted, declined
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  requester   User     @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  @@unique([requesterId, receiverId])
+  @@map("friendships")
 }

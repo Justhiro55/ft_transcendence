@@ -10,7 +10,8 @@ export async function gameRoutes(fastify: FastifyInstance) {
     upstream: GAME_SERVICE_BASE_URL,
     prefix: "/api/games",
     http2: false,
-    });
+    httpMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  });
 
   // 他にもpingpongゲーム関連の個別routeを追加可能
 }

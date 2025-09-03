@@ -217,7 +217,7 @@ export class ChatPage extends BasePage {
 			
 			// 相手のプロフィールページに遷移
 			try {
-				Router.getInstance().navigate(`/profile/${userId}`);
+				Router.getInstance().navigate(`/profile/view/${userId}`);
 				SuccessToast.show(`${userName}のプロフィールに移動中...`);
 			} catch (error) {
 				console.error('Navigation error:', error);
