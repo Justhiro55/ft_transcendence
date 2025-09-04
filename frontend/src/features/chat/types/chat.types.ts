@@ -13,6 +13,8 @@ export interface User {
 	id: number;
 	email: string;
 	displayName?: string;
+	isOnline?: boolean;
+	lastSeen?: string;
 }
 
 export interface ChatConversation {
@@ -23,7 +25,7 @@ export interface ChatConversation {
 }
 
 export interface WebSocketMessage {
-	type: 'chat_message' | 'user_status' | 'game_invite' | 'tournament_notification';
+	type: 'chat_message' | 'chat_message_sent' | 'chat_message_received' | 'user_status' | 'game_invite' | 'tournament_notification' | 'friend_request' | 'friend_request_accepted' | 'friend_removed' | 'user_blocked' | 'user_typing' | 'pong';
 	senderId?: number;
 	receiverId?: number;
 	data: any;

@@ -132,14 +132,11 @@ services:
       - ./certs:/app/certs
       - frontend_assets:/app/public/assets
       - ./frontend/.env:/app/.env
-      - ./certs:/app/certs
     environment:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
       - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
-      - VITE_API_URL=https://localhost:3000/api
-      - VITE_WEBSOCKET_URL=wss://localhost:3000
     depends_on:
       # backend:
       #   condition: service_started
@@ -162,6 +159,9 @@ services:
       - ${GATEWAY_PORT:-8000}:8080
     env_file:
       - .env
+    environment:
+      - USER_SERVICE_BASE_URL=http://user-service:3000
+      - LIVECHAT_SERVICE_BASE_URL=http://livechat-service:3000
     volumes:
       - ./gateway/src:/app/src
       - ./gateway/tsconfig.json:/app/tsconfig.json

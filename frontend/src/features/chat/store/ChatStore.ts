@@ -236,7 +236,8 @@ export class ChatStore extends Store<ChatState> {
 			const lastTimestamp = lastMessage ? new Date(lastMessage.createdAt).toISOString() : new Date(0).toISOString();
 
 			// Check for messages newer than the last known message
-			const url = `${import.meta.env.VITE_API_URL}/chat/messages/${userId}?limit=10&since=${encodeURIComponent(lastTimestamp)}`;
+			const chatApiUrl = import.meta.env.VITE_CHAT_API_URL || `${import.meta.env.VITE_API_URL.replace('3030', '3050')}`;
+			const url = `${chatApiUrl}/livechat/api/chat/messages/${userId}?limit=10&since=${encodeURIComponent(lastTimestamp)}`;
 			
 			const response = await fetch(url, {
 				headers: {
@@ -494,6 +495,19 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	public async sendMessage(receiverId: number, content: string): Promise<void> {
+		const currentUserId = this.getCurrentUserId();
+		
+		// Create temporary message for optimistic update
+		const tempMessage = {
+			id: Date.now().toString(), // Temporary ID
+			senderId: currentUserId,
+			receiverId: receiverId,
+			content: content,
+			type: 'text',
+			createdAt: new Date().toISOString(),
+			updatedAt: new Date().toISOString()
+		};
+
 	try {
 		this.setState(state => ({ ...state, isLoading: true, error: null }));
 
@@ -502,19 +516,6 @@ export class ChatStore extends Store<ChatState> {
 		if (!token) {
 			throw new Error('Authentication required');
 		}
-
-		const currentUserId = this.getCurrentUserId();
-		
-		// Create temporary message for optimistic update
-		const tempMessage = {
-			id: Date.now(), // Temporary ID
-			senderId: currentUserId,
-			receiverId: receiverId,
-			content: content,
-			type: 'text',
-			createdAt: new Date().toISOString(),
-			updatedAt: new Date().toISOString()
-		};
 
 		// Get or create conversation with real user info
 		let conversation = this.getState().conversations.get(receiverId);
@@ -552,7 +553,8 @@ export class ChatStore extends Store<ChatState> {
 		});
 		
 		// Send to backend API - no local optimistic update
-		const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
+		const chatApiUrl = import.meta.env.VITE_CHAT_API_URL || `${import.meta.env.VITE_API_URL.replace('3030', '3050')}`;
+		const response = await fetch(`${chatApiUrl}/livechat/api/chat/messages`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -631,7 +633,8 @@ export class ChatStore extends Store<ChatState> {
 			throw new Error('Authentication required');
 		}
 
-		const url = `${import.meta.env.VITE_API_URL}/livechat/api/chat/messages/${userId}?limit=${limit}&offset=${offset}`;
+		const chatApiUrl = import.meta.env.VITE_CHAT_API_URL || `${import.meta.env.VITE_API_URL.replace('3030', '3050')}`;
+		const url = `${chatApiUrl}/livechat/api/chat/messages/${userId}?limit=${limit}&offset=${offset}`;
 		console.log('Fetching messages from:', url);
 
 		const response = await fetch(url, {
@@ -719,7 +722,8 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			console.log('ChatStore: Fetching conversations from API...');
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/conversations`, {
+			const chatApiUrl = import.meta.env.VITE_CHAT_API_URL || `${import.meta.env.VITE_API_URL.replace('3030', '3050')}`;
+			const response = await fetch(`${chatApiUrl}/livechat/api/chat/conversations`, {
 				headers: {
 					'Authorization': `Bearer ${token}`
 				}
@@ -878,7 +882,7 @@ export class ChatStore extends Store<ChatState> {
 	// Block user via API
 	public async blockUserAPI(blockedId: number): Promise<boolean> {
 		try {
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/chat/block`, {
+			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/block`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
@@ -903,7 +907,7 @@ export class ChatStore extends Store<ChatState> {
 
 	public async unblockUserAPI(blockedId: number): Promise<boolean> {
 		try {
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/chat/unblock`, {
+			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/unblock`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
@@ -928,7 +932,8 @@ export class ChatStore extends Store<ChatState> {
 
 	public async sendGameInvite(inviteeId: number): Promise<boolean> {
 		try {
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/game-invite`, {
+			const chatApiUrl = import.meta.env.VITE_CHAT_API_URL || `${import.meta.env.VITE_API_URL.replace('3030', '3050')}`;
+			const response = await fetch(`${chatApiUrl}/livechat/api/chat/game-invite`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
