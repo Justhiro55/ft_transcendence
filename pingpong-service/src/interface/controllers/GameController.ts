@@ -1,10 +1,14 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { GameService } from '../../application/services/GameService.js';
 import { Game, GameState } from '../../domain/entities/Game.js';
+import { WebsockeBroadCaster } from '../../infrastructure/services/websocketBroadCaster.js';
 import { v4 as uuidv4 } from 'uuid';
 
 export class GameController {
-  constructor(private gameService: GameService) {}
+  constructor(
+    private gameService: GameService,
+    private websocketBroadCaster: WebsockeBroadCaster
+  ) {}
 
   async createGame(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
@@ -136,5 +140,31 @@ export class GameController {
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
     }
+  }
+
+  async websocket(socket: any, req: FastifyRequest): Promise<void> {
+    const { id } = req.params as { id: string };
+    let key = req.headers['sec-websocket-key'];
+    if (typeof key !== 'string') {
+      key = "unknown";
+    }
+    try {
+      this.websocketBroadCaster.register(key, socket, id);
+    } catch (err) {
+      console.log("error:", err);
+    }
+
+    socket.on('message', (message: any) => {
+      this.websocketBroadCaster.broadcast(id, message.toString());
+    });
+
+    const wsPingIntervalId = setInterval(() => {
+      socket.ping();
+    }, 2000)
+
+    socket.on('close', () => {
+      console.log('connection closed');
+      clearInterval(wsPingIntervalId);
+    })
   }
 }

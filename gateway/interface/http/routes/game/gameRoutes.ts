@@ -9,6 +9,7 @@ export async function gameRoutes(fastify: FastifyInstance) {
   fastify.register(proxy, {
     upstream: GAME_SERVICE_BASE_URL,
     prefix: "/api/games",
+    websocket: true,
     http2: false,
     httpMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });

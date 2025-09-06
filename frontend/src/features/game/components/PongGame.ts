@@ -27,21 +27,23 @@ export class PongGame {
 
   private unsubscribeFromStore: (() => void) | null = null;
 
+  private ws: WebSocket;
+
   constructor(config: PongGameConfig) {
     this.config = { ...DefaultGameConfig, ...config };
 
     this.dimensions = {
-              width: this.config.canvasWidth || DefaultGameConfig.canvasWidth!,
-        height: this.config.canvasHeight || DefaultGameConfig.canvasHeight!,
-              paddleWidth: GameConstants.paddleWidth,
-        paddleHeight: GameConstants.paddleHeight
+      width: this.config.canvasWidth || DefaultGameConfig.canvasWidth!,
+      height: this.config.canvasHeight || DefaultGameConfig.canvasHeight!,
+      paddleWidth: GameConstants.paddleWidth,
+      paddleHeight: GameConstants.paddleHeight
     };
 
     this.canvas = this.createCanvas();
     this.gameEngine = new GameEngine(
       this.dimensions,
-              this.config.paddleSpeed || DefaultGameConfig.paddleSpeed!,
-        this.config.ballSpeed || DefaultGameConfig.ballSpeed!
+      this.config.paddleSpeed || DefaultGameConfig.paddleSpeed!,
+      this.config.ballSpeed || DefaultGameConfig.ballSpeed!
     );
     this.gameRenderer = new GameRenderer(this.canvas, this.dimensions, this.config);
     this.gameUI = new GameUI(this.config);
@@ -49,6 +51,7 @@ export class PongGame {
     this.setupEventListeners();
     this.initializeScores();
     this.initializeStore();
+    this.initalizeWebsocket();
   }
 
   private initializeStore(): void {
@@ -73,6 +76,28 @@ export class PongGame {
         this.updateScore();
       }
     });
+  }
+
+  initalizeWebsocket() {
+    // TODO;
+    const baseurl = import.meta.env.VITE_API_URL || `ws://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
+    console.log(baseurl);
+    console.log(this.config.gameId);
+    const wsUrl = baseurl + '/pingpong/api/games/' + this.config.gameId + '/websocket';
+
+    console.log(wsUrl);
+
+    console.log("cunstructor called");
+    this.ws = new WebSocket(wsUrl);
+    this.ws.onmessage = (message) => {
+      const update = JSON.parse(message.data);
+      console.log(update);
+      this.updatePosition(update)
+      console.log(update);
+    }
+    this.ws.onclose = (message) => {
+      console.log('ws closed');
+    }
   }
 
   render(): HTMLElement {
@@ -157,6 +182,7 @@ export class PongGame {
       this.unsubscribeFromStore = null;
     }
 
+    this.ws.close();
     GameStore.endGame();
   }
 
@@ -243,7 +269,7 @@ export class PongGame {
     if (!this.gameActive) return;
 
     this.update();
-    this.draw();
+    //this.draw();
     this.animationId = requestAnimationFrame(this.gameLoop.bind(this));
   }
 
@@ -293,9 +319,16 @@ export class PongGame {
     const leftPaddle = this.gameEngine.getLeftPaddle();
     const rightPaddle = this.gameEngine.getRightPaddle();
 
+    this.ws.send(JSON.stringify({ball, leftPaddle, rightPaddle}));
+  }
+
+  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState }) {
+    const { ball, leftPaddle, rightPaddle } = positions;
     GameStore.updateBallPosition(ball.x, ball.y, ball.speedX, ball.speedY);
     GameStore.updatePaddlePosition('left', leftPaddle.y);
     GameStore.updatePaddlePosition('right', rightPaddle.y);
+    this.gameEngine.setPositions(ball, leftPaddle, rightPaddle);
+    this.draw();
   }
 
   private draw(): void {
@@ -303,7 +336,7 @@ export class PongGame {
     const leftPaddle = this.gameEngine.getLeftPaddle();
     const rightPaddle = this.gameEngine.getRightPaddle();
 
-    this.gameRenderer.render(ball, leftPaddle, rightPaddle, this.gameStarted, this.gameActive);
+    this.gameRenderer.render(ball, leftPaddle, rightPaddle, true, true);
   }
 
   private async handleScoreUpdate(playerId?: number, newScore?: number): Promise<void> {

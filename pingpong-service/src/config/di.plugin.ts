@@ -16,6 +16,7 @@ import { PrismaGameRepository } from '../infrastructure/repositories/PrismaGameR
 import { PrismaPlayerRepository } from '../infrastructure/repositories/PrismaPlayerRepository.js';
 import { PrismaTournamentRepository } from '../infrastructure/repositories/PrismaTournamentRepository.js';
 import { prisma } from '../infrastructure/database/prisma/index.js';
+import { WebsockeBroadCaster } from '../infrastructure/services/websocketBroadCaster.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -97,6 +98,10 @@ export default fp(async (fastify: FastifyInstance) => {
       injectionMode: 'CLASSIC'
     }),
     statsController: asClass(StatsController, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    websocketBroadCaster: asClass(WebsockeBroadCaster, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     })

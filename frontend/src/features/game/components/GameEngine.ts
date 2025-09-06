@@ -140,4 +140,11 @@ export class GameEngine {
   getRightPaddle(): PaddleState {
     return { ...this.rightPaddle };
   }
+
+  setPositions(ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState) {
+    this.ball.x = ball.x;
+    this.ball.y = ball.y;
+    this.leftPaddle.y = leftPaddle.y;
+    this.rightPaddle.y = rightPaddle.y;
+  }
 }
