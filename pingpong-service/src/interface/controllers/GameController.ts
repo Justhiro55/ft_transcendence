@@ -2,12 +2,17 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { GameService } from '../../application/services/GameService.js';
 import { GameEngineService } from '../../application/services/GameEngineService.js';
 import { Game, GameState } from '../../domain/entities/Game.js';
+import { WebsockeBroadCaster } from '../../infrastructure/services/websocketBroadCaster.js';
 import { v4 as uuidv4 } from 'uuid';
 
 export class GameController {
   constructor(
     private gameService: GameService,
+<<<<<<< HEAD
     private gameEngineService: GameEngineService,
+=======
+    private websocketBroadCaster: WebsockeBroadCaster
+>>>>>>> 83a8cf8 (feat: game board of players participating in the same game is updated using websocket)
   ) {}
 
   async createGame(request: FastifyRequest, reply: FastifyReply): Promise<void> {
