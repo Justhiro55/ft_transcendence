@@ -15,7 +15,7 @@ import {
 import { PrismaMessageRepository } from "../infrastructure/repositories/PrismaMessageRepository.js";
 import { HttpBlockRepository } from "../infrastructure/repositories/HttpBlockRepository.js";
 import { PrismaGameInviteRepository } from "../infrastructure/repositories/PrismaGameInviteRepository.js";
-import { prisma } from "../infrastructure/database/prisma/index.js";
+import { PrismaClient } from "../generated/prisma/index.js";
 import { HttpUserRepository } from "../infrastructure/repositories/HttpUserRepository.js";
 
 declare module "fastify" {
@@ -31,7 +31,14 @@ export default fp(
     container = createContainer();
 
     container.register({
-      prisma: asValue(prisma),
+      prisma: asFunction(
+        () => {
+          return new PrismaClient();
+        },
+        {
+          lifetime: Lifetime.SCOPED,
+        }
+      ),
     });
 
     container.register({
@@ -40,7 +47,7 @@ export default fp(
           return new PrismaMessageRepository(prisma);
         },
         {
-          lifetime: Lifetime.SINGLETON,
+          lifetime: Lifetime.SCOPED,
         }
       ),
       blockRepository: asFunction(
@@ -56,7 +63,7 @@ export default fp(
           return new PrismaGameInviteRepository(prisma);
         },
         {
-          lifetime: Lifetime.SINGLETON,
+          lifetime: Lifetime.SCOPED,
         }
       ),
       userRepository: asFunction(
@@ -83,11 +90,11 @@ export default fp(
           return new HealthService(prisma);
         },
         {
-          lifetime: Lifetime.SINGLETON,
+          lifetime: Lifetime.SCOPED,
         }
       ),
       chatService: asClass(ChatService, {
-        lifetime: Lifetime.SINGLETON,
+        lifetime: Lifetime.SCOPED,
         injectionMode: "CLASSIC",
       }),
     });

@@ -92,45 +92,72 @@ export class PrismaMessageRepository implements MessageRepository {
 	}
 
 	async getUserConversations(userId: number): Promise<UserConversation[]> {
-	// Get all unique users that have messaged or been messaged by this user
-	const conversations = await this.prisma.$queryRaw<{userId: bigint; lastMessageId: string | null}[]>`
-		SELECT DISTINCT 
+
+	// Use raw SQL to get conversations with latest messages
+	const conversationsRaw = await this.prisma.$queryRaw<{
+		partner_id: bigint;
+		latest_message_id: string;
+		content: string;
+		sender_id: bigint;
+		receiver_id: bigint;
+		type: string;
+		game_invite_id: string | null;
+		created_at: bigint;
+		updated_at: bigint;
+	}[]>`
+		SELECT 
 			CASE 
-				WHEN sender_id = ${userId} THEN receiver_id 
-				ELSE sender_id 
-			END as userId,
-			(
-				SELECT id FROM messages m2 
-				WHERE (
-					(m2.sender_id = ${userId} AND m2.receiver_id = CASE WHEN sender_id = ${userId} THEN receiver_id ELSE sender_id END) 
-					OR 
-					(m2.receiver_id = ${userId} AND m2.sender_id = CASE WHEN sender_id = ${userId} THEN receiver_id ELSE sender_id END)
-				)
-				ORDER BY m2.created_at DESC 
-				LIMIT 1
-			) as lastMessageId
-		FROM messages 
-		WHERE sender_id = ${userId} OR receiver_id = ${userId}
-		ORDER BY lastMessageId DESC
+				WHEN m1.sender_id = ${userId} THEN m1.receiver_id 
+				ELSE m1.sender_id 
+			END as partner_id,
+			m1.id as latest_message_id,
+			m1.content,
+			m1.sender_id,
+			m1.receiver_id,
+			m1.type,
+			m1.game_invite_id,
+			m1.created_at,
+			m1.updated_at
+		FROM messages m1
+		WHERE (m1.sender_id = ${userId} OR m1.receiver_id = ${userId})
+		AND m1.created_at = (
+			SELECT MAX(m2.created_at)
+			FROM messages m2
+			WHERE (m2.sender_id = ${userId} OR m2.receiver_id = ${userId})
+			AND (
+				(m2.sender_id = m1.sender_id AND m2.receiver_id = m1.receiver_id) OR
+				(m2.sender_id = m1.receiver_id AND m2.receiver_id = m1.sender_id)
+			)
+		)
+		ORDER BY m1.created_at DESC
 	`;
+
 
 	const result: UserConversation[] = [];
 
-	for (const conv of conversations) {
-		const userConversation: UserConversation = {
-			userId: Number(conv.userId) // Convert BigInt to number
-		};
+	for (const row of conversationsRaw) {
+		const partnerId = Number(row.partner_id);
+		
+		// Create Message entity from raw data
+		const messageEntity = new Message({
+			id: row.latest_message_id,
+			content: row.content,
+			senderId: Number(row.sender_id),
+			receiverId: Number(row.receiver_id),
+			type: (row.type === 'game_invite') ? 'game_invite' : 
+			      (row.type === 'tournament_notification') ? 'tournament_notification' : 'text',
+			gameInviteId: row.game_invite_id || undefined,
+			createdAt: new Date(Number(row.created_at)),
+			updatedAt: new Date(Number(row.updated_at))
+		});
 
-		// Get the last message if exists
-		if (conv.lastMessageId) {
-			const lastMessage = await this.findById(conv.lastMessageId);
-			if (lastMessage) {
-				userConversation.lastMessage = lastMessage;
-			}
-		}
 
-		result.push(userConversation);
+		result.push({
+			userId: partnerId,
+			lastMessage: messageEntity
+		});
 	}
+
 
 	return result;
 }
