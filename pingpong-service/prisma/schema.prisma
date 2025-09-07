@@ -59,7 +59,7 @@ model Game {
 
   @@map("games")
 }
-
+  
 model GamePlayer {
   gameId   String @map("game_id")
   playerId Int    @map("player_id")
