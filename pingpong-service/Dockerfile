@@ -1,22 +1,22 @@
 FROM node:20-slim
 
+RUN apt-get update && \
+apt-get install -y sqlite3 python3 make g++ curl tini && \
+apt-get clean && \
+rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY pingpong-service/package.json ./
+RUN npm install
 
-RUN apt-get update && \
-    apt-get install -y sqlite3 python3 make g++ curl tini && \
-    npm install && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+COPY certs/ ./certs
+RUN chmod 644 ./certs/server.key ./certs/server.crt && \
+    chown node:node ./certs/server.key ./certs/server.crt
 
 COPY pingpong-service/tsconfig.json ./
 COPY pingpong-service/prisma ./prisma
 COPY pingpong-service/src ./src
-COPY certs ./certs
-
-RUN chmod 644 ./certs/server.key ./certs/server.crt && \
-    chown node:node ./certs/server.key ./certs/server.crt
 
 ENV NODE_OPTIONS="--experimental-specifier-resolution=node"
 
