@@ -91,7 +91,6 @@ export default async function gameRoutes(
     gameController.endGame.bind(gameController)
   );
 
-<<<<<<< HEAD
   fastify.delete(
     "/:id",
     {
@@ -109,25 +108,4 @@ export default async function gameRoutes(
     },
     gameController.startGame.bind(gameController)
   );
-=======
-  fastify.put('/:id/end', {
-    onRequest: [fastify.authenticate],
-    schema: endGameSchema
-  }, gameController.endGame.bind(gameController));
-
-  fastify.post('/:id/finish', {
-    onRequest: [fastify.authenticate],
-    schema: finishGameSchema
-  }, gameController.endGame.bind(gameController));
-
-  fastify.delete('/:id', {
-    onRequest: [fastify.authenticate],
-    schema: deleteGameSchema
-  }, gameController.deleteGame.bind(gameController));
-
-  fastify.post('/:id/start', {
-    onRequest: [fastify.authenticate],
-    schema: startGameSchema
-  }, gameController.startGame.bind(gameController));
->>>>>>> 1bfc513 (feat: pingpong-service required to JWT Auth)
 }
