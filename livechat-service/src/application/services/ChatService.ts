@@ -278,77 +278,78 @@ export class ChatService {
   }
 
   async getUserConversations(
-    userId: number,
-    jwt: string
-  ): Promise<GetUserConversationsOutput> {
-    try {
-      // Get all unique users that have messaged or been messaged by this user
-      const userConversations =
-        await this.messageRepository.getUserConversations(userId);
+	userId: number,
+	jwt: string
+): Promise<GetUserConversationsOutput> {
+	try {
+		// Get all unique users that have messaged or been messaged by this user
+		const userConversations = await this.messageRepository.getUserConversations(userId);
 
-      const conversations: ConversationInfo[] = [];
+		const conversations: ConversationInfo[] = [];
 
-      for (const conversation of userConversations) {
-        // Get the other user's information
-        const otherUser = await this.userRepository.findById(
-          conversation.userId,
-          jwt
-        );
-        if (!otherUser) continue;
+		for (const conversation of userConversations) {
 
-        // Check if this user is blocked
-        const isBlocked = await this.blockRepository.isBlocked(
-          userId,
-          conversation.userId,
-          jwt
-        );
-        if (isBlocked) continue;
+			// Get the other user's information
+			const otherUser = await this.userRepository.findById(
+				conversation.userId,
+				jwt
+			);
+			if (!otherUser) continue;
 
-        // Get the last message and convert to plain object
-        let plainLastMessage = undefined;
-        if (conversation.lastMessage) {
-          plainLastMessage = {
-            id: conversation.lastMessage.id,
-            content: conversation.lastMessage.content,
-            senderId: conversation.lastMessage.senderId,
-            receiverId: conversation.lastMessage.receiverId,
-            type: conversation.lastMessage.type,
-            gameInviteId: conversation.lastMessage.gameInviteId,
-            createdAt: conversation.lastMessage.createdAt,
-            updatedAt: conversation.lastMessage.updatedAt,
-          };
-        }
+			// Check if this user is blocked
+			const isBlocked = await this.blockRepository.isBlocked(
+				userId,
+				conversation.userId,
+				jwt
+			);
+			if (isBlocked) continue;
 
-        // Create conversation info
-        const conversationInfo: ConversationInfo = {
-          userId: conversation.userId,
-          user: {
-            id: otherUser.id!,
-            email: otherUser.email,
-            displayName: otherUser.displayName || undefined,
-            avatar: otherUser.avatar || undefined,
-            isOnline: otherUser.isOnline || false,
-          },
-          lastMessage: plainLastMessage,
-          unreadCount: 0, // TODO: implement unread count
-        };
+			// Get the last message and convert to plain object
+			let plainLastMessage = undefined;
+			if (conversation.lastMessage) {
+				plainLastMessage = {
+					id: conversation.lastMessage.id,
+					content: conversation.lastMessage.content,
+					senderId: conversation.lastMessage.senderId,
+					receiverId: conversation.lastMessage.receiverId,
+					type: conversation.lastMessage.type,
+					gameInviteId: conversation.lastMessage.gameInviteId,
+					createdAt: conversation.lastMessage.createdAt,
+					updatedAt: conversation.lastMessage.updatedAt,
+				};
+			}
 
-        conversations.push(conversationInfo);
-      }
+			// Create conversation info
+			const conversationInfo: ConversationInfo = {
+				userId: conversation.userId,
+				user: {
+					id: otherUser.id!,
+					email: otherUser.email,
+					displayName: otherUser.displayName || undefined,
+					avatar: otherUser.avatar || undefined,
+					isOnline: otherUser.isOnline || false,
+				},
+				lastMessage: plainLastMessage,
+				unreadCount: 0, // TODO: implement unread count
+			};
 
-      // Sort by last message timestamp (newest first)
-      conversations.sort((a, b) => {
-        const aTime = a.lastMessage?.createdAt || new Date(0);
-        const bTime = b.lastMessage?.createdAt || new Date(0);
-        return new Date(bTime).getTime() - new Date(aTime).getTime();
-      });
+			conversations.push(conversationInfo);
+		}
 
-      return { success: true, conversations };
-    } catch (error) {
-      return {
-        success: false,
-        error: `Failed to get user conversations: ${error}`,
-      };
-    }
-  }
+		// Sort by last message timestamp (newest first)
+		conversations.sort((a, b) => {
+			const aTime = a.lastMessage?.createdAt || new Date(0);
+			const bTime = b.lastMessage?.createdAt || new Date(0);
+			return new Date(bTime).getTime() - new Date(aTime).getTime();
+		});
+
+		return { success: true, conversations };
+	} catch (error) {
+		console.error(`ChatService.getUserConversations: Error: ${error}`);
+		return {
+			success: false,
+			error: `Failed to get user conversations: ${error}`,
+		};
+	}
+}
 }

@@ -24,6 +24,8 @@ interface User {
   email: string;
   displayName?: string;
   isTwoFactorEnabled?: boolean;
+  isOnline?: boolean;
+  lastSeen?: string;
 }
 
 interface UserWithProfile extends User {
@@ -678,7 +680,8 @@ export class Api {
 
   async searchUsers(query: string, limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
     try {
-      return await this._request<{ success: boolean; users: User[] }>(ServiceUrl.Auth, `/users/search?q=${encodeURIComponent(query)}&limit=${limit}&offset=${offset}`);
+      const users = await this._request<User[]>(ServiceUrl.Auth, `/users/search?q=${encodeURIComponent(query)}`);
+      return { success: true, users };
     } catch (error: unknown) {
       console.error('Error searching users:', error);
       return { success: false, users: [] };
@@ -687,7 +690,8 @@ export class Api {
 
   async getAllUsers(limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
     try {
-      return await this._request<{ success: boolean; users: User[] }>(ServiceUrl.Auth, `/users/all?limit=${limit}&offset=${offset}`);
+      const users = await this._request<User[]>(ServiceUrl.Auth, `/users?limit=${limit}&offset=${offset}`);
+      return { success: true, users };
     } catch (error: unknown) {
       console.error('Error fetching all users:', error);
       return { success: false, users: [] };
@@ -696,7 +700,7 @@ export class Api {
 
   async getUserById(userId: number): Promise<User | null> {
     try {
-      return await this._request<User>(`/users/${userId}/profile`);
+      return await this._request<User>(ServiceUrl.Auth, `/users/${userId}/profile`);
     } catch (error: unknown) {
       console.error(`Error fetching user by id ${userId}:`, error);
       return null;

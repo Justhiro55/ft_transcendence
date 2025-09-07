@@ -132,7 +132,6 @@ services:
       - ./certs:/app/certs
       - frontend_assets:/app/public/assets
       - ./frontend/.env:/app/.env
-
     environment:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
@@ -160,6 +159,9 @@ services:
       - ${GATEWAY_PORT:-8000}:8080
     env_file:
       - .env
+    environment:
+      - USER_SERVICE_BASE_URL=http://user-service:3000
+      - LIVECHAT_SERVICE_BASE_URL=http://livechat-service:3000
     volumes:
       - ./gateway/src:/app/src
       - ./gateway/tsconfig.json:/app/tsconfig.json

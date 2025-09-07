@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import proxy from "@fastify/http-proxy";
 
-const LIVECHAT_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://livechat-service:3000";
+const LIVECHAT_SERVICE_BASE_URL = process.env.LIVECHAT_SERVICE_BASE_URL || "http://livechat-service:3000";
 
 export async function chatRoutes(fastify: FastifyInstance) {
   fastify.register(proxy, {

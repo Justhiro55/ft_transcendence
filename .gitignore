@@ -49,6 +49,7 @@ backend/database/*.sqlite
 backend/src/generated/
 pingpong-service/src/generated/
 user-service/src/generated/
+livechat-service/src/generated/
 *.sqlite
 *.sqlite3
 *.db
