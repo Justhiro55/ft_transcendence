@@ -10,6 +10,7 @@ import { StatsService } from '../application/services/StatsService.js';
 import { FastifyJwtService } from '../infrastructure/services/FastifyJwtService.js';
 import { PrismaMatchmakingRepository } from '../infrastructure/repositories/PrismaMatchmakingRepository.js';
 import { GameService } from '../application/services/GameService.js';
+import { GameEngineService } from '../application/services/GameEngineService.js';
 import { HealthService } from '../application/services/HealthService.js';
 import { createContainer, asClass, asFunction, asValue, Lifetime, AwilixContainer } from 'awilix';
 import { PrismaGameRepository } from '../infrastructure/repositories/PrismaGameRepository.js';
@@ -56,6 +57,10 @@ export default fp(async (fastify: FastifyInstance) => {
 
   container.register({
     gameService: asClass(GameService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    gameEngineService: asClass(GameEngineService, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     }),

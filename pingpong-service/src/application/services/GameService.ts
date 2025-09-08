@@ -1,6 +1,8 @@
 import { Game, GameEntity, GameStatus, GameState } from "../../domain/entities/Game.js";
+import { WebsockeBroadCaster } from "../../infrastructure/services/websocketBroadCaster.js";
 import { GameRepository } from "../ports/GameRepository.js";
 import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto'
 
 export interface GameModel {
   id: string;
@@ -12,7 +14,7 @@ export interface GameModel {
 }
 
 export class GameService {
-  constructor(private gameRepository: GameRepository) {}
+  constructor(private gameRepository: GameRepository) { }
 
   async createGame(game: GameModel): Promise<Game> {
     const gameEntity = new GameEntity({

@@ -29,15 +29,18 @@ export class GameRenderer {
     leftPaddle: PaddleState,
     rightPaddle: PaddleState,
     gameStarted: boolean,
-    gameActive: boolean
+    gameActive: boolean,
+    message: string | undefined = undefined
   ): void {
     this.clearCanvas();
     this.drawCenterLine();
     this.drawPaddles(leftPaddle, rightPaddle);
     this.drawBall(ball);
 
-    if (!gameStarted && gameActive) {
-      this.drawStartMessage();
+    if (message) {
+      this.drawMessage(GameRenderText.startMessage);
+    } else if (!gameStarted && gameActive) {
+      this.drawMessage(GameRenderText.startMessage);
     }
   }
 
@@ -77,12 +80,12 @@ export class GameRenderer {
     this.ctx.closePath();
   }
 
-  private drawStartMessage(): void {
+  private drawMessage(message: string): void {
     this.ctx.fillStyle = GameRenderColors.text;
     this.ctx.font = GameRenderStyles.font;
     this.ctx.textAlign = GameRenderStyles.textAlign;
     this.ctx.fillText(
-      GameRenderText.startMessage,
+      message,
       this.dimensions.width / 2,
       this.dimensions.height / 2 + GameRenderConfig.positions.startMessageYOffset
     );

@@ -33,6 +33,6 @@ export class WebsockeBroadCaster {
   }
   
   unregister(key: string, path: string) {
-    delete this.registerdSocket[path][key]
+    delete this.registerdSocket[path][key];
   }
 }
