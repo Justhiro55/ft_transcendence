@@ -3,11 +3,7 @@
 import { FastifyInstance } from "fastify";
 import proxy from "@fastify/http-proxy";
 
-<<<<<<< HEAD
 const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://pingpong-service:3000";
-=======
-const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "https://pingpong-service:3000";
->>>>>>> 83a8cf8 (feat: game board of players participating in the same game is updated using websocket)
 
 export async function gameRoutes(fastify: FastifyInstance) {
   fastify.register(proxy, {
