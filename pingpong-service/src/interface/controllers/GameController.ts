@@ -7,15 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 export class GameController {
   constructor(
     private gameService: GameService,
-<<<<<<< HEAD
-<<<<<<< HEAD
     private gameEngineService: GameEngineService,
-=======
-    private websocketBroadCaster: WebsockeBroadCaster
->>>>>>> 83a8cf8 (feat: game board of players participating in the same game is updated using websocket)
-=======
-    private gameEngineService: GameEngineService,
->>>>>>> 2ce4b55 (feat: implement remote(server side) pong)
   ) {}
 
   async createGame(request: FastifyRequest, reply: FastifyReply): Promise<void> {

@@ -214,6 +214,19 @@ interface GameInfo {
   score: { left: number, right: number }
 }
 
+interface GameInfo {
+  gameEngine: GameEngine;
+  lastUpdateTime: DOMHighResTimeStamp;
+  player1: ConnectionId | null;
+  player2: ConnectionId | null;
+  update: paddleMovement;
+  isStarted: boolean;
+  isJoinedTwoPlayer: boolean;
+  didPlayerLeave: boolean;
+  isBallMoving: boolean;
+  startTime: DOMHighResTimeStamp | null;
+}
+
 export class GameEngineService {
   private refreshRate = 1000 / 60;
 
