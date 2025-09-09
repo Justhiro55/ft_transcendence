@@ -19,6 +19,8 @@ CREATE TABLE "game_invites" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "inviter_id" INTEGER NOT NULL,
     "invitee_id" INTEGER NOT NULL,
+    "tournament_id" INTEGER NOT NULL,
+    "token" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'pending',
     "expires_at" DATETIME NOT NULL,
     "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -26,9 +28,3 @@ CREATE TABLE "game_invites" (
     -- CONSTRAINT "game_invites_inviter_id_fkey" FOREIGN KEY ("inviter_id") REFERENCES "users" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
     -- CONSTRAINT "game_invites_invitee_id_fkey" FOREIGN KEY ("invitee_id") REFERENCES "users" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
-
--- CreateIndex
-CREATE UNIQUE INDEX "blocks_blocker_id_blocked_id_key" ON "blocks"("blocker_id", "blocked_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "friendships_requester_id_receiver_id_key" ON "friendships"("requester_id", "receiver_id");

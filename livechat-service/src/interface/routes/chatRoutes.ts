@@ -24,7 +24,13 @@ interface BlockUserBody {
 
 interface SendGameInviteBody {
   inviteeId: number;
+  tournamentId?: number;
   expiresInMinutes?: number;
+}
+
+interface AcceptGameInviteBody {
+  token?: string;
+  tournamentId?: number;
 }
 
 export default async function chatRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
@@ -173,9 +179,10 @@ export default async function chatRoutes(fastify: FastifyInstance, options: Fast
     schema: {
       body: {
         type: 'object',
-        required: ['inviteeId'],
+        required: ['inviteeId', 'tournamentId'],
         properties: {
           inviteeId: { type: 'number' },
+          tournamentId: { type: 'number' },
           expiresInMinutes: { type: 'number', minimum: 1, maximum: 60, default: 5 }
         }
       }
@@ -184,11 +191,27 @@ export default async function chatRoutes(fastify: FastifyInstance, options: Fast
     await chatController.sendGameInvite(request, reply);
   });
 
-  // Get blocked users
-  fastify.get('/blocked', {
+  // Get game invite by token
+  fastify.get('/game-invite/:token', {
     onRequest: [fastify.authenticate]
   }, async (request: FastifyRequest, reply: FastifyReply) => {
-    await chatController.getBlockedUsers(request, reply);
+    await chatController.getGameInviteByToken(request, reply);
+  });
+
+  fastify.post<{ Body: AcceptGameInviteBody }>('/game-invite/accept', {
+    onRequest: [fastify.authenticate],
+    schema: {
+      body: {
+        type: 'object',
+        required: ['token', 'tournamentId'],
+        properties: {
+          token: { type: 'string' },
+          tournamentId: { type: 'number' },
+        }
+      }
+    }
+  }, async (request: FastifyRequest<{ Body: AcceptGameInviteBody }>, reply: FastifyReply) => {
+    await chatController.acceptGameInvite(request, reply);
   });
 
   // Get user conversations

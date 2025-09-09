@@ -19,20 +19,10 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type Message = $Result.DefaultSelection<Prisma.$MessagePayload>
 /**
- * Model Block
- * 
- */
-export type Block = $Result.DefaultSelection<Prisma.$BlockPayload>
-/**
  * Model GameInvite
  * 
  */
 export type GameInvite = $Result.DefaultSelection<Prisma.$GameInvitePayload>
-/**
- * Model Friendship
- * 
- */
-export type Friendship = $Result.DefaultSelection<Prisma.$FriendshipPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -163,16 +153,6 @@ export class PrismaClient<
   get message(): Prisma.MessageDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.block`: Exposes CRUD operations for the **Block** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more Blocks
-    * const blocks = await prisma.block.findMany()
-    * ```
-    */
-  get block(): Prisma.BlockDelegate<ExtArgs, ClientOptions>;
-
-  /**
    * `prisma.gameInvite`: Exposes CRUD operations for the **GameInvite** model.
     * Example usage:
     * ```ts
@@ -181,16 +161,6 @@ export class PrismaClient<
     * ```
     */
   get gameInvite(): Prisma.GameInviteDelegate<ExtArgs, ClientOptions>;
-
-  /**
-   * `prisma.friendship`: Exposes CRUD operations for the **Friendship** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more Friendships
-    * const friendships = await prisma.friendship.findMany()
-    * ```
-    */
-  get friendship(): Prisma.FriendshipDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -249,8 +219,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 6.14.0
-   * Query Engine version: 717184b7b35ea05dfa71a3236b7af656013e1e49
+   * Prisma Client JS version: 6.15.0
+   * Query Engine version: 85179d7826409ee107a6ba334b5e305ae3fba9fb
    */
   export type PrismaVersion = {
     client: string
@@ -632,9 +602,7 @@ export namespace Prisma {
 
   export const ModelName: {
     Message: 'Message',
-    Block: 'Block',
-    GameInvite: 'GameInvite',
-    Friendship: 'Friendship'
+    GameInvite: 'GameInvite'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -653,7 +621,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "message" | "block" | "gameInvite" | "friendship"
+      modelProps: "message" | "gameInvite"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -731,80 +699,6 @@ export namespace Prisma {
           }
         }
       }
-      Block: {
-        payload: Prisma.$BlockPayload<ExtArgs>
-        fields: Prisma.BlockFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.BlockFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.BlockFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
-          }
-          findFirst: {
-            args: Prisma.BlockFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.BlockFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
-          }
-          findMany: {
-            args: Prisma.BlockFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>[]
-          }
-          create: {
-            args: Prisma.BlockCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
-          }
-          createMany: {
-            args: Prisma.BlockCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.BlockCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>[]
-          }
-          delete: {
-            args: Prisma.BlockDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
-          }
-          update: {
-            args: Prisma.BlockUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
-          }
-          deleteMany: {
-            args: Prisma.BlockDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.BlockUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.BlockUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>[]
-          }
-          upsert: {
-            args: Prisma.BlockUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$BlockPayload>
-          }
-          aggregate: {
-            args: Prisma.BlockAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateBlock>
-          }
-          groupBy: {
-            args: Prisma.BlockGroupByArgs<ExtArgs>
-            result: $Utils.Optional<BlockGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.BlockCountArgs<ExtArgs>
-            result: $Utils.Optional<BlockCountAggregateOutputType> | number
-          }
-        }
-      }
       GameInvite: {
         payload: Prisma.$GameInvitePayload<ExtArgs>
         fields: Prisma.GameInviteFieldRefs
@@ -876,80 +770,6 @@ export namespace Prisma {
           count: {
             args: Prisma.GameInviteCountArgs<ExtArgs>
             result: $Utils.Optional<GameInviteCountAggregateOutputType> | number
-          }
-        }
-      }
-      Friendship: {
-        payload: Prisma.$FriendshipPayload<ExtArgs>
-        fields: Prisma.FriendshipFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.FriendshipFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.FriendshipFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
-          }
-          findFirst: {
-            args: Prisma.FriendshipFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.FriendshipFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
-          }
-          findMany: {
-            args: Prisma.FriendshipFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
-          }
-          create: {
-            args: Prisma.FriendshipCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
-          }
-          createMany: {
-            args: Prisma.FriendshipCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.FriendshipCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
-          }
-          delete: {
-            args: Prisma.FriendshipDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
-          }
-          update: {
-            args: Prisma.FriendshipUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
-          }
-          deleteMany: {
-            args: Prisma.FriendshipDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.FriendshipUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.FriendshipUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>[]
-          }
-          upsert: {
-            args: Prisma.FriendshipUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$FriendshipPayload>
-          }
-          aggregate: {
-            args: Prisma.FriendshipAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateFriendship>
-          }
-          groupBy: {
-            args: Prisma.FriendshipGroupByArgs<ExtArgs>
-            result: $Utils.Optional<FriendshipGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.FriendshipCountArgs<ExtArgs>
-            result: $Utils.Optional<FriendshipCountAggregateOutputType> | number
           }
         }
       }
@@ -1046,9 +866,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     message?: MessageOmit
-    block?: BlockOmit
     gameInvite?: GameInviteOmit
-    friendship?: FriendshipOmit
   }
 
   /* Types for Logging */
@@ -2312,1028 +2130,6 @@ export namespace Prisma {
 
 
   /**
-   * Model Block
-   */
-
-  export type AggregateBlock = {
-    _count: BlockCountAggregateOutputType | null
-    _avg: BlockAvgAggregateOutputType | null
-    _sum: BlockSumAggregateOutputType | null
-    _min: BlockMinAggregateOutputType | null
-    _max: BlockMaxAggregateOutputType | null
-  }
-
-  export type BlockAvgAggregateOutputType = {
-    id: number | null
-    blockerId: number | null
-    blockedId: number | null
-  }
-
-  export type BlockSumAggregateOutputType = {
-    id: number | null
-    blockerId: number | null
-    blockedId: number | null
-  }
-
-  export type BlockMinAggregateOutputType = {
-    id: number | null
-    blockerId: number | null
-    blockedId: number | null
-    createdAt: Date | null
-  }
-
-  export type BlockMaxAggregateOutputType = {
-    id: number | null
-    blockerId: number | null
-    blockedId: number | null
-    createdAt: Date | null
-  }
-
-  export type BlockCountAggregateOutputType = {
-    id: number
-    blockerId: number
-    blockedId: number
-    createdAt: number
-    _all: number
-  }
-
-
-  export type BlockAvgAggregateInputType = {
-    id?: true
-    blockerId?: true
-    blockedId?: true
-  }
-
-  export type BlockSumAggregateInputType = {
-    id?: true
-    blockerId?: true
-    blockedId?: true
-  }
-
-  export type BlockMinAggregateInputType = {
-    id?: true
-    blockerId?: true
-    blockedId?: true
-    createdAt?: true
-  }
-
-  export type BlockMaxAggregateInputType = {
-    id?: true
-    blockerId?: true
-    blockedId?: true
-    createdAt?: true
-  }
-
-  export type BlockCountAggregateInputType = {
-    id?: true
-    blockerId?: true
-    blockedId?: true
-    createdAt?: true
-    _all?: true
-  }
-
-  export type BlockAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Block to aggregate.
-     */
-    where?: BlockWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Blocks to fetch.
-     */
-    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: BlockWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Blocks from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Blocks.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned Blocks
-    **/
-    _count?: true | BlockCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: BlockAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: BlockSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: BlockMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: BlockMaxAggregateInputType
-  }
-
-  export type GetBlockAggregateType<T extends BlockAggregateArgs> = {
-        [P in keyof T & keyof AggregateBlock]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateBlock[P]>
-      : GetScalarType<T[P], AggregateBlock[P]>
-  }
-
-
-
-
-  export type BlockGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: BlockWhereInput
-    orderBy?: BlockOrderByWithAggregationInput | BlockOrderByWithAggregationInput[]
-    by: BlockScalarFieldEnum[] | BlockScalarFieldEnum
-    having?: BlockScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: BlockCountAggregateInputType | true
-    _avg?: BlockAvgAggregateInputType
-    _sum?: BlockSumAggregateInputType
-    _min?: BlockMinAggregateInputType
-    _max?: BlockMaxAggregateInputType
-  }
-
-  export type BlockGroupByOutputType = {
-    id: number
-    blockerId: number
-    blockedId: number
-    createdAt: Date
-    _count: BlockCountAggregateOutputType | null
-    _avg: BlockAvgAggregateOutputType | null
-    _sum: BlockSumAggregateOutputType | null
-    _min: BlockMinAggregateOutputType | null
-    _max: BlockMaxAggregateOutputType | null
-  }
-
-  type GetBlockGroupByPayload<T extends BlockGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<BlockGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof BlockGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], BlockGroupByOutputType[P]>
-            : GetScalarType<T[P], BlockGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type BlockSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    blockerId?: boolean
-    blockedId?: boolean
-    createdAt?: boolean
-  }, ExtArgs["result"]["block"]>
-
-  export type BlockSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    blockerId?: boolean
-    blockedId?: boolean
-    createdAt?: boolean
-  }, ExtArgs["result"]["block"]>
-
-  export type BlockSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    blockerId?: boolean
-    blockedId?: boolean
-    createdAt?: boolean
-  }, ExtArgs["result"]["block"]>
-
-  export type BlockSelectScalar = {
-    id?: boolean
-    blockerId?: boolean
-    blockedId?: boolean
-    createdAt?: boolean
-  }
-
-  export type BlockOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "blockerId" | "blockedId" | "createdAt", ExtArgs["result"]["block"]>
-
-  export type $BlockPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Block"
-    objects: {}
-    scalars: $Extensions.GetPayloadResult<{
-      id: number
-      blockerId: number
-      blockedId: number
-      createdAt: Date
-    }, ExtArgs["result"]["block"]>
-    composites: {}
-  }
-
-  type BlockGetPayload<S extends boolean | null | undefined | BlockDefaultArgs> = $Result.GetResult<Prisma.$BlockPayload, S>
-
-  type BlockCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<BlockFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: BlockCountAggregateInputType | true
-    }
-
-  export interface BlockDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Block'], meta: { name: 'Block' } }
-    /**
-     * Find zero or one Block that matches the filter.
-     * @param {BlockFindUniqueArgs} args - Arguments to find a Block
-     * @example
-     * // Get one Block
-     * const block = await prisma.block.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends BlockFindUniqueArgs>(args: SelectSubset<T, BlockFindUniqueArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one Block that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {BlockFindUniqueOrThrowArgs} args - Arguments to find a Block
-     * @example
-     * // Get one Block
-     * const block = await prisma.block.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends BlockFindUniqueOrThrowArgs>(args: SelectSubset<T, BlockFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Block that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {BlockFindFirstArgs} args - Arguments to find a Block
-     * @example
-     * // Get one Block
-     * const block = await prisma.block.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends BlockFindFirstArgs>(args?: SelectSubset<T, BlockFindFirstArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Block that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {BlockFindFirstOrThrowArgs} args - Arguments to find a Block
-     * @example
-     * // Get one Block
-     * const block = await prisma.block.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends BlockFindFirstOrThrowArgs>(args?: SelectSubset<T, BlockFindFirstOrThrowArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more Blocks that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {BlockFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all Blocks
-     * const blocks = await prisma.block.findMany()
-     * 
-     * // Get first 10 Blocks
-     * const blocks = await prisma.block.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const blockWithIdOnly = await prisma.block.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends BlockFindManyArgs>(args?: SelectSubset<T, BlockFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a Block.
-     * @param {BlockCreateArgs} args - Arguments to create a Block.
-     * @example
-     * // Create one Block
-     * const Block = await prisma.block.create({
-     *   data: {
-     *     // ... data to create a Block
-     *   }
-     * })
-     * 
-     */
-    create<T extends BlockCreateArgs>(args: SelectSubset<T, BlockCreateArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many Blocks.
-     * @param {BlockCreateManyArgs} args - Arguments to create many Blocks.
-     * @example
-     * // Create many Blocks
-     * const block = await prisma.block.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends BlockCreateManyArgs>(args?: SelectSubset<T, BlockCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many Blocks and returns the data saved in the database.
-     * @param {BlockCreateManyAndReturnArgs} args - Arguments to create many Blocks.
-     * @example
-     * // Create many Blocks
-     * const block = await prisma.block.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many Blocks and only return the `id`
-     * const blockWithIdOnly = await prisma.block.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends BlockCreateManyAndReturnArgs>(args?: SelectSubset<T, BlockCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a Block.
-     * @param {BlockDeleteArgs} args - Arguments to delete one Block.
-     * @example
-     * // Delete one Block
-     * const Block = await prisma.block.delete({
-     *   where: {
-     *     // ... filter to delete one Block
-     *   }
-     * })
-     * 
-     */
-    delete<T extends BlockDeleteArgs>(args: SelectSubset<T, BlockDeleteArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one Block.
-     * @param {BlockUpdateArgs} args - Arguments to update one Block.
-     * @example
-     * // Update one Block
-     * const block = await prisma.block.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends BlockUpdateArgs>(args: SelectSubset<T, BlockUpdateArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more Blocks.
-     * @param {BlockDeleteManyArgs} args - Arguments to filter Blocks to delete.
-     * @example
-     * // Delete a few Blocks
-     * const { count } = await prisma.block.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends BlockDeleteManyArgs>(args?: SelectSubset<T, BlockDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Blocks.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {BlockUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many Blocks
-     * const block = await prisma.block.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends BlockUpdateManyArgs>(args: SelectSubset<T, BlockUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Blocks and returns the data updated in the database.
-     * @param {BlockUpdateManyAndReturnArgs} args - Arguments to update many Blocks.
-     * @example
-     * // Update many Blocks
-     * const block = await prisma.block.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more Blocks and only return the `id`
-     * const blockWithIdOnly = await prisma.block.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends BlockUpdateManyAndReturnArgs>(args: SelectSubset<T, BlockUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one Block.
-     * @param {BlockUpsertArgs} args - Arguments to update or create a Block.
-     * @example
-     * // Update or create a Block
-     * const block = await prisma.block.upsert({
-     *   create: {
-     *     // ... data to create a Block
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the Block we want to update
-     *   }
-     * })
-     */
-    upsert<T extends BlockUpsertArgs>(args: SelectSubset<T, BlockUpsertArgs<ExtArgs>>): Prisma__BlockClient<$Result.GetResult<Prisma.$BlockPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of Blocks.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {BlockCountArgs} args - Arguments to filter Blocks to count.
-     * @example
-     * // Count the number of Blocks
-     * const count = await prisma.block.count({
-     *   where: {
-     *     // ... the filter for the Blocks we want to count
-     *   }
-     * })
-    **/
-    count<T extends BlockCountArgs>(
-      args?: Subset<T, BlockCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], BlockCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a Block.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {BlockAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends BlockAggregateArgs>(args: Subset<T, BlockAggregateArgs>): Prisma.PrismaPromise<GetBlockAggregateType<T>>
-
-    /**
-     * Group by Block.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {BlockGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends BlockGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: BlockGroupByArgs['orderBy'] }
-        : { orderBy?: BlockGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, BlockGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBlockGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the Block model
-   */
-  readonly fields: BlockFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for Block.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__BlockClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the Block model
-   */
-  interface BlockFieldRefs {
-    readonly id: FieldRef<"Block", 'Int'>
-    readonly blockerId: FieldRef<"Block", 'Int'>
-    readonly blockedId: FieldRef<"Block", 'Int'>
-    readonly createdAt: FieldRef<"Block", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * Block findUnique
-   */
-  export type BlockFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * Filter, which Block to fetch.
-     */
-    where: BlockWhereUniqueInput
-  }
-
-  /**
-   * Block findUniqueOrThrow
-   */
-  export type BlockFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * Filter, which Block to fetch.
-     */
-    where: BlockWhereUniqueInput
-  }
-
-  /**
-   * Block findFirst
-   */
-  export type BlockFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * Filter, which Block to fetch.
-     */
-    where?: BlockWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Blocks to fetch.
-     */
-    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Blocks.
-     */
-    cursor?: BlockWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Blocks from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Blocks.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Blocks.
-     */
-    distinct?: BlockScalarFieldEnum | BlockScalarFieldEnum[]
-  }
-
-  /**
-   * Block findFirstOrThrow
-   */
-  export type BlockFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * Filter, which Block to fetch.
-     */
-    where?: BlockWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Blocks to fetch.
-     */
-    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Blocks.
-     */
-    cursor?: BlockWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Blocks from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Blocks.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Blocks.
-     */
-    distinct?: BlockScalarFieldEnum | BlockScalarFieldEnum[]
-  }
-
-  /**
-   * Block findMany
-   */
-  export type BlockFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * Filter, which Blocks to fetch.
-     */
-    where?: BlockWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Blocks to fetch.
-     */
-    orderBy?: BlockOrderByWithRelationInput | BlockOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing Blocks.
-     */
-    cursor?: BlockWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Blocks from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Blocks.
-     */
-    skip?: number
-    distinct?: BlockScalarFieldEnum | BlockScalarFieldEnum[]
-  }
-
-  /**
-   * Block create
-   */
-  export type BlockCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * The data needed to create a Block.
-     */
-    data: XOR<BlockCreateInput, BlockUncheckedCreateInput>
-  }
-
-  /**
-   * Block createMany
-   */
-  export type BlockCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many Blocks.
-     */
-    data: BlockCreateManyInput | BlockCreateManyInput[]
-  }
-
-  /**
-   * Block createManyAndReturn
-   */
-  export type BlockCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * The data used to create many Blocks.
-     */
-    data: BlockCreateManyInput | BlockCreateManyInput[]
-  }
-
-  /**
-   * Block update
-   */
-  export type BlockUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * The data needed to update a Block.
-     */
-    data: XOR<BlockUpdateInput, BlockUncheckedUpdateInput>
-    /**
-     * Choose, which Block to update.
-     */
-    where: BlockWhereUniqueInput
-  }
-
-  /**
-   * Block updateMany
-   */
-  export type BlockUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update Blocks.
-     */
-    data: XOR<BlockUpdateManyMutationInput, BlockUncheckedUpdateManyInput>
-    /**
-     * Filter which Blocks to update
-     */
-    where?: BlockWhereInput
-    /**
-     * Limit how many Blocks to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Block updateManyAndReturn
-   */
-  export type BlockUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * The data used to update Blocks.
-     */
-    data: XOR<BlockUpdateManyMutationInput, BlockUncheckedUpdateManyInput>
-    /**
-     * Filter which Blocks to update
-     */
-    where?: BlockWhereInput
-    /**
-     * Limit how many Blocks to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Block upsert
-   */
-  export type BlockUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * The filter to search for the Block to update in case it exists.
-     */
-    where: BlockWhereUniqueInput
-    /**
-     * In case the Block found by the `where` argument doesn't exist, create a new Block with this data.
-     */
-    create: XOR<BlockCreateInput, BlockUncheckedCreateInput>
-    /**
-     * In case the Block was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<BlockUpdateInput, BlockUncheckedUpdateInput>
-  }
-
-  /**
-   * Block delete
-   */
-  export type BlockDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-    /**
-     * Filter which Block to delete.
-     */
-    where: BlockWhereUniqueInput
-  }
-
-  /**
-   * Block deleteMany
-   */
-  export type BlockDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Blocks to delete
-     */
-    where?: BlockWhereInput
-    /**
-     * Limit how many Blocks to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * Block without action
-   */
-  export type BlockDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Block
-     */
-    select?: BlockSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Block
-     */
-    omit?: BlockOmit<ExtArgs> | null
-  }
-
-
-  /**
    * Model GameInvite
    */
 
@@ -3348,17 +2144,21 @@ export namespace Prisma {
   export type GameInviteAvgAggregateOutputType = {
     inviterId: number | null
     inviteeId: number | null
+    tournamentId: number | null
   }
 
   export type GameInviteSumAggregateOutputType = {
     inviterId: number | null
     inviteeId: number | null
+    tournamentId: number | null
   }
 
   export type GameInviteMinAggregateOutputType = {
     id: string | null
     inviterId: number | null
     inviteeId: number | null
+    tournamentId: number | null
+    token: string | null
     status: string | null
     expiresAt: Date | null
     createdAt: Date | null
@@ -3369,6 +2169,8 @@ export namespace Prisma {
     id: string | null
     inviterId: number | null
     inviteeId: number | null
+    tournamentId: number | null
+    token: string | null
     status: string | null
     expiresAt: Date | null
     createdAt: Date | null
@@ -3379,6 +2181,8 @@ export namespace Prisma {
     id: number
     inviterId: number
     inviteeId: number
+    tournamentId: number
+    token: number
     status: number
     expiresAt: number
     createdAt: number
@@ -3390,17 +2194,21 @@ export namespace Prisma {
   export type GameInviteAvgAggregateInputType = {
     inviterId?: true
     inviteeId?: true
+    tournamentId?: true
   }
 
   export type GameInviteSumAggregateInputType = {
     inviterId?: true
     inviteeId?: true
+    tournamentId?: true
   }
 
   export type GameInviteMinAggregateInputType = {
     id?: true
     inviterId?: true
     inviteeId?: true
+    tournamentId?: true
+    token?: true
     status?: true
     expiresAt?: true
     createdAt?: true
@@ -3411,6 +2219,8 @@ export namespace Prisma {
     id?: true
     inviterId?: true
     inviteeId?: true
+    tournamentId?: true
+    token?: true
     status?: true
     expiresAt?: true
     createdAt?: true
@@ -3421,6 +2231,8 @@ export namespace Prisma {
     id?: true
     inviterId?: true
     inviteeId?: true
+    tournamentId?: true
+    token?: true
     status?: true
     expiresAt?: true
     createdAt?: true
@@ -3518,6 +2330,8 @@ export namespace Prisma {
     id: string
     inviterId: number
     inviteeId: number
+    tournamentId: number
+    token: string
     status: string
     expiresAt: Date
     createdAt: Date
@@ -3547,6 +2361,8 @@ export namespace Prisma {
     id?: boolean
     inviterId?: boolean
     inviteeId?: boolean
+    tournamentId?: boolean
+    token?: boolean
     status?: boolean
     expiresAt?: boolean
     createdAt?: boolean
@@ -3559,6 +2375,8 @@ export namespace Prisma {
     id?: boolean
     inviterId?: boolean
     inviteeId?: boolean
+    tournamentId?: boolean
+    token?: boolean
     status?: boolean
     expiresAt?: boolean
     createdAt?: boolean
@@ -3569,6 +2387,8 @@ export namespace Prisma {
     id?: boolean
     inviterId?: boolean
     inviteeId?: boolean
+    tournamentId?: boolean
+    token?: boolean
     status?: boolean
     expiresAt?: boolean
     createdAt?: boolean
@@ -3579,13 +2399,15 @@ export namespace Prisma {
     id?: boolean
     inviterId?: boolean
     inviteeId?: boolean
+    tournamentId?: boolean
+    token?: boolean
     status?: boolean
     expiresAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type GameInviteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "inviterId" | "inviteeId" | "status" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["gameInvite"]>
+  export type GameInviteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "inviterId" | "inviteeId" | "tournamentId" | "token" | "status" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["gameInvite"]>
   export type GameInviteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     messages?: boolean | GameInvite$messagesArgs<ExtArgs>
     _count?: boolean | GameInviteCountOutputTypeDefaultArgs<ExtArgs>
@@ -3602,6 +2424,8 @@ export namespace Prisma {
       id: string
       inviterId: number
       inviteeId: number
+      tournamentId: number
+      token: string
       status: string
       expiresAt: Date
       createdAt: Date
@@ -4033,6 +2857,8 @@ export namespace Prisma {
     readonly id: FieldRef<"GameInvite", 'String'>
     readonly inviterId: FieldRef<"GameInvite", 'Int'>
     readonly inviteeId: FieldRef<"GameInvite", 'Int'>
+    readonly tournamentId: FieldRef<"GameInvite", 'Int'>
+    readonly token: FieldRef<"GameInvite", 'String'>
     readonly status: FieldRef<"GameInvite", 'String'>
     readonly expiresAt: FieldRef<"GameInvite", 'DateTime'>
     readonly createdAt: FieldRef<"GameInvite", 'DateTime'>
@@ -4466,1054 +3292,6 @@ export namespace Prisma {
 
 
   /**
-   * Model Friendship
-   */
-
-  export type AggregateFriendship = {
-    _count: FriendshipCountAggregateOutputType | null
-    _avg: FriendshipAvgAggregateOutputType | null
-    _sum: FriendshipSumAggregateOutputType | null
-    _min: FriendshipMinAggregateOutputType | null
-    _max: FriendshipMaxAggregateOutputType | null
-  }
-
-  export type FriendshipAvgAggregateOutputType = {
-    id: number | null
-    requesterId: number | null
-    receiverId: number | null
-  }
-
-  export type FriendshipSumAggregateOutputType = {
-    id: number | null
-    requesterId: number | null
-    receiverId: number | null
-  }
-
-  export type FriendshipMinAggregateOutputType = {
-    id: number | null
-    requesterId: number | null
-    receiverId: number | null
-    status: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type FriendshipMaxAggregateOutputType = {
-    id: number | null
-    requesterId: number | null
-    receiverId: number | null
-    status: string | null
-    createdAt: Date | null
-    updatedAt: Date | null
-  }
-
-  export type FriendshipCountAggregateOutputType = {
-    id: number
-    requesterId: number
-    receiverId: number
-    status: number
-    createdAt: number
-    updatedAt: number
-    _all: number
-  }
-
-
-  export type FriendshipAvgAggregateInputType = {
-    id?: true
-    requesterId?: true
-    receiverId?: true
-  }
-
-  export type FriendshipSumAggregateInputType = {
-    id?: true
-    requesterId?: true
-    receiverId?: true
-  }
-
-  export type FriendshipMinAggregateInputType = {
-    id?: true
-    requesterId?: true
-    receiverId?: true
-    status?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type FriendshipMaxAggregateInputType = {
-    id?: true
-    requesterId?: true
-    receiverId?: true
-    status?: true
-    createdAt?: true
-    updatedAt?: true
-  }
-
-  export type FriendshipCountAggregateInputType = {
-    id?: true
-    requesterId?: true
-    receiverId?: true
-    status?: true
-    createdAt?: true
-    updatedAt?: true
-    _all?: true
-  }
-
-  export type FriendshipAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Friendship to aggregate.
-     */
-    where?: FriendshipWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Friendships to fetch.
-     */
-    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: FriendshipWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Friendships from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Friendships.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned Friendships
-    **/
-    _count?: true | FriendshipCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to average
-    **/
-    _avg?: FriendshipAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: FriendshipSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: FriendshipMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: FriendshipMaxAggregateInputType
-  }
-
-  export type GetFriendshipAggregateType<T extends FriendshipAggregateArgs> = {
-        [P in keyof T & keyof AggregateFriendship]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateFriendship[P]>
-      : GetScalarType<T[P], AggregateFriendship[P]>
-  }
-
-
-
-
-  export type FriendshipGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: FriendshipWhereInput
-    orderBy?: FriendshipOrderByWithAggregationInput | FriendshipOrderByWithAggregationInput[]
-    by: FriendshipScalarFieldEnum[] | FriendshipScalarFieldEnum
-    having?: FriendshipScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: FriendshipCountAggregateInputType | true
-    _avg?: FriendshipAvgAggregateInputType
-    _sum?: FriendshipSumAggregateInputType
-    _min?: FriendshipMinAggregateInputType
-    _max?: FriendshipMaxAggregateInputType
-  }
-
-  export type FriendshipGroupByOutputType = {
-    id: number
-    requesterId: number
-    receiverId: number
-    status: string
-    createdAt: Date
-    updatedAt: Date
-    _count: FriendshipCountAggregateOutputType | null
-    _avg: FriendshipAvgAggregateOutputType | null
-    _sum: FriendshipSumAggregateOutputType | null
-    _min: FriendshipMinAggregateOutputType | null
-    _max: FriendshipMaxAggregateOutputType | null
-  }
-
-  type GetFriendshipGroupByPayload<T extends FriendshipGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<FriendshipGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof FriendshipGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], FriendshipGroupByOutputType[P]>
-            : GetScalarType<T[P], FriendshipGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type FriendshipSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    requesterId?: boolean
-    receiverId?: boolean
-    status?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }, ExtArgs["result"]["friendship"]>
-
-  export type FriendshipSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    requesterId?: boolean
-    receiverId?: boolean
-    status?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }, ExtArgs["result"]["friendship"]>
-
-  export type FriendshipSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    id?: boolean
-    requesterId?: boolean
-    receiverId?: boolean
-    status?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }, ExtArgs["result"]["friendship"]>
-
-  export type FriendshipSelectScalar = {
-    id?: boolean
-    requesterId?: boolean
-    receiverId?: boolean
-    status?: boolean
-    createdAt?: boolean
-    updatedAt?: boolean
-  }
-
-  export type FriendshipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "requesterId" | "receiverId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["friendship"]>
-
-  export type $FriendshipPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Friendship"
-    objects: {}
-    scalars: $Extensions.GetPayloadResult<{
-      id: number
-      requesterId: number
-      receiverId: number
-      status: string
-      createdAt: Date
-      updatedAt: Date
-    }, ExtArgs["result"]["friendship"]>
-    composites: {}
-  }
-
-  type FriendshipGetPayload<S extends boolean | null | undefined | FriendshipDefaultArgs> = $Result.GetResult<Prisma.$FriendshipPayload, S>
-
-  type FriendshipCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<FriendshipFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: FriendshipCountAggregateInputType | true
-    }
-
-  export interface FriendshipDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Friendship'], meta: { name: 'Friendship' } }
-    /**
-     * Find zero or one Friendship that matches the filter.
-     * @param {FriendshipFindUniqueArgs} args - Arguments to find a Friendship
-     * @example
-     * // Get one Friendship
-     * const friendship = await prisma.friendship.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends FriendshipFindUniqueArgs>(args: SelectSubset<T, FriendshipFindUniqueArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one Friendship that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {FriendshipFindUniqueOrThrowArgs} args - Arguments to find a Friendship
-     * @example
-     * // Get one Friendship
-     * const friendship = await prisma.friendship.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends FriendshipFindUniqueOrThrowArgs>(args: SelectSubset<T, FriendshipFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Friendship that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {FriendshipFindFirstArgs} args - Arguments to find a Friendship
-     * @example
-     * // Get one Friendship
-     * const friendship = await prisma.friendship.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends FriendshipFindFirstArgs>(args?: SelectSubset<T, FriendshipFindFirstArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first Friendship that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {FriendshipFindFirstOrThrowArgs} args - Arguments to find a Friendship
-     * @example
-     * // Get one Friendship
-     * const friendship = await prisma.friendship.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends FriendshipFindFirstOrThrowArgs>(args?: SelectSubset<T, FriendshipFindFirstOrThrowArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more Friendships that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {FriendshipFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all Friendships
-     * const friendships = await prisma.friendship.findMany()
-     * 
-     * // Get first 10 Friendships
-     * const friendships = await prisma.friendship.findMany({ take: 10 })
-     * 
-     * // Only select the `id`
-     * const friendshipWithIdOnly = await prisma.friendship.findMany({ select: { id: true } })
-     * 
-     */
-    findMany<T extends FriendshipFindManyArgs>(args?: SelectSubset<T, FriendshipFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a Friendship.
-     * @param {FriendshipCreateArgs} args - Arguments to create a Friendship.
-     * @example
-     * // Create one Friendship
-     * const Friendship = await prisma.friendship.create({
-     *   data: {
-     *     // ... data to create a Friendship
-     *   }
-     * })
-     * 
-     */
-    create<T extends FriendshipCreateArgs>(args: SelectSubset<T, FriendshipCreateArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many Friendships.
-     * @param {FriendshipCreateManyArgs} args - Arguments to create many Friendships.
-     * @example
-     * // Create many Friendships
-     * const friendship = await prisma.friendship.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends FriendshipCreateManyArgs>(args?: SelectSubset<T, FriendshipCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many Friendships and returns the data saved in the database.
-     * @param {FriendshipCreateManyAndReturnArgs} args - Arguments to create many Friendships.
-     * @example
-     * // Create many Friendships
-     * const friendship = await prisma.friendship.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many Friendships and only return the `id`
-     * const friendshipWithIdOnly = await prisma.friendship.createManyAndReturn({
-     *   select: { id: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends FriendshipCreateManyAndReturnArgs>(args?: SelectSubset<T, FriendshipCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a Friendship.
-     * @param {FriendshipDeleteArgs} args - Arguments to delete one Friendship.
-     * @example
-     * // Delete one Friendship
-     * const Friendship = await prisma.friendship.delete({
-     *   where: {
-     *     // ... filter to delete one Friendship
-     *   }
-     * })
-     * 
-     */
-    delete<T extends FriendshipDeleteArgs>(args: SelectSubset<T, FriendshipDeleteArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one Friendship.
-     * @param {FriendshipUpdateArgs} args - Arguments to update one Friendship.
-     * @example
-     * // Update one Friendship
-     * const friendship = await prisma.friendship.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends FriendshipUpdateArgs>(args: SelectSubset<T, FriendshipUpdateArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more Friendships.
-     * @param {FriendshipDeleteManyArgs} args - Arguments to filter Friendships to delete.
-     * @example
-     * // Delete a few Friendships
-     * const { count } = await prisma.friendship.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends FriendshipDeleteManyArgs>(args?: SelectSubset<T, FriendshipDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Friendships.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {FriendshipUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many Friendships
-     * const friendship = await prisma.friendship.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends FriendshipUpdateManyArgs>(args: SelectSubset<T, FriendshipUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more Friendships and returns the data updated in the database.
-     * @param {FriendshipUpdateManyAndReturnArgs} args - Arguments to update many Friendships.
-     * @example
-     * // Update many Friendships
-     * const friendship = await prisma.friendship.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more Friendships and only return the `id`
-     * const friendshipWithIdOnly = await prisma.friendship.updateManyAndReturn({
-     *   select: { id: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends FriendshipUpdateManyAndReturnArgs>(args: SelectSubset<T, FriendshipUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one Friendship.
-     * @param {FriendshipUpsertArgs} args - Arguments to update or create a Friendship.
-     * @example
-     * // Update or create a Friendship
-     * const friendship = await prisma.friendship.upsert({
-     *   create: {
-     *     // ... data to create a Friendship
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the Friendship we want to update
-     *   }
-     * })
-     */
-    upsert<T extends FriendshipUpsertArgs>(args: SelectSubset<T, FriendshipUpsertArgs<ExtArgs>>): Prisma__FriendshipClient<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of Friendships.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {FriendshipCountArgs} args - Arguments to filter Friendships to count.
-     * @example
-     * // Count the number of Friendships
-     * const count = await prisma.friendship.count({
-     *   where: {
-     *     // ... the filter for the Friendships we want to count
-     *   }
-     * })
-    **/
-    count<T extends FriendshipCountArgs>(
-      args?: Subset<T, FriendshipCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], FriendshipCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a Friendship.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {FriendshipAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends FriendshipAggregateArgs>(args: Subset<T, FriendshipAggregateArgs>): Prisma.PrismaPromise<GetFriendshipAggregateType<T>>
-
-    /**
-     * Group by Friendship.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {FriendshipGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends FriendshipGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: FriendshipGroupByArgs['orderBy'] }
-        : { orderBy?: FriendshipGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, FriendshipGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFriendshipGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the Friendship model
-   */
-  readonly fields: FriendshipFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for Friendship.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__FriendshipClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the Friendship model
-   */
-  interface FriendshipFieldRefs {
-    readonly id: FieldRef<"Friendship", 'Int'>
-    readonly requesterId: FieldRef<"Friendship", 'Int'>
-    readonly receiverId: FieldRef<"Friendship", 'Int'>
-    readonly status: FieldRef<"Friendship", 'String'>
-    readonly createdAt: FieldRef<"Friendship", 'DateTime'>
-    readonly updatedAt: FieldRef<"Friendship", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * Friendship findUnique
-   */
-  export type FriendshipFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * Filter, which Friendship to fetch.
-     */
-    where: FriendshipWhereUniqueInput
-  }
-
-  /**
-   * Friendship findUniqueOrThrow
-   */
-  export type FriendshipFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * Filter, which Friendship to fetch.
-     */
-    where: FriendshipWhereUniqueInput
-  }
-
-  /**
-   * Friendship findFirst
-   */
-  export type FriendshipFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * Filter, which Friendship to fetch.
-     */
-    where?: FriendshipWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Friendships to fetch.
-     */
-    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Friendships.
-     */
-    cursor?: FriendshipWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Friendships from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Friendships.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Friendships.
-     */
-    distinct?: FriendshipScalarFieldEnum | FriendshipScalarFieldEnum[]
-  }
-
-  /**
-   * Friendship findFirstOrThrow
-   */
-  export type FriendshipFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * Filter, which Friendship to fetch.
-     */
-    where?: FriendshipWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Friendships to fetch.
-     */
-    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for Friendships.
-     */
-    cursor?: FriendshipWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Friendships from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Friendships.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of Friendships.
-     */
-    distinct?: FriendshipScalarFieldEnum | FriendshipScalarFieldEnum[]
-  }
-
-  /**
-   * Friendship findMany
-   */
-  export type FriendshipFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * Filter, which Friendships to fetch.
-     */
-    where?: FriendshipWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of Friendships to fetch.
-     */
-    orderBy?: FriendshipOrderByWithRelationInput | FriendshipOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing Friendships.
-     */
-    cursor?: FriendshipWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` Friendships from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` Friendships.
-     */
-    skip?: number
-    distinct?: FriendshipScalarFieldEnum | FriendshipScalarFieldEnum[]
-  }
-
-  /**
-   * Friendship create
-   */
-  export type FriendshipCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * The data needed to create a Friendship.
-     */
-    data: XOR<FriendshipCreateInput, FriendshipUncheckedCreateInput>
-  }
-
-  /**
-   * Friendship createMany
-   */
-  export type FriendshipCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many Friendships.
-     */
-    data: FriendshipCreateManyInput | FriendshipCreateManyInput[]
-  }
-
-  /**
-   * Friendship createManyAndReturn
-   */
-  export type FriendshipCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * The data used to create many Friendships.
-     */
-    data: FriendshipCreateManyInput | FriendshipCreateManyInput[]
-  }
-
-  /**
-   * Friendship update
-   */
-  export type FriendshipUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * The data needed to update a Friendship.
-     */
-    data: XOR<FriendshipUpdateInput, FriendshipUncheckedUpdateInput>
-    /**
-     * Choose, which Friendship to update.
-     */
-    where: FriendshipWhereUniqueInput
-  }
-
-  /**
-   * Friendship updateMany
-   */
-  export type FriendshipUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update Friendships.
-     */
-    data: XOR<FriendshipUpdateManyMutationInput, FriendshipUncheckedUpdateManyInput>
-    /**
-     * Filter which Friendships to update
-     */
-    where?: FriendshipWhereInput
-    /**
-     * Limit how many Friendships to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Friendship updateManyAndReturn
-   */
-  export type FriendshipUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * The data used to update Friendships.
-     */
-    data: XOR<FriendshipUpdateManyMutationInput, FriendshipUncheckedUpdateManyInput>
-    /**
-     * Filter which Friendships to update
-     */
-    where?: FriendshipWhereInput
-    /**
-     * Limit how many Friendships to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * Friendship upsert
-   */
-  export type FriendshipUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * The filter to search for the Friendship to update in case it exists.
-     */
-    where: FriendshipWhereUniqueInput
-    /**
-     * In case the Friendship found by the `where` argument doesn't exist, create a new Friendship with this data.
-     */
-    create: XOR<FriendshipCreateInput, FriendshipUncheckedCreateInput>
-    /**
-     * In case the Friendship was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<FriendshipUpdateInput, FriendshipUncheckedUpdateInput>
-  }
-
-  /**
-   * Friendship delete
-   */
-  export type FriendshipDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-    /**
-     * Filter which Friendship to delete.
-     */
-    where: FriendshipWhereUniqueInput
-  }
-
-  /**
-   * Friendship deleteMany
-   */
-  export type FriendshipDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which Friendships to delete
-     */
-    where?: FriendshipWhereInput
-    /**
-     * Limit how many Friendships to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * Friendship without action
-   */
-  export type FriendshipDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Friendship
-     */
-    select?: FriendshipSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Friendship
-     */
-    omit?: FriendshipOmit<ExtArgs> | null
-  }
-
-
-  /**
    * Enums
    */
 
@@ -5538,20 +3316,12 @@ export namespace Prisma {
   export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
-  export const BlockScalarFieldEnum: {
-    id: 'id',
-    blockerId: 'blockerId',
-    blockedId: 'blockedId',
-    createdAt: 'createdAt'
-  };
-
-  export type BlockScalarFieldEnum = (typeof BlockScalarFieldEnum)[keyof typeof BlockScalarFieldEnum]
-
-
   export const GameInviteScalarFieldEnum: {
     id: 'id',
     inviterId: 'inviterId',
     inviteeId: 'inviteeId',
+    tournamentId: 'tournamentId',
+    token: 'token',
     status: 'status',
     expiresAt: 'expiresAt',
     createdAt: 'createdAt',
@@ -5559,18 +3329,6 @@ export namespace Prisma {
   };
 
   export type GameInviteScalarFieldEnum = (typeof GameInviteScalarFieldEnum)[keyof typeof GameInviteScalarFieldEnum]
-
-
-  export const FriendshipScalarFieldEnum: {
-    id: 'id',
-    requesterId: 'requesterId',
-    receiverId: 'receiverId',
-    status: 'status',
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
-  };
-
-  export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -5697,56 +3455,6 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Message"> | Date | string
   }
 
-  export type BlockWhereInput = {
-    AND?: BlockWhereInput | BlockWhereInput[]
-    OR?: BlockWhereInput[]
-    NOT?: BlockWhereInput | BlockWhereInput[]
-    id?: IntFilter<"Block"> | number
-    blockerId?: IntFilter<"Block"> | number
-    blockedId?: IntFilter<"Block"> | number
-    createdAt?: DateTimeFilter<"Block"> | Date | string
-  }
-
-  export type BlockOrderByWithRelationInput = {
-    id?: SortOrder
-    blockerId?: SortOrder
-    blockedId?: SortOrder
-    createdAt?: SortOrder
-  }
-
-  export type BlockWhereUniqueInput = Prisma.AtLeast<{
-    id?: number
-    blockerId_blockedId?: BlockBlockerIdBlockedIdCompoundUniqueInput
-    AND?: BlockWhereInput | BlockWhereInput[]
-    OR?: BlockWhereInput[]
-    NOT?: BlockWhereInput | BlockWhereInput[]
-    blockerId?: IntFilter<"Block"> | number
-    blockedId?: IntFilter<"Block"> | number
-    createdAt?: DateTimeFilter<"Block"> | Date | string
-  }, "id" | "blockerId_blockedId">
-
-  export type BlockOrderByWithAggregationInput = {
-    id?: SortOrder
-    blockerId?: SortOrder
-    blockedId?: SortOrder
-    createdAt?: SortOrder
-    _count?: BlockCountOrderByAggregateInput
-    _avg?: BlockAvgOrderByAggregateInput
-    _max?: BlockMaxOrderByAggregateInput
-    _min?: BlockMinOrderByAggregateInput
-    _sum?: BlockSumOrderByAggregateInput
-  }
-
-  export type BlockScalarWhereWithAggregatesInput = {
-    AND?: BlockScalarWhereWithAggregatesInput | BlockScalarWhereWithAggregatesInput[]
-    OR?: BlockScalarWhereWithAggregatesInput[]
-    NOT?: BlockScalarWhereWithAggregatesInput | BlockScalarWhereWithAggregatesInput[]
-    id?: IntWithAggregatesFilter<"Block"> | number
-    blockerId?: IntWithAggregatesFilter<"Block"> | number
-    blockedId?: IntWithAggregatesFilter<"Block"> | number
-    createdAt?: DateTimeWithAggregatesFilter<"Block"> | Date | string
-  }
-
   export type GameInviteWhereInput = {
     AND?: GameInviteWhereInput | GameInviteWhereInput[]
     OR?: GameInviteWhereInput[]
@@ -5754,6 +3462,8 @@ export namespace Prisma {
     id?: StringFilter<"GameInvite"> | string
     inviterId?: IntFilter<"GameInvite"> | number
     inviteeId?: IntFilter<"GameInvite"> | number
+    tournamentId?: IntFilter<"GameInvite"> | number
+    token?: StringFilter<"GameInvite"> | string
     status?: StringFilter<"GameInvite"> | string
     expiresAt?: DateTimeFilter<"GameInvite"> | Date | string
     createdAt?: DateTimeFilter<"GameInvite"> | Date | string
@@ -5765,6 +3475,8 @@ export namespace Prisma {
     id?: SortOrder
     inviterId?: SortOrder
     inviteeId?: SortOrder
+    tournamentId?: SortOrder
+    token?: SortOrder
     status?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
@@ -5774,22 +3486,26 @@ export namespace Prisma {
 
   export type GameInviteWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    token?: string
     AND?: GameInviteWhereInput | GameInviteWhereInput[]
     OR?: GameInviteWhereInput[]
     NOT?: GameInviteWhereInput | GameInviteWhereInput[]
     inviterId?: IntFilter<"GameInvite"> | number
     inviteeId?: IntFilter<"GameInvite"> | number
+    tournamentId?: IntFilter<"GameInvite"> | number
     status?: StringFilter<"GameInvite"> | string
     expiresAt?: DateTimeFilter<"GameInvite"> | Date | string
     createdAt?: DateTimeFilter<"GameInvite"> | Date | string
     updatedAt?: DateTimeFilter<"GameInvite"> | Date | string
     messages?: MessageListRelationFilter
-  }, "id">
+  }, "id" | "token">
 
   export type GameInviteOrderByWithAggregationInput = {
     id?: SortOrder
     inviterId?: SortOrder
     inviteeId?: SortOrder
+    tournamentId?: SortOrder
+    token?: SortOrder
     status?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
@@ -5808,70 +3524,12 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"GameInvite"> | string
     inviterId?: IntWithAggregatesFilter<"GameInvite"> | number
     inviteeId?: IntWithAggregatesFilter<"GameInvite"> | number
+    tournamentId?: IntWithAggregatesFilter<"GameInvite"> | number
+    token?: StringWithAggregatesFilter<"GameInvite"> | string
     status?: StringWithAggregatesFilter<"GameInvite"> | string
     expiresAt?: DateTimeWithAggregatesFilter<"GameInvite"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"GameInvite"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"GameInvite"> | Date | string
-  }
-
-  export type FriendshipWhereInput = {
-    AND?: FriendshipWhereInput | FriendshipWhereInput[]
-    OR?: FriendshipWhereInput[]
-    NOT?: FriendshipWhereInput | FriendshipWhereInput[]
-    id?: IntFilter<"Friendship"> | number
-    requesterId?: IntFilter<"Friendship"> | number
-    receiverId?: IntFilter<"Friendship"> | number
-    status?: StringFilter<"Friendship"> | string
-    createdAt?: DateTimeFilter<"Friendship"> | Date | string
-    updatedAt?: DateTimeFilter<"Friendship"> | Date | string
-  }
-
-  export type FriendshipOrderByWithRelationInput = {
-    id?: SortOrder
-    requesterId?: SortOrder
-    receiverId?: SortOrder
-    status?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type FriendshipWhereUniqueInput = Prisma.AtLeast<{
-    id?: number
-    requesterId_receiverId?: FriendshipRequesterIdReceiverIdCompoundUniqueInput
-    AND?: FriendshipWhereInput | FriendshipWhereInput[]
-    OR?: FriendshipWhereInput[]
-    NOT?: FriendshipWhereInput | FriendshipWhereInput[]
-    requesterId?: IntFilter<"Friendship"> | number
-    receiverId?: IntFilter<"Friendship"> | number
-    status?: StringFilter<"Friendship"> | string
-    createdAt?: DateTimeFilter<"Friendship"> | Date | string
-    updatedAt?: DateTimeFilter<"Friendship"> | Date | string
-  }, "id" | "requesterId_receiverId">
-
-  export type FriendshipOrderByWithAggregationInput = {
-    id?: SortOrder
-    requesterId?: SortOrder
-    receiverId?: SortOrder
-    status?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-    _count?: FriendshipCountOrderByAggregateInput
-    _avg?: FriendshipAvgOrderByAggregateInput
-    _max?: FriendshipMaxOrderByAggregateInput
-    _min?: FriendshipMinOrderByAggregateInput
-    _sum?: FriendshipSumOrderByAggregateInput
-  }
-
-  export type FriendshipScalarWhereWithAggregatesInput = {
-    AND?: FriendshipScalarWhereWithAggregatesInput | FriendshipScalarWhereWithAggregatesInput[]
-    OR?: FriendshipScalarWhereWithAggregatesInput[]
-    NOT?: FriendshipScalarWhereWithAggregatesInput | FriendshipScalarWhereWithAggregatesInput[]
-    id?: IntWithAggregatesFilter<"Friendship"> | number
-    requesterId?: IntWithAggregatesFilter<"Friendship"> | number
-    receiverId?: IntWithAggregatesFilter<"Friendship"> | number
-    status?: StringWithAggregatesFilter<"Friendship"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"Friendship"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Friendship"> | Date | string
   }
 
   export type MessageCreateInput = {
@@ -5950,56 +3608,12 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type BlockCreateInput = {
-    blockerId: number
-    blockedId: number
-    createdAt?: Date | string
-  }
-
-  export type BlockUncheckedCreateInput = {
-    id?: number
-    blockerId: number
-    blockedId: number
-    createdAt?: Date | string
-  }
-
-  export type BlockUpdateInput = {
-    blockerId?: IntFieldUpdateOperationsInput | number
-    blockedId?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type BlockUncheckedUpdateInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    blockerId?: IntFieldUpdateOperationsInput | number
-    blockedId?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type BlockCreateManyInput = {
-    id?: number
-    blockerId: number
-    blockedId: number
-    createdAt?: Date | string
-  }
-
-  export type BlockUpdateManyMutationInput = {
-    blockerId?: IntFieldUpdateOperationsInput | number
-    blockedId?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type BlockUncheckedUpdateManyInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    blockerId?: IntFieldUpdateOperationsInput | number
-    blockedId?: IntFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
   export type GameInviteCreateInput = {
     id?: string
     inviterId: number
     inviteeId: number
+    tournamentId: number
+    token: string
     status?: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -6011,6 +3625,8 @@ export namespace Prisma {
     id?: string
     inviterId: number
     inviteeId: number
+    tournamentId: number
+    token: string
     status?: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -6022,6 +3638,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     inviterId?: IntFieldUpdateOperationsInput | number
     inviteeId?: IntFieldUpdateOperationsInput | number
+    tournamentId?: IntFieldUpdateOperationsInput | number
+    token?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6033,6 +3651,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     inviterId?: IntFieldUpdateOperationsInput | number
     inviteeId?: IntFieldUpdateOperationsInput | number
+    tournamentId?: IntFieldUpdateOperationsInput | number
+    token?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6044,6 +3664,8 @@ export namespace Prisma {
     id?: string
     inviterId: number
     inviteeId: number
+    tournamentId: number
+    token: string
     status?: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -6054,6 +3676,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     inviterId?: IntFieldUpdateOperationsInput | number
     inviteeId?: IntFieldUpdateOperationsInput | number
+    tournamentId?: IntFieldUpdateOperationsInput | number
+    token?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6064,68 +3688,10 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     inviterId?: IntFieldUpdateOperationsInput | number
     inviteeId?: IntFieldUpdateOperationsInput | number
+    tournamentId?: IntFieldUpdateOperationsInput | number
+    token?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type FriendshipCreateInput = {
-    requesterId: number
-    receiverId: number
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type FriendshipUncheckedCreateInput = {
-    id?: number
-    requesterId: number
-    receiverId: number
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type FriendshipUpdateInput = {
-    requesterId?: IntFieldUpdateOperationsInput | number
-    receiverId?: IntFieldUpdateOperationsInput | number
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type FriendshipUncheckedUpdateInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    requesterId?: IntFieldUpdateOperationsInput | number
-    receiverId?: IntFieldUpdateOperationsInput | number
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type FriendshipCreateManyInput = {
-    id?: number
-    requesterId: number
-    receiverId: number
-    status?: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
-  }
-
-  export type FriendshipUpdateManyMutationInput = {
-    requesterId?: IntFieldUpdateOperationsInput | number
-    receiverId?: IntFieldUpdateOperationsInput | number
-    status?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type FriendshipUncheckedUpdateManyInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    requesterId?: IntFieldUpdateOperationsInput | number
-    receiverId?: IntFieldUpdateOperationsInput | number
-    status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6297,44 +3863,6 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
-  export type BlockBlockerIdBlockedIdCompoundUniqueInput = {
-    blockerId: number
-    blockedId: number
-  }
-
-  export type BlockCountOrderByAggregateInput = {
-    id?: SortOrder
-    blockerId?: SortOrder
-    blockedId?: SortOrder
-    createdAt?: SortOrder
-  }
-
-  export type BlockAvgOrderByAggregateInput = {
-    id?: SortOrder
-    blockerId?: SortOrder
-    blockedId?: SortOrder
-  }
-
-  export type BlockMaxOrderByAggregateInput = {
-    id?: SortOrder
-    blockerId?: SortOrder
-    blockedId?: SortOrder
-    createdAt?: SortOrder
-  }
-
-  export type BlockMinOrderByAggregateInput = {
-    id?: SortOrder
-    blockerId?: SortOrder
-    blockedId?: SortOrder
-    createdAt?: SortOrder
-  }
-
-  export type BlockSumOrderByAggregateInput = {
-    id?: SortOrder
-    blockerId?: SortOrder
-    blockedId?: SortOrder
-  }
-
   export type MessageListRelationFilter = {
     every?: MessageWhereInput
     some?: MessageWhereInput
@@ -6349,6 +3877,8 @@ export namespace Prisma {
     id?: SortOrder
     inviterId?: SortOrder
     inviteeId?: SortOrder
+    tournamentId?: SortOrder
+    token?: SortOrder
     status?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
@@ -6358,12 +3888,15 @@ export namespace Prisma {
   export type GameInviteAvgOrderByAggregateInput = {
     inviterId?: SortOrder
     inviteeId?: SortOrder
+    tournamentId?: SortOrder
   }
 
   export type GameInviteMaxOrderByAggregateInput = {
     id?: SortOrder
     inviterId?: SortOrder
     inviteeId?: SortOrder
+    tournamentId?: SortOrder
+    token?: SortOrder
     status?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
@@ -6374,6 +3907,8 @@ export namespace Prisma {
     id?: SortOrder
     inviterId?: SortOrder
     inviteeId?: SortOrder
+    tournamentId?: SortOrder
+    token?: SortOrder
     status?: SortOrder
     expiresAt?: SortOrder
     createdAt?: SortOrder
@@ -6383,50 +3918,7 @@ export namespace Prisma {
   export type GameInviteSumOrderByAggregateInput = {
     inviterId?: SortOrder
     inviteeId?: SortOrder
-  }
-
-  export type FriendshipRequesterIdReceiverIdCompoundUniqueInput = {
-    requesterId: number
-    receiverId: number
-  }
-
-  export type FriendshipCountOrderByAggregateInput = {
-    id?: SortOrder
-    requesterId?: SortOrder
-    receiverId?: SortOrder
-    status?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type FriendshipAvgOrderByAggregateInput = {
-    id?: SortOrder
-    requesterId?: SortOrder
-    receiverId?: SortOrder
-  }
-
-  export type FriendshipMaxOrderByAggregateInput = {
-    id?: SortOrder
-    requesterId?: SortOrder
-    receiverId?: SortOrder
-    status?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type FriendshipMinOrderByAggregateInput = {
-    id?: SortOrder
-    requesterId?: SortOrder
-    receiverId?: SortOrder
-    status?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
-  }
-
-  export type FriendshipSumOrderByAggregateInput = {
-    id?: SortOrder
-    requesterId?: SortOrder
-    receiverId?: SortOrder
+    tournamentId?: SortOrder
   }
 
   export type GameInviteCreateNestedOneWithoutMessagesInput = {
@@ -6647,6 +4139,8 @@ export namespace Prisma {
     id?: string
     inviterId: number
     inviteeId: number
+    tournamentId: number
+    token: string
     status?: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -6657,6 +4151,8 @@ export namespace Prisma {
     id?: string
     inviterId: number
     inviteeId: number
+    tournamentId: number
+    token: string
     status?: string
     expiresAt: Date | string
     createdAt?: Date | string
@@ -6683,6 +4179,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     inviterId?: IntFieldUpdateOperationsInput | number
     inviteeId?: IntFieldUpdateOperationsInput | number
+    tournamentId?: IntFieldUpdateOperationsInput | number
+    token?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6693,6 +4191,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     inviterId?: IntFieldUpdateOperationsInput | number
     inviteeId?: IntFieldUpdateOperationsInput | number
+    tournamentId?: IntFieldUpdateOperationsInput | number
+    token?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

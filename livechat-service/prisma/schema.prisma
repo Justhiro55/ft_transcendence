@@ -27,6 +27,8 @@ model GameInvite {
   id           String   @id @default(uuid())
   inviterId    Int      @map("inviter_id")
   inviteeId    Int      @map("invitee_id")
+  tournamentId Int      @map("tournament_id")
+  token        String   @unique @map("token")
   status       String   @default("pending")
   expiresAt    DateTime @map("expires_at")
   createdAt    DateTime @default(now()) @map("created_at")

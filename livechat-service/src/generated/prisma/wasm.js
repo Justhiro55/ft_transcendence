@@ -20,12 +20,12 @@ exports.Prisma = Prisma
 exports.$Enums = {}
 
 /**
- * Prisma Client JS version: 6.14.0
- * Query Engine version: 717184b7b35ea05dfa71a3236b7af656013e1e49
+ * Prisma Client JS version: 6.15.0
+ * Query Engine version: 85179d7826409ee107a6ba334b5e305ae3fba9fb
  */
 Prisma.prismaVersion = {
-  client: "6.14.0",
-  engine: "717184b7b35ea05dfa71a3236b7af656013e1e49"
+  client: "6.15.0",
+  engine: "85179d7826409ee107a6ba334b5e305ae3fba9fb"
 }
 
 Prisma.PrismaClientKnownRequestError = () => {
@@ -128,28 +128,14 @@ exports.Prisma.MessageScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.BlockScalarFieldEnum = {
-  id: 'id',
-  blockerId: 'blockerId',
-  blockedId: 'blockedId',
-  createdAt: 'createdAt'
-};
-
 exports.Prisma.GameInviteScalarFieldEnum = {
   id: 'id',
   inviterId: 'inviterId',
   inviteeId: 'inviteeId',
+  tournamentId: 'tournamentId',
+  token: 'token',
   status: 'status',
   expiresAt: 'expiresAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.FriendshipScalarFieldEnum = {
-  id: 'id',
-  requesterId: 'requesterId',
-  receiverId: 'receiverId',
-  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -167,9 +153,7 @@ exports.Prisma.NullsOrder = {
 
 exports.Prisma.ModelName = {
   Message: 'Message',
-  Block: 'Block',
-  GameInvite: 'GameInvite',
-  Friendship: 'Friendship'
+  GameInvite: 'GameInvite'
 };
 
 /**

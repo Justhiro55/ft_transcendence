@@ -2,6 +2,7 @@ import { HomePage } from './pages/HomePage.js';
 import { LoginPage } from '@features/auth/pages/LoginPage.js';
 import { RegisterPage } from '@features/auth/pages/RegisterPage.js';
 import { GamePage } from '@features/game/pages/GamePage.js';
+import { InviteGamePage } from '@features/game/pages/InviteGamePage.js';
 import { TournamentListPage } from '@features/tournament/pages/TournamentListPage.js';
 import { TournamentDetailPage } from '@features/tournament/pages/TournamentDetailPage.js';
 import { ProfilePage } from '@features/user/pages/ProfilePage.js';
@@ -35,6 +36,7 @@ export class Router {
     { path: '/profile/view/:userId', component: ProfileViewPage, requiresAuth: true },
     { path: '/profile/:userId', component: ProfileViewPage, requiresAuth: true },
     { path: '/chat', component: ChatPage, requiresAuth: true },
+    { path: '/game/invite/:token', component: InviteGamePage, requiresAuth: false },
   ];
   private currentComponent: BasePage | null = null;
   private isNavigating: boolean = false;

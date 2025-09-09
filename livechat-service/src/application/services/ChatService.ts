@@ -4,6 +4,8 @@ import { MessageRepository } from "../ports/MessageRepository.js";
 import { GameInviteRepository } from "../ports/GameInviteRepository.js";
 import { UserRepository } from "../ports/UserRepository.js";
 import { BlockRepository } from "../ports/BlockRepository.js";
+import { TournamentRepository } from "../ports/TournamentRepository.js";
+import { v4 as uuidv4 } from "uuid";
 
 export interface SendMessageInput {
   senderId: number;
@@ -47,6 +49,7 @@ export interface GetMessagesOutput {
 export interface SendGameInviteInput {
   inviterId: number;
   inviteeId: number;
+  tournamentId: number;
   expiresInMinutes?: number;
 }
 
@@ -81,7 +84,8 @@ export class ChatService {
     private messageRepository: MessageRepository,
     private gameInviteRepository: GameInviteRepository,
     private userRepository: UserRepository,
-    private blockRepository: BlockRepository
+    private blockRepository: BlockRepository,
+    private tournamentRepository: TournamentRepository
   ) {}
 
   async sendMessage(
@@ -234,7 +238,8 @@ export class ChatService {
       const pendingInvites =
         await this.gameInviteRepository.findPendingInvitesBetweenUsers(
           input.inviterId,
-          input.inviteeId
+          input.inviteeId,
+          input.tournamentId
         );
 
       if (pendingInvites.length > 0) {
@@ -250,6 +255,8 @@ export class ChatService {
       const gameInvite = new GameInvite({
         inviterId: input.inviterId,
         inviteeId: input.inviteeId,
+        tournamentId: input.tournamentId,
+        token: uuidv4(),
         status: "pending",
         expiresAt,
       });
@@ -258,7 +265,7 @@ export class ChatService {
 
       // Create invitation message
       const inviteMessage = new Message({
-        content: `${inviter.email} invited you to play Pong!`,
+        content: `${inviter.email} invited you to play Pong!\n${process.env.FRONTEND_BASE_URL}/game/invite/${savedGameInvite.token}`,
         senderId: input.inviterId,
         receiverId: input.inviteeId,
         type: "game_invite",
@@ -278,78 +285,149 @@ export class ChatService {
   }
 
   async getUserConversations(
-	userId: number,
-	jwt: string
-): Promise<GetUserConversationsOutput> {
-	try {
-		// Get all unique users that have messaged or been messaged by this user
-		const userConversations = await this.messageRepository.getUserConversations(userId);
+    userId: number,
+    jwt: string
+  ): Promise<GetUserConversationsOutput> {
+    try {
+      // Get all unique users that have messaged or been messaged by this user
+      const userConversations =
+        await this.messageRepository.getUserConversations(userId);
 
-		const conversations: ConversationInfo[] = [];
+      const conversations: ConversationInfo[] = [];
 
-		for (const conversation of userConversations) {
+      for (const conversation of userConversations) {
+        // Get the other user's information
+        const otherUser = await this.userRepository.findById(
+          conversation.userId,
+          jwt
+        );
+        if (!otherUser) continue;
 
-			// Get the other user's information
-			const otherUser = await this.userRepository.findById(
-				conversation.userId,
-				jwt
-			);
-			if (!otherUser) continue;
+        // Check if this user is blocked
+        const isBlocked = await this.blockRepository.isBlocked(
+          userId,
+          conversation.userId,
+          jwt
+        );
+        if (isBlocked) continue;
 
-			// Check if this user is blocked
-			const isBlocked = await this.blockRepository.isBlocked(
-				userId,
-				conversation.userId,
-				jwt
-			);
-			if (isBlocked) continue;
+        // Get the last message and convert to plain object
+        let plainLastMessage = undefined;
+        if (conversation.lastMessage) {
+          plainLastMessage = {
+            id: conversation.lastMessage.id,
+            content: conversation.lastMessage.content,
+            senderId: conversation.lastMessage.senderId,
+            receiverId: conversation.lastMessage.receiverId,
+            type: conversation.lastMessage.type,
+            gameInviteId: conversation.lastMessage.gameInviteId,
+            createdAt: conversation.lastMessage.createdAt,
+            updatedAt: conversation.lastMessage.updatedAt,
+          };
+        }
 
-			// Get the last message and convert to plain object
-			let plainLastMessage = undefined;
-			if (conversation.lastMessage) {
-				plainLastMessage = {
-					id: conversation.lastMessage.id,
-					content: conversation.lastMessage.content,
-					senderId: conversation.lastMessage.senderId,
-					receiverId: conversation.lastMessage.receiverId,
-					type: conversation.lastMessage.type,
-					gameInviteId: conversation.lastMessage.gameInviteId,
-					createdAt: conversation.lastMessage.createdAt,
-					updatedAt: conversation.lastMessage.updatedAt,
-				};
-			}
+        // Create conversation info
+        const conversationInfo: ConversationInfo = {
+          userId: conversation.userId,
+          user: {
+            id: otherUser.id!,
+            email: otherUser.email,
+            displayName: otherUser.displayName || undefined,
+            avatar: otherUser.avatar || undefined,
+            isOnline: otherUser.isOnline || false,
+          },
+          lastMessage: plainLastMessage,
+          unreadCount: 0, // TODO: implement unread count
+        };
 
-			// Create conversation info
-			const conversationInfo: ConversationInfo = {
-				userId: conversation.userId,
-				user: {
-					id: otherUser.id!,
-					email: otherUser.email,
-					displayName: otherUser.displayName || undefined,
-					avatar: otherUser.avatar || undefined,
-					isOnline: otherUser.isOnline || false,
-				},
-				lastMessage: plainLastMessage,
-				unreadCount: 0, // TODO: implement unread count
-			};
+        conversations.push(conversationInfo);
+      }
 
-			conversations.push(conversationInfo);
-		}
+      // Sort by last message timestamp (newest first)
+      conversations.sort((a, b) => {
+        const aTime = a.lastMessage?.createdAt || new Date(0);
+        const bTime = b.lastMessage?.createdAt || new Date(0);
+        return new Date(bTime).getTime() - new Date(aTime).getTime();
+      });
 
-		// Sort by last message timestamp (newest first)
-		conversations.sort((a, b) => {
-			const aTime = a.lastMessage?.createdAt || new Date(0);
-			const bTime = b.lastMessage?.createdAt || new Date(0);
-			return new Date(bTime).getTime() - new Date(aTime).getTime();
-		});
+      return { success: true, conversations };
+    } catch (error) {
+      console.error(`ChatService.getUserConversations: Error: ${error}`);
+      return {
+        success: false,
+        error: `Failed to get user conversations: ${error}`,
+      };
+    }
+  }
 
-		return { success: true, conversations };
-	} catch (error) {
-		console.error(`ChatService.getUserConversations: Error: ${error}`);
-		return {
-			success: false,
-			error: `Failed to get user conversations: ${error}`,
-		};
-	}
-}
+  async getGameInviteByToken(
+    token: string,
+    jwt: string
+  ): Promise<{ success: boolean; gameInvite?: GameInvite; error?: string }> {
+    try {
+      const gameInvite = await this.gameInviteRepository.findByToken(token);
+      if (!gameInvite) {
+        return { success: false, error: "Game invite not found" };
+      }
+      return { success: true, gameInvite };
+    } catch (error) {
+      return { success: false, error: `Failed to get game invite: ${error}` };
+    }
+  }
+
+  async acceptGameInvite(
+    token: string,
+    jwt: string,
+    accepterId: number
+  ): Promise<{ success: boolean; gameInvite?: GameInvite; error?: string }> {
+    try {
+      if (accepterId === undefined || accepterId === null) {
+        return { success: false, error: "accepterId is missing" };
+      }
+      const gameInvite = await this.gameInviteRepository.findByToken(token);
+      if (!gameInvite) {
+        return { success: false, error: "Game invite not found" };
+      }
+
+       if (gameInvite.status !== "pending") {
+        return {
+          success: false,
+          error: `this game invited is fucked up.`,
+        };
+       }
+
+      if (gameInvite.inviteeId != accepterId) {
+        return {
+          success: false,
+          error: `Only the invited user can accept this game invite.`,
+        };
+      }
+
+      const now = new Date();
+      const expire = new Date(gameInvite.expiresAt);
+      if (now > expire) {
+        return { success: false, error: "Game invite has expired." };
+      }
+
+      const accepter = await this.userRepository.findById(accepterId, jwt);
+      if (!accepter) {
+        return { success: false, error: "accepter not found" };
+      }
+
+      await this.tournamentRepository.registerPlayerForTournament(
+        gameInvite.tournamentId,
+        accepter.displayName ?? accepter.email,
+        jwt
+      );
+
+      this.gameInviteRepository.updateStatusById(gameInvite.id, "accepted")
+
+      return { success: true, gameInvite };
+    } catch (error) {
+      return {
+        success: false,
+        error: `Failed to accept game invite: ${error}`,
+      };
+    }
+  }
 }

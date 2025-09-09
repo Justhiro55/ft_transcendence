@@ -12,6 +12,11 @@ export class InvitePlayerDialog {
   private resolve?: (result: InvitePlayerDialogResult) => void;
   private allUsers: User[] = [];
   private isLoading = false;
+  private tournamentId: number;
+
+  constructor(tournamentId: number) {
+    this.tournamentId = tournamentId;
+  }
 
   public show(): Promise<InvitePlayerDialogResult> {
     return new Promise((resolve) => {
@@ -181,8 +186,60 @@ export class InvitePlayerDialog {
     }
   }
 
-  private selectUser(user: User): void {
+  private async selectUser(user: User): Promise<void> {
+    let errorMsg = '';
+    try {
+      const token = UserStore.getToken();
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/game-invite`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          inviteeId: user.id,
+          tournamentId: this.tournamentId,
+          expiresInMinutes: 5
+        })
+      });
+      const resText = await res.text();
+      console.log('招待APIレスポンス:', res.status, resText);
+      if (!res.ok) {
+        errorMsg = `招待送信に失敗しました: ${res.status} ${resText}`;
+        this.showError(errorMsg);
+        this.close(false, undefined);
+        return;
+      }
+    } catch (err: any) {
+      errorMsg = err?.message || '不明なエラーが発生しました';
+      this.showError(errorMsg);
+      this.close(false, undefined);
+      return;
+    }
+    this.showSuccess(`${user.displayName || user.email}に招待しました`);
     this.close(true, user);
+  }
+
+  private showError(msg: string): void {
+    const container = this.element?.querySelector('#user-list');
+    if (container) {
+      container.innerHTML = `
+        <div class="p-6 text-center text-red-500">
+          <p class="text-sm">${msg}</p>
+        </div>
+      `;
+    }
+  }
+
+  private showSuccess(msg: string): void {
+    const container = this.element?.querySelector('#user-list');
+    if (container) {
+      container.innerHTML = `
+        <div class="p-6 text-center text-green-600">
+          <p class="text-sm">${msg}</p>
+        </div>
+      `;
+    }
   }
 
   private renderLoadingState(): void {

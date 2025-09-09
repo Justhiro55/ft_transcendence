@@ -13,10 +13,11 @@ import {
   AwilixContainer,
 } from "awilix";
 import { PrismaMessageRepository } from "../infrastructure/repositories/PrismaMessageRepository.js";
-import { HttpBlockRepository } from "../infrastructure/repositories/HttpBlockRepository.js";
 import { PrismaGameInviteRepository } from "../infrastructure/repositories/PrismaGameInviteRepository.js";
-import { PrismaClient } from "../generated/prisma/index.js";
+import { HttpBlockRepository } from "../infrastructure/repositories/HttpBlockRepository.js";
 import { HttpUserRepository } from "../infrastructure/repositories/HttpUserRepository.js";
+import { HttpTournamentRepository } from "../infrastructure/repositories/HttpTournamentRepository.js";
+import { PrismaClient } from "../generated/prisma/index.js";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -69,6 +70,14 @@ export default fp(
       userRepository: asFunction(
         () => {
           return new HttpUserRepository("http://user-service:3000");
+        },
+        {
+          lifetime: Lifetime.SINGLETON,
+        }
+      ),
+      tournamentRepository: asFunction(
+        () => {
+          return new HttpTournamentRepository();
         },
         {
           lifetime: Lifetime.SINGLETON,

@@ -24,7 +24,17 @@ export class ChatMessage {
 		// Message content
 		const contentP = document.createElement('p');
 		contentP.className = 'break-words text-sm leading-relaxed';
-		contentP.textContent = this.message.content;
+		if (this.message.type === "game_invite") {
+			const urlMatch = this.message.content.match(/https?:\/\/[^\s]+/);
+			if (urlMatch) {
+				const [before, url] = this.message.content.split(urlMatch[0]);
+				contentP.innerHTML = `${before}<a href="${urlMatch[0]}" target="_self" class="text-blue-600 underline">${urlMatch[0]}</a>`;
+			} else {
+				contentP.textContent = this.message.content;
+			}
+		} else {
+			contentP.textContent = this.message.content;
+		}
 		messageContent.appendChild(contentP);
 
 		// Timestamp and read status container

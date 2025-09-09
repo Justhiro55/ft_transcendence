@@ -2,6 +2,8 @@ export interface GameInviteProps {
 	id?: string;
 	inviterId: number;
 	inviteeId: number;
+	tournamentId: number;
+	token: string;
 	status: 'pending' | 'accepted' | 'declined' | 'expired';
 	expiresAt: Date;
 	createdAt?: Date;
@@ -16,6 +18,14 @@ export class GameInvite {
 			throw new Error('User cannot invite themselves');
 		}
 		this.props = props;
+	}
+
+	public get tournamentId(): number {
+		return this.props.tournamentId;
+	}
+
+	public get token(): string {
+		return this.props.token;
 	}
 
 	public get id(): string | undefined {

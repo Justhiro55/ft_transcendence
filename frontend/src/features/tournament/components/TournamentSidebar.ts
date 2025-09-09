@@ -156,7 +156,7 @@ export class TournamentSidebar {
         className: 'btn btn-primary mt-4',
         onClick: async () => {
           const { InvitePlayerDialog } = await import('./InvitePlayerDialog.js');
-          const dialog = new InvitePlayerDialog();
+          const dialog = new InvitePlayerDialog(this.tournament.id);
           const result = await dialog.show();
           if (result.confirmed && result.selectedUser) {
             // ここで招待APIやチャット送信処理を追加

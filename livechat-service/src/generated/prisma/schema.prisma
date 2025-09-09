@@ -23,37 +23,17 @@ model Message {
   @@map("messages")
 }
 
-model Block {
-  id        Int      @id @default(autoincrement())
-  blockerId Int      @map("blocker_id")
-  blockedId Int      @map("blocked_id")
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@unique([blockerId, blockedId])
-  @@map("blocks")
-}
-
 model GameInvite {
-  id        String    @id @default(uuid())
-  inviterId Int       @map("inviter_id")
-  inviteeId Int       @map("invitee_id")
-  status    String    @default("pending")
-  expiresAt DateTime  @map("expires_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
-  messages  Message[]
+  id           String    @id @default(uuid())
+  inviterId    Int       @map("inviter_id")
+  inviteeId    Int       @map("invitee_id")
+  tournamentId Int       @map("tournament_id")
+  token        String    @unique @map("token")
+  status       String    @default("pending")
+  expiresAt    DateTime  @map("expires_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at")
+  messages     Message[]
 
   @@map("game_invites")
-}
-
-model Friendship {
-  id          Int      @id @default(autoincrement())
-  requesterId Int      @map("requester_id")
-  receiverId  Int      @map("receiver_id")
-  status      String   @default("pending") // pending, accepted, declined
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
-
-  @@unique([requesterId, receiverId])
-  @@map("friendships")
 }

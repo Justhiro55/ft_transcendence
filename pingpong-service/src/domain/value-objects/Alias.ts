@@ -6,9 +6,7 @@ export class Alias {
       throw new Error('Alias must be a non-empty string');
     }
 
-    if (!this.isValid(value)) {
-      throw new Error('Invalid alias format. Alias must be 3-20 characters and contain only letters, numbers, underscores and hyphens.');
-    }
+    // バリデーション解除
 
     this.value = value.trim();
   }
@@ -17,8 +15,9 @@ export class Alias {
     return this.value;
   }
 
+  // バリデーション解除
   private isValid(value: string): boolean {
-    return /^[a-zA-Z0-9_-]{3,20}$/.test(value.trim());
+    return true;
   }
 
   public equals(alias: Alias): boolean {
