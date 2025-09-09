@@ -9,6 +9,7 @@ export class ChatWindow {
 	private messageComponents: Map<string, ChatMessage> = new Map();
 	private sendMessageCallback?: (content: string) => void;
 	private currentUserId: number = 1; // This should come from auth store
+	private isUserBlockedCallback?: (userId: number) => boolean;
 
 	constructor() {
 	this.element = this.createElement();
@@ -149,8 +150,37 @@ export class ChatWindow {
 		}
 
 		const user = this.conversation.user;
+		const isBlocked = this.isUserBlockedCallback?.(user.id) || false;
+		
+		// Status section (for blocked indicator)
+		const statusSection = isBlocked ? `
+			<div class="mb-4 px-3 py-2 bg-red-50 border border-red-200 rounded-lg">
+				<div class="flex items-center gap-2">
+					<svg class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+					</svg>
+					<span class="text-sm font-medium text-red-700">ブロック中</span>
+				</div>
+				<p class="text-xs text-red-600 mt-1">このユーザーをブロックしています</p>
+			</div>
+		` : '';
+		
+		const blockButtonTitle = isBlocked ? "Unblock User" : "Block User";
+		const blockButtonClass = isBlocked 
+			? "p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors"
+			: "p-2 text-secondary-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors";
+		const blockButtonIcon = isBlocked ? `
+			<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+			</svg>
+		` : `
+			<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+			</svg>
+		`;
 		
 		header.innerHTML = `
+			${statusSection}
 			<div class="flex items-center justify-between">
 				<div class="flex items-center gap-4">
 					<div class="relative">
@@ -169,8 +199,9 @@ export class ChatWindow {
 				</div>
 				<div class="flex items-center gap-2">
 					<button 
-						class="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors"
+						class="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors ${isBlocked ? 'opacity-50 cursor-not-allowed' : ''}"
 						title="Invite to Game"
+						${isBlocked ? 'disabled' : ''}
 						onclick="this.dispatchEvent(new CustomEvent('sendGameInvite', { detail: { receiverId: ${user.id} }, bubbles: true }))"
 					>
 						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -187,13 +218,11 @@ export class ChatWindow {
 						</svg>
 					</button>
 					<button 
-						class="p-2 text-secondary-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
-						title="Block User"
+						class="${blockButtonClass}"
+						title="${blockButtonTitle}"
 						onclick="this.dispatchEvent(new CustomEvent('blockUser', { detail: { userId: ${user.id} }, bubbles: true }))"
 					>
-						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
-						</svg>
+						${blockButtonIcon}
 					</button>
 				</div>
 			</div>
@@ -202,16 +231,21 @@ export class ChatWindow {
 
 	private updateInputState(): void {
 		const isActive = !!this.conversation;
-		this.messageInput.disabled = !isActive;
+		const isBlocked = this.conversation && this.isUserBlockedCallback?.(this.conversation.user.id);
+		const isInputEnabled = isActive && !isBlocked;
+		
+		this.messageInput.disabled = !isInputEnabled;
 		
 		const sendButton = this.element.querySelector('button[type="submit"]') as HTMLButtonElement;
 		
-		if (sendButton) sendButton.disabled = !isActive;
+		if (sendButton) sendButton.disabled = !isInputEnabled;
 
-		if (isActive) {
-			this.messageInput.placeholder = 'Type a message...';
-		} else {
+		if (!isActive) {
 			this.messageInput.placeholder = 'Select a conversation to start chatting';
+		} else if (isBlocked) {
+			this.messageInput.placeholder = 'このユーザーはブロック中のため、メッセージを送信できません';
+		} else {
+			this.messageInput.placeholder = 'Type a message...';
 		}
 	}
 
@@ -221,6 +255,28 @@ export class ChatWindow {
 
 		if (!this.conversation) {
 			// Don't show anything in messages area when no conversation is selected
+			return;
+		}
+
+		const isBlocked = this.isUserBlockedCallback?.(this.conversation.user.id) || false;
+
+		// If blocked, show blocked state message
+		if (isBlocked) {
+			const blockedState = document.createElement('div');
+			blockedState.className = 'flex-1 flex items-center justify-center text-secondary-500';
+			blockedState.innerHTML = `
+				<div class="text-center max-w-md mx-auto px-6 py-8">
+					<div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+						<svg class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+						</svg>
+					</div>
+					<h3 class="text-lg font-medium text-secondary-900 mb-2">ユーザーをブロック中</h3>
+					<p class="text-sm text-secondary-600 mb-4">この相手は現在ブロック中のため、過去のメッセージは表示されません。</p>
+					<p class="text-xs text-secondary-500">ブロックを解除するには、右上のブロックボタンを押してください。</p>
+				</div>
+			`;
+			this.messagesContainer.appendChild(blockedState);
 			return;
 		}
 
@@ -279,6 +335,10 @@ export class ChatWindow {
 
 	public onSendMessage(callback: (content: string) => void): void {
 		this.sendMessageCallback = callback;
+	}
+
+	public setBlockStateCallback(callback: (userId: number) => boolean): void {
+		this.isUserBlockedCallback = callback;
 	}
 
 	public getElement(): HTMLElement {

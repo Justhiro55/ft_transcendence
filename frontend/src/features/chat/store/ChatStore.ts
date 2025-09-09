@@ -9,6 +9,9 @@ export class ChatStore extends Store<ChatState> {
 	private reconnectDelay = 1000;
 	private heartbeatInterval: number | null = null;
 	private heartbeatTimeout: number | null = null;
+	
+	// Mock block state management (phase 2 - UI only)
+	private blockedStateMap: Record<number, boolean> = {};
 
 	constructor() {
 		super({
@@ -1088,6 +1091,37 @@ export class ChatStore extends Store<ChatState> {
 			console.error('Error sending game invite:', error);
 			return false;
 		}
+	}
+
+	// Mock block state management methods (phase 2 - UI only)
+	public isUserBlockedMock(userId: number): boolean {
+		return this.blockedStateMap[userId] || false;
+	}
+
+	public blockUserMock(userId: number): void {
+		console.log(`[ChatStore Mock] Blocking user ${userId}`);
+		this.blockedStateMap[userId] = true;
+		
+		// Trigger state update to refresh UI
+		this.setState(state => ({ ...state }));
+		
+		console.log(`[ChatStore Mock] User ${userId} blocked. State:`, this.blockedStateMap);
+	}
+
+	public unblockUserMock(userId: number): void {
+		console.log(`[ChatStore Mock] Unblocking user ${userId}`);
+		this.blockedStateMap[userId] = false;
+		
+		// Trigger state update to refresh UI
+		this.setState(state => ({ ...state }));
+		
+		console.log(`[ChatStore Mock] User ${userId} unblocked. State:`, this.blockedStateMap);
+	}
+
+	public getAllBlockedUsersMock(): number[] {
+		return Object.keys(this.blockedStateMap)
+			.map(Number)
+			.filter(userId => this.blockedStateMap[userId]);
 	}
 
 }

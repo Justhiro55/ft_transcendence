@@ -1,17 +1,18 @@
 import { BasePage } from '../../../app/pages/BasePage.js';
 import { Page } from '../../../shared/components/layout/Page.js';
 import { ChatStore } from '../store/ChatStore.js';
-import { FriendStore } from '../store/FriendStore.js';
+// import { FriendStore } from '../store/FriendStore.js';
 import { ConversationList } from '../components/ConversationList.js';
 import { ChatWindow } from '../components/ChatWindow.js';
 import { BlockUserDialog } from '../components/BlockUserDialog.js';
+import { UnblockUserDialog } from '../components/UnblockUserDialog.js';
 import { SuccessToast } from '../components/SuccessToast.js';
 import { NewChatDialog } from '../components/NewChatDialog.js';
 import { Router } from '../../../app/router.js';
 
 export class ChatPage extends BasePage {
 	private chatStore: ChatStore;
-	private friendStore: FriendStore;
+	// private friendStore: FriendStore;
 	private conversationList: ConversationList;
 	private chatWindow: ChatWindow;
 	protected element: HTMLElement | null = null;
@@ -19,12 +20,13 @@ export class ChatPage extends BasePage {
 	constructor() {
 		super();
 		this.chatStore = new ChatStore();
-		this.friendStore = new FriendStore();
+		// this.friendStore = new FriendStore();
 		this.conversationList = new ConversationList();
 		this.chatWindow = new ChatWindow();
 		
 		this.setupEventListeners();
 		this.setupStoreSubscription();
+		this.setupBlockStateCallbacks();
 	}
 
 	protected createContent(): HTMLElement {
@@ -163,6 +165,14 @@ export class ChatPage extends BasePage {
 		});
 	}
 
+	private setupBlockStateCallbacks(): void {
+		// Set up block state callback for both components
+		const blockStateCallback = (userId: number) => this.chatStore.isUserBlockedMock(userId);
+		
+		this.conversationList.setBlockStateCallback(blockStateCallback);
+		this.chatWindow.setBlockStateCallback(blockStateCallback);
+	}
+
 	private handleGameInvite(receiverId: number): void {
 		console.log('Sending game invite to user:', receiverId);
 
@@ -198,13 +208,26 @@ export class ChatPage extends BasePage {
 		if (!activeConversation) return;
 
 		const userName = activeConversation.user.displayName || activeConversation.user.email;
-		const dialog = new BlockUserDialog();
+		const isCurrentlyBlocked = this.chatStore.isUserBlockedMock(userId);
 		
-		const result = await dialog.show(activeConversation.user);
-		
-		if (result.confirmed) {
-			this.chatStore.blockUser(userId);
-			SuccessToast.show(`${userName}をブロックしました`);
+		if (isCurrentlyBlocked) {
+			// Show unblock dialog
+			const dialog = new UnblockUserDialog();
+			const result = await dialog.show(activeConversation.user);
+			
+			if (result.confirmed) {
+				this.chatStore.unblockUserMock(userId);
+				SuccessToast.show(`${userName}のブロックを解除しました`);
+			}
+		} else {
+			// Show block dialog
+			const dialog = new BlockUserDialog();
+			const result = await dialog.show(activeConversation.user);
+			
+			if (result.confirmed) {
+				this.chatStore.blockUserMock(userId);
+				SuccessToast.show(`${userName}をブロックしました`);
+			}
 		}
 	}
 
