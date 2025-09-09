@@ -257,26 +257,9 @@ export class ChatStore extends Store<ChatState> {
 			const token = UserStore.getToken();
 			if (!token) return;
 
-			// Get the latest message timestamp for this conversation
-			const conversation = this.getState().conversations.get(userId);
-			const lastMessage = conversation?.messages[conversation.messages.length - 1];
-			// Use lastMessage timestamp or conversation's lastMessage timestamp, whichever is more recent
-			const conversationLastMessage = conversation?.lastMessage;
-			let lastTimestamp = new Date(0).toISOString();
-			
-			if (lastMessage && conversationLastMessage) {
-				const lastMsgTime = new Date(lastMessage.createdAt).getTime();
-				const convLastMsgTime = new Date(conversationLastMessage.createdAt).getTime();
-				lastTimestamp = new Date(Math.max(lastMsgTime, convLastMsgTime)).toISOString();
-			} else if (lastMessage) {
-				lastTimestamp = new Date(lastMessage.createdAt).toISOString();
-			} else if (conversationLastMessage) {
-				lastTimestamp = new Date(conversationLastMessage.createdAt).toISOString();
-			}
-
-			// Check for messages newer than the last known message
+			// Get all messages for this conversation (API doesn't support 'since' parameter)
 			const chatApiUrl = import.meta.env.VITE_CHAT_API_URL || `${import.meta.env.VITE_API_URL.replace('3030', '3050')}`;
-			const url = `${chatApiUrl}/livechat/api/chat/messages/${userId}?limit=10&since=${encodeURIComponent(lastTimestamp)}`;
+			const url = `${chatApiUrl}/livechat/api/chat/messages/${userId}?limit=200`;
 			
 			const response = await fetch(url, {
 				headers: {
@@ -288,10 +271,10 @@ export class ChatStore extends Store<ChatState> {
 
 			const result = await response.json();
 			
-			if (result.success && Array.isArray(result.messages) && result.messages.length > 0) {
-				console.log('DEBUG: Found new messages via polling:', result.messages.length);
+			if (result.success && Array.isArray(result.messages)) {
+				console.log('DEBUG: Polling returned', result.messages.length, 'messages');
 				
-				// Add new messages to the conversation
+				// Update conversation with all messages from database (complete refresh)
 				this.setState(state => {
 					const conversations = new Map(state.conversations);
 					let conversation = conversations.get(userId);
@@ -302,44 +285,16 @@ export class ChatStore extends Store<ChatState> {
 						return state;
 					}
 
-					// Filter out messages we already have (avoid duplicates)
-					const newMessages = result.messages.filter((msg: any) => {
-						// Check against existing messages in the conversation
-						const existsInMessages = conversation.messages.some(existingMsg => {
-							// Primary check: exact ID match
-							if (existingMsg.id === msg.id) {
-								return true;
-							}
-							// Secondary check: same content, sender, receiver (for optimistic updates or duplicates)
-							if (existingMsg.content === msg.content && 
-								existingMsg.senderId === msg.senderId && 
-								existingMsg.receiverId === msg.receiverId) {
-								return true; // Duplicate regardless of timestamp differences
-							}
-							return false;
-						});
-						
-						// Also check against lastMessage to avoid duplicate
-						const existsAsLastMessage = conversation.lastMessage && (
-							conversation.lastMessage.id === msg.id ||
-							(conversation.lastMessage.content === msg.content && 
-							 conversation.lastMessage.senderId === msg.senderId && 
-							 conversation.lastMessage.receiverId === msg.receiverId)
-						);
-						
-						return !existsInMessages && !existsAsLastMessage;
-					});
-
-					if (newMessages.length > 0) {
-						// Add new messages
-						conversation.messages.push(...newMessages);
-						// Deep copy the last message to prevent reference sharing
-						const lastMsg = conversation.messages[conversation.messages.length - 1];
-						conversation.lastMessage = JSON.parse(JSON.stringify(lastMsg));
-						conversations.set(userId, conversation);
-
-						console.log('DEBUG: Added', newMessages.length, 'new messages via polling to conversation with user', userId);
+					// Replace all messages with the complete set from database
+					conversation.messages = [...result.messages];
+					
+					// Update lastMessage
+					if (result.messages.length > 0) {
+						conversation.lastMessage = JSON.parse(JSON.stringify(result.messages[result.messages.length - 1]));
 					}
+					
+					conversations.set(userId, conversation);
+					console.log('DEBUG: Updated conversation via polling with', result.messages.length, 'total messages');
 
 					return { ...state, conversations };
 				});
@@ -696,7 +651,7 @@ export class ChatStore extends Store<ChatState> {
 	}
 }
 
-	public async loadMessages(userId: number, limit = 50, offset = 0): Promise<void> {
+	public async loadMessages(userId: number, limit = 200, offset = 0): Promise<void> {
 	try {
 		console.log(`Loading messages for user ${userId}`);
 		this.setState(state => ({ ...state, isLoading: true, error: null }));
@@ -739,35 +694,16 @@ export class ChatStore extends Store<ChatState> {
 					return state;
 				}
 
-				// Filter out messages that are already in lastMessage to prevent duplication
-				console.log(`loadMessages: Before filtering - ${result.messages.length} messages, lastMessage:`, conversation.lastMessage);
+				// Use all messages from database - no filtering to ensure complete history
+				console.log(`loadMessages: Loading ${result.messages.length} messages from database`);
 				
-				const filteredMessages = result.messages.filter((msg: any, index: number) => {
-					if (!conversation.lastMessage) {
-						console.log(`loadMessages: No lastMessage, keeping message ${index}: ${msg.content}`);
-						return true;
-					}
-					
-					const isDuplicate = (
-						conversation.lastMessage.id === msg.id ||
-						(conversation.lastMessage.content === msg.content && 
-						 conversation.lastMessage.senderId === msg.senderId && 
-						 conversation.lastMessage.receiverId === msg.receiverId)
-					);
-					
-					console.log(`loadMessages: Message ${index} "${msg.content}" (id: ${msg.id}) - isDuplicate: ${isDuplicate}`);
-					
-					// Skip if this message is the same as lastMessage
-					return !isDuplicate;
-				});
-				
-				console.log(`loadMessages: After filtering - ${filteredMessages.length} messages remaining`);
+				const allMessages = result.messages;
 				
 				// Create a completely new conversation object to prevent reference issues
 				const updatedConversation = {
 					userId: conversation.userId,
 					user: { ...conversation.user }, // Shallow copy user object
-					messages: [...filteredMessages], // Create new array with filtered messages
+					messages: [...allMessages], // Use all messages from database
 					lastMessage: result.messages.length > 0 ? 
 						JSON.parse(JSON.stringify(result.messages[result.messages.length - 1])) :
 						conversation.lastMessage // Keep existing if no new messages
@@ -775,8 +711,8 @@ export class ChatStore extends Store<ChatState> {
 				
 				conversations.set(userId, updatedConversation);
 
-				console.log(`Updated conversation for userId ${userId} with ${filteredMessages.length} filtered messages (${result.messages.length} total from API):`, updatedConversation);
-				console.log(`Messages for user ${userId}:`, filteredMessages.map(msg => ({
+				console.log(`Updated conversation for userId ${userId} with ${allMessages.length} messages from database:`, updatedConversation);
+				console.log(`Messages for user ${userId}:`, allMessages.map(msg => ({
 					id: msg.id,
 					senderId: msg.senderId,
 					receiverId: msg.receiverId,
