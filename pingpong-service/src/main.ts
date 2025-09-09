@@ -1,4 +1,5 @@
 import fastify, { FastifyRequest, FastifyReply } from "fastify";
+import websocket from "@fastify/websocket"
 import configPlugins from "./config/index.js";
 import dbPlugin from "./infrastructure/database/index.js";
 import routes from "./interface/routes/index.js";
@@ -19,10 +20,10 @@ const __dirname = path.dirname(__filename);
 
 const loggerOptions = getLoggerOptions();
 
-const httpsOptions = {
-  key: fs.readFileSync('/app/certs/server.key'),
-  cert: fs.readFileSync('/app/certs/server.crt')
-};
+//const httpsOptions = {
+//  key: fs.readFileSync('/app/certs/server.key'),
+//  cert: fs.readFileSync('/app/certs/server.crt')
+//};
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -34,7 +35,7 @@ declare module 'fastify' {
 const app = fastify({
   logger: loggerOptions,
   disableRequestLogging: true,
-  https: httpsOptions,
+  //https: httpsOptions,
   ajv: {
     customOptions: {
       removeAdditional: 'all',
@@ -107,12 +108,16 @@ const start = async () => {
 
     addSchemas(app);
 
+    await app.register(websocket);
+
     await app.register(routes, { prefix: '/api' });
 
     await app.ready();
 
     const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
-    await app.listen({ port, host: '0.0.0.0' });
+    await app.listen({ port, host: '0.0.0.0' }, (err) => {
+      console.log('listen on', port);
+    });
   } catch (err) {
     app.log.error(err, 'Failed to start server');
     await gracefulShutdown();

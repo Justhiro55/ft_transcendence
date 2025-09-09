@@ -91,9 +91,7 @@ export class PongGame {
     this.ws = new WebSocket(wsUrl);
     this.ws.onmessage = (message) => {
       const update = JSON.parse(message.data);
-      console.log(update);
       this.updatePosition(update)
-      console.log(update);
     }
     this.ws.onclose = (message) => {
       console.log('ws closed');
@@ -248,10 +246,20 @@ export class PongGame {
     }
 
     this.keysPressed[e.key] = true;
+    if (e.key === 'ArrowUp') {
+      this.ws.send(JSON.stringify({keydown: 'up'}));
+    } else if (e.key === 'ArrowDown') {
+      this.ws.send(JSON.stringify({keydown: 'down'}));
+    }
   }
 
   private handleKeyUp(e: KeyboardEvent): void {
     this.keysPressed[e.key] = false;
+    if (e.key === 'ArrowUp') {
+      this.ws.send(JSON.stringify({keyup: 'up'}));
+    } else if (e.key === 'ArrowDown') {
+      this.ws.send(JSON.stringify({keyup: 'down'}));
+    }
   }
 
   private initializeScores(): void {
@@ -322,12 +330,14 @@ export class PongGame {
     this.ws.send(JSON.stringify({ball, leftPaddle, rightPaddle}));
   }
 
-  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState }) {
+  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState, message: string }) {
     const { ball, leftPaddle, rightPaddle } = positions;
     GameStore.updateBallPosition(ball.x, ball.y, ball.speedX, ball.speedY);
     GameStore.updatePaddlePosition('left', leftPaddle.y);
     GameStore.updatePaddlePosition('right', rightPaddle.y);
     this.gameEngine.setPositions(ball, leftPaddle, rightPaddle);
+    // TODO: refactor;
+    this.gameEngine.setMessage(positions.message);
     this.draw();
   }
 
@@ -335,8 +345,9 @@ export class PongGame {
     const ball = this.gameEngine.getBall();
     const leftPaddle = this.gameEngine.getLeftPaddle();
     const rightPaddle = this.gameEngine.getRightPaddle();
+    const message = this.gameEngine.getMessage();
 
-    this.gameRenderer.render(ball, leftPaddle, rightPaddle, true, true);
+    this.gameRenderer.render(ball, leftPaddle, rightPaddle, true, true, message);
   }
 
   private async handleScoreUpdate(playerId?: number, newScore?: number): Promise<void> {

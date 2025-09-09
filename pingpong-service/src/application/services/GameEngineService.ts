@@ -1,6 +1,7 @@
 import { WebsockeBroadCaster } from "../../infrastructure/services/websocketBroadCaster.js";
 import { randomUUID } from "crypto";
 import { GameConstants, GameDefaultConfig } from './constants/Game.constants.js';
+import { GameService } from "./GameService.js";
 
 export interface PaddleState {
   y: number;
@@ -63,7 +64,7 @@ class GameEngine {
     if (moveRequest.left.up) {
       this.leftPaddle.y = Math.max(0, this.leftPaddle.y - paddleMovement);
     }
-    if (moveRequest.left.up) {
+    if (moveRequest.left.down) {
       this.leftPaddle.y = Math.min(
         this.dimensions.height - this.dimensions.paddleHeight,
         this.leftPaddle.y + paddleMovement
@@ -185,22 +186,32 @@ export interface ConnectionId {
   gamePath: string;
 }
 
+interface GameInfo {
+  gameEngine: GameEngine;
+  lastUpdateTime: DOMHighResTimeStamp;
+  player1: ConnectionId | null;
+  player2: ConnectionId | null;
+  update: paddleMovement;
+  isStarted: boolean;
+  isJoinedTwoPlayer: boolean;
+  didPlayerLeave: boolean;
+  isBallMoving: boolean;
+  startTime: DOMHighResTimeStamp | null;
+}
+
 export class GameEngineService {
   private refreshRate = 1000 / 60;
-  
+
   private intervalId: NodeJS.Timeout | number | null = null;
   private plaingGame = 0;
   private games: {
-    [key: string]: {
-      gameEngine: GameEngine;
-      lastUpdateTime: DOMHighResTimeStamp;
-      player1: ConnectionId | null;
-      player2: ConnectionId | null;
-      update: paddleMovement;
-    }
+    [key: string]: GameInfo,
   } = {};
 
-  constructor(private websocketBroadCaster: WebsockeBroadCaster) {}
+  constructor(
+    private websocketBroadCaster: WebsockeBroadCaster,
+    private gameService: GameService
+  ) { }
 
   connect(userId: any, gamePath: string, socket: any): ConnectionId {
     const id = { connectionId: randomUUID(), userId: userId, gamePath: gamePath };
@@ -216,7 +227,7 @@ export class GameEngineService {
             height: GameDefaultConfig.CanvasHeight,
             paddleWidth: GameConstants.paddleWidth,
             paddleHeight: GameConstants.paddleHeight
-          }, 
+          },
           GameDefaultConfig.PaddleSpeed,
           GameDefaultConfig.BallSpeed
         ),
@@ -226,7 +237,12 @@ export class GameEngineService {
         update: {
           left: { up: false, down: false, },
           right: { up: false, down: false, },
-        }
+        },
+        isStarted: false,
+        isJoinedTwoPlayer: false,
+        didPlayerLeave: false,
+        isBallMoving: false,
+        startTime: null,
       };
       console.log("create object");
     }
@@ -238,10 +254,14 @@ export class GameEngineService {
     } else {
       console.log('gameEngine.connect: ????');
     }
-    console.log("this.games:" , this.games);
-    
     if (this.games[id.gamePath].player1 && this.games[id.gamePath].player2) {
-      this.plaingGame++;
+      if (!this.games[id.gamePath].didPlayerLeave) {
+        this.plaingGame++;
+      }
+      this.games[id.gamePath].isJoinedTwoPlayer = true;
+      this.games[id.gamePath].startTime = performance.now() + 4 * 1000;
+      this.games[id.gamePath].didPlayerLeave = false;
+
       if (this.intervalId === null) {
         this.intervalId = setInterval(this.gameLoop.bind(this), this.refreshRate);
       }
@@ -252,6 +272,10 @@ export class GameEngineService {
   disconnect(id: ConnectionId): void {
     this.websocketBroadCaster.unregister(id.connectionId, id.gamePath);
     let game = this.games[id.gamePath];
+    game.isJoinedTwoPlayer = false;
+    if (game.isStarted) {
+      game.didPlayerLeave = true;
+    }
     if (id === game.player1) {
       game.player1 = null;
     } else if (id === game.player2) {
@@ -260,6 +284,7 @@ export class GameEngineService {
       console.log("disconnect: ???");
     }
     if (!game.player1 && !game.player2) {
+      // TODO delete game object;
       game.gameEngine.reset();
       this.plaingGame--;
     }
@@ -269,31 +294,105 @@ export class GameEngineService {
     }
   }
 
-  async onMessage(message: Object | String, id: ConnectionId): Promise<void> {
-    let stringMessage: string;
-    if (typeof message === 'string') {
-      stringMessage = message;
-    } else {
-      stringMessage = JSON.stringify(message);
+  async onMessage(message: string, id: ConnectionId): Promise<void> {
+    try {
+      const obj = JSON.parse(message);
+      const game = this.games[id.gamePath];
+      let update: { up: boolean, down: boolean};
+      if (game.player1 === id) {
+        update = game.update.left;
+      } else if (game.player2 === id) {
+        update = game.update.right;
+      } else {
+        console.log('player notfound');
+        return;
+      }
+
+      if (obj.keydown) {
+        if (obj.keydown === 'up') {
+          update.up = true;
+        } else if (obj.keydown == 'down') {
+          update.down = true;
+        }
+      }
+      if (obj.keyup) {
+        if (obj.keyup === 'up') {
+          update.up = false;
+        } else if (obj.keyup == 'down') {
+          update.down = false;
+        }
+      }
+    } catch (e) {
+      console.log('onmassage: ', e);
     }
-    return this.websocketBroadCaster.broadcast(id.gamePath, stringMessage);
+  }
+
+  private updateGame(game: GameInfo) {
+    if (!game.isStarted || (game.didPlayerLeave && !game.isBallMoving)) {
+      return;
+    }
+    const now = performance.now();
+    const engine = game.gameEngine;
+    let deltaTime = (now - game.lastUpdateTime) / 1000;
+    let point: string | null = null;
+    game.lastUpdateTime = now;
+    if (0.1 < deltaTime) {
+      deltaTime = this.refreshRate;
+    }
+    engine.updatePaddles(game.update, deltaTime);
+    if (game.startTime && game.startTime < now) {
+      game.isBallMoving = true;
+      game.startTime = null;
+    }
+    if (game.isBallMoving) {
+      point = engine.updateBall(deltaTime);
+    }
+    if (!point) {
+      return;
+    }
+    game.isBallMoving = false;
+    game.startTime = now + 4 * 1000;
+
+    // TODO: update GameService;
+  }
+
+  private createMessage(game: GameInfo): string | null {
+    const now = performance.now();
+    if (game.didPlayerLeave && game.isBallMoving) {
+      return "the opponent has left";
+    } else if (game.didPlayerLeave) {
+      return "waiting for opponent re-entry...";
+    } else if (game.startTime && now < game.startTime) {
+      const untilStart = Math.floor((game.startTime - now) / 1000);
+      if (untilStart) {
+        return String(untilStart);
+      } else {
+        return "Go!!";
+      }
+    }
+    return null;
+  }
+
+  private createWSMessage(game: GameInfo): Object {
+    const engine = game.gameEngine;
+    const message = this.createMessage(game);
+    const payload = { ball: engine.getBall(), leftPaddle: engine.getLeftPaddle(), rightPaddle: engine.getRightPaddle(), message: message }
+    return payload;
   }
 
   private gameLoop() {
-    Object.keys(this.games).forEach(gameId => {
-      const game = this.games[gameId]
-      const engine = game.gameEngine;
-      const now = performance.now();
-      let deltaTime = (now - game.lastUpdateTime) / 1000;
-      game.lastUpdateTime = now;
-      if (0.1 < deltaTime) {
-        deltaTime = this.refreshRate;
+    for (const gameId in this.games) {
+      const game = this.games[gameId];
+      if (!game.isStarted && !game.isJoinedTwoPlayer) {
+        continue;
       }
-      engine.updatePaddles(game.update, deltaTime);
-      const point = engine.updateBall(deltaTime);
-      const payload = { ball: engine.getBall(), leftPaddle: engine.getLeftPaddle(), rightPaddle: engine.getRightPaddle() }
-      const message = JSON.stringify(payload);
-      this.websocketBroadCaster.broadcast(gameId, message);
-    });
+      // TODO
+      if (game.isJoinedTwoPlayer) {
+        game.isStarted = true;
+      }
+      this.updateGame(game);
+      const wsMessageObj = this.createWSMessage(game);
+      this.websocketBroadCaster.broadcast(gameId, JSON.stringify(wsMessageObj));
+    };
   }
 }

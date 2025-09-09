@@ -30,7 +30,7 @@ export class GameRenderer {
     rightPaddle: PaddleState,
     gameStarted: boolean,
     gameActive: boolean,
-    message: string | undefined = undefined
+    message: string | null = null,
   ): void {
     this.clearCanvas();
     this.drawCenterLine();
@@ -38,7 +38,7 @@ export class GameRenderer {
     this.drawBall(ball);
 
     if (message) {
-      this.drawMessage(GameRenderText.startMessage);
+      this.drawMessage(message);
     } else if (!gameStarted && gameActive) {
       this.drawMessage(GameRenderText.startMessage);
     }
