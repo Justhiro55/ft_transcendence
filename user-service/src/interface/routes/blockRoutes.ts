@@ -48,10 +48,31 @@ export default async function BlockRoutes(fastify: FastifyInstance, options: Fas
     await blockController.getBlockedUsers(request, reply);
   });
 
-  // Get blocked users
+  // Check if user is blocked (single user)
   fastify.get('/is-blocked', {
     onRequest: [fastify.authenticate]
   }, async (request: FastifyRequest, reply: FastifyReply) => {
     await blockController.isBlocked(request, reply);
+  });
+
+  // Check multiple users block status (batch operation)
+  fastify.post('/check-multiple', {
+    onRequest: [fastify.authenticate],
+    schema: {
+      body: {
+        type: 'object',
+        required: ['targetUserIds'],
+        properties: {
+          targetUserIds: {
+            type: 'array',
+            items: { type: 'number' },
+            minItems: 1,
+            maxItems: 100
+          }
+        }
+      }
+    }
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
+    await blockController.checkMultipleBlockStatus(request, reply);
   });
 }
