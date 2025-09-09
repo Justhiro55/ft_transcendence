@@ -706,6 +706,96 @@ export class Api {
       return null;
     }
   }
+
+  // Block functionality methods
+  async blockUser(blockedId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; block?: any; error?: string }>(
+        ServiceUrl.Auth,
+        '/chat/block',
+        {
+          method: 'POST',
+          body: JSON.stringify({ blockedId }),
+        }
+      );
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`Error blocking user ${blockedId}:`, error);
+      return { success: false, error: 'Failed to block user' };
+    }
+  }
+
+  async unblockUser(blockedId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        '/chat/unblock',
+        {
+          method: 'POST',
+          body: JSON.stringify({ blockedId }),
+        }
+      );
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`Error unblocking user ${blockedId}:`, error);
+      return { success: false, error: 'Failed to unblock user' };
+    }
+  }
+
+  async checkMultipleBlockStatus(targetUserIds: number[]): Promise<{ 
+    success: boolean; 
+    blockStatuses?: { userId: number; isBlocked: boolean }[]; 
+    error?: string 
+  }> {
+    try {
+      const result = await this._request<{ 
+        success: boolean; 
+        blockStatuses?: { userId: number; isBlocked: boolean }[]; 
+        error?: string 
+      }>(
+        ServiceUrl.Auth,
+        '/chat/check-multiple',
+        {
+          method: 'POST',
+          body: JSON.stringify({ targetUserIds }),
+        }
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error checking multiple block status:`, error);
+      return { success: false, error: 'Failed to check block status' };
+    }
+  }
+
+  async isUserBlocked(blockerId: number, blockedId: number): Promise<{ 
+    success: boolean; 
+    isBlocked: boolean; 
+    error?: string 
+  }> {
+    try {
+      const result = await this._request<{ success: boolean; isBlocked: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        `/chat/is-blocked?blockerId=${blockerId}&blockedId=${blockedId}`
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error checking if user ${blockedId} is blocked by ${blockerId}:`, error);
+      return { success: false, isBlocked: false, error: 'Failed to check block status' };
+    }
+  }
+
+  async getBlockedUsers(): Promise<{ success: boolean; blockedUsers?: any[]; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; blockedUsers?: any[]; error?: string }>(
+        ServiceUrl.Auth,
+        '/chat/blocked'
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error getting blocked users:`, error);
+      return { success: false, error: 'Failed to get blocked users' };
+    }
+  }
 }
 
 export const api: Api = Api.getInstance();

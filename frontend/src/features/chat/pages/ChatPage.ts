@@ -15,6 +15,7 @@ export class ChatPage extends BasePage {
 	// private friendStore: FriendStore;
 	private conversationList: ConversationList;
 	private chatWindow: ChatWindow;
+	private blockStatesInitialized = false;
 	protected element: HTMLElement | null = null;
 
 	constructor() {
@@ -107,8 +108,12 @@ export class ChatPage extends BasePage {
 
 	private setupEventListeners(): void {
 		// Handle conversation selection
-		this.conversationList.onConversationSelected((userId: number) => {
+		this.conversationList.onConversationSelected(async (userId: number) => {
 			this.chatStore.setActiveConversation(userId);
+			
+			// Load block state for selected user
+			await this.chatStore.getBlockState(userId);
+			
 			this.chatStore.loadMessages(userId);
 			this.chatWindow.focus();
 		});
@@ -147,9 +152,14 @@ export class ChatPage extends BasePage {
 
 	private setupStoreSubscription(): void {
 		this.chatStore.subscribe((state) => {
-			// Update conversations list
-			const conversations = this.chatStore.getAllConversations();
-			this.conversationList.updateConversations(conversations);
+			// Update conversations list only after block states are initialized
+			if (this.blockStatesInitialized) {
+				console.log('[ChatPage] Updating ConversationList with block states initialized');
+				const conversations = this.chatStore.getAllConversations();
+				this.conversationList.updateConversations(conversations);
+			} else {
+				console.log('[ChatPage] Skipping ConversationList update - block states not yet initialized');
+			}
 
 			// Update active conversation in chat window
 			const activeConversation = this.chatStore.getActiveConversation();
@@ -210,23 +220,69 @@ export class ChatPage extends BasePage {
 		const userName = activeConversation.user.displayName || activeConversation.user.email;
 		const isCurrentlyBlocked = this.chatStore.isUserBlockedMock(userId);
 		
-		if (isCurrentlyBlocked) {
-			// Show unblock dialog
-			const dialog = new UnblockUserDialog();
-			const result = await dialog.show(activeConversation.user);
-			
-			if (result.confirmed) {
-				this.chatStore.unblockUserMock(userId);
-				SuccessToast.show(`${userName}のブロックを解除しました`);
+		// Disable block button during operation
+		const blockButton = document.querySelector(`button[onclick*="blockUser"]`) as HTMLButtonElement;
+		if (blockButton) {
+			blockButton.disabled = true;
+			blockButton.innerHTML = `
+				<svg class="w-4 h-4 animate-spin mr-1" fill="none" viewBox="0 0 24 24">
+					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+					<path class="opacity-75" fill="currentColor" d="m100 50l50 0a50 50 0 0 1 0 100l-50 0a50 50 0 0 1 0-100"></path>
+				</svg>
+				処理中...
+			`;
+		}
+
+		try {
+			if (isCurrentlyBlocked) {
+				// Show unblock dialog
+				const dialog = new UnblockUserDialog();
+				const result = await dialog.show(activeConversation.user);
+				
+				if (result.confirmed) {
+					const apiResult = await this.chatStore.unblockUser(userId);
+					if (apiResult.success) {
+						SuccessToast.show(`${userName}のブロックを解除しました`);
+						// Force update conversation list to reflect block state change
+						const conversations = this.chatStore.getAllConversations();
+						this.conversationList.updateConversations(conversations);
+					} else {
+						this.showError(`ブロック解除に失敗しました: ${apiResult.error || 'Unknown error'}`);
+						console.error('Unblock API error:', apiResult.error);
+					}
+				}
+			} else {
+				// Show block dialog
+				const dialog = new BlockUserDialog();
+				const result = await dialog.show(activeConversation.user);
+				
+				if (result.confirmed) {
+					const apiResult = await this.chatStore.blockUser(userId);
+					if (apiResult.success) {
+						SuccessToast.show(`${userName}をブロックしました`);
+						// Force update conversation list to reflect block state change
+						const conversations = this.chatStore.getAllConversations();
+						this.conversationList.updateConversations(conversations);
+					} else {
+						this.showError(`ブロックに失敗しました: ${apiResult.error || 'Unknown error'}`);
+						console.error('Block API error:', apiResult.error);
+					}
+				}
 			}
-		} else {
-			// Show block dialog
-			const dialog = new BlockUserDialog();
-			const result = await dialog.show(activeConversation.user);
-			
-			if (result.confirmed) {
-				this.chatStore.blockUserMock(userId);
-				SuccessToast.show(`${userName}をブロックしました`);
+		} catch (error) {
+			this.showError('ネットワークエラーが発生しました');
+			console.error('Block operation exception:', error);
+		} finally {
+			// Re-enable block button
+			if (blockButton) {
+				blockButton.disabled = false;
+				blockButton.innerHTML = isCurrentlyBlocked ? 
+					`<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+					</svg>` :
+					`<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+					</svg>`;
 			}
 		}
 	}
@@ -271,6 +327,30 @@ export class ChatPage extends BasePage {
 
 	private showError(error: string): void {
 		console.error('Chat error:', error);
+		
+		// Create error toast
+		const errorToast = document.createElement('div');
+		errorToast.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300';
+		errorToast.innerHTML = `
+			<div class="flex items-center gap-2">
+				<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+				</svg>
+				<span>${error}</span>
+			</div>
+		`;
+		
+		document.body.appendChild(errorToast);
+		
+		// Auto remove after 5 seconds
+		setTimeout(() => {
+			if (errorToast.parentNode) {
+				errorToast.classList.add('opacity-0', 'translate-x-full');
+				setTimeout(() => {
+					document.body.removeChild(errorToast);
+				}, 300);
+			}
+		}, 5000);
 	}
 
 	public mount(target: HTMLElement): void {
@@ -283,7 +363,22 @@ export class ChatPage extends BasePage {
 	const userId = this.chatStore.getCurrentUserId();
 	if (userId) {
 		// Load existing conversations first (async)
-		this.chatStore.loadConversations().then(() => {
+		this.chatStore.loadConversations().then(async () => {
+			console.log('[ChatPage] Conversations loaded, now loading block states...');
+			
+			// Load block states for all conversation users
+			const blockResult = await this.chatStore.refreshBlockStates();
+			console.log('[ChatPage] Block states loaded:', blockResult);
+			
+			// Mark block states as initialized
+			this.blockStatesInitialized = true;
+			console.log('[ChatPage] Block states initialized flag set to true');
+			
+			// Force update conversations list with block states
+			const conversations = this.chatStore.getAllConversations();
+			this.conversationList.updateConversations(conversations);
+			console.log('[ChatPage] ConversationList updated with block states');
+			
 			// Then connect WebSocket
 			this.chatStore.connectWebSocket(userId);
 		});

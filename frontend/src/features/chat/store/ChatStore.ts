@@ -1,6 +1,7 @@
 import { Store } from '../../../shared/store/Store.js';
 import { ChatState, ChatConversation, Message, WebSocketMessage } from '../types/index.js';
 import { UserStore } from '../../user/store/UserStore.js';
+import { api } from '../../../shared/utils/api.js';
 
 export class ChatStore extends Store<ChatState> {
 	private wsConnection: WebSocket | null = null;
@@ -802,8 +803,8 @@ export class ChatStore extends Store<ChatState> {
 	}
 }
 
-	// Block function
-	public blockUser(userId: number): void {
+	// Legacy block function - replaced by API version
+	private blockUserLegacy(userId: number): void {
 		this.setState(state => {
 			const conversations = new Map(state.conversations);
 
@@ -1017,56 +1018,6 @@ export class ChatStore extends Store<ChatState> {
 		}
 	}
 
-	// Block user via API
-	public async blockUserAPI(blockedId: number): Promise<boolean> {
-		try {
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/block`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${UserStore.getToken()}`
-				},
-				body: JSON.stringify({ blockedId })
-			});
-
-			const result = await response.json();
-
-			if (result.success) {
-				this.blockUser(blockedId);
-				return true;
-			} else {
-				throw new Error(result.error || 'Failed to block user');
-			}
-		} catch (error) {
-			console.error('Error blocking user:', error);
-			return false;
-		}
-	}
-
-	public async unblockUserAPI(blockedId: number): Promise<boolean> {
-		try {
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/unblock`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${UserStore.getToken()}`
-				},
-				body: JSON.stringify({ blockedId })
-			});
-
-			const result = await response.json();
-
-			if (result.success) {
-				// Re-enable conversation with unblocked user
-				return true;
-			} else {
-				throw new Error(result.error || 'Failed to unblock user');
-			}
-		} catch (error) {
-			console.error('Error unblocking user:', error);
-			return false;
-		}
-	}
 
 	public async sendGameInvite(inviteeId: number): Promise<boolean> {
 		try {
@@ -1093,29 +1044,171 @@ export class ChatStore extends Store<ChatState> {
 		}
 	}
 
-	// Mock block state management methods (phase 2 - UI only)
+	// Block state management methods (Phase 3 - Real API integration)
 	public isUserBlockedMock(userId: number): boolean {
-		return this.blockedStateMap[userId] || false;
+		const isBlocked = this.blockedStateMap[userId] || false;
+		console.log(`[ChatStore] isUserBlockedMock(${userId}): ${isBlocked}, blockedStateMap:`, this.blockedStateMap);
+		return isBlocked;
 	}
 
+	private logBlockAction(action: string, userId: number, prevBlocked: boolean, nextBlocked: boolean, requestId: string, durationMs: number, result: string) {
+		console.log(`[ChatStore Block] ${action}`, {
+			action,
+			userId,
+			prevBlocked,
+			nextBlocked,
+			requestId,
+			durationMs,
+			result
+		});
+	}
+
+	public async getBlockState(userId: number): Promise<{ success: boolean; isBlocked: boolean; error?: string }> {
+		const requestId = `getBlockState_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+		const startTime = Date.now();
+		const currentUserId = this.getCurrentUserId();
+		const prevBlocked = this.blockedStateMap[userId] || false;
+
+		if (!currentUserId) {
+			console.error('[ChatStore] No current user ID available for block state check');
+			return { success: false, isBlocked: false, error: 'No current user' };
+		}
+
+		try {
+			const result = await api.isUserBlocked(currentUserId, userId);
+			const durationMs = Date.now() - startTime;
+			
+			if (result.success) {
+				this.blockedStateMap[userId] = result.isBlocked;
+				this.setState(state => ({ ...state }));
+				
+				this.logBlockAction('GET_BLOCK_STATE', userId, prevBlocked, result.isBlocked, requestId, durationMs, 'SUCCESS');
+			} else {
+				this.logBlockAction('GET_BLOCK_STATE', userId, prevBlocked, prevBlocked, requestId, durationMs, `ERROR: ${result.error}`);
+			}
+			
+			return result;
+		} catch (error) {
+			const durationMs = Date.now() - startTime;
+			this.logBlockAction('GET_BLOCK_STATE', userId, prevBlocked, prevBlocked, requestId, durationMs, `EXCEPTION: ${error}`);
+			return { success: false, isBlocked: false, error: 'Network error' };
+		}
+	}
+
+	public async blockUser(userId: number): Promise<{ success: boolean; error?: string }> {
+		const requestId = `blockUser_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+		const startTime = Date.now();
+		const prevBlocked = this.blockedStateMap[userId] || false;
+
+		try {
+			const result = await api.blockUser(userId);
+			const durationMs = Date.now() - startTime;
+			
+			if (result.success) {
+				// After successful block, refresh block state
+				await this.getBlockState(userId);
+				this.logBlockAction('BLOCK_USER', userId, prevBlocked, true, requestId, durationMs, 'SUCCESS');
+			} else {
+				this.logBlockAction('BLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `ERROR: ${result.error}`);
+			}
+			
+			return result;
+		} catch (error) {
+			const durationMs = Date.now() - startTime;
+			this.logBlockAction('BLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `EXCEPTION: ${error}`);
+			return { success: false, error: 'Network error' };
+		}
+	}
+
+	public async unblockUser(userId: number): Promise<{ success: boolean; error?: string }> {
+		const requestId = `unblockUser_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+		const startTime = Date.now();
+		const prevBlocked = this.blockedStateMap[userId] || false;
+
+		try {
+			const result = await api.unblockUser(userId);
+			const durationMs = Date.now() - startTime;
+			
+			if (result.success) {
+				// After successful unblock, refresh block state
+				await this.getBlockState(userId);
+				this.logBlockAction('UNBLOCK_USER', userId, prevBlocked, false, requestId, durationMs, 'SUCCESS');
+			} else {
+				this.logBlockAction('UNBLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `ERROR: ${result.error}`);
+			}
+			
+			return result;
+		} catch (error) {
+			const durationMs = Date.now() - startTime;
+			this.logBlockAction('UNBLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `EXCEPTION: ${error}`);
+			return { success: false, error: 'Network error' };
+		}
+	}
+
+	public async refreshBlockStates(optionalUserIds?: number[]): Promise<{ success: boolean; error?: string }> {
+		const requestId = `refreshBlockStates_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+		const startTime = Date.now();
+
+		try {
+			let userIds = optionalUserIds;
+			if (!userIds) {
+				// Get all conversation user IDs
+				userIds = this.getAllConversations().map(conv => conv.userId);
+			}
+
+			if (userIds.length === 0) {
+				console.log('[ChatStore] No users to check block status for');
+				return { success: true };
+			}
+
+			const result = await api.checkMultipleBlockStatus(userIds);
+			const durationMs = Date.now() - startTime;
+
+			if (result.success && result.blockStatuses) {
+				// Update block state map
+				result.blockStatuses.forEach(status => {
+					this.blockedStateMap[status.userId] = status.isBlocked;
+				});
+				
+				// Trigger UI update
+				this.setState(state => ({ ...state }));
+				
+				console.log(`[ChatStore Block] REFRESH_BLOCK_STATES SUCCESS`, {
+					requestId,
+					durationMs,
+					totalUsers: userIds.length,
+					blockedCount: result.blockStatuses.filter(s => s.isBlocked).length,
+					blockedStateMap: this.blockedStateMap
+				});
+			} else {
+				console.error(`[ChatStore Block] REFRESH_BLOCK_STATES ERROR`, {
+					requestId,
+					durationMs,
+					error: result.error
+				});
+			}
+
+			return { success: result.success, error: result.error };
+		} catch (error) {
+			const durationMs = Date.now() - startTime;
+			console.error(`[ChatStore Block] REFRESH_BLOCK_STATES EXCEPTION`, {
+				requestId,
+				durationMs,
+				error
+			});
+			return { success: false, error: 'Network error' };
+		}
+	}
+
+	// Legacy mock methods for backward compatibility (will be removed)
 	public blockUserMock(userId: number): void {
-		console.log(`[ChatStore Mock] Blocking user ${userId}`);
-		this.blockedStateMap[userId] = true;
-		
-		// Trigger state update to refresh UI
-		this.setState(state => ({ ...state }));
-		
-		console.log(`[ChatStore Mock] User ${userId} blocked. State:`, this.blockedStateMap);
+		console.warn('[ChatStore] blockUserMock is deprecated, use blockUser() instead');
+		this.blockUser(userId);
 	}
 
 	public unblockUserMock(userId: number): void {
-		console.log(`[ChatStore Mock] Unblocking user ${userId}`);
-		this.blockedStateMap[userId] = false;
-		
-		// Trigger state update to refresh UI
-		this.setState(state => ({ ...state }));
-		
-		console.log(`[ChatStore Mock] User ${userId} unblocked. State:`, this.blockedStateMap);
+		console.warn('[ChatStore] unblockUserMock is deprecated, use unblockUser() instead');
+		this.unblockUser(userId);
 	}
 
 	public getAllBlockedUsersMock(): number[] {

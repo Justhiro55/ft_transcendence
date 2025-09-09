@@ -1,5 +1,4 @@
 import { FastifyInstance, FastifyPluginOptions, FastifyRequest, FastifyReply } from 'fastify';
-import { container } from '../../config/di.plugin.js';
 import { BlockController } from '../controllers/BlockController.js';
 
 interface BlockUserBody {
@@ -7,7 +6,7 @@ interface BlockUserBody {
 }
 
 export default async function BlockRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
-  const blockController = container.resolve<BlockController>('blockController');
+  const blockController = fastify.diContainer.resolve<BlockController>('blockController');
 
   // Block user
   fastify.post<{ Body: BlockUserBody }>('/block', {
