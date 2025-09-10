@@ -30,18 +30,6 @@ export class ChatStore extends Store<ChatState> {
 	public connectWebSocket(userId: number): void {
 		console.log('DEBUG: Starting real-time messaging for userId:', userId);
 		
-		// For now, use polling instead of WebSocket due to HTTP/2 compatibility issues
-		this.setState(state => ({
-			...state,
-			isConnected: true,
-			error: null
-		}));
-		
-		// Start polling for new messages every 2 seconds
-		this.startPolling(userId);
-		
-		// Uncomment when WebSocket is fixed
-		/*
 		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
 			return;
 		}
@@ -90,7 +78,6 @@ export class ChatStore extends Store<ChatState> {
 				error: 'Connection error'
 			}));
 		};
-		*/
 	}
 
 	private attemptReconnect(userId: number): void {
@@ -104,14 +91,18 @@ export class ChatStore extends Store<ChatState> {
 
 	public disconnectWebSocket(): void {
 		this.stopHeartbeat();
-		this.stopPolling();
 		
 		if (this.wsConnection) {
 			this.wsConnection.close();
 			this.wsConnection = null;
 		}
 		
-		console.log('DEBUG: Disconnected real-time messaging (polling stopped)');
+		this.setState(state => ({
+			...state,
+			isConnected: false
+		}));
+		
+		console.log('DEBUG: Disconnected WebSocket');
 	}
 
 	private handleWebSocketMessage(message: WebSocketMessage): void {
@@ -735,6 +726,9 @@ export class ChatStore extends Store<ChatState> {
 
 			if (result.success && result.conversations) {
 				console.log('ChatStore: Processing', result.conversations.length, 'conversations');
+				const currentUserId = this.getCurrentUserId();
+				console.log('ChatStore: Current user ID:', currentUserId);
+				
 				this.setState(state => {
 					const conversations = new Map(state.conversations);
 
@@ -746,6 +740,12 @@ export class ChatStore extends Store<ChatState> {
 						console.log(`ChatStore: - lastMessage: ${conv.lastMessage?.content}`);
 						console.log(`ChatStore: - lastMessage senderId: ${conv.lastMessage?.senderId}`);
 						console.log(`ChatStore: - lastMessage receiverId: ${conv.lastMessage?.receiverId}`);
+						
+						// Skip conversation with current user (don't show yourself in chat list)
+						if (conv.userId === currentUserId) {
+							console.log(`ChatStore: Skipping conversation with self (userId: ${conv.userId})`);
+							return;
+						}
 						
 						// Only filter out conversations with obviously fake user data
 						// Allow real users through even if we can't fetch their full info
@@ -846,7 +846,10 @@ export class ChatStore extends Store<ChatState> {
 
 	public getAllConversations(): ChatConversation[] {
 		const state = this.getState();
+		const currentUserId = this.getCurrentUserId();
+		
 		return Array.from(state.conversations.values())
+			.filter(conversation => conversation.userId !== currentUserId) // Exclude current user
 			.sort((a, b) => {
 				const aTime = a.lastMessage?.createdAt || new Date(0);
 				const bTime = b.lastMessage?.createdAt || new Date(0);
@@ -1006,8 +1009,9 @@ export class ChatStore extends Store<ChatState> {
 		try {
 			let userIds = optionalUserIds;
 			if (!userIds) {
-				// Get all conversation user IDs
-				userIds = this.getAllConversations().map(conv => conv.userId);
+				// Get all conversation user IDs from raw conversations (before filtering current user)
+				const state = this.getState();
+				userIds = Array.from(state.conversations.values()).map(conv => conv.userId);
 			}
 
 			if (userIds.length === 0) {
@@ -1015,14 +1019,21 @@ export class ChatStore extends Store<ChatState> {
 				return { success: true };
 			}
 
+			console.log('[ChatStore] Checking block status for users:', userIds);
+
 			const result = await api.checkMultipleBlockStatus(userIds);
 			const durationMs = Date.now() - startTime;
 
 			if (result.success && result.blockStatuses) {
+				console.log('[ChatStore] API block status result:', result.blockStatuses);
+				
 				// Update block state map
 				result.blockStatuses.forEach(status => {
+					console.log(`[ChatStore] Setting block state for user ${status.userId}: ${status.isBlocked}`);
 					this.blockedStateMap[status.userId] = status.isBlocked;
 				});
+				
+				console.log('[ChatStore] Updated blockedStateMap:', this.blockedStateMap);
 				
 				// Trigger UI update
 				this.setState(state => ({ ...state }));
@@ -1069,6 +1080,70 @@ export class ChatStore extends Store<ChatState> {
 		return Object.keys(this.blockedStateMap)
 			.map(Number)
 			.filter(userId => this.blockedStateMap[userId]);
+	}
+
+	// Connection management methods for ChatPage compatibility
+	public async connect(): Promise<void> {
+		const currentUser = UserStore.getCurrentUser();
+		if (currentUser && currentUser.id) {
+			console.log('[ChatStore] Connecting WebSocket for user:', currentUser.id);
+			this.connectWebSocket(currentUser.id);
+		}
+	}
+
+	public disconnect(): void {
+		console.log('[ChatStore] Disconnecting WebSocket');
+		this.disconnectWebSocket();
+	}
+
+	// Initialize all block states
+	public async initializeAllBlockStates(): Promise<void> {
+		console.log('[ChatStore] Initializing all block states...');
+		try {
+			await this.refreshBlockStates();
+			console.log('[ChatStore] Block states initialized successfully');
+		} catch (error) {
+			console.error('[ChatStore] Failed to initialize block states:', error);
+		}
+	}
+
+	// Create conversation with user info for NewChatDialog compatibility
+	public async createConversationWithUser(userId: number, userInfo: { email: string; displayName?: string }): Promise<void> {
+		console.log('[ChatStore] Creating conversation with user:', userId, userInfo);
+		
+		this.setState(state => {
+			const conversations = new Map(state.conversations);
+			
+			// Check if conversation already exists
+			if (conversations.has(userId)) {
+				console.log('[ChatStore] Conversation already exists, switching to it');
+				return {
+					...state,
+					activeConversationId: userId
+				};
+			}
+			
+			// Create new conversation
+			const newConversation: ChatConversation = {
+				userId: userId,
+				user: {
+					id: userId,
+					email: userInfo.email,
+					displayName: userInfo.displayName
+				},
+				messages: [],
+				lastMessage: undefined
+			};
+			
+			conversations.set(userId, newConversation);
+			console.log('[ChatStore] New conversation created');
+			
+			return {
+				...state,
+				conversations,
+				activeConversationId: userId
+			};
+		});
 	}
 
 }

@@ -178,7 +178,20 @@ export class Router {
       if (!appElement) {
         throw new Error("Root element '#app' not found");
       }
-      this.currentComponent = new route.component(route.params);
+      
+      // Special handling for ChatPage to pass global ChatStore
+      if (route.component === ChatPage) {
+        const bootstrap = (window as any).bootstrap;
+        const chatStore = bootstrap ? bootstrap.getChatStore() : null;
+        this.currentComponent = new ChatPage(chatStore);
+        // Pass route params if needed
+        if (route.params) {
+          (this.currentComponent as any).params = route.params;
+        }
+      } else {
+        this.currentComponent = new route.component(route.params);
+      }
+      
       this.currentComponent.mount(appElement);
 
       this.navigationProgress.complete();

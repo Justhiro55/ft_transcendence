@@ -220,7 +220,7 @@ export class ChatWindow {
 					<button 
 						class="${blockButtonClass}"
 						title="${blockButtonTitle}"
-						onclick="this.dispatchEvent(new CustomEvent('blockUser', { detail: { userId: ${user.id} }, bubbles: true }))"
+						onclick="this.dispatchEvent(new CustomEvent('${isBlocked ? 'unblockUser' : 'blockUser'}', { detail: { userId: ${user.id} }, bubbles: true }))"
 					>
 						${blockButtonIcon}
 					</button>

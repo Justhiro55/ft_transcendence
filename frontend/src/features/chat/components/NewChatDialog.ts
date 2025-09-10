@@ -192,10 +192,6 @@ export class NewChatDialog {
 				userItem.className = 'p-4 hover:bg-secondary-50 cursor-pointer border-b border-secondary-100 last:border-b-0';
 				userItem.onclick = () => this.selectUser(user);
 
-				const onlineStatus = user.isOnline 
-					? '<span class="ml-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">オンライン</span>'
-					: '<span class="ml-2 text-xs px-2 py-1 bg-secondary-100 text-secondary-600 rounded-full">オフライン</span>';
-
 				userItem.innerHTML = `
 					<div class="flex items-center justify-between">
 						<div class="flex items-center gap-3">
@@ -205,7 +201,6 @@ export class NewChatDialog {
 							<div>
 								<div class="font-medium text-secondary-900">
 									${user.displayName || user.email}
-									${onlineStatus}
 								</div>
 								<div class="text-sm text-secondary-500">
 									${user.email}
@@ -266,31 +261,28 @@ export class NewChatDialog {
 
 	private async addFriend(userId: number): Promise<void> {
 		try {
-			const token = UserStore.getToken();
-			if (!token) {
-				throw new Error('認証が必要です');
-			}
-
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`
-				},
-				body: JSON.stringify({ receiverId: userId })
-			});
-
-			if (!response.ok) {
-				throw new Error(`Failed to send friend request: ${response.status}`);
-			}
-
 			const user = this.allUsers.find(u => u.id === userId);
 			if (user) {
-				SuccessToast.show(`${user.displayName || user.email}にフレンド申請を送信しました`);
+				console.log('Mock: Adding friend instantly', user);
+				
+				// Create mock friend addition event
+				const friendAddedEvent = new CustomEvent('friendAdded', {
+					detail: {
+						friend: {
+							id: userId,
+							email: user.email,
+							displayName: user.displayName,
+							isOnline: Math.random() > 0.5, // Random online status
+							lastSeen: new Date()
+						}
+					}
+				});
+				
+				document.dispatchEvent(friendAddedEvent);
+				SuccessToast.show(`${user.displayName || user.email}をフレンドに追加しました`);
 			}
 		} catch (error) {
 			console.error('Error adding friend:', error);
-			// You could show an error toast here
 		}
 	}
 

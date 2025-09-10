@@ -3,3 +3,7 @@ export * from './ChatMessage.js';
 export * from './ChatWindow.js';
 export * from './ConversationList.js';
 export * from './UnblockUserDialog.js';
+export * from './NewChatDialog.js';
+export * from './SuccessToast.js';
+export * from './TabNavigation.js';
+export * from './FriendsList.js';
