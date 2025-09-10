@@ -108,4 +108,9 @@ export default async function gameRoutes(
     },
     gameController.startGame.bind(gameController)
   );
+
+  fastify.get('/:id/websocket', { 
+    onRequest: [fastify.authenticateByQuery],
+    websocket: true
+  }, gameController.websocket.bind(gameController));
 }

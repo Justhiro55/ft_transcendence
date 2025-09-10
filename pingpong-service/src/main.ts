@@ -29,6 +29,7 @@ declare module 'fastify' {
   interface FastifyInstance {
     jwt: JWT;
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    authenticateByQuery: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
 
@@ -79,6 +80,22 @@ const start = async () => {
         await request.jwtVerify();
       } catch (err) {
         reply.send(err);
+      }
+    });
+
+
+    app.decorate('user', {});
+    app.decorate("authenticateByQuery", async function (request: FastifyRequest, reply: FastifyReply) {
+      try {
+        const query = request.query as {token?: string};
+        const token = query.token;
+        if (!token) {
+          throw new Error();
+        }
+        const credential = await app.jwt.verify(token);
+        request.user = credential;
+      } catch (err) {
+        reply.code(403).send(err);
       }
     });
 

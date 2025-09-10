@@ -185,6 +185,18 @@ export interface ConnectionId {
   userId: any;
   gamePath: string;
 }
+interface FrameStatus {
+  position: {
+    ball: BallState,
+    leftPaddle: PaddleState,
+    rightPaddle: PaddleState,
+  },
+  message: string | null;
+  score: {
+    left: number,
+    right: number,
+  },
+};
 
 interface GameInfo {
   gameEngine: GameEngine;
@@ -197,6 +209,9 @@ interface GameInfo {
   didPlayerLeave: boolean;
   isBallMoving: boolean;
   startTime: DOMHighResTimeStamp | null;
+  prevMessage: string | null;
+  prevFrameStatus: FrameStatus,
+  score: { left: number, right: number }
 }
 
 export class GameEngineService {
@@ -243,6 +258,21 @@ export class GameEngineService {
         didPlayerLeave: false,
         isBallMoving: false,
         startTime: null,
+        prevMessage: null,
+        // TODO;
+        prevFrameStatus: {
+          position: {
+            ball: { x: 0, y: 0, speedX: 0, speedY: 0, radius: 0 },
+            leftPaddle: { y: 0, speed: 0 },
+            rightPaddle:  { y: 0, speed: 0 },
+          },
+          message: null,
+          score: {
+            left: 0,
+            right: 0,
+          },
+        },
+        score: { left: 0, right: 0 }
       };
       console.log("create object");
     }
@@ -259,8 +289,10 @@ export class GameEngineService {
         this.plaingGame++;
       }
       this.games[id.gamePath].isJoinedTwoPlayer = true;
-      this.games[id.gamePath].startTime = performance.now() + 4 * 1000;
       this.games[id.gamePath].didPlayerLeave = false;
+      if (!this.games[id.gamePath].isBallMoving) {
+        this.games[id.gamePath].startTime = performance.now() + 4 * 1000;
+      }
 
       if (this.intervalId === null) {
         this.intervalId = setInterval(this.gameLoop.bind(this), this.refreshRate);
@@ -298,7 +330,7 @@ export class GameEngineService {
     try {
       const obj = JSON.parse(message);
       const game = this.games[id.gamePath];
-      let update: { up: boolean, down: boolean};
+      let update: { up: boolean, down: boolean };
       if (game.player1 === id) {
         update = game.update.left;
       } else if (game.player2 === id) {
@@ -350,6 +382,11 @@ export class GameEngineService {
     if (!point) {
       return;
     }
+    if (point === 'left') {
+      game.score.left++;
+    } else if (point === 'right') {
+      game.score.right++;
+    }
     game.isBallMoving = false;
     game.startTime = now + 4 * 1000;
 
@@ -373,10 +410,41 @@ export class GameEngineService {
     return null;
   }
 
-  private createWSMessage(game: GameInfo): Object {
+  getCurrentFrameStatus(game: GameInfo) {
     const engine = game.gameEngine;
-    const message = this.createMessage(game);
-    const payload = { ball: engine.getBall(), leftPaddle: engine.getLeftPaddle(), rightPaddle: engine.getRightPaddle(), message: message }
+    const state: FrameStatus = {
+      position: {
+        ball: engine.getBall(),
+        leftPaddle: engine.getLeftPaddle(),
+        rightPaddle: engine.getRightPaddle(),
+      },
+      message: this.createMessage(game),
+      score: { left: game.score.left, right: game.score.right },
+    }
+    return state;
+  }
+
+  private createWSMessage(game: GameInfo): Object | null {
+    const currentFrameStatus = this.getCurrentFrameStatus(game);
+    const prevFrameStatus = game.prevFrameStatus;
+    let payload: { position?: object, message?: string | null, score?: object } = {};
+    let haveUpdate = false;
+    if (JSON.stringify(currentFrameStatus.position) !== JSON.stringify(prevFrameStatus.position)) {
+      payload.position = currentFrameStatus.position;
+      haveUpdate = true;
+    }
+    if (currentFrameStatus.message !== prevFrameStatus.message) {
+      payload.message = currentFrameStatus.message;
+      haveUpdate = true;
+    }
+    if (JSON.stringify(currentFrameStatus.score) !== JSON.stringify(prevFrameStatus.score)) {
+      payload.score = currentFrameStatus.score;
+      haveUpdate = true;
+    }
+    game.prevFrameStatus = currentFrameStatus;
+    if (!haveUpdate) {
+      return null;
+    }
     return payload;
   }
 
@@ -392,7 +460,9 @@ export class GameEngineService {
       }
       this.updateGame(game);
       const wsMessageObj = this.createWSMessage(game);
-      this.websocketBroadCaster.broadcast(gameId, JSON.stringify(wsMessageObj));
+      if (wsMessageObj !== null) {
+        this.websocketBroadCaster.broadcast(gameId, JSON.stringify(wsMessageObj));
+      }
     };
   }
 }

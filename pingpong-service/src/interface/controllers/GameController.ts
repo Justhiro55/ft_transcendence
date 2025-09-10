@@ -145,7 +145,9 @@ export class GameController {
   async websocket(socket: any, req: FastifyRequest): Promise<void> {
     console.log('websocket connected')
     const { id } = req.params as { id: string };
-      const connectionId = this.gameEngineService.connect(undefined, id, socket);
+    const user = req.user as { email: string };
+    const email = user.email
+    const connectionId = this.gameEngineService.connect(email, id, socket);
 
     socket.on('message', (message: any) => {
       this.gameEngineService.onMessage(message.toString(), connectionId);

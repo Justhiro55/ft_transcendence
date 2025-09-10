@@ -4,6 +4,7 @@ import { GameUI } from './GameUI.js';
 import { GameStore } from '../store/GameStore.js';
 import type { GameDimensions, GameState, PongGameConfig } from '../types/index.js';
 import { DefaultGameConfig, GameConstants, GameInputKeys } from '../constants/index.js';
+import { api } from '@shared/utils/api.js';
 
 export class PongGame {
   private canvas: HTMLCanvasElement;
@@ -87,11 +88,19 @@ export class PongGame {
 
     console.log(wsUrl);
 
-    console.log("cunstructor called");
-    this.ws = new WebSocket(wsUrl);
+    this.ws = api.connectWebsocket(wsUrl);
     this.ws.onmessage = (message) => {
       const update = JSON.parse(message.data);
-      this.updatePosition(update)
+      if (update.position) {
+        this.updatePosition(update.position);
+      }
+      if (update.message || update.message === null) {
+        this.updateMessage(update.message);
+      }
+      if (update.score) {
+        this.setScores(update.score.left, update.score.right);
+      }
+      this.draw();
     }
     this.ws.onclose = (message) => {
       console.log('ws closed');
@@ -191,20 +200,20 @@ export class PongGame {
   setScores(player1Score: number, player2Score: number): void {
     const p1s = Number(player1Score);
     const p2s = Number(player2Score);
-
+    
     if (this.leftScore === p1s && this.rightScore === p2s) {
       return;
     }
-
+    
     this.leftScore = p1s;
     this.rightScore = p2s;
     this.gameUI.updateScore(this.leftScore, this.rightScore);
-
+    
     if (this.config.player1Id) {
-      GameStore.updateScore(this.config.player1Id, this.leftScore);
+      GameStore.updateScore(this.config.player1Id, p1s);
     }
     if (this.config.player2Id) {
-      GameStore.updateScore(this.config.player2Id, this.rightScore);
+      GameStore.updateScore(this.config.player2Id, p2s);
     }
   }
 
@@ -330,15 +339,16 @@ export class PongGame {
     this.ws.send(JSON.stringify({ball, leftPaddle, rightPaddle}));
   }
 
-  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState, message: string }) {
+  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState }): void {
     const { ball, leftPaddle, rightPaddle } = positions;
     GameStore.updateBallPosition(ball.x, ball.y, ball.speedX, ball.speedY);
     GameStore.updatePaddlePosition('left', leftPaddle.y);
     GameStore.updatePaddlePosition('right', rightPaddle.y);
     this.gameEngine.setPositions(ball, leftPaddle, rightPaddle);
-    // TODO: refactor;
-    this.gameEngine.setMessage(positions.message);
-    this.draw();
+  }
+  
+  updateMessage(message: string): void {
+    this.gameEngine.setMessage(message);
   }
 
   private draw(): void {
