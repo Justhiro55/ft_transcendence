@@ -339,15 +339,16 @@ export class PongGame {
     this.ws.send(JSON.stringify({ball, leftPaddle, rightPaddle}));
   }
 
-  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState, message: string }) {
+  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState }): void {
     const { ball, leftPaddle, rightPaddle } = positions;
     GameStore.updateBallPosition(ball.x, ball.y, ball.speedX, ball.speedY);
     GameStore.updatePaddlePosition('left', leftPaddle.y);
     GameStore.updatePaddlePosition('right', rightPaddle.y);
     this.gameEngine.setPositions(ball, leftPaddle, rightPaddle);
-    // TODO: refactor;
-    this.gameEngine.setMessage(positions.message);
-    this.draw();
+  }
+  
+  updateMessage(message: string): void {
+    this.gameEngine.setMessage(message);
   }
   
   updateMessage(message: string): void {

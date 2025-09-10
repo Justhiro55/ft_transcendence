@@ -225,6 +225,9 @@ interface GameInfo {
   didPlayerLeave: boolean;
   isBallMoving: boolean;
   startTime: DOMHighResTimeStamp | null;
+  prevMessage: string | null;
+  prevFrameStatus: FrameStatus,
+  score: { left: number, right: number }
 }
 
 export class GameEngineService {
