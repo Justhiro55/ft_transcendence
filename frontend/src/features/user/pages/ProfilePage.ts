@@ -30,9 +30,11 @@ export class ProfilePage extends BasePage {
   private router: Router;
   private userUnsubscribe: (() => void) | null = null;
   private profileContainer: HTMLElement | null = null;
+  private userId?: string; // 相手ユーザーのID（未指定の場合は自分のプロフィール）
 
-  constructor() {
+  constructor(params?: Record<string, string>) {
     super();
+    this.userId = params?.id;
     this.toastContainer = new ToastContainer();
     this.notificationStore = NotificationStore.getInstance();
     this.router = Router.getInstance();
@@ -71,7 +73,13 @@ export class ProfilePage extends BasePage {
     this.toastContainer.mount();
 
     this.userUnsubscribe = UserStore.subscribe(state => this.update(state));
-    void UserStore.loadUserProfile();
+    
+    // 相手ユーザーのIDが指定されている場合は相手のプロフィールを読み込み、そうでなければ自分のプロフィールを読み込み
+    if (this.userId) {
+      void UserStore.loadOtherUserProfile(this.userId);
+    } else {
+      void UserStore.loadUserProfile();
+    }
   }
 
   update(state: UserState): void {
@@ -81,19 +89,31 @@ export class ProfilePage extends BasePage {
       this.profileContainer.removeChild(this.profileContainer.firstChild);
     }
 
+    // 相手ユーザーのプロフィールを表示する場合はタイトルを変更
+    const titleText = this.userId ? 'ユーザープロフィール' : ProfilePageText.profileTitle;
     const title = Text({
       as: 'h1',
       className: ProfilePageClassnames.title,
-      children: ProfilePageText.profileTitle,
+      children: titleText,
     });
     this.profileContainer.appendChild(title);
 
-    if (state.isLoadingProfile) {
+    // 相手ユーザーのプロフィールの場合は otherUserProfile を使用
+    const profile = this.userId ? state.otherUserProfile : state.profile;
+    const isLoading = this.userId ? state.isLoadingOtherProfile : state.isLoadingProfile;
+    const error = this.userId ? state.otherProfileError : state.profileError;
+
+    if (isLoading) {
       this.profileContainer.appendChild(this.renderLoadingIndicator());
-    } else if (state.profileError) {
-      this.profileContainer.appendChild(this.renderErrorSection(state.profileError));
-    } else if (state.profile) {
-      this.profileContainer.appendChild(this.renderProfileForm(state.profile));
+    } else if (error) {
+      this.profileContainer.appendChild(this.renderErrorSection(error));
+    } else if (profile) {
+      // 相手ユーザーのプロフィールの場合は読み取り専用で表示
+      if (this.userId) {
+        this.profileContainer.appendChild(this.renderReadOnlyProfile(profile));
+      } else {
+        this.profileContainer.appendChild(this.renderProfileForm(profile));
+      }
     } else {
       this.profileContainer.appendChild(this.renderErrorSection(ProfilePageText.defaultError));
     }
@@ -116,7 +136,11 @@ export class ProfilePage extends BasePage {
       text: ProfilePageText.retry,
       className: ProfilePageClassnames.retryButton,
       onClick: () => {
-        void UserStore.loadUserProfile();
+        if (this.userId) {
+          void UserStore.loadOtherUserProfile(this.userId);
+        } else {
+          void UserStore.loadUserProfile();
+        }
       },
     });
     errorContainer.appendChild(retryButton);
@@ -220,9 +244,17 @@ export class ProfilePage extends BasePage {
       onClick: () => this.router.navigate('/'),
     });
 
+    // 統計ページへのリンクボタンを追加
+    const statsButton = Button({
+      text: '📊 ゲーム統計',
+      type: 'button',
+      className: 'px-4 py-2 bg-primary-500 text-white rounded hover:bg-primary-600 transition-colors font-medium',
+      onClick: () => this.router.navigate('/stats'),
+    });
+
     const buttonGroup = Container({
       className: ProfilePageClassnames.buttonGroup,
-      children: [updateButton, cancelButton],
+      children: [updateButton, cancelButton, statsButton],
     });
 
     const form = Form({
@@ -275,6 +307,78 @@ export class ProfilePage extends BasePage {
     });
 
     return formElement;
+  }
+
+  private renderReadOnlyProfile(profile: UserProfile): HTMLElement {
+    const emailLabel = Text({
+      as: 'label',
+      className: ProfilePageClassnames.emailLabel,
+      children: ProfilePageText.emailLabel,
+    });
+    const emailValue = Text({
+      as: 'div',
+      className: 'px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700',
+      children: profile.email,
+    });
+    const emailGroup = FormGroup({ label: emailLabel, input: emailValue });
+
+    const displayNameLabel = Text({
+      as: 'label',
+      className: ProfilePageClassnames.displayNameLabel ?? '',
+      children: 'Display Name',
+    });
+    const displayNameValue = Text({
+      as: 'div',
+      className: 'px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700',
+      children: profile.displayName || '未設定',
+    });
+    const displayNameGroup = FormGroup({ label: displayNameLabel, input: displayNameValue });
+
+    const twoFactorLabel = Text({
+      as: 'label',
+      className: ProfilePageClassnames.twoFactorLabel,
+      children: ProfilePageText.twoFactorLabel,
+    });
+    const twoFactorValue = Text({
+      as: 'div',
+      className: 'px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700',
+      children: profile.isTwoFactorEnabled ? '有効' : '無効',
+    });
+    const twoFactorGroup = FormGroup({ label: twoFactorLabel, input: twoFactorValue });
+
+    // 画像プレビュー
+    const avatarImg = document.createElement('img');
+    avatarImg.src = profile.avatar ?? '';
+    avatarImg.alt = 'User Avatar';
+    avatarImg.style.maxWidth = '128px';
+    avatarImg.style.maxHeight = '128px';
+    avatarImg.style.borderRadius = '50%';
+    avatarImg.style.marginBottom = '16px';
+    avatarImg.style.display = profile.avatar ? 'block' : 'none';
+
+    const avatarPreview = Container({
+      className: ProfilePageClassnames.avatarPreview,
+      children: [avatarImg],
+    });
+
+    const backButton = Button({
+      text: '戻る',
+      type: 'button',
+      className: ProfilePageClassnames.cancelButton,
+      onClick: () => this.router.back(),
+    });
+
+    const buttonGroup = Container({
+      className: ProfilePageClassnames.buttonGroup,
+      children: [backButton],
+    });
+
+    const profileContainer = Container({
+      className: ProfilePageClassnames.form,
+      children: [avatarPreview, emailGroup, displayNameGroup, twoFactorGroup, buttonGroup],
+    });
+
+    return profileContainer;
   }
 
   private showConfirmationModal(newProfileData: UserProfile): void {
