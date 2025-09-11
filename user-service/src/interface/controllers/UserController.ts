@@ -75,7 +75,7 @@ export class UserController {
         const existUser = await this.userService.getUserByEmail(
           request.body.email
         );
-        if (existUser.isConnectedWithGoogle && !existUser.isRegisterdPassword) {
+        if (existUser.isConnectedWithGoogle && !existUser.isRegisteredPassword) {
           reply.code(409).send({ error: "already resisterd by Google-Signin" });
         } else {
           reply.code(409).send({ error: "User already exists" });
@@ -93,7 +93,7 @@ export class UserController {
     try {
       const { email, password } = request.body;
       const user = await this.userService.authenticateUser(email, password);
-      if (user.isRegisterdPassword === false) {
+      if (user.isRegisteredPassword === false) {
         throw new Error("unregistered password");
       }
       reply.send(this.makeCredentialResponse(user));
@@ -138,7 +138,7 @@ export class UserController {
         }
       }
       if (
-        user.isRegisterdPassword === true &&
+        user.isRegisteredPassword === true &&
         user.isConnectedWithGoogle === false
       ) {
         reply
@@ -164,7 +164,7 @@ export class UserController {
       const payload = await this.getGooglePayload(request.body.credential);
       const email = payload?.email;
       if (!email) {
-        reply.send(400).send({ error: "Invalid credentials" });
+        reply.code(400).send({ error: "Invalid credentials" });
         return;
       }
       const user = await this.userService.authenticateUser(
@@ -223,6 +223,8 @@ export class UserController {
   async getMyPlayers(request: FastifyRequest, reply: FastifyReply) {
     try {
       const userId = (request as any).user.id;
+      // TODO: Implement player service integration
+      reply.send({ message: "getMyPlayers not yet implemented", userId });
     } catch (error: any) {
       reply.code(400).send({ error: error.message });
     }

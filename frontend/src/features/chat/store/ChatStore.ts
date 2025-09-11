@@ -1,3 +1,4 @@
+
 import { Store } from '../../../shared/store/Store.js';
 import { ChatState, ChatConversation, Message, WebSocketMessage } from '../types/index.js';
 import { UserStore } from '../../user/store/UserStore.js';
@@ -226,8 +227,7 @@ export class ChatStore extends Store<ChatState> {
 			if (!token) return;
 
 			// Get all messages for this conversation (API doesn't support 'since' parameter)
-			const chatApiUrl = import.meta.env.VITE_CHAT_API_URL || `${import.meta.env.VITE_API_URL.replace('3030', '3050')}`;
-			const url = `${chatApiUrl}/livechat/api/chat/messages/${userId}?limit=200`;
+			const url = `${import.meta.env.VITE_API_URL}/livechat/api/chat/messages/${userId}?limit=200`;
 			
 			const response = await fetch(url, {
 				headers: {
@@ -390,7 +390,7 @@ export class ChatStore extends Store<ChatState> {
 	private handleUserBlocked(data: any): void {
 		console.log('User blocked you:', data);
 		// TODO: Remove conversations with blocked user
-		this.blockUser(data.blockerId);
+		this.blockUserLegacy(data.blockerId);
 	}
 
 	private handleUserTyping(data: any): void {
@@ -465,132 +465,130 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	public async sendMessage(receiverId: number, content: string): Promise<void> {
-	try {
-		this.setState(state => ({ ...state, isLoading: true, error: null }));
-
-		const token = UserStore.getToken();
-		console.log('Token for sendMessage:', token ? `exists (${token.substring(0, 50)}...)` : 'null');
-		if (!token) {
-			throw new Error('Authentication required');
-		}
-
-		const currentUserId = this.getCurrentUserId();
-		
 		// Create temporary message for optimistic update
-		const tempMessage = {
-			id: Date.now(), // Temporary ID
-			senderId: currentUserId,
+		const tempMessage: Message = {
+			id: String(Date.now()), // Temporary ID as string
+			senderId: this.getCurrentUserId(),
 			receiverId: receiverId,
 			content: content,
 			type: 'text',
-			createdAt: new Date().toISOString(),
-			updatedAt: new Date().toISOString()
+			createdAt: new Date(),
+			updatedAt: new Date()
 		};
 
-		// Get or create conversation with real user info
-		let conversation = this.getState().conversations.get(receiverId);
-		if (!conversation) {
-			// Try to fetch real user info for the receiver
-			const userInfo = await this.fetchUserInfo(receiverId);
-			if (!userInfo) {
-				throw new Error('Cannot send message: recipient user not found');
-			}
-			
-			conversation = {
-				userId: receiverId,
-				user: userInfo,
-				messages: []
-			};
-		}
+		try {
+			this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-		// Optimistic update: Add message immediately to UI
-		console.log('DEBUG: Adding optimistic message to UI:', tempMessage);
-		this.setState(state => {
-			const conversations = new Map(state.conversations);
-			let conv = conversations.get(receiverId);
-			
-			if (!conv) {
-				// Use the conversation we created above
-				conv = conversation!;
+			const token = UserStore.getToken();
+			console.log('Token for sendMessage:', token ? `exists (${token.substring(0, 50)}...)` : 'null');
+			if (!token) {
+				throw new Error('Authentication required');
 			}
 
-			// Add the optimistic message
-			conv.messages.push(tempMessage);
-			conv.lastMessage = tempMessage;
-			conversations.set(receiverId, conv);
+			// Get or create conversation with real user info
+			let conversation = this.getState().conversations.get(receiverId);
+			if (!conversation) {
+				// Try to fetch real user info for the receiver
+				const userInfo = await this.fetchUserInfo(receiverId);
+				if (!userInfo) {
+					throw new Error('Cannot send message: recipient user not found');
+				}
+				
+				conversation = {
+					userId: receiverId,
+					user: userInfo,
+					messages: []
+				};
+			}
 
-			return { ...state, conversations };
-		});
-		
-		// Send to backend API - no local optimistic update
-		const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-				'Authorization': `Bearer ${token}`
-			},
-			body: JSON.stringify({
-				receiverId,
-				content,
-				type: 'text'
-			})
-		});
+			// Optimistic update: Add message immediately to UI
+			console.log('DEBUG: Adding optimistic message to UI:', tempMessage);
+			this.setState(state => {
+				const conversations = new Map(state.conversations);
+				let conv = conversations.get(receiverId);
+				
+				if (!conv) {
+					// Use the conversation we created above
+					conv = conversation!;
+				}
 
-		if (!response.ok) {
-			throw new Error(`Failed to send message: ${response.status}`);
-		}
+				// Add the optimistic message
+				conv.messages.push(tempMessage);
+				conv.lastMessage = tempMessage;
+				conversations.set(receiverId, conv);
 
-		const result = await response.json();
-		console.log('Message sent successfully, backend will send WebSocket confirmation:', result);
+				return { ...state, conversations };
+			});
+			
+			// Send to backend API - no local optimistic update
+			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${token}`
+				},
+				body: JSON.stringify({
+					receiverId,
+					content,
+					type: 'text'
+				})
+			});
 
-		// Replace the temporary message with the real message from server
-		if (result.success && result.message) {
+			if (!response.ok) {
+				throw new Error(`Failed to send message: ${response.status}`);
+			}
+
+			const result = await response.json();
+			console.log('Message sent successfully, backend will send WebSocket confirmation:', result);
+
+			// Replace the temporary message with the real message from server
+			if (result.success && result.message) {
+				this.setState(state => {
+					const conversations = new Map(state.conversations);
+					const conversation = conversations.get(receiverId);
+					
+					if (conversation) {
+						// Find and replace the temporary message with the real one
+						const tempMessageIndex = conversation.messages.findIndex(msg => msg.id === tempMessage.id);
+						if (tempMessageIndex !== -1) {
+							conversation.messages[tempMessageIndex] = result.message;
+							conversation.lastMessage = result.message;
+							conversations.set(receiverId, conversation);
+							console.log('DEBUG: Replaced temporary message with real message:', result.message);
+						}
+					}
+
+					return { ...state, conversations };
+				});
+			}
+
+		} catch (error) {
+			console.error('Error sending message:', error);
+			
+			// Remove the optimistic message on error
 			this.setState(state => {
 				const conversations = new Map(state.conversations);
 				const conversation = conversations.get(receiverId);
 				
 				if (conversation) {
-					// Find and replace the temporary message with the real one
-					const tempMessageIndex = conversation.messages.findIndex(msg => msg.id === tempMessage.id);
-					if (tempMessageIndex !== -1) {
-						conversation.messages[tempMessageIndex] = result.message;
-						conversation.lastMessage = result.message;
-						conversations.set(receiverId, conversation);
-						console.log('DEBUG: Replaced temporary message with real message:', result.message);
-					}
+					// Remove the failed optimistic message
+					conversation.messages = conversation.messages.filter(msg => msg.id !== tempMessage.id);
+					conversation.lastMessage = conversation.messages.length > 0
+						? conversation.messages[conversation.messages.length - 1]
+						: undefined;
+					conversations.set(receiverId, conversation);
 				}
 
-				return { ...state, conversations };
+				return {
+					...state,
+					conversations,
+					error: error instanceof Error ? error.message : 'Failed to send message'
+				};
 			});
+		} finally {
+			this.setState(state => ({ ...state, isLoading: false }));
 		}
-
-	} catch (error) {
-		console.error('Error sending message:', error);
-		
-		// Remove the optimistic message on error
-		this.setState(state => {
-			const conversations = new Map(state.conversations);
-			const conversation = conversations.get(receiverId);
-			
-			if (conversation) {
-				// Remove the failed optimistic message
-				conversation.messages = conversation.messages.filter(msg => msg.id !== tempMessage.id);
-				conversation.lastMessage = conversation.messages.length > 0 
-					? conversation.messages[conversation.messages.length - 1] 
-					: undefined;
-				conversations.set(receiverId, conversation);
-			}
-
-			return {
-				...state,
-				conversations,
-				error: error instanceof Error ? error.message : 'Failed to send message'
-			};
-		});
-	} finally {
-		this.setState(state => ({ ...state, isLoading: false }));
 	}
-}
 
 	public async loadMessages(userId: number, limit = 200, offset = 0): Promise<void> {
 	try {
@@ -652,7 +650,7 @@ export class ChatStore extends Store<ChatState> {
 				conversations.set(userId, updatedConversation);
 
 				console.log(`Updated conversation for userId ${userId} with ${allMessages.length} messages from database:`, updatedConversation);
-				console.log(`Messages for user ${userId}:`, allMessages.map(msg => ({
+				console.log(`Messages for user ${userId}:`, allMessages.map((msg: any) => ({
 					id: msg.id,
 					senderId: msg.senderId,
 					receiverId: msg.receiverId,
@@ -754,12 +752,9 @@ export class ChatStore extends Store<ChatState> {
 							const conversation = {
 								userId: conv.userId,
 								user: user,
-								messages: conv.lastMessage ? [conv.lastMessage] : []
+								messages: conv.lastMessage ? [conv.lastMessage] : [],
+								lastMessage: conv.lastMessage
 							};
-							
-							if (conv.lastMessage) {
-								conversation.lastMessage = conv.lastMessage;
-							}
 
 							console.log(`ChatStore: Created conversation object:`, conversation);
 							conversations.set(conv.userId, conversation);
@@ -1087,7 +1082,7 @@ export class ChatStore extends Store<ChatState> {
 		const currentUser = UserStore.getCurrentUser();
 		if (currentUser && currentUser.id) {
 			console.log('[ChatStore] Connecting WebSocket for user:', currentUser.id);
-			this.connectWebSocket(currentUser.id);
+			this.connectWebSocket(Number(currentUser.id));
 		}
 	}
 

@@ -137,6 +137,8 @@ services:
       - CHOKIDAR_USEPOLLING=true
       - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
+      - VITE_API_URL=http://localhost:8000
+      - VITE_WEBSOCKET_URL=ws://localhost:3050
     depends_on:
       # backend:
       #   condition: service_started
@@ -146,7 +148,7 @@ services:
       - frontend_network
       - backend_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      test: ["CMD", "curl", "-kf", "https://localhost:3000"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -174,7 +176,7 @@ services:
     #   backend:
     #     condition: service_started
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/auth/api/users"]
       interval: 30s
       timeout: 10s
       retries: 3

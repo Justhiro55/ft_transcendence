@@ -72,15 +72,31 @@ export default async function (fastify: FastifyInstance, options: any) {
       querystring: {
         type: 'object',
         properties: {
-          q: { type: 'string', minLength: 1 }
+          q: { type: 'string', minLength: 1 },
+          limit: { type: 'number', minimum: 1, maximum: 100 },
+          offset: { type: 'number', minimum: 0 }
         },
         required: ['q']
       }
     }
   }, userController.searchUsers.bind(userController));
 
-  // Get all users (for development/testing)
+  // Get all users (supports both / and /all endpoints for compatibility)
   fastify.get('/', {
+    onRequest: [fastify.authenticate],
+    schema: {
+      querystring: {
+        type: 'object',
+        properties: {
+          limit: { type: 'number', minimum: 1, maximum: 100, default: 50 },
+          offset: { type: 'number', minimum: 0, default: 0 }
+        }
+      }
+    }
+  }, userController.getAllUsers.bind(userController));
+
+  // Alternative endpoint for getAllUsers (backward compatibility)
+  fastify.get('/all', {
     onRequest: [fastify.authenticate],
     schema: {
       querystring: {

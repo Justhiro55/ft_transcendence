@@ -108,14 +108,6 @@ export class UserService {
     await this.userRepository.save(user);
   }
 
-  async searchUsers(query: string, excludeUserId?: number): Promise<User[]> {
-    return this.userRepository.searchUsers(query, excludeUserId);
-  }
-
-  async getAllUsers(limit: number = 50, offset: number = 0, excludeUserId?: number): Promise<User[]> {
-    return this.userRepository.findAllUsers(limit, offset, excludeUserId);
-  }
-
   async connectAccountWithGoogle(email: string): Promise<void> {
     const user = await this.getUserByEmail(email);
     if (user.isRegisteredPassword === false) {
@@ -123,5 +115,26 @@ export class UserService {
     }
     user.isConnectedWithGoogle = true;
     await this.userRepository.save(user);
+  }
+
+  async searchUsers(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+    if (!query.trim()) {
+      return [];
+    }
+    // Try both methods for compatibility
+    try {
+      return await this.userRepository.searchByEmailOrDisplayName(query, limit, offset, excludeUserId);
+    } catch {
+      return this.userRepository.searchUsers(query, excludeUserId);
+    }
+  }
+
+  async getAllUsers(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+    // Try both methods for compatibility
+    try {
+      return await this.userRepository.findAll(limit, offset, excludeUserId);
+    } catch {
+      return this.userRepository.findAllUsers(limit, offset, excludeUserId);
+    }
   }
 }

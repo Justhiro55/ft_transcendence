@@ -187,8 +187,8 @@ export class FriendStore extends Store<FriendState> {
   public updateFriendOnlineStatus(userId: number, isOnline: boolean): void {
     this.setState(state => ({
       ...state,
-      friends: state.friends.map(friend => 
-        friend.id === userId 
+      friends: state.friends.map(friend =>
+        friend.id === userId
           ? { ...friend, isOnline, lastSeen: isOnline ? undefined : new Date() }
           : friend
       )

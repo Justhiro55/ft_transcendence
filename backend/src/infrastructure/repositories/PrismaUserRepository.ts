@@ -107,7 +107,6 @@ export class PrismaUserRepository implements UserRepository {
 			where: { id },
 		});
 	}
-
 	async updateOnlineStatus(id: number, isOnline: boolean): Promise<void> {
 		await this.prisma.user.update({
 			where: { id },
@@ -118,7 +117,7 @@ export class PrismaUserRepository implements UserRepository {
 		});
 	}
 
-	async findAllUsers(limit: number = 50, offset: number = 0, excludeUserId?: number): Promise<User[]> {
+	async findAllUsers(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
 		const whereClause = excludeUserId ? { id: { not: excludeUserId } } : {};
 		
 		const results = await this.prisma.user.findMany({
@@ -162,7 +161,7 @@ export class PrismaUserRepository implements UserRepository {
 		}));
 	}
 
-	async searchUsers(query: string, excludeUserId?: number): Promise<User[]> {
+	async searchUsers(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
 		const whereClause: any = {
 			OR: [
 				{ email: { contains: query } },
@@ -191,7 +190,8 @@ export class PrismaUserRepository implements UserRepository {
 				createdAt: true,
 				updatedAt: true,
 			},
-			take: 20, // Limit results
+			take: limit,
+			skip: offset,
 			orderBy: {
 				isOnline: 'desc'
 			}

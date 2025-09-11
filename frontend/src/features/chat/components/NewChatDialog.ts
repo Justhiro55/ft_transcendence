@@ -173,7 +173,7 @@ export class NewChatDialog {
 			// Filter users based on query and exclude fake users
 			const filteredUsers = this.allUsers.filter(user => {
 				// Filter out current user (can't add yourself as friend)
-				if (currentUserId && user.id === currentUserId) {
+				if (currentUserId && user.id === Number(currentUserId)) {
 					return false;
 				}
 

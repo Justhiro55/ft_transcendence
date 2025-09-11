@@ -48,9 +48,8 @@ export class PrismaUserRepository implements UserRepository {
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
-      isRegisteredPassword: result.isRegisteredPassword,
-      isConnectedWithGoogle: result.isConnectedWithGoogle,
-
+			isRegisteredPassword: result.isRegisteredPassword,
+			isConnectedWithGoogle: result.isConnectedWithGoogle,
 		});
 	}
 

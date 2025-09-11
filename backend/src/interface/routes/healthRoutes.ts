@@ -51,8 +51,8 @@ export default async function (fastify: FastifyInstance, options: any) {
         });
       }
     } catch (error) {
-      fastify.log.error(`Readiness check error:`);
-      return reply.status(503).send({
+      fastify.log.error(`Readiness check error: ${error}`);
+      return reply.status(503 as any).send({
         status: 'not_ready',
         timestamp: new Date().toISOString()
       });

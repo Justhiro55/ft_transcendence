@@ -94,7 +94,7 @@ export class Api {
   private baseUrl: string;
 
   private constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || `http://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
+    this.baseUrl = import.meta.env.VITE_API_URL || `http://localhost:8000`;
   }
 
   public static getInstance(): Api {
@@ -225,10 +225,10 @@ export class Api {
       }
 
       UserStore.login(data.token, {
-        id: data.user?.id,
+        id: String(data.user?.id),
         email: data.user?.email,
-        displayName: (data.user as UserWithProfile)?.displayName,
-        avatar: (data.user as UserWithProfile)?.avatar,
+        name: (data.user as UserWithProfile)?.displayName,
+        avatarUrl: (data.user as UserWithProfile)?.avatar,
       });
 
       return data;
@@ -324,10 +324,10 @@ export class Api {
       );
 
       UserStore.updateUserInfo({
-        id: responseData.id,
+        id: String(responseData.id),
         email: responseData.email,
-        displayName: responseData.displayName,
-        avatar: responseData.avatar,
+        name: responseData.displayName,
+        avatarUrl: responseData.avatar,
       });
 
       return responseData;

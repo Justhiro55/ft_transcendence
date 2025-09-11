@@ -17,7 +17,7 @@ const dbPlugin: FastifyPluginAsync = async (fastify) => {
 
     fastify.log.info('Database connection established (Prisma)');
   } catch (err) {
-    fastify.log.error(`Failed to connect to database:`);
+    fastify.log.error(`Failed to connect to database: ${err}`);
     throw err;
   }
 };

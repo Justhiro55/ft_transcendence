@@ -336,7 +336,7 @@ export class ChatPage extends BasePage {
 				if (data.accept) {
 					SuccessToast.show('Game invite accepted!');
 					// Redirect to game
-					Router.navigate('/game');
+					Router.getInstance().navigate('/game');
 				} else {
 					SuccessToast.show('Game invite declined.');
 				}
