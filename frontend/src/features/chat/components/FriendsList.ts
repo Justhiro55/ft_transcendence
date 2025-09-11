@@ -168,9 +168,16 @@ export class FriendsList {
     return item;
   }
 
-  private formatLastSeen(lastSeen: Date): string {
+  private formatLastSeen(lastSeen: Date | string): string {
     const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - lastSeen.getTime()) / (1000 * 60));
+    const lastSeenDate = typeof lastSeen === 'string' ? new Date(lastSeen) : lastSeen;
+    
+    // Invalid date check
+    if (isNaN(lastSeenDate.getTime())) {
+      return 'unknown';
+    }
+    
+    const diffInMinutes = Math.floor((now.getTime() - lastSeenDate.getTime()) / (1000 * 60));
 
     if (diffInMinutes < 1) return 'just now';
     if (diffInMinutes < 60) return `${diffInMinutes}m ago`;

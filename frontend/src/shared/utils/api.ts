@@ -860,6 +860,55 @@ export class Api {
       return { success: false, error: 'Failed to get friends' };
     }
   }
+
+  // Online status methods
+  async updateOnlineStatus(isOnline: boolean): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ message: string; isOnline: boolean }>(
+        ServiceUrl.Auth,
+        '/users/me/online-status',
+        {
+          method: 'PUT',
+          body: JSON.stringify({ isOnline }),
+        }
+      );
+      return { success: true };
+    } catch (error: unknown) {
+      console.error(`Error updating online status to ${isOnline}:`, error);
+      return { success: false, error: 'Failed to update online status' };
+    }
+  }
+
+  async getOnlineUsers(): Promise<{ success: boolean; users?: User[]; error?: string }> {
+    try {
+      console.log('[API] Fetching online users from:', `${this.baseUrl}${ServiceUrl.Auth}/users/online`);
+      const users = await this._request<User[]>(
+        ServiceUrl.Auth,
+        '/users/online'
+      );
+      console.log('[API] Online users response:', users);
+      return { success: true, users };
+    } catch (error: unknown) {
+      console.error('[API] Error getting online users:', error);
+      return { success: false, error: 'Failed to get online users' };
+    }
+  }
+
+  async sendHeartbeat(): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ message: string; timestamp: string }>(
+        ServiceUrl.Auth,
+        '/users/me/heartbeat',
+        {
+          method: 'POST',
+        }
+      );
+      return { success: true };
+    } catch (error: unknown) {
+      console.error('Error sending heartbeat:', error);
+      return { success: false, error: 'Failed to send heartbeat' };
+    }
+  }
 }
 
 export const api: Api = Api.getInstance();
