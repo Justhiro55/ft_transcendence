@@ -6,6 +6,7 @@ import { playerRoutes } from "./game/playerRoutes";
 import { gameRoutes } from "./game/gameRoutes";
 import { healthRoutes } from "./game/healthRoutes";
 import { tournamentRoutes } from "./game/tournamentRoutes";
+import { chatRoutes } from "./chat/chatRoutes"
 
 // ユーザー管理サービスのルート登録
 export async function registerUserServiceRoutes(fastify: FastifyInstance) {
@@ -22,6 +23,7 @@ export async function registerGameServiceRoutes(fastify: FastifyInstance) {
 
 // 全サービスのルートをまとめて登録
 export async function registerRoutes(fastify: FastifyInstance) {
+  await chatRoutes(fastify)
   await registerUserServiceRoutes(fastify);
   await registerGameServiceRoutes(fastify);
 }

@@ -8,7 +8,7 @@ export class UserService {
     private hashingService: HashingService
   ) {}
 
-  async createUser(email: string, password: string, isRegisterdPasswordArg = true, isConnectedWithGoogleArg = false): Promise<User> {
+  async createUser(email: string, password: string, isRegisteredPasswordArg = true, isConnectedWithGoogleArg = false): Promise<User> {
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       throw new Error('User with this email already exists');
@@ -20,7 +20,7 @@ export class UserService {
       passwordHash,
       isTwoFactorEnabled: false,
       twoFactorSecret: undefined,
-      isRegisterdPassword: isRegisterdPasswordArg,
+      isRegisteredPassword: isRegisteredPasswordArg,
       isConnectedWithGoogle: isConnectedWithGoogleArg,
     });
 
@@ -62,7 +62,12 @@ export class UserService {
     return await this.userRepository.isExistByEmail(email);
   }
 
-  async updateUser(id: number, updates: Partial<{ email: string; password: string }>): Promise<User> {
+  async updateUser(id: number, updates: Partial<{ 
+    email: string; 
+    password: string; 
+    displayName: string; 
+    avatar: string; 
+  }>): Promise<User> {
     const user = await this.getUserById(id);
 
     if (updates.email) {
@@ -75,6 +80,14 @@ export class UserService {
 
     if (updates.password) {
       user.passwordHash = await this.hashingService.hash(updates.password);
+    }
+
+    if (updates.displayName !== undefined) {
+      (user as any).displayName = updates.displayName;
+    }
+
+    if (updates.avatar !== undefined) {
+      (user as any).avatar = updates.avatar;
     }
 
     await this.userRepository.save(user);
@@ -97,10 +110,31 @@ export class UserService {
 
   async connectAccountWithGoogle(email: string): Promise<void> {
     const user = await this.getUserByEmail(email);
-    if (user.isRegisterdPassword === false) {
+    if (user.isRegisteredPassword === false) {
       throw new Error('dose not register password');
     }
     user.isConnectedWithGoogle = true;
     await this.userRepository.save(user);
+  }
+
+  async searchUsers(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+    if (!query.trim()) {
+      return [];
+    }
+    // Try both methods for compatibility
+    try {
+      return await this.userRepository.searchByEmailOrDisplayName(query, limit, offset, excludeUserId);
+    } catch {
+      return this.userRepository.searchUsers(query, excludeUserId);
+    }
+  }
+
+  async getAllUsers(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+    // Try both methods for compatibility
+    try {
+      return await this.userRepository.findAll(limit, offset, excludeUserId);
+    } catch {
+      return this.userRepository.findAllUsers(limit, offset, excludeUserId);
+    }
   }
 }

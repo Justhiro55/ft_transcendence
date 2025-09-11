@@ -3,14 +3,16 @@
 import { FastifyInstance } from "fastify";
 import proxy from "@fastify/http-proxy";
 
-const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://user-service:3000";
+const GAME_SERVICE_BASE_URL =
+  process.env.GAME_SERVICE_BASE_URL || "http://user-service:3000";
 
 export async function gameRoutes(fastify: FastifyInstance) {
   fastify.register(proxy, {
     upstream: GAME_SERVICE_BASE_URL,
     prefix: "/api/games",
     http2: false,
-    });
+    httpMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  });
 
   // 他にもpingpongゲーム関連の個別routeを追加可能
 }

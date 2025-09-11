@@ -16,12 +16,16 @@ export class PrismaUserRepository implements UserRepository {
 			id: result.id,
 			email: result.email,
 			passwordHash: result.passwordHash,
+			displayName: result.displayName || undefined,
+			avatar: result.avatar || undefined,
+			isOnline: result.isOnline,
+			lastSeen: result.lastSeen || undefined,
 			isTwoFactorEnabled: result.isTwoFactorEnabled,
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
-      isRegisterdPassword: result.isRegisteredPassword,
-      isConnectedWithGoogle: result.isRegisteredPassword,
+      isRegisteredPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isConnectedWithGoogle,
 		});
 	}
 
@@ -36,11 +40,15 @@ export class PrismaUserRepository implements UserRepository {
 			id: result.id,
 			email: result.email,
 			passwordHash: result.passwordHash,
+			displayName: result.displayName || undefined,
+			avatar: result.avatar || undefined,
+			isOnline: result.isOnline,
+			lastSeen: result.lastSeen || undefined,
 			isTwoFactorEnabled: result.isTwoFactorEnabled,
 			twoFactorSecret: result.twoFactorSecret || undefined,
 			createdAt: result.createdAt,
 			updatedAt: result.updatedAt,
-      isRegisterdPassword: result.isRegisteredPassword,
+      isRegisteredPassword: result.isRegisteredPassword,
       isConnectedWithGoogle: result.isConnectedWithGoogle,
 
 		});
@@ -65,9 +73,13 @@ export class PrismaUserRepository implements UserRepository {
 				data: {
 					email: user.email,
 					passwordHash: user.passwordHash,
+					displayName: user.displayName,
+					avatar: user.avatar,
+					isOnline: user.isOnline,
+					lastSeen: user.lastSeen,
 					isTwoFactorEnabled: user.isTwoFactorEnabled,
 					twoFactorSecret: user.twoFactorSecret,
-					isRegisteredPassword: user.isRegisterdPassword,
+					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
 				},
 			});
@@ -76,9 +88,13 @@ export class PrismaUserRepository implements UserRepository {
 				data: {
 					email: user.email,
 					passwordHash: user.passwordHash,
+					displayName: user.displayName,
+					avatar: user.avatar,
+					isOnline: user.isOnline || false,
+					lastSeen: user.lastSeen,
 					isTwoFactorEnabled: user.isTwoFactorEnabled,
 					twoFactorSecret: user.twoFactorSecret,
-					isRegisteredPassword: user.isRegisterdPassword,
+					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
 				},
 			});
@@ -90,5 +106,111 @@ export class PrismaUserRepository implements UserRepository {
 		await this.prisma.user.delete({
 			where: { id },
 		});
+	}
+	async updateOnlineStatus(id: number, isOnline: boolean): Promise<void> {
+		await this.prisma.user.update({
+			where: { id },
+			data: {
+				isOnline,
+				lastSeen: isOnline ? null : new Date(),
+			},
+		});
+	}
+
+	async findAllUsers(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+		const whereClause = excludeUserId ? { id: { not: excludeUserId } } : {};
+		
+		const results = await this.prisma.user.findMany({
+			where: whereClause,
+			select: {
+				id: true,
+				email: true,
+				passwordHash: true,
+				displayName: true,
+				avatar: true,
+				isOnline: true,
+				lastSeen: true,
+				isTwoFactorEnabled: true,
+				twoFactorSecret: true,
+				isRegisteredPassword: true,
+				isConnectedWithGoogle: true,
+				createdAt: true,
+				updatedAt: true,
+			},
+			take: limit,
+			skip: offset,
+			orderBy: {
+				createdAt: 'desc'
+			}
+		});
+
+		return results.map(result => new User({
+			id: result.id,
+			email: result.email,
+			passwordHash: result.passwordHash,
+			displayName: result.displayName || undefined,
+			avatar: result.avatar || undefined,
+			isOnline: result.isOnline,
+			lastSeen: result.lastSeen || undefined,
+			isTwoFactorEnabled: result.isTwoFactorEnabled,
+			twoFactorSecret: result.twoFactorSecret || undefined,
+			isRegisteredPassword: result.isRegisteredPassword ?? true,
+			isConnectedWithGoogle: result.isConnectedWithGoogle ?? false,
+			createdAt: result.createdAt,
+			updatedAt: result.updatedAt,
+		}));
+	}
+
+	async searchUsers(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+		const whereClause: any = {
+			OR: [
+				{ email: { contains: query } },
+				{ displayName: { contains: query } },
+			],
+		};
+
+		if (excludeUserId) {
+			whereClause.id = { not: excludeUserId };
+		}
+
+		const results = await this.prisma.user.findMany({
+			where: whereClause,
+			select: {
+				id: true,
+				email: true,
+				passwordHash: true,
+				displayName: true,
+				avatar: true,
+				isOnline: true,
+				lastSeen: true,
+				isTwoFactorEnabled: true,
+				twoFactorSecret: true,
+				isRegisteredPassword: true,
+				isConnectedWithGoogle: true,
+				createdAt: true,
+				updatedAt: true,
+			},
+			take: limit,
+			skip: offset,
+			orderBy: {
+				isOnline: 'desc'
+			}
+		});
+
+		return results.map(result => new User({
+			id: result.id,
+			email: result.email,
+			passwordHash: result.passwordHash,
+			displayName: result.displayName || undefined,
+			avatar: result.avatar || undefined,
+			isOnline: result.isOnline,
+			lastSeen: result.lastSeen || undefined,
+			isTwoFactorEnabled: result.isTwoFactorEnabled,
+			twoFactorSecret: result.twoFactorSecret || undefined,
+			isRegisteredPassword: result.isRegisteredPassword ?? true,
+			isConnectedWithGoogle: result.isConnectedWithGoogle ?? false,
+			createdAt: result.createdAt,
+			updatedAt: result.updatedAt,
+		}));
 	}
 }

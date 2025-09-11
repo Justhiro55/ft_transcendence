@@ -20,14 +20,17 @@ interface Player {
 }
 
 interface User {
-  id: string;
+  id: number;
   email: string;
-  isTwoFactorEnabled: boolean;
+  displayName?: string;
+  isTwoFactorEnabled?: boolean;
+  isOnline?: boolean;
+  lastSeen?: string;
 }
 
 interface UserWithProfile extends User {
-  name?: string;
-  avatarUrl?: string;
+  displayName?: string;
+  avatar?: string;
 }
 
 interface AuthResponse {
@@ -82,7 +85,8 @@ interface Game {
 // サービスごとのURL prefixを型で定義
 export enum ServiceUrl {
   Auth = '/auth/api',
-  Pingpong = '/pingpong/api'
+  Pingpong = '/pingpong/api',
+  Livechat = '/livechat/api'
 }
 
 export class Api {
@@ -90,7 +94,7 @@ export class Api {
   private baseUrl: string;
 
   private constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || `http://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
+    this.baseUrl = import.meta.env.VITE_API_URL || `http://localhost:8000`;
   }
 
   public static getInstance(): Api {
@@ -221,10 +225,10 @@ export class Api {
       }
 
       UserStore.login(data.token, {
-        id: data.user?.id,
+        id: String(data.user?.id),
         email: data.user?.email,
-        name: (data.user as UserWithProfile)?.name,
-        avatarUrl: (data.user as UserWithProfile)?.avatarUrl,
+        name: (data.user as UserWithProfile)?.displayName,
+        avatarUrl: (data.user as UserWithProfile)?.avatar,
       });
 
       return data;
@@ -286,7 +290,24 @@ export class Api {
     }
   }
 
-  async updateUserProfile(data: { isTwoFactorEnabled?: boolean }): Promise<User | null> {
+  // Get user profile by ID (for viewing other users' profiles)
+  async getUserProfileById(userId: string): Promise<UserWithProfile | null> {
+    try {
+      if (!UserStore.isAuthenticated()) {
+        console.warn('Attempting to get user profile by id while not authenticated');
+        return null;
+      }
+      return await this._request<User>(
+        ServiceUrl.Auth,
+        `/users/${userId}/profile`
+      );
+    } catch (error: unknown) {
+      console.error('Error fetching user profile by id:', error);
+      return null;
+    }
+  }
+
+  async updateUserProfile(data: { email?: string; displayName?: string; avatar?: string; isTwoFactorEnabled?: boolean }): Promise<User | null> {
     try {
       if (!UserStore.isAuthenticated()) {
         console.warn('Attempting to update user profile while not authenticated');
@@ -303,10 +324,10 @@ export class Api {
       );
 
       UserStore.updateUserInfo({
-        id: responseData.id,
+        id: String(responseData.id),
         email: responseData.email,
-        name: responseData.name,
-        avatarUrl: responseData.avatarUrl,
+        name: responseData.displayName,
+        avatarUrl: responseData.avatar,
       });
 
       return responseData;
@@ -654,6 +675,189 @@ export class Api {
     } catch (error: unknown) {
       console.error(`Error enrolling in tournament ${tournamentId}:`, error);
       return null;
+    }
+  }
+
+  async searchUsers(query: string, limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
+    try {
+      const users = await this._request<User[]>(ServiceUrl.Auth, `/users/search?q=${encodeURIComponent(query)}`);
+      return { success: true, users };
+    } catch (error: unknown) {
+      console.error('Error searching users:', error);
+      return { success: false, users: [] };
+    }
+  }
+
+  async getAllUsers(limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
+    try {
+      const users = await this._request<User[]>(ServiceUrl.Auth, `/users?limit=${limit}&offset=${offset}`);
+      return { success: true, users };
+    } catch (error: unknown) {
+      console.error('Error fetching all users:', error);
+      return { success: false, users: [] };
+    }
+  }
+
+  async getUserById(userId: number): Promise<User | null> {
+    try {
+      return await this._request<User>(ServiceUrl.Auth, `/users/${userId}/profile`);
+    } catch (error: unknown) {
+      console.error(`Error fetching user by id ${userId}:`, error);
+      return null;
+    }
+  }
+
+  // Block functionality methods
+  async blockUser(blockedId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; block?: any; error?: string }>(
+        ServiceUrl.Auth,
+        '/chat/block',
+        {
+          method: 'POST',
+          body: JSON.stringify({ blockedId }),
+        }
+      );
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`Error blocking user ${blockedId}:`, error);
+      return { success: false, error: 'Failed to block user' };
+    }
+  }
+
+  async unblockUser(blockedId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        '/chat/unblock',
+        {
+          method: 'POST',
+          body: JSON.stringify({ blockedId }),
+        }
+      );
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`Error unblocking user ${blockedId}:`, error);
+      return { success: false, error: 'Failed to unblock user' };
+    }
+  }
+
+  async checkMultipleBlockStatus(targetUserIds: number[]): Promise<{ 
+    success: boolean; 
+    blockStatuses?: { userId: number; isBlocked: boolean }[]; 
+    error?: string 
+  }> {
+    try {
+      const result = await this._request<{ 
+        success: boolean; 
+        blockStatuses?: { userId: number; isBlocked: boolean }[]; 
+        error?: string 
+      }>(
+        ServiceUrl.Auth,
+        '/chat/check-multiple',
+        {
+          method: 'POST',
+          body: JSON.stringify({ targetUserIds }),
+        }
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error checking multiple block status:`, error);
+      return { success: false, error: 'Failed to check block status' };
+    }
+  }
+
+  async isUserBlocked(blockerId: number, blockedId: number): Promise<{ 
+    success: boolean; 
+    isBlocked: boolean; 
+    error?: string 
+  }> {
+    try {
+      const result = await this._request<{ success: boolean; isBlocked: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        `/chat/is-blocked?blockerId=${blockerId}&blockedId=${blockedId}`
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error checking if user ${blockedId} is blocked by ${blockerId}:`, error);
+      return { success: false, isBlocked: false, error: 'Failed to check block status' };
+    }
+  }
+
+  async getBlockedUsers(): Promise<{ success: boolean; blockedUsers?: any[]; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; blockedUsers?: any[]; error?: string }>(
+        ServiceUrl.Auth,
+        '/chat/blocked'
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error getting blocked users:`, error);
+      return { success: false, error: 'Failed to get blocked users' };
+    }
+  }
+
+  // Friend functionality methods
+  async addFriend(friendId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      console.log(`[API] addFriend called for friendId: ${friendId}`);
+      const requestBody = { friendId };
+      console.log(`[API] Request body:`, requestBody);
+      
+      const result = await this._request<{ success: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        '/friends',
+        {
+          method: 'POST',
+          body: JSON.stringify(requestBody),
+        }
+      );
+      
+      console.log(`[API] addFriend response for friendId ${friendId}:`, result);
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`[API] Error adding friend ${friendId}:`, error);
+      console.error(`[API] Error details:`, {
+        name: error instanceof Error ? error.name : 'Unknown',
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : 'No stack trace'
+      });
+      
+      if (error instanceof ApiError) {
+        console.error(`[API] ApiError details - status: ${error.status}, message: ${error.message}, data:`, error.data);
+        return { success: false, error: error.message };
+      }
+      
+      return { success: false, error: 'Failed to add friend' };
+    }
+  }
+
+  async removeFriend(friendId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        `/friends/${friendId}`,
+        {
+          method: 'DELETE',
+        }
+      );
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`Error removing friend ${friendId}:`, error);
+      return { success: false, error: 'Failed to remove friend' };
+    }
+  }
+
+  async getFriends(): Promise<{ success: boolean; friends?: any[]; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; friends?: any[]; error?: string }>(
+        ServiceUrl.Auth,
+        '/friends'
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error getting friends:`, error);
+      return { success: false, error: 'Failed to get friends' };
     }
   }
 }

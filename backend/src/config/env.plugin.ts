@@ -6,7 +6,7 @@ import { resolve } from 'path';
 import envValidator from './env.validator.js';
 
 const __dirname = import.meta.dirname;
-const rootEnvPath = resolve(__dirname, '../../..', '.env');
+const rootEnvPath = resolve('/app', '.env');
 
 const envConfigPlugin: FastifyPluginAsync = async (fastify) => {
   try {

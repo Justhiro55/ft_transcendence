@@ -5,7 +5,6 @@ import routes from "./interface/routes/index.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
-import cors from "@fastify/cors";
 import jwt, { FastifyJWTOptions, JWT } from "@fastify/jwt";
 import { VaultService } from "./infrastructure/services/vault.service.js";
 import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
@@ -66,37 +65,6 @@ app.setErrorHandler((error, request, reply) => {
 const start = async () => {
   try {
     await app.register(configPlugins);
-
-    await app.register(jwt, {
-      secret: {
-        private: fs.readFileSync(process.env.JWT_PRIVATE_KEY_PATH ?? '/app/certs/jwt_private.pem'),
-        public: fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH ?? '/app/certs/jwt_public.pem')
-      },
-      sign: {
-        expiresIn: app.config.JWT_EXPIRES_IN || "6h",
-        algorithm: 'RS256'
-      },
-      verify: {
-        algorithms: ['RS256']
-      }
-    } as FastifyJWTOptions);
-
-    app.decorate(
-      "authenticate",
-      async function (request: FastifyRequest, reply: FastifyReply) {
-        try {
-          await request.jwtVerify();
-        } catch (err) {
-          reply.send(err);
-        }
-      }
-    );
-
-    await app.register(cors, {
-      origin: true,
-      methods: ["GET", "PUT", "POST", "DELETE", "OPTIONS", "PATCH"],
-      credentials: true,
-    });
 
     await app.register(fastifyRateLimit, {
       max: process.env.NODE_ENV === "development" ? 1000 : 100,

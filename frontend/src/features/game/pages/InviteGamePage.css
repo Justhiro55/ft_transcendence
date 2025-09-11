@@ -1,0 +1,92 @@
+.invite-game-page {
+  background: linear-gradient(135deg, #222 60%, #444 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', 'Arial', sans-serif;
+  /* ページ全体中央寄せ */
+}
+
+.invite-game-section {
+  background: rgba(30, 30, 40, 0.95);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  padding: 48px 40px;
+  max-width: 560px;
+  width: 90%;
+  text-align: center;
+  margin: auto;
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.invite-title {
+  font-size: 2.8rem;
+  color: #fff;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.2rem;
+  text-shadow: 0 2px 8px #000;
+}
+
+.invite-subtitle {
+  font-size: 1.4rem;
+  color: #ffd700;
+  margin-bottom: 1.2rem;
+}
+
+.invite-game-info {
+  background: rgba(30, 30, 40, 0.97);
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  padding: 36px 32px;
+  max-width: 480px;
+  margin: 0 auto 2rem auto;
+  border: 2px solid #0077ff;
+}
+.invite-game-info p {
+  font-size: 1.15rem;
+  color: #fff;
+  margin: 1rem 0;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+}
+.invite-game-info .invite-label {
+  color: #ffd700;
+  font-weight: bold;
+  margin-right: 0.5em;
+}
+.invite-game-info .invite-value {
+  color: #00ffcc;
+  font-weight: bold;
+}
+
+.invite-game-visual {
+  margin: 2rem 0;
+}
+
+.invite-visual {
+  font-size: 2.5rem;
+  color: #00ffcc;
+  margin-bottom: 1.5rem;
+}
+
+.invite-accept-btn {
+  background: linear-gradient(90deg, #00ffcc 0%, #0077ff 100%);
+  color: #222;
+  font-size: 1.3rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 12px;
+  padding: 0.8rem 2.2rem;
+  margin-top: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,255,204,0.2);
+  transition: background 0.2s;
+}
+.invite-accept-btn:hover {
+  background: linear-gradient(90deg, #0077ff 0%, #00ffcc 100%);
+  color: #fff;
+}

@@ -1,10 +1,16 @@
 import fp from 'fastify-plugin';
 import { FastifyInstance } from 'fastify';
 import { UserController } from '../interface/controllers/UserController.js';
+import { BlockController } from '../interface/controllers/BlockController.js';
+import { FriendController } from '../interface/controllers/FriendController.js';
 import { UserService } from '../application/services/UserService.js';
 import { AuthService } from '../application/services/AuthService.js';
+import { BlockService } from '../application/services/BlockService.js';
+import { FriendService } from '../application/services/FriendService.js';
 import { FastifyJwtService } from '../infrastructure/services/FastifyJwtService.js';
 import { PrismaUserRepository } from '../infrastructure/repositories/PrismaUserRepository.js';
+import { PrismaBlockRepository } from '../infrastructure/repositories/PrismaBlockRepository.js';
+import { PrismaFriendshipRepository } from '../infrastructure/repositories/PrismaFriendshipRepository.js';
 import { HealthService } from '../application/services/HealthService.js';
 import { createContainer, asClass, asFunction, asValue, Lifetime, AwilixContainer } from 'awilix';
 import { prisma } from '../infrastructure/database/prisma/index.js';
@@ -15,8 +21,10 @@ declare module 'fastify' {
   }
 }
 
+export let container: AwilixContainer;
+
 export default fp(async (fastify: FastifyInstance) => {
-  const container = createContainer();
+  container = createContainer();
 
   container.register({
     prisma: asValue(prisma)
@@ -28,6 +36,16 @@ export default fp(async (fastify: FastifyInstance) => {
     }, {
       lifetime: Lifetime.SINGLETON
     }),
+    blockRepository: asFunction(({ prisma }) => {
+      return new PrismaBlockRepository(prisma);
+    }, {
+      lifetime: Lifetime.SINGLETON
+    }),
+    friendshipRepository: asFunction(({ prisma }) => {
+      return new PrismaFriendshipRepository(prisma);
+    }, {
+      lifetime: Lifetime.SINGLETON
+    })
   });
 
   container.register({
@@ -48,6 +66,14 @@ export default fp(async (fastify: FastifyInstance) => {
       return new HealthService(prisma);
     }, {
       lifetime: Lifetime.SINGLETON
+    }),
+   blockService: asClass(BlockService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    friendService: asClass(FriendService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
     })
   });
 
@@ -85,6 +111,15 @@ export default fp(async (fastify: FastifyInstance) => {
     userController: asClass(UserController, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
+    }),
+    blockController: asClass(BlockController, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    friendController: asFunction(({ friendService }) => {
+      return new FriendController(friendService, fastify);
+    }, {
+      lifetime: Lifetime.SINGLETON
     }),
   });
 

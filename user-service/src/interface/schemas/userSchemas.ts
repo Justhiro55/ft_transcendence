@@ -1,3 +1,4 @@
+import { kMaxLength } from 'buffer';
 import { FastifySchema } from 'fastify';
 
 export const registerSchema: FastifySchema = {
@@ -179,6 +180,8 @@ export const getUserProfileSchema: FastifySchema = {
       properties: {
         id: { type: 'number' },
         email: { type: 'string' },
+        displayName: {type: 'string'},
+        avatar: {type: 'string'},
         isTwoFactorEnabled: { type: 'boolean' },
         createdAt: { type: 'string', format: 'date-time' },
         updatedAt: { type: 'string', format: 'date-time' }
@@ -201,7 +204,12 @@ export const updateUserProfileSchema: FastifySchema = {
       password: {
         type: 'string',
         minLength: 8
-      }
+      },
+      displayName: {
+        type: 'string',
+        maxLength: 30
+      },
+      avatar: {type: 'string'}
     }
   },
   response: {
@@ -211,6 +219,35 @@ export const updateUserProfileSchema: FastifySchema = {
         id: { type: 'number' },
         email: { type: 'string' },
         message: { type: 'string' }
+      }
+    }
+  }
+};
+
+export const getUserByIdSchema: FastifySchema = {
+  tags: ['users'],
+  description: 'Get user by ID (for internal service use)',
+  params: {
+    type: 'object',
+    properties: {
+      id: { type: 'number' }
+    },
+    required: ['id']
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        id: { type: 'number' },
+        email: { type: 'string' },
+        createdAt: { type: 'string', format: 'date-time' },
+        updatedAt: { type: 'string', format: 'date-time' }
+      }
+    },
+    404: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
       }
     }
   }

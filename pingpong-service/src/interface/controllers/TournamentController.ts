@@ -1,15 +1,18 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { TournamentService } from '../../application/services/TournamentService.js';
+import { FastifyRequest, FastifyReply } from "fastify";
+import { TournamentService } from "../../application/services/TournamentService.js";
 
 export class TournamentController {
   constructor(private tournamentService: TournamentService) {}
 
-  async createTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async createTournament(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { name } = request.body as { name: string };
 
       if (!name) {
-        reply.code(400).send({ error: 'Tournament name is required' });
+        reply.code(400).send({ error: "Tournament name is required" });
         return;
       }
 
@@ -20,7 +23,10 @@ export class TournamentController {
     }
   }
 
-  async getAllTournaments(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async getAllTournaments(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const tournaments = await this.tournamentService.getAllTournaments();
       reply.code(200).send(tournaments);
@@ -29,10 +35,15 @@ export class TournamentController {
     }
   }
 
-  async getTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async getTournament(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const tournament = await this.tournamentService.getTournament(parseInt(id, 10));
+      const tournament = await this.tournamentService.getTournament(
+        parseInt(id, 10)
+      );
 
       if (!tournament) {
         reply.code(404).send({ error: `Tournament with id ${id} not found` });
@@ -45,142 +56,210 @@ export class TournamentController {
     }
   }
 
-  async getTournamentsByStatus(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async getTournamentsByStatus(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { status } = request.params as { status: string };
-      const tournaments = await this.tournamentService.getTournamentsByStatus(status);
+      const tournaments = await this.tournamentService.getTournamentsByStatus(
+        status
+      );
       reply.code(200).send(tournaments);
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
     }
   }
 
-  async getTournamentsByPlayerId(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async getTournamentsByPlayerId(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { playerId } = request.params as { playerId: string };
-      const tournaments = await this.tournamentService.getTournamentsByPlayerId(parseInt(playerId, 10));
+      const tournaments = await this.tournamentService.getTournamentsByPlayerId(
+        parseInt(playerId, 10)
+      );
       reply.code(200).send(tournaments);
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
     }
   }
 
-  async registerPlayerForTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async registerPlayerForTournament(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const { alias, userId } = request.body as { alias: string; userId?: number };
+      const { alias, userId } = request.body as {
+        alias: string;
+        userId?: number;
+      };
 
       if (!alias) {
-        reply.code(400).send({ error: 'Player alias is required' });
+        reply.code(400).send({ error: "Player alias is required" });
         return;
       }
 
-      const player = await this.tournamentService.registerPlayerForTournament(parseInt(id, 10), alias, userId);
+      const player = await this.tournamentService.registerPlayerForTournament(
+        parseInt(id, 10),
+        alias,
+        userId
+      );
       reply.code(201).send(player);
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
 
-  async getTournamentPlayers(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async getTournamentPlayers(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const players = await this.tournamentService.getTournamentPlayers(parseInt(id, 10));
+      const players = await this.tournamentService.getTournamentPlayers(
+        parseInt(id, 10)
+      );
       reply.code(200).send(players);
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
 
-  async removePlayerFromTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async removePlayerFromTournament(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
-      const { id, playerId } = request.params as { id: string; playerId: string };
+      const { id, playerId } = request.params as {
+        id: string;
+        playerId: string;
+      };
 
-      const tournament = await this.tournamentService.removePlayerFromTournament(parseInt(id, 10), parseInt(playerId, 10));
+      const tournament =
+        await this.tournamentService.removePlayerFromTournament(
+          parseInt(id, 10),
+          parseInt(playerId, 10)
+        );
       reply.code(200).send({
-        message: 'Player removed from tournament successfully',
+        message: "Player removed from tournament successfully",
         tournamentId: id,
-        playerId
+        playerId,
       });
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
 
-  async startTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async startTournament(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const tournament = await this.tournamentService.startTournament(parseInt(id, 10));
+      const tournament = await this.tournamentService.startTournament(
+        parseInt(id, 10)
+      );
       reply.code(200).send({
-        message: 'Tournament started successfully',
+        message: "Tournament started successfully",
         tournamentId: id,
-        status: tournament.status
+        status: tournament.status,
       });
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
 
-  async getCurrentRoundMatches(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async getCurrentRoundMatches(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const currentRoundMatches = await this.tournamentService.getCurrentRoundMatches(parseInt(id, 10));
+      const currentRoundMatches =
+        await this.tournamentService.getCurrentRoundMatches(parseInt(id, 10));
       reply.code(200).send(currentRoundMatches);
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
     }
   }
 
-  async createGameForMatch(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async createGameForMatch(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id, matchId } = request.params as { id: string; matchId: string };
-      const result = await this.tournamentService.createGameForMatch(parseInt(id, 10), matchId);
+      const result = await this.tournamentService.createGameForMatch(
+        parseInt(id, 10),
+        matchId
+      );
 
       reply.code(200).send({
         match: result.match,
-        game: result.game
+        game: result.game,
       });
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
 
-  async setMatchResult(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async setMatchResult(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id, matchId } = request.params as { id: string; matchId: string };
       const { winnerId } = request.body as { winnerId: string };
 
       if (!winnerId) {
-        reply.code(400).send({ error: 'Winner ID is required' });
+        reply.code(400).send({ error: "Winner ID is required" });
         return;
       }
 
-      const tournament = await this.tournamentService.setMatchResult(parseInt(id, 10), matchId, parseInt(winnerId, 10));
+      const tournament = await this.tournamentService.setMatchResult(
+        parseInt(id, 10),
+        matchId,
+        parseInt(winnerId, 10)
+      );
       reply.code(200).send({
-        message: 'Match result set successfully',
+        message: "Match result set successfully",
         tournamentId: id,
         matchId,
-        winnerId
+        winnerId,
       });
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
 
-  async announceTournamentMatches(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async announceTournamentMatches(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const announcement = await this.tournamentService.announceTournamentMatches(parseInt(id, 10));
+      const announcement =
+        await this.tournamentService.announceTournamentMatches(
+          parseInt(id, 10)
+        );
       reply.code(200).send(announcement);
     } catch (error) {
       reply.code(400).send({ error: (error as Error).message });
     }
   }
 
-  async deleteTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async deleteTournament(
+    request: FastifyRequest,
+    reply: FastifyReply
+  ): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const result = await this.tournamentService.deleteTournament(parseInt(id, 10));
+      const result = await this.tournamentService.deleteTournament(
+        parseInt(id, 10)
+      );
 
       if (!result) {
         reply.code(404).send({ error: `Tournament with id ${id} not found` });
@@ -189,7 +268,7 @@ export class TournamentController {
 
       reply.code(200).send({
         success: true,
-        message: `Tournament with id ${id} deleted successfully`
+        message: `Tournament with id ${id} deleted successfully`,
       });
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });

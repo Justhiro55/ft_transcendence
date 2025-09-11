@@ -133,7 +133,7 @@ export class TournamentSidebar {
         children: `${TournamentSidebarText.playersTitle} (${players.length})`
       })
     ];
-
+  
     if (players.length === 0) {
       const emptyMessage = Text({
         as: 'p',
@@ -149,10 +149,28 @@ export class TournamentSidebar {
       children.push(playersContainer);
     }
 
+    // 招待ボタンをプレイヤー一覧の下に追加
+    if (this.tournament?.status !== 'started') {
+      const inviteButton = Button({
+        text: 'プレイヤーを招待',
+        className: 'btn btn-primary mt-4',
+        onClick: async () => {
+          const { InvitePlayerDialog } = await import('./InvitePlayerDialog.js');
+          const dialog = new InvitePlayerDialog(this.tournament.id);
+          const result = await dialog.show();
+          if (result.confirmed && result.selectedUser) {
+            // ここで招待APIやチャット送信処理を追加
+            alert(`${result.selectedUser.displayName || result.selectedUser.email}に招待しました`);
+          }
+        }
+      });
+      children.push(inviteButton);
+    }
+  
     if (this.tournament?.status === 'registration') {
       children.push(this.renderTournamentSizeValidation(players.length));
     }
-
+  
     const section = Card({
       className: TournamentSidebarClassnames.playersSection,
       content: Container({

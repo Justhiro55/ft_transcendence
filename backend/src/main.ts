@@ -16,7 +16,6 @@ const httpsOptions = {
 const app = fastify({
   logger: getLoggerOptions(),
   disableRequestLogging: true,
-  http2: true,
   https: httpsOptions,
   ajv: {
     customOptions: {
@@ -32,6 +31,14 @@ const start = async () => {
   try {
     await app.register(configPlugins);
     await app.register(dbPlugin);
+    
+    // Register WebSocket plugin first
+    await app.register(import('@fastify/websocket'));
+    
+    // Register WebSocket routes
+    await app.register((await import('./interface/routes/websocketRoutes.js')).default);
+    
+    // Register API routes with prefix
     await app.register(routes, { prefix: '/api' });
 
     await app.ready();
