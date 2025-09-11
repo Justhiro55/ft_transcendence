@@ -196,12 +196,21 @@ export class FriendService {
     try {
       const friendships = await this.friendshipRepository.findFriendsByUserId(input.userId);
       
+      // Extract unique friend IDs to prevent duplicates and exclude current user
+      const uniqueFriendIds = new Set<number>();
+      friendships.forEach((friendship) => {
+        const friendId = friendship.requesterId === input.userId
+          ? friendship.receiverId
+          : friendship.requesterId;
+        
+        // Exclude current user from friends list
+        if (friendId !== input.userId) {
+          uniqueFriendIds.add(friendId);
+        }
+      });
+      
       const friends = await Promise.all(
-        friendships.map(async (friendship) => {
-          const friendId = friendship.requesterId === input.userId 
-            ? friendship.receiverId 
-            : friendship.requesterId;
-          
+        Array.from(uniqueFriendIds).map(async (friendId) => {
           const friend = await this.userRepository.findById(friendId);
           return friend ? {
             id: friend.id,
@@ -214,8 +223,8 @@ export class FriendService {
         })
       );
 
-      return { 
-        success: true, 
+      return {
+        success: true,
         friends: friends.filter(friend => friend !== null)
       };
 
