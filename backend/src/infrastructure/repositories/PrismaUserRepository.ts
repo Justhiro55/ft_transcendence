@@ -117,7 +117,7 @@ export class PrismaUserRepository implements UserRepository {
 		});
 	}
 
-	async findAll(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+	async findAllUsers(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
 		const whereClause = excludeUserId ? { id: { not: excludeUserId } } : {};
 		
 		const results = await this.prisma.user.findMany({
@@ -161,7 +161,7 @@ export class PrismaUserRepository implements UserRepository {
 		}));
 	}
 
-	async searchByEmailOrDisplayName(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
+	async searchUsers(query: string, limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
 		const whereClause: any = {
 			OR: [
 				{ email: { contains: query } },

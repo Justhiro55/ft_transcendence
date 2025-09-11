@@ -775,10 +775,10 @@ export const registerPlayerForTournamentSchema = {
     properties: {
       alias: {
         type: 'string',
-        minLength: 3,
-        maxLength: 20,
-        pattern: '^[a-zA-Z0-9_-]+$',
-        description: 'Player alias (3-20 characters, alphanumeric, underscore and hyphen allowed)'
+        minLength: 1,
+        maxLength: 32,
+        pattern: '.*',
+        description: 'Player alias (any string, up to 32 characters)'
       },
       userId: {
         type: 'number',

@@ -2,6 +2,7 @@ import { HomePage } from './pages/HomePage.js';
 import { LoginPage } from '@features/auth/pages/LoginPage.js';
 import { RegisterPage } from '@features/auth/pages/RegisterPage.js';
 import { GamePage } from '@features/game/pages/GamePage.js';
+import { InviteGamePage } from '@features/game/pages/InviteGamePage.js';
 import { TournamentListPage } from '@features/tournament/pages/TournamentListPage.js';
 import { TournamentDetailPage } from '@features/tournament/pages/TournamentDetailPage.js';
 import { ProfilePage } from '@features/user/pages/ProfilePage.js';
@@ -32,6 +33,7 @@ export class Router {
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
     { path: '/chat', component: ChatPage, requiresAuth: true },
+    { path: '/game/invite/:token', component: InviteGamePage, requiresAuth: false },
   ];
   private currentComponent: BasePage | null = null;
   private isNavigating: boolean = false;
@@ -173,7 +175,20 @@ export class Router {
       if (!appElement) {
         throw new Error("Root element '#app' not found");
       }
-      this.currentComponent = new route.component(route.params);
+      
+      // Special handling for ChatPage to pass global ChatStore
+      if (route.component === ChatPage) {
+        const bootstrap = (window as any).bootstrap;
+        const chatStore = bootstrap ? bootstrap.getChatStore() : null;
+        this.currentComponent = new ChatPage(chatStore);
+        // Pass route params if needed
+        if (route.params) {
+          (this.currentComponent as any).params = route.params;
+        }
+      } else {
+        this.currentComponent = new route.component(route.params);
+      }
+      
       this.currentComponent.mount(appElement);
 
       this.navigationProgress.complete();

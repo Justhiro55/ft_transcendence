@@ -109,6 +109,5 @@ export default async function (fastify: FastifyInstance, options: any) {
     }
   }, userController.getAllUsers.bind(userController));
 
-
   fastify.log.info('User routes registered successfully!');
 }

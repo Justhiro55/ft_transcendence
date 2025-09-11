@@ -107,6 +107,7 @@ export class UserService {
     user.twoFactorSecret = null;
     await this.userRepository.save(user);
   }
+
   async connectAccountWithGoogle(email: string): Promise<void> {
     const user = await this.getUserByEmail(email);
     if (user.isRegisteredPassword === false) {
@@ -120,10 +121,20 @@ export class UserService {
     if (!query.trim()) {
       return [];
     }
-    return await this.userRepository.searchByEmailOrDisplayName(query, limit, offset, excludeUserId);
+    // Try both methods for compatibility
+    try {
+      return await this.userRepository.searchByEmailOrDisplayName(query, limit, offset, excludeUserId);
+    } catch {
+      return this.userRepository.searchUsers(query, excludeUserId);
+    }
   }
 
   async getAllUsers(limit = 50, offset = 0, excludeUserId?: number): Promise<User[]> {
-    return await this.userRepository.findAll(limit, offset, excludeUserId);
+    // Try both methods for compatibility
+    try {
+      return await this.userRepository.findAll(limit, offset, excludeUserId);
+    } catch {
+      return this.userRepository.findAllUsers(limit, offset, excludeUserId);
+    }
   }
 }

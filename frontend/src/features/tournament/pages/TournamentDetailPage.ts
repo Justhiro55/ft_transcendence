@@ -139,6 +139,8 @@ export class TournamentDetailPage extends BasePage {
   private renderTournamentView(main: HTMLElement, state: TournamentState): void {
     if (!state.tournament) return;
 
+    // サイドバーに招待ボタンを移動したため、元の招待ボタンUIは削除
+
     if (!this.tournamentSidebar) {
       this.tournamentSidebar = new TournamentSidebar(state.tournament, {
         onPlayerRegister: (alias: string) => tournamentStore.registerPlayer(alias),

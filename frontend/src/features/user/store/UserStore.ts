@@ -91,6 +91,10 @@ class UserStoreImpl extends Store<UserState> {
   getToken(): string | null {
     return this.getState().token;
   }
+
+  getCurrentUser(): UserState['user'] {
+    return this.getState().user;
+  }
 }
 
 export const UserStore = new UserStoreImpl();

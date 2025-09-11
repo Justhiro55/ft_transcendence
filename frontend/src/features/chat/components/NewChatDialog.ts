@@ -1,7 +1,7 @@
 import { User } from '../types/index.js';
 import { SuccessToast } from './SuccessToast.js';
 import { UserStore } from '../../user/store/UserStore.js';
-import { api } from '../../../shared/utils/api.js';
+import { FriendStore } from '../store/FriendStore.js';
 
 export interface NewChatDialogResult {
 	confirmed: boolean;
@@ -13,12 +13,23 @@ export class NewChatDialog {
 	private resolve?: (result: NewChatDialogResult) => void;
 	private allUsers: User[] = [];
 	private isLoading = false;
+	private friendStore?: FriendStore;
+
+	public setFriendStore(friendStore: FriendStore): void {
+		this.friendStore = friendStore;
+	}
 
 	public show(): Promise<NewChatDialogResult> {
-		return new Promise((resolve) => {
+		return new Promise(async (resolve) => {
 			this.resolve = resolve;
 			this.createElement();
 			document.body.appendChild(this.element!);
+			
+			// Ensure friends list is loaded before showing users
+			if (this.friendStore) {
+				await this.friendStore.loadFriends();
+			}
+			
 			this.loadAllUsers();
 		});
 	}
@@ -98,39 +109,39 @@ export class NewChatDialog {
 			this.isLoading = true;
 			this.renderLoadingState();
 
-			// Try using the api utility first, fallback to direct fetch
-			try {
-				const result = await api.getAllUsers();
-				if (result.success) {
-					this.allUsers = result.users;
-				} else {
-					throw new Error('API returned unsuccessful response');
-				}
-			} catch (apiError) {
-				console.warn('API utility failed, trying direct fetch:', apiError);
-				
-				// Fallback to direct fetch using UserStore
-				const token = UserStore.getToken();
-				if (!token) {
-					throw new Error('認証が必要です');
-				}
-
-				const response = await fetch('http://localhost:3333/api/users?limit=100', {
-					headers: {
-						'Authorization': `Bearer ${token}`
-					}
-				});
-
-				if (!response.ok) {
-					const errorText = await response.text();
-					throw new Error(`Failed to fetch users: ${response.status} - ${errorText}`);
-				}
-
-				const data = await response.json();
-				// Handle both response formats
-				this.allUsers = data.success ? data.users : data;
+			const token = UserStore.getToken();
+			console.log('UserStore token:', token ? 'exists' : 'null');
+			console.log('UserStore isAuthenticated:', UserStore.isAuthenticated());
+			
+			if (!token) {
+				throw new Error('認証が必要です');
 			}
 
+			const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/users?limit=100`, {
+				headers: {
+					'Authorization': `Bearer ${token}`
+				}
+			});
+
+			console.log('Response status:', response.status);
+			console.log('Response ok:', response.ok);
+
+			if (!response.ok) {
+				const errorText = await response.text();
+				console.log('Error response:', errorText);
+				throw new Error(`Failed to fetch users: ${response.status} - ${errorText}`);
+			}
+
+			const responseText = await response.text();
+			console.log('Response text preview:', responseText.substring(0, 200));
+			
+			try {
+				this.allUsers = JSON.parse(responseText);
+			} catch (parseError) {
+				console.error('JSON parse error:', parseError);
+				console.log('Full response:', responseText);
+				throw new Error('APIレスポンスが無効なJSONです');
+			}
 			console.log('Loaded users:', this.allUsers.length);
 			this.renderUserList('');
 		} catch (error) {
@@ -155,35 +166,17 @@ export class NewChatDialog {
 		}
 
 		try {
-			let users: User[] = [];
-			
-			if (query.trim()) {
-				// Search users with query using API
-				try {
-					const result = await api.searchUsers(query);
-					users = result.success ? result.users : [];
-				} catch (apiError) {
-					// Fallback to local filtering
-					users = this.allUsers.filter(user => {
-						const searchText = query.toLowerCase();
-						return (
-							user.displayName?.toLowerCase().includes(searchText) ||
-							user.email.toLowerCase().includes(searchText)
-						);
-					});
-				}
-			} else {
-				// Use cached users for empty query
-				users = this.allUsers;
-			}
-			
-			// Filter out current user and fake users
-			const filteredUsers = users.filter(user => {
-				// Filter out current user
-				if (user.id === this.getCurrentUserId()) {
+			// Get current user info to exclude self
+			const currentUser = UserStore.getCurrentUser();
+			const currentUserId = currentUser?.id;
+
+			// Filter users based on query and exclude fake users
+			const filteredUsers = this.allUsers.filter(user => {
+				// Filter out current user (can't add yourself as friend)
+				if (currentUserId && user.id === Number(currentUserId)) {
 					return false;
 				}
-				
+
 				// Filter out fake users (user1, user2, etc.)
 				if (user.email.startsWith('user') && user.email.match(/^user\d+/)) {
 					return false;
@@ -192,7 +185,12 @@ export class NewChatDialog {
 					return false;
 				}
 				
-				return true;
+				// Apply search filter
+				const searchText = query.toLowerCase();
+				return (
+					user.displayName?.toLowerCase().includes(searchText) ||
+					user.email.toLowerCase().includes(searchText)
+				);
 			});
 
 			container.innerHTML = '';
@@ -215,9 +213,21 @@ export class NewChatDialog {
 				userItem.className = 'p-4 hover:bg-secondary-50 cursor-pointer border-b border-secondary-100 last:border-b-0';
 				userItem.onclick = () => this.selectUser(user);
 
-				const onlineStatus = user.isOnline 
-					? '<span class="ml-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">オンライン</span>'
-					: '<span class="ml-2 text-xs px-2 py-1 bg-secondary-100 text-secondary-600 rounded-full">オフライン</span>';
+				// Check if user is already a friend
+				const isFriend = this.friendStore?.isFriend(user.id) || false;
+				console.log(`[NewChatDialog] User ${user.id} (${user.displayName || user.email}) - isFriend: ${isFriend}`);
+				
+				// Generate appropriate button based on friend status
+				const friendButton = isFriend 
+					? `<span class="px-3 py-1 text-xs bg-green-600 text-white rounded cursor-not-allowed">
+						 ✓ フレンド
+					   </span>`
+					: `<button 
+						 class="px-3 py-1 text-xs bg-primary-600 text-white rounded hover:bg-primary-700 transition-colors add-friend-btn"
+						 data-user-id="${user.id}"
+					   >
+						 フレンド追加
+					   </button>`;
 
 				userItem.innerHTML = `
 					<div class="flex items-center justify-between">
@@ -228,21 +238,26 @@ export class NewChatDialog {
 							<div>
 								<div class="font-medium text-secondary-900">
 									${user.displayName || user.email}
-									${onlineStatus}
 								</div>
 								<div class="text-sm text-secondary-500">
 									${user.email}
 								</div>
 							</div>
 						</div>
-						<button 
-							class="px-3 py-1 text-xs bg-primary-600 text-white rounded hover:bg-primary-700 transition-colors"
-							onclick="event.stopPropagation(); window.addFriend(${user.id})"
-						>
-							フレンド追加
-						</button>
+						${friendButton}
 					</div>
 				`;
+
+				// Add event listener for add friend button only if not already friends
+				if (!isFriend) {
+					const addFriendBtn = userItem.querySelector('.add-friend-btn') as HTMLButtonElement;
+					if (addFriendBtn) {
+						addFriendBtn.onclick = (e) => {
+							e.stopPropagation();
+							this.handleAddFriend(user.id, addFriendBtn);
+						};
+					}
+				}
 
 				container.appendChild(userItem);
 			});
@@ -259,6 +274,80 @@ export class NewChatDialog {
 
 	private selectUser(user: User): void {
 		this.close(true, user);
+	}
+
+	private async handleAddFriend(userId: number, button: HTMLButtonElement): Promise<void> {
+		if (!this.friendStore) {
+			alert('フレンド機能が利用できません');
+			return;
+		}
+
+		// Find user details for logging
+		const user = this.allUsers.find(u => u.id === userId);
+		const userEmail = user?.email || 'unknown';
+		
+		console.log(`[NewChatDialog] handleAddFriend called for userId: ${userId}, email: ${userEmail}`);
+		console.log(`[NewChatDialog] User details:`, user);
+		
+		// Check if already friend before attempting to add
+		const isAlreadyFriend = this.friendStore.isFriend(userId);
+		console.log(`[NewChatDialog] Pre-add friend check - isAlreadyFriend: ${isAlreadyFriend}`);
+		
+		if (isAlreadyFriend) {
+			console.log(`[NewChatDialog] User ${userId} (${userEmail}) is already a friend, skipping add request`);
+			button.textContent = '✓ フレンド';
+			button.className = 'px-3 py-1 text-xs bg-green-600 text-white rounded cursor-not-allowed';
+			button.disabled = true;
+			return;
+		}
+
+		// Disable button during request
+		button.disabled = true;
+		button.textContent = '追加中...';
+
+		try {
+			console.log(`[NewChatDialog] Calling friendStore.addFriend for userId: ${userId} (${userEmail})`);
+			const success = await this.friendStore.addFriend(userId);
+			
+			if (success) {
+				button.textContent = '✓ フレンド';
+				button.className = 'px-3 py-1 text-xs bg-green-600 text-white rounded cursor-not-allowed';
+				button.disabled = true;
+				
+				// Show success toast
+				SuccessToast.show('フレンドを追加しました！');
+				
+				// Remove click handler since user is now a friend
+				button.onclick = null;
+			} else {
+				throw new Error('フレンドの追加に失敗しました');
+			}
+		} catch (error) {
+			console.error(`[NewChatDialog] Error adding friend userId: ${userId} (${userEmail})`, error);
+			console.error(`[NewChatDialog] Error details:`, {
+				name: error instanceof Error ? error.name : 'Unknown',
+				message: error instanceof Error ? error.message : String(error),
+				stack: error instanceof Error ? error.stack : 'No stack trace'
+			});
+			
+			// Handle specific error messages
+			const errorMessage = error instanceof Error ? error.message : 'フレンドの追加に失敗しました';
+			
+			if (errorMessage.includes('already friends')) {
+				console.log(`[NewChatDialog] Already friends error for userId: ${userId} (${userEmail})`);
+				alert('このユーザーは既にフレンドです。');
+				// Change button to show friend status
+				button.textContent = '✓ フレンド';
+				button.className = 'px-3 py-1 text-xs bg-green-600 text-white rounded cursor-not-allowed';
+				button.disabled = true;
+			} else {
+				console.log(`[NewChatDialog] Other error for userId: ${userId} (${userEmail}): ${errorMessage}`);
+				alert(`フレンドの追加に失敗しました: ${errorMessage}`);
+				// Reset button state
+				button.disabled = false;
+				button.textContent = 'フレンド追加';
+			}
+		}
 	}
 
 	private renderLoadingState(): void {
@@ -289,64 +378,29 @@ export class NewChatDialog {
 
 	private async addFriend(userId: number): Promise<void> {
 		try {
-			const token = UserStore.getToken();
-			if (!token) {
-				throw new Error('認証が必要です');
-			}
-
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/friends/request`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`
-				},
-				body: JSON.stringify({ receiverId: userId })
-			});
-
-			if (!response.ok) {
-				throw new Error(`Failed to send friend request: ${response.status}`);
-			}
-
 			const user = this.allUsers.find(u => u.id === userId);
 			if (user) {
-				SuccessToast.show(`${user.displayName || user.email}にフレンド申請を送信しました`);
+				console.log('Mock: Adding friend instantly', user);
+				
+				// Create mock friend addition event
+				const friendAddedEvent = new CustomEvent('friendAdded', {
+					detail: {
+						friend: {
+							id: userId,
+							email: user.email,
+							displayName: user.displayName,
+							isOnline: Math.random() > 0.5, // Random online status
+							lastSeen: new Date()
+						}
+					}
+				});
+				
+				document.dispatchEvent(friendAddedEvent);
+				SuccessToast.show(`${user.displayName || user.email}をフレンドに追加しました`);
 			}
 		} catch (error) {
 			console.error('Error adding friend:', error);
-			// Fallback to simple success message
-			SuccessToast.show(`ユーザー ${userId} をフレンドに追加しました`);
 		}
-	}
-
-	private getCurrentUserId(): number {
-		// Try UserStore first, then fall back to localStorage
-		try {
-			if (UserStore.isAuthenticated()) {
-				const userProfile = UserStore.getUserProfile();
-				if (userProfile?.id) {
-					return userProfile.id;
-				}
-			}
-		} catch (e) {
-			// Fall back to localStorage
-		}
-
-		const authData = localStorage.getItem('authData');
-		if (authData) {
-			const parsed = JSON.parse(authData);
-			return parsed.user?.id || 0;
-		}
-		return 0;
-	}
-
-	private getMockUsers(): User[] {
-		// Fallback mock data - remove this when API is working
-		return [
-			{ id: 2, email: 'tanaka@example.com', displayName: '田中太郎' },
-			{ id: 3, email: 'sato@example.com', displayName: '佐藤花子' },
-			{ id: 4, email: 'yamada@example.com', displayName: '山田次郎' },
-			{ id: 5, email: 'suzuki@example.com', displayName: '鈴木美子' },
-		];
 	}
 
 

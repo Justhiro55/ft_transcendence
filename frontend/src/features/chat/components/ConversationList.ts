@@ -3,6 +3,7 @@ import { ChatConversation } from '../types/index.js';
 export class ConversationList {
 	private element: HTMLElement;
 	private onConversationSelect?: (userId: number) => void;
+	private isUserBlockedCallback?: (userId: number) => boolean;
 
 	constructor() {
 		this.element = this.createElement();
@@ -22,6 +23,7 @@ export class ConversationList {
 	}
 
 	public updateConversations(conversations: ChatConversation[]): void {
+		console.log(`[ConversationList] updateConversations called with ${conversations.length} conversations`);
 		this.renderConversations(conversations);
 	}
 
@@ -55,7 +57,11 @@ export class ConversationList {
 
 	private createConversationElement(conversation: ChatConversation): HTMLElement {
 		const div = document.createElement('div');
-		div.className = 'player-card mb-2 hover:bg-secondary-50 cursor-pointer transition-colors border border-secondary-200 hover:border-primary-300';
+		const isBlocked = this.isUserBlockedCallback?.(conversation.userId) || false;
+		
+		console.log(`[ConversationList] Creating element for user ${conversation.userId}, isBlocked: ${isBlocked}, callback exists: ${!!this.isUserBlockedCallback}`);
+		
+		div.className = `player-card mb-2 hover:bg-secondary-50 cursor-pointer transition-colors border border-secondary-200 hover:border-primary-300 ${isBlocked ? 'opacity-75' : ''}`;
 		div.onclick = () => this.onConversationSelect?.(conversation.userId);
 
 		// User avatar and online status
@@ -63,10 +69,9 @@ export class ConversationList {
 		avatarContainer.className = 'relative flex-shrink-0';
 
 		const avatar = document.createElement('div');
-		avatar.className = 'player-avatar';
+		avatar.className = `player-avatar ${isBlocked ? 'grayscale' : ''}`;
 		avatar.textContent = (conversation.user.displayName || conversation.user.email).charAt(0).toUpperCase();
 		avatarContainer.appendChild(avatar);
-
 
 		// User info
 		const userInfo = document.createElement('div');
@@ -83,20 +88,30 @@ export class ConversationList {
 		const timeAndBadge = document.createElement('div');
 		timeAndBadge.className = 'flex items-center gap-2';
 
-		if (conversation.lastMessage) {
+		// Add blocked badge
+		if (isBlocked) {
+			const blockedBadge = document.createElement('span');
+			blockedBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700';
+			blockedBadge.innerHTML = `
+				<svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+				</svg>
+				ブロック中
+			`;
+			timeAndBadge.appendChild(blockedBadge);
+		} else if (conversation.lastMessage) {
 			const timestamp = document.createElement('span');
 			timestamp.className = 'text-xs text-secondary-500';
 			timestamp.textContent = this.formatTime(conversation.lastMessage.createdAt);
 			timeAndBadge.appendChild(timestamp);
 		}
 
-
 		header.appendChild(userName);
 		header.appendChild(timeAndBadge);
 		userInfo.appendChild(header);
 
-		// Last message preview
-		if (conversation.lastMessage) {
+		// Last message preview (hide if blocked)
+		if (!isBlocked && conversation.lastMessage) {
 			const messagePreview = document.createElement('div');
 			messagePreview.className = 'text-sm text-secondary-600 truncate';
 			
@@ -113,6 +128,11 @@ export class ConversationList {
 			
 			messagePreview.innerHTML = `${icon}<span class="truncate">${previewText}</span>`;
 			userInfo.appendChild(messagePreview);
+		} else if (isBlocked) {
+			const blockedText = document.createElement('div');
+			blockedText.className = 'text-sm text-red-600 truncate';
+			blockedText.textContent = 'このユーザーはブロックされています';
+			userInfo.appendChild(blockedText);
 		}
 
 		div.appendChild(avatarContainer);
@@ -146,6 +166,10 @@ export class ConversationList {
 
 	public onConversationSelected(callback: (userId: number) => void): void {
 		this.onConversationSelect = callback;
+	}
+
+	public setBlockStateCallback(callback: (userId: number) => boolean): void {
+		this.isUserBlockedCallback = callback;
 	}
 
 	public getElement(): HTMLElement {

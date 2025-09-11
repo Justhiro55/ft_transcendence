@@ -139,6 +139,57 @@ export class ProfilePage extends BasePage {
       (emailLabel as HTMLLabelElement).htmlFor = ProfilePageConfig.formInputs.email;
     const emailGroup = FormGroup({ label: emailLabel, input: emailInput });
 
+    // displayName input
+    const displayNameLabel = Text({
+      as: 'label',
+      className: ProfilePageClassnames.displayNameLabel ?? '',
+      children: 'Display Name',
+    });
+    const displayNameInput = Input({
+      type: 'text',
+      name: 'displayName',
+      className: ProfilePageClassnames.displayNameInput ?? '',
+      value: profile.displayName ?? '',
+    });
+    if ('htmlFor' in displayNameLabel)
+      (displayNameLabel as HTMLLabelElement).htmlFor = 'displayName';
+    const displayNameGroup = FormGroup({ label: displayNameLabel, input: displayNameInput });
+
+    // avatar input
+    const avatarLabel = Text({
+      as: 'label',
+      className: ProfilePageClassnames.avatarLabel ?? '',
+      children: 'Avatar (URL or Base64)',
+    });
+    const avatarInput = Input({
+      type: 'hidden',
+      name: 'avatar',
+      className: ProfilePageClassnames.avatarInput ?? '',
+      value: profile.avatar ?? '',
+    });
+    if ('htmlFor' in avatarLabel)
+      (avatarLabel as HTMLLabelElement).htmlFor = 'avatar';
+    const avatarGroup = FormGroup({ label: avatarLabel, input: avatarInput });
+
+    // ファイル選択欄
+    const avatarFileInput = document.createElement('input');
+    avatarFileInput.type = 'file';
+    avatarFileInput.accept = 'image/*';
+    avatarFileInput.className = ProfilePageClassnames.avatarInput ?? '';
+    avatarFileInput.addEventListener('change', async () => {
+      const file = avatarFileInput.files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            avatarInput.value = reader.result;
+            if (avatarImg) avatarImg.src = reader.result;
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
     const twoFactorCheckbox = Checkbox({
       name: ProfilePageConfig.formInputs.twoFactor,
       className: ProfilePageClassnames.twoFactorCheckbox,
@@ -176,12 +227,14 @@ export class ProfilePage extends BasePage {
 
     const form = Form({
       className: ProfilePageClassnames.form,
-      children: [emailGroup, twoFactorGroup, buttonGroup],
+      children: [emailGroup, displayNameGroup, avatarGroup, twoFactorGroup, buttonGroup],
       onSubmit: e => {
         e.preventDefault();
 
         const newProfileData = {
           email: emailInput.value,
+          displayName: displayNameInput.value,
+          avatar: avatarInput.value,
           isTwoFactorEnabled: twoFactorCheckbox.checked,
         };
 
@@ -189,7 +242,39 @@ export class ProfilePage extends BasePage {
       },
     });
 
-    return form;
+    // 画像プレビュー
+    const avatarImg = document.createElement('img');
+    avatarImg.src = profile.avatar ?? '';
+    avatarImg.alt = 'Avatar Preview';
+    avatarImg.style.maxWidth = '128px';
+    avatarImg.style.maxHeight = '128px';
+    avatarImg.style.borderRadius = '50%';
+    avatarImg.style.marginBottom = '8px';
+
+    const avatarPreview = Container({
+      className: ProfilePageClassnames.avatarPreview,
+      children: [avatarImg],
+    });
+
+    // フォーム本体（重複宣言なし）
+    const formElement = Form({
+      className: ProfilePageClassnames.form,
+      children: [emailGroup, displayNameGroup, avatarGroup, avatarFileInput, avatarPreview, twoFactorGroup, buttonGroup],
+      onSubmit: e => {
+        e.preventDefault();
+
+        const newProfileData = {
+          email: emailInput.value,
+          displayName: displayNameInput.value,
+          avatar: avatarInput.value,
+          isTwoFactorEnabled: twoFactorCheckbox.checked,
+        };
+
+        this.showConfirmationModal(newProfileData);
+      },
+    });
+
+    return formElement;
   }
 
   private showConfirmationModal(newProfileData: UserProfile): void {
@@ -209,6 +294,7 @@ export class ProfilePage extends BasePage {
         void (async () => {
           try {
             await UserStore.updateUserProfile(newProfileData);
+            await UserStore.loadUserProfile();
             this.notificationStore.success(ProfilePageText.updateSuccess);
           } finally {
             closeModal();

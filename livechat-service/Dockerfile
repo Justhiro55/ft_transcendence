@@ -1,0 +1,47 @@
+FROM node:20-slim
+
+WORKDIR /app
+
+RUN apt-get update && \
+    apt-get install -y sqlite3 python3 make g++ curl tini && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY livechat-service/package.json ./
+RUN npm install
+
+COPY livechat-service/tsconfig.json ./
+COPY livechat-service/prisma ./prisma
+COPY livechat-service/src ./src
+COPY certs ./certs
+
+RUN chmod 644 ./certs/server.key ./certs/server.crt && \
+    chown node:node ./certs/server.key ./certs/server.crt
+
+ENV NODE_OPTIONS="--experimental-specifier-resolution=node"
+
+RUN mkdir -p /app/database && \
+    npx prisma generate
+
+RUN npm run build
+
+RUN mkdir -p /app/dist/generated && \
+    cp -r /app/src/generated/prisma /app/dist/generated/
+
+RUN echo "Checking critical files..." && \
+    ls -la dist/interface/controllers/ && \
+    ls -la dist/interface/routes/ && \
+    ls -la dist/interface/repositories/ && \
+    ls -la dist/domain/entities/ && \
+    echo "Checking imports in JS files..." && \
+    grep -r "import" --include="*.js" dist/ | head -n 20 && \
+    echo "Checking Prisma files..." && \
+    ls -la dist/generated/prisma/ || echo "Prisma directory not found" && \
+    echo "Done checking."
+
+EXPOSE 3000
+
+USER node
+
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["sh", "-c", "npx prisma db push --force-reset --accept-data-loss && node dist/main.js"]

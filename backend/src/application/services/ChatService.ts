@@ -322,6 +322,7 @@ export class ChatService {
 			return { success: false, error: `Failed to send game invite: ${error}` };
 		}
 	}
+
 	async getUserConversations(userId: number): Promise<GetUserConversationsOutput> {
 	try {
 		// Get all unique users that have messaged or been messaged by this user

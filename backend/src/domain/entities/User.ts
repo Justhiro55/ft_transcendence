@@ -75,10 +75,6 @@ export class User {
 		this.props.twoFactorSecret = undefined;
 	}
 
-	public get displayName(): string | undefined {
-		return this.props.displayName;
-	}
-
 	public set displayName(displayName: string | undefined) {
 		this.props.displayName = displayName;
 	}
@@ -109,6 +105,7 @@ export class User {
 	public set lastSeen(lastSeen: Date | undefined) {
 		this.props.lastSeen = lastSeen;
 	}
+
 	public get isRegisteredPassword(): boolean {
 		return this.props.isRegisteredPassword;
 	}

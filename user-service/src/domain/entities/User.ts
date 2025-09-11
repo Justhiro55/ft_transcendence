@@ -2,11 +2,15 @@ export interface UserProps {
 	id?: number;
 	email: string;
 	passwordHash: string;
+	displayName?: string;
+	avatar?: string;
+	isOnline?: boolean;
+	lastSeen?: Date;
 	isTwoFactorEnabled: boolean;
 	twoFactorSecret?: string;
 	createdAt?: Date;
 	updatedAt?: Date;
-	isRegisterdPassword: boolean;
+	isRegisteredPassword: boolean;
   	isConnectedWithGoogle: boolean;
 }
 
@@ -72,11 +76,11 @@ export class User {
 	}
 
 	public get isRegisterdPassword(): boolean {
-		return this.props.isRegisterdPassword;
+		return this.props.isRegisteredPassword;
 	}
 
 	public set isRegisterdPassword(stat: boolean) {
-		this.props.isRegisterdPassword = stat;
+		this.props.isRegisteredPassword = stat;
 	}
 
   	public get isConnectedWithGoogle(): boolean {
@@ -85,5 +89,48 @@ export class User {
 
 	public set isConnectedWithGoogle(stat: boolean) {
 		this.props.isConnectedWithGoogle = stat;
+	}
+
+	public get displayName(): string | undefined {
+		return this.props.displayName;
+	}
+
+	public set displayName(displayName: string | undefined) {
+		this.props.displayName = displayName;
+	}
+
+	public get avatar(): string | undefined {
+		return this.props.avatar;
+	}
+
+	public set avatar(avatar: string | undefined) {
+		this.props.avatar = avatar;
+	}
+
+	public get isOnline(): boolean {
+		return this.props.isOnline || false;
+	}
+
+	public set isOnline(isOnline: boolean) {
+		this.props.isOnline = isOnline;
+		if (!isOnline) {
+			this.props.lastSeen = new Date();
+		}
+	}
+
+	public get lastSeen(): Date | undefined {
+		return this.props.lastSeen;
+	}
+
+	public set lastSeen(lastSeen: Date | undefined) {
+		this.props.lastSeen = lastSeen;
+	}
+
+	public get isRegisteredPassword(): boolean {
+		return this.props.isRegisteredPassword;
+	}
+
+	public set isRegisteredPassword(stat: boolean) {
+		this.props.isRegisteredPassword = stat;
 	}
 }

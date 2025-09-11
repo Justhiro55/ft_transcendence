@@ -7,6 +7,8 @@ export interface UserRepository {
 	save(user: User): Promise<void>;
 	delete(id: number): Promise<void>;
 	updateOnlineStatus(id: number, isOnline: boolean): Promise<void>;
+	findAllUsers(limit?: number, offset?: number, excludeUserId?: number): Promise<User[]>;
+	searchUsers(query: string, excludeUserId?: number): Promise<User[]>;
 	findAll(limit?: number, offset?: number, excludeUserId?: number): Promise<User[]>;
 	searchByEmailOrDisplayName(query: string, limit?: number, offset?: number, excludeUserId?: number): Promise<User[]>;
 }
