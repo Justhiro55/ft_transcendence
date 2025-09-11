@@ -1,5 +1,6 @@
 import { Store } from '../../../shared/store/Store.js';
 import { UserStore } from '../../user/store/UserStore.js';
+import { api } from '../../../shared/utils/api.js';
 
 export interface Friend {
   id: number;
@@ -10,21 +11,8 @@ export interface Friend {
   lastSeen?: Date;
 }
 
-export interface FriendRequest {
-  id: number;
-  requester: {
-    id: number;
-    email: string;
-    displayName?: string;
-    avatar?: string;
-  };
-  createdAt: Date;
-}
-
 export interface FriendState {
   friends: Friend[];
-  friendRequests: FriendRequest[];
-  sentRequests: FriendRequest[];
   isLoading: boolean;
   error: string | null;
 }
@@ -35,8 +23,6 @@ export class FriendStore extends Store<FriendState> {
   constructor() {
     super({
       friends: [],
-      friendRequests: [],
-      sentRequests: [],
       isLoading: false,
       error: null
     });
@@ -46,18 +32,7 @@ export class FriendStore extends Store<FriendState> {
     try {
       this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-      const token = UserStore.getToken();
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      const result = await response.json();
+      const result = await api.getFriends();
 
       if (result.success) {
         this.setState(state => ({
@@ -79,149 +54,35 @@ export class FriendStore extends Store<FriendState> {
     }
   }
 
-  public async loadFriendRequests(): Promise<void> {
+  // Immediate friend add (no request/accept flow needed)
+  public async addFriend(friendId: number): Promise<boolean> {
     try {
+      console.log(`[FriendStore] addFriend called for friendId: ${friendId}`);
+      
+      // Check if already friend before making API call
+      const isAlreadyFriend = this.isFriend(friendId);
+      if (isAlreadyFriend) {
+        console.log(`[FriendStore] User ${friendId} is already a friend, skipping API call`);
+        return true; // Return true since they're already friends
+      }
+      
       this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-      const token = UserStore.getToken();
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/requests`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      const result = await response.json();
+      const result = await api.addFriend(friendId);
 
       if (result.success) {
-        this.setState(state => ({
-          ...state,
-          friendRequests: result.requests || []
-        }));
-      } else {
-        throw new Error(result.error || 'Failed to load friend requests');
-      }
-
-    } catch (error) {
-      console.error('Error loading friend requests:', error);
-      this.setState(state => ({
-        ...state,
-        error: error instanceof Error ? error.message : 'Failed to load friend requests'
-      }));
-    } finally {
-      this.setState(state => ({ ...state, isLoading: false }));
-    }
-  }
-
-  public async sendFriendRequest(receiverId: number): Promise<boolean> {
-    try {
-      this.setState(state => ({ ...state, isLoading: true, error: null }));
-
-      const token = UserStore.getToken();
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ receiverId })
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        // Optionally reload friend requests to update UI
-        await this.loadFriendRequests();
-        return true;
-      } else {
-        throw new Error(result.error || 'Failed to send friend request');
-      }
-
-    } catch (error) {
-      console.error('Error sending friend request:', error);
-      this.setState(state => ({
-        ...state,
-        error: error instanceof Error ? error.message : 'Failed to send friend request'
-      }));
-      return false;
-    } finally {
-      this.setState(state => ({ ...state, isLoading: false }));
-    }
-  }
-
-  public async acceptFriendRequest(requestId: number): Promise<boolean> {
-    try {
-      this.setState(state => ({ ...state, isLoading: true, error: null }));
-
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request/${requestId}/accept`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${UserStore.getToken()}`
-        }
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        // Remove from friend requests and reload friends
-        this.setState(state => ({
-          ...state,
-          friendRequests: state.friendRequests.filter(req => req.id !== requestId)
-        }));
+        // Reload friends list to update UI
         await this.loadFriends();
         return true;
       } else {
-        throw new Error(result.error || 'Failed to accept friend request');
+        throw new Error(result.error || 'Failed to add friend');
       }
 
     } catch (error) {
-      console.error('Error accepting friend request:', error);
+      console.error('Error adding friend:', error);
       this.setState(state => ({
         ...state,
-        error: error instanceof Error ? error.message : 'Failed to accept friend request'
-      }));
-      return false;
-    } finally {
-      this.setState(state => ({ ...state, isLoading: false }));
-    }
-  }
-
-  public async declineFriendRequest(requestId: number): Promise<boolean> {
-    try {
-      this.setState(state => ({ ...state, isLoading: true, error: null }));
-
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/request/${requestId}/decline`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${UserStore.getToken()}`
-        }
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        // Remove from friend requests
-        this.setState(state => ({
-          ...state,
-          friendRequests: state.friendRequests.filter(req => req.id !== requestId)
-        }));
-        return true;
-      } else {
-        throw new Error(result.error || 'Failed to decline friend request');
-      }
-
-    } catch (error) {
-      console.error('Error declining friend request:', error);
-      this.setState(state => ({
-        ...state,
-        error: error instanceof Error ? error.message : 'Failed to decline friend request'
+        error: error instanceof Error ? error.message : 'Failed to add friend'
       }));
       return false;
     } finally {
@@ -233,17 +94,10 @@ export class FriendStore extends Store<FriendState> {
     try {
       this.setState(state => ({ ...state, isLoading: true, error: null }));
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/friends/${friendId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${UserStore.getToken()}`
-        }
-      });
-
-      const result = await response.json();
+      const result = await api.removeFriend(friendId);
 
       if (result.success) {
-        // Remove from friends list
+        // Remove from friends list immediately for better UX
         this.setState(state => ({
           ...state,
           friends: state.friends.filter(friend => friend.id !== friendId)
@@ -318,14 +172,7 @@ export class FriendStore extends Store<FriendState> {
   }
 
   // WebSocket event handlers
-  public handleFriendRequest(friendRequest: FriendRequest): void {
-    this.setState(state => ({
-      ...state,
-      friendRequests: [...state.friendRequests, friendRequest]
-    }));
-  }
-
-  public handleFriendRequestAccepted(friendship: any): void {
+  public handleFriendAdded(friendship: any): void {
     // Reload friends list to get updated friend
     this.loadFriends();
   }
@@ -346,5 +193,23 @@ export class FriendStore extends Store<FriendState> {
           : friend
       )
     }));
+  }
+
+  public isFriend(userId: number): boolean {
+    const state = this.getState();
+    const friends = state.friends;
+    const isFriendResult = friends.some(friend => friend.id === userId);
+    
+    console.log(`[FriendStore] isFriend check for userId ${userId}:`);
+    console.log(`[FriendStore] Current friends count: ${friends.length}`);
+    console.log(`[FriendStore] Friend IDs: [${friends.map(f => f.id).join(', ')}]`);
+    console.log(`[FriendStore] Is friend result: ${isFriendResult}`);
+    
+    return isFriendResult;
+  }
+
+  public getFriendIds(): number[] {
+    const state = this.getState();
+    return state.friends.map(friend => friend.id);
   }
 }

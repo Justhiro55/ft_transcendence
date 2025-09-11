@@ -1,9 +1,10 @@
-import { Friend, FriendRequest } from '../store/FriendStore.js';
+import { Friend, FriendStore } from '../store/FriendStore.js';
 
 export class FriendsList {
   private element: HTMLElement;
   private friends: Friend[] = [];
   private onStartChat?: (userId: number) => void;
+  private friendStore?: FriendStore;
 
   constructor() {
     this.element = this.createElement();
@@ -23,6 +24,10 @@ export class FriendsList {
 
   public setOnStartChat(callback: (userId: number) => void): void {
     this.onStartChat = callback;
+  }
+
+  public setFriendStore(friendStore: FriendStore): void {
+    this.friendStore = friendStore;
   }
 
   public updateFriends(friends: Friend[]): void {
@@ -109,9 +114,9 @@ export class FriendsList {
         : 'Offline';
 
     item.innerHTML = `
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="relative">
+      <div class="flex items-center justify-between w-full">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="relative flex-shrink-0">
             <div class="player-avatar text-sm bg-primary-100 text-primary-600">
               ${(friend.displayName || friend.email).charAt(0).toUpperCase()}
             </div>
@@ -119,16 +124,16 @@ export class FriendsList {
               ${onlineStatus}
             </div>
           </div>
-          <div class="flex-1">
-            <div class="font-medium text-secondary-900 text-sm">
+          <div class="flex-1 min-w-0">
+            <div class="font-medium text-secondary-900 text-sm truncate">
               ${friend.displayName || friend.email}
             </div>
-            <div class="text-xs text-secondary-500">
+            <div class="text-xs text-secondary-500 truncate">
               ${lastSeenText}
             </div>
           </div>
         </div>
-        <div class="flex gap-2">
+        <div class="flex gap-0 flex-shrink-0 pr-0 ml-auto">
           <button 
             class="p-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded transition-colors"
             title="Start Chat"
@@ -185,11 +190,20 @@ export class FriendsList {
     }
   }
 
-  private handleRemoveFriend(friendId: number): void {
-    console.log('Mock: Remove friend', friendId);
+  private async handleRemoveFriend(friendId: number): Promise<void> {
     if (confirm('Are you sure you want to remove this friend?')) {
-      this.friends = this.friends.filter(f => f.id !== friendId);
-      this.render();
+      if (this.friendStore) {
+        const success = await this.friendStore.removeFriend(friendId);
+        if (success) {
+          console.log('Friend removed successfully');
+        } else {
+          alert('Failed to remove friend. Please try again.');
+        }
+      } else {
+        // Fallback: remove from local state only
+        this.friends = this.friends.filter(f => f.id !== friendId);
+        this.render();
+      }
     }
   }
 

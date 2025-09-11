@@ -3,34 +3,12 @@ import { FriendshipRepository } from '../ports/FriendshipRepository.js';
 import { UserRepository } from '../ports/UserRepository.js';
 import { BlockRepository } from '../ports/BlockRepository.js';
 
-export interface SendFriendRequestInput {
-  requesterId: number;
-  receiverId: number;
-}
-
-export interface SendFriendRequestOutput {
-  success: boolean;
-  friendship?: Friendship;
-  error?: string;
-}
-
-export interface AcceptFriendRequestInput {
-  requestId: number;
+export interface AddFriendInput {
   userId: number;
+  friendId: number;
 }
 
-export interface AcceptFriendRequestOutput {
-  success: boolean;
-  friendship?: Friendship;
-  error?: string;
-}
-
-export interface DeclineFriendRequestInput {
-  requestId: number;
-  userId: number;
-}
-
-export interface DeclineFriendRequestOutput {
+export interface AddFriendOutput {
   success: boolean;
   error?: string;
 }
@@ -55,15 +33,6 @@ export interface GetFriendsOutput {
   error?: string;
 }
 
-export interface GetFriendRequestsInput {
-  userId: number;
-}
-
-export interface GetFriendRequestsOutput {
-  success: boolean;
-  requests?: any[];
-  error?: string;
-}
 
 export class FriendService {
   constructor(
@@ -72,113 +41,125 @@ export class FriendService {
     private blockRepository: BlockRepository
   ) {}
 
-  async sendFriendRequest(input: SendFriendRequestInput): Promise<SendFriendRequestOutput> {
+  async addFriend(input: AddFriendInput): Promise<AddFriendOutput> {
     try {
+      console.log(`[FriendService] addFriend called - userId: ${input.userId}, friendId: ${input.friendId}`);
+      
       // Check if users exist
-      const requester = await this.userRepository.findById(input.requesterId);
-      const receiver = await this.userRepository.findById(input.receiverId);
+      const user = await this.userRepository.findById(input.userId);
+      const friend = await this.userRepository.findById(input.friendId);
+      
+      console.log(`[FriendService] User lookup results - user: ${user ? `${user.id}(${user.email})` : 'null'}, friend: ${friend ? `${friend.id}(${friend.email})` : 'null'}`);
 
-      if (!requester || !receiver) {
+      if (!user || !friend) {
+        console.log(`[FriendService] User not found - user exists: ${!!user}, friend exists: ${!!friend}`);
         return { success: false, error: 'User not found' };
       }
 
-      // Can't send friend request to yourself
-      if (input.requesterId === input.receiverId) {
-        return { success: false, error: 'Cannot send friend request to yourself' };
+      // Can't add yourself as friend
+      if (input.userId === input.friendId) {
+        console.log(`[FriendService] Cannot add self as friend - userId: ${input.userId}`);
+        return { success: false, error: 'Cannot add yourself as friend' };
       }
 
       // Check if either user has blocked the other
-      const isRequesterBlocked = await this.blockRepository.isBlocked(input.receiverId, input.requesterId);
-      const isReceiverBlocked = await this.blockRepository.isBlocked(input.requesterId, input.receiverId);
+      const isUserBlocked = await this.blockRepository.isBlocked(input.friendId, input.userId);
+      const isFriendBlocked = await this.blockRepository.isBlocked(input.userId, input.friendId);
 
-      if (isRequesterBlocked || isReceiverBlocked) {
-        return { success: false, error: 'Cannot send friend request to blocked user' };
+      console.log(`[FriendService] Block check - isUserBlocked: ${isUserBlocked}, isFriendBlocked: ${isFriendBlocked}`);
+
+      if (isUserBlocked || isFriendBlocked) {
+        console.log(`[FriendService] Blocked user detected`);
+        return { success: false, error: 'Cannot add blocked user as friend' };
       }
 
-      // Check if friendship already exists
-      const existingFriendship = await this.friendshipRepository.findByRequesterAndReceiver(
-        input.requesterId,
-        input.receiverId
+      // Check if friendship already exists in both directions
+      const forwardFriendship = await this.friendshipRepository.findByRequesterAndReceiver(
+        input.userId,
+        input.friendId
       );
       const reverseFriendship = await this.friendshipRepository.findByRequesterAndReceiver(
-        input.receiverId,
-        input.requesterId
+        input.friendId,
+        input.userId
       );
 
-      if (existingFriendship || reverseFriendship) {
-        return { success: false, error: 'Friend request already exists or users are already friends' };
+      console.log(`[FriendService] Friendship check - forwardFriendship: ${forwardFriendship ? 'exists' : 'null'}, reverseFriendship: ${reverseFriendship ? 'exists' : 'null'}`);
+      
+      if (forwardFriendship) {
+        console.log(`[FriendService] Forward friendship found:`, {
+          id: forwardFriendship.id,
+          requesterId: forwardFriendship.requesterId,
+          receiverId: forwardFriendship.receiverId,
+          status: forwardFriendship.status
+        });
+      }
+      
+      if (reverseFriendship) {
+        console.log(`[FriendService] Reverse friendship found:`, {
+          id: reverseFriendship.id,
+          requesterId: reverseFriendship.requesterId,
+          receiverId: reverseFriendship.receiverId,
+          status: reverseFriendship.status
+        });
+      }
+      
+      // Handle existing friendships
+      if (forwardFriendship && reverseFriendship) {
+        console.log(`[FriendService] Both directions already exist - userId: ${input.userId}, friendId: ${input.friendId}`);
+        return { success: false, error: 'Users are already friends' };
+      } else if (forwardFriendship && !reverseFriendship) {
+        console.log(`[FriendService] Creating missing reverse friendship`);
+        const newReverseFriendship = new Friendship({
+          requesterId: input.friendId,
+          receiverId: input.userId,
+          status: 'accepted'
+        });
+        await this.friendshipRepository.save(newReverseFriendship);
+        console.log(`[FriendService] Reverse friendship created successfully`);
+        return { success: true };
+      } else if (!forwardFriendship && reverseFriendship) {
+        console.log(`[FriendService] Creating missing forward friendship`);
+        const newForwardFriendship = new Friendship({
+          requesterId: input.userId,
+          receiverId: input.friendId,
+          status: 'accepted'
+        });
+        await this.friendshipRepository.save(newForwardFriendship);
+        console.log(`[FriendService] Forward friendship created successfully`);
+        return { success: true };
       }
 
-      // Create friendship request
-      const friendship = new Friendship({
-        requesterId: input.requesterId,
-        receiverId: input.receiverId,
-        status: 'pending'
+      // Create bidirectional friendship (accepted status)
+      const friendship1 = new Friendship({
+        requesterId: input.userId,
+        receiverId: input.friendId,
+        status: 'accepted'
       });
 
-      const savedFriendship = await this.friendshipRepository.save(friendship);
-      return { success: true, friendship: savedFriendship };
+      const friendship2 = new Friendship({
+        requesterId: input.friendId,
+        receiverId: input.userId,
+        status: 'accepted'
+      });
 
-    } catch (error) {
-      return { success: false, error: `Failed to send friend request: ${error}` };
-    }
-  }
+      console.log(`[FriendService] Creating bidirectional friendship:`, {
+        friendship1: { requesterId: friendship1.requesterId, receiverId: friendship1.receiverId, status: friendship1.status },
+        friendship2: { requesterId: friendship2.requesterId, receiverId: friendship2.receiverId, status: friendship2.status }
+      });
 
-  async acceptFriendRequest(input: AcceptFriendRequestInput): Promise<AcceptFriendRequestOutput> {
-    try {
-      const friendship = await this.friendshipRepository.findById(input.requestId);
-
-      if (!friendship) {
-        return { success: false, error: 'Friend request not found' };
-      }
-
-      // Check if user is the receiver
-      if (friendship.receiverId !== input.userId) {
-        return { success: false, error: 'Not authorized to accept this request' };
-      }
-
-      // Check if request is still pending
-      if (!friendship.isPending()) {
-        return { success: false, error: 'Friend request is no longer pending' };
-      }
-
-      friendship.accept();
-      const updatedFriendship = await this.friendshipRepository.save(friendship);
-
-      return { success: true, friendship: updatedFriendship };
-
-    } catch (error) {
-      return { success: false, error: `Failed to accept friend request: ${error}` };
-    }
-  }
-
-  async declineFriendRequest(input: DeclineFriendRequestInput): Promise<DeclineFriendRequestOutput> {
-    try {
-      const friendship = await this.friendshipRepository.findById(input.requestId);
-
-      if (!friendship) {
-        return { success: false, error: 'Friend request not found' };
-      }
-
-      // Check if user is the receiver
-      if (friendship.receiverId !== input.userId) {
-        return { success: false, error: 'Not authorized to decline this request' };
-      }
-
-      // Check if request is still pending
-      if (!friendship.isPending()) {
-        return { success: false, error: 'Friend request is no longer pending' };
-      }
-
-      // Delete the request instead of marking as declined
-      await this.friendshipRepository.delete(friendship.id!);
-
+      await this.friendshipRepository.save(friendship1);
+      await this.friendshipRepository.save(friendship2);
+      
+      console.log(`[FriendService] Bidirectional friendship saved successfully - userId: ${input.userId}, friendId: ${input.friendId}`);
+      
       return { success: true };
 
     } catch (error) {
-      return { success: false, error: `Failed to decline friend request: ${error}` };
+      console.error(`[FriendService] Error in addFriend:`, error);
+      return { success: false, error: `Failed to add friend: ${error}` };
     }
   }
+
 
   async removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutput> {
     try {
@@ -194,7 +175,8 @@ export class FriendService {
 
   async getFriends(input: GetFriendsInput): Promise<GetFriendsOutput> {
     try {
-      const friendships = await this.friendshipRepository.findFriendsByUserId(input.userId);
+      // Only get accepted friendships
+      const friendships = await this.friendshipRepository.findAcceptedFriendsByUserId(input.userId);
       
       const friends = await Promise.all(
         friendships.map(async (friendship) => {
@@ -224,33 +206,4 @@ export class FriendService {
     }
   }
 
-  async getFriendRequests(input: GetFriendRequestsInput): Promise<GetFriendRequestsOutput> {
-    try {
-      const friendships = await this.friendshipRepository.findPendingRequestsByUserId(input.userId);
-
-      const requests = await Promise.all(
-        friendships.map(async (friendship) => {
-          const requester = await this.userRepository.findById(friendship.requesterId);
-          return requester ? {
-            id: friendship.id,
-            requester: {
-              id: requester.id,
-              email: requester.email,
-              displayName: (requester as any).displayName,
-              avatar: (requester as any).avatar
-            },
-            createdAt: friendship.createdAt
-          } : null;
-        })
-      );
-
-      return {
-        success: true,
-        requests: requests.filter(request => request !== null)
-      };
-
-    } catch (error) {
-      return { success: false, error: `Failed to get friend requests: ${error}` };
-    }
-  }
 }

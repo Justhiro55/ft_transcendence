@@ -796,6 +796,70 @@ export class Api {
       return { success: false, error: 'Failed to get blocked users' };
     }
   }
+
+  // Friend functionality methods
+  async addFriend(friendId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      console.log(`[API] addFriend called for friendId: ${friendId}`);
+      const requestBody = { friendId };
+      console.log(`[API] Request body:`, requestBody);
+      
+      const result = await this._request<{ success: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        '/friends',
+        {
+          method: 'POST',
+          body: JSON.stringify(requestBody),
+        }
+      );
+      
+      console.log(`[API] addFriend response for friendId ${friendId}:`, result);
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`[API] Error adding friend ${friendId}:`, error);
+      console.error(`[API] Error details:`, {
+        name: error instanceof Error ? error.name : 'Unknown',
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : 'No stack trace'
+      });
+      
+      if (error instanceof ApiError) {
+        console.error(`[API] ApiError details - status: ${error.status}, message: ${error.message}, data:`, error.data);
+        return { success: false, error: error.message };
+      }
+      
+      return { success: false, error: 'Failed to add friend' };
+    }
+  }
+
+  async removeFriend(friendId: number): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; error?: string }>(
+        ServiceUrl.Auth,
+        `/friends/${friendId}`,
+        {
+          method: 'DELETE',
+        }
+      );
+      return { success: result.success, error: result.error };
+    } catch (error: unknown) {
+      console.error(`Error removing friend ${friendId}:`, error);
+      return { success: false, error: 'Failed to remove friend' };
+    }
+  }
+
+  async getFriends(): Promise<{ success: boolean; friends?: any[]; error?: string }> {
+    try {
+      const result = await this._request<{ success: boolean; friends?: any[]; error?: string }>(
+        ServiceUrl.Auth,
+        '/friends'
+      );
+      return result;
+    } catch (error: unknown) {
+      console.error(`Error getting friends:`, error);
+      return { success: false, error: 'Failed to get friends' };
+    }
+  }
 }
 
 export const api: Api = Api.getInstance();

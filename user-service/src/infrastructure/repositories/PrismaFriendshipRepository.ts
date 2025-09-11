@@ -47,35 +47,13 @@ export class PrismaFriendshipRepository implements FriendshipRepository {
     return friendship ? this.toDomain(friendship) : null;
   }
 
-  async findFriendsByUserId(userId: number): Promise<Friendship[]> {
+  async findAcceptedFriendsByUserId(userId: number): Promise<Friendship[]> {
     const friendships = await this.prisma.friendship.findMany({
       where: {
         OR: [
           { requesterId: userId, status: 'accepted' },
           { receiverId: userId, status: 'accepted' },
         ],
-      },
-    });
-
-    return friendships.map((friendship: any) => this.toDomain(friendship));
-  }
-
-  async findPendingRequestsByUserId(userId: number): Promise<Friendship[]> {
-    const friendships = await this.prisma.friendship.findMany({
-      where: {
-        receiverId: userId,
-        status: 'pending',
-      },
-    });
-
-    return friendships.map((friendship: any) => this.toDomain(friendship));
-  }
-
-  async findSentRequestsByUserId(userId: number): Promise<Friendship[]> {
-    const friendships = await this.prisma.friendship.findMany({
-      where: {
-        requesterId: userId,
-        status: 'pending',
       },
     });
 

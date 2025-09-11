@@ -1,7 +1,7 @@
 import { BasePage } from '../../../app/pages/BasePage.js';
 import { Page } from '../../../shared/components/layout/Page.js';
 import { ChatStore } from '../store/ChatStore.js';
-import { Friend } from '../store/FriendStore.js';
+import { Friend, FriendStore } from '../store/FriendStore.js';
 import { ConversationList } from '../components/ConversationList.js';
 import { ChatWindow } from '../components/ChatWindow.js';
 import { BlockUserDialog } from '../components/BlockUserDialog.js';
@@ -14,7 +14,7 @@ import { Router } from '../../../app/router.js';
 
 export class ChatPage extends BasePage {
 	private chatStore: ChatStore;
-	// private friendStore: FriendStore;
+	private friendStore: FriendStore;
 	private conversationList: ConversationList;
 	private friendsList: FriendsList;
 	private chatWindow: ChatWindow;
@@ -27,7 +27,7 @@ export class ChatPage extends BasePage {
 		super();
 		// Use provided global ChatStore or create new one as fallback
 		this.chatStore = chatStore || new ChatStore();
-		// this.friendStore = new FriendStore();
+		this.friendStore = new FriendStore();
 		this.conversationList = new ConversationList();
 		this.friendsList = new FriendsList();
 		this.tabNavigation = new TabNavigation({
@@ -37,6 +37,7 @@ export class ChatPage extends BasePage {
 		
 		this.setupEventListeners();
 		this.setupStoreSubscription();
+		this.setupFriendStoreSubscription();
 		this.setupBlockStateCallbacks();
 		this.setupFriendsListCallbacks();
 	}
@@ -171,10 +172,21 @@ export class ChatPage extends BasePage {
 		}
 	}
 
+	private setupFriendStoreSubscription(): void {
+		// Set up friend store for components
+		this.friendsList.setFriendStore(this.friendStore);
+		
+		// Subscribe to friend store changes
+		this.friendStore.subscribe((state) => {
+			this.friendsList.updateFriends(state.friends);
+		});
+	}
+
 	private setupFriendsListCallbacks(): void {
 		this.friendsList.setOnStartChat(async (userId: number) => {
 			// Find friend info from friends list
-			const friend = this.friendsList.friends?.find(f => f.id === userId);
+			const friendState = this.friendStore.getState();
+			const friend = friendState.friends.find(f => f.id === userId);
 			if (friend) {
 				// Create conversation with friend info
 				await this.chatStore.createConversationWithUser(userId, {
@@ -341,6 +353,7 @@ export class ChatPage extends BasePage {
 	private async handleNewChat(): Promise<void> {
 		try {
 			const dialog = new NewChatDialog();
+			dialog.setFriendStore(this.friendStore); // Set FriendStore for friend add functionality
 			const result = await dialog.show();
 			
 			if (result.confirmed && result.selectedUser) {
@@ -473,6 +486,11 @@ export class ChatPage extends BasePage {
 			console.log('[ChatPage] Loading conversations...');
 			await this.chatStore.loadConversations();
 			console.log('[ChatPage] Conversations loaded');
+			
+			// Load friends list
+			console.log('[ChatPage] Loading friends...');
+			await this.friendStore.loadFriends();
+			console.log('[ChatPage] Friends loaded');
 			
 			// Initialize block states after conversations are loaded
 			console.log('[ChatPage] Initializing block states...');
