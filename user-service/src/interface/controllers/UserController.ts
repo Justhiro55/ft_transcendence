@@ -113,7 +113,7 @@ export class UserController {
           sessionId: user.sessionId,
           request: 'login'
         }, this.twoFASessionExpire);
-        reply.code(401).send({ message: '2FA authentication requilred', sessionJwt: sessionJwt });
+        reply.code(401).send({ message: '2FA authentication required', sessionJwt: sessionJwt });
         return;
       }
       if (user.isRegisteredPassword === false) {
@@ -214,7 +214,7 @@ export class UserController {
           sessionId: user.sessionId,
           request: 'login'
         }, this.twoFASessionExpire);
-        reply.code(401).send({ message: '2FA authentication requilred', sessionJwt: sessionJwt });
+        reply.code(401).send({ message: '2FA authentication required', sessionJwt: sessionJwt });
         return;
       }
       reply.send(this.makeCredentialResponse(user));
@@ -246,7 +246,7 @@ export class UserController {
           sessionId: user.sessionId,
           request: 'connect'
         }, this.twoFASessionExpire);
-        reply.code(401).send({ message: '2FA authentication requilred', sessionJwt: sessionJwt });
+        reply.code(401).send({ message: '2FA authentication required', sessionJwt: sessionJwt });
         return
       }
       await this.userService.connectAccountWithGoogle(email);

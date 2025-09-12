@@ -95,7 +95,7 @@ export class UserController {
       let user = await this.userService.authenticateUser(email, password);
       if (user.isTwoFactorEnabled) {
         user = await this.userService.makeSession(user);
-        reply.code(401).send({ message: '2FA authentication requilred', sessionId: user.sessionId });
+        reply.code(401).send({ message: '2FA authentication required', sessionId: user.sessionId });
         return;
       }
       if (user.isRegisteredPassword === false) {

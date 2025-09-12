@@ -258,7 +258,7 @@ export class Api {
       }
 
       console.log(data);
-      if (data.message === "2FA authentication requilred") { 
+      if (data.message === "2FA authentication required") { 
         if (typeof credential === 'object') {
           data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
         } else {

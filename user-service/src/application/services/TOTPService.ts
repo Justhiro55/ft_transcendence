@@ -28,8 +28,8 @@ export class TOTPService {
     return buffer;
   }
 
-  getTotpCode(seacret: Uint8Array, diff: number = 0, length = 6): number {
-    const totp = this.hotp(seacret, this.getNowUi8A(diff), length);
+  getTotpCode(secret: Uint8Array, diff: number = 0, length = 6): number {
+    const totp = this.hotp(secret, this.getNowUi8A(diff), length);
     return totp;
   }
 
