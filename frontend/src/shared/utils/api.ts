@@ -1,6 +1,7 @@
 import { GameState } from '@features/game/types/index.js';
 import { UserStore } from '@features/user/store/UserStore.js';
 import { ConnectGoogleAccountModel } from '@features/auth/components/GoogleLoginModal'
+import { twoFAModal } from '@features/auth/components';
 
 export class ApiError extends Error {
   constructor(
@@ -27,6 +28,7 @@ interface User {
   isTwoFactorEnabled?: boolean;
   isOnline?: boolean;
   lastSeen?: string;
+  secret?: string;
 }
 
 interface UserWithProfile extends User {
@@ -35,8 +37,10 @@ interface UserWithProfile extends User {
 }
 
 interface AuthResponse {
-  token: string;
-  user: User;
+  token?: string;
+  user?: User;
+  message? :string;
+  sessionJwt?: string;
 }
 
 interface Tournament {
@@ -152,7 +156,10 @@ export class Api {
       });
 
       if (!response.ok) {
-        if (response.status === 401 && UserStore.isAuthenticated()) {
+        if (response.status === 401) {
+          return (await response.json()) as T;
+        }
+        if (response.status === 403 && UserStore.isAuthenticated()) {
           this.logout();
         }
         const errorData = (await response.json().catch(() => ({ message: response.statusText }))) as { message?: string };
@@ -189,6 +196,38 @@ export class Api {
     return data;
   }
 
+  private async auth2FA(arg: {email?: string, credential?: string, sessionJwt: string}): Promise<AuthResponse> {
+    let response: AuthResponse = {};
+    const totpPrompt = new twoFAModal;
+    do {
+      try {
+        let totpCode: string | null = null;
+        await totpPrompt.TOTPPrompt().then((response: string) => {
+          totpCode = response;
+        }).catch(() => {
+          totpCode = null;
+        });
+        console.log('await end');
+        if (totpCode === null) {
+          break;
+        }
+        response = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/auth2FA', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: arg.email,
+            credential: arg.credential,
+            sessionJwt: arg.sessionJwt,
+            TOTPCode: totpCode
+          })
+        });
+      } catch (error) {
+        console.log("2fa error: ", error);
+      }
+    } while (typeof response.token !== 'string')
+    return response;
+  }
+
+  // TODO refactor
   async login(credential: {email: string, password: string} | string, LoginType: 'password' | 'google'): Promise<AuthResponse> {
     try {
       let data: AuthResponse;
@@ -203,6 +242,7 @@ export class Api {
             method: 'POST',
             body: JSON.stringify({ 'credential': credential }),
           });
+          console.log(data);
         } catch (error: any) {
           if (error.status !== 409) {
             throw error;
@@ -217,6 +257,14 @@ export class Api {
         throw new Error('unknown type');
       }
 
+      console.log(data);
+      if (data.message === "2FA authentication required") { 
+        if (typeof credential === 'object') {
+          data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
+        } else {
+          data = await this.auth2FA({credential: credential, sessionJwt: data.sessionJwt as string});
+        }
+      }
       if (!data.token || !data.user) {
         throw new ApiError(400, 'Login response missing token or user data');
       }

@@ -7,11 +7,14 @@ export interface UserProps {
 	isOnline?: boolean;
 	lastSeen?: Date;
 	isTwoFactorEnabled: boolean;
-	twoFactorSecret?: string;
+	twoFactorSecret?: Uint8Array;
 	createdAt?: Date;
 	updatedAt?: Date;
 	isRegisteredPassword: boolean;
-  	isConnectedWithGoogle: boolean;
+  isConnectedWithGoogle: boolean;
+  sessionId?: string | undefined;
+  sessionExpire?: Date | undefined;
+  retryAfter?: Date ;
 }
 
 export class User {
@@ -49,11 +52,11 @@ export class User {
 		this.props.isTwoFactorEnabled = enabled;
 	}
 
-	public get twoFactorSecret(): string | undefined {
+	public get twoFactorSecret(): Uint8Array | undefined {
 		return this.props.twoFactorSecret;
 	}
 
-	public set twoFactorSecret(secret: string | null | undefined) {
+	public set twoFactorSecret(secret: Uint8Array | null | undefined) {
 		this.props.twoFactorSecret = secret || undefined;
 	}
 
@@ -65,7 +68,7 @@ export class User {
 		return this.props.updatedAt;
 	}
 
-	public enableTwoFactor(secret: string): void {
+	public enableTwoFactor(secret: Uint8Array): void {
 		this.props.isTwoFactorEnabled = true;
 		this.props.twoFactorSecret = secret;
 	}
@@ -75,11 +78,11 @@ export class User {
 		this.props.twoFactorSecret = undefined;
 	}
 
-	public get isRegisterdPassword(): boolean {
+	public get isRegisteredPassword(): boolean {
 		return this.props.isRegisteredPassword;
 	}
 
-	public set isRegisterdPassword(stat: boolean) {
+	public set isRegisteredPassword(stat: boolean) {
 		this.props.isRegisteredPassword = stat;
 	}
 
@@ -126,11 +129,27 @@ export class User {
 		this.props.lastSeen = lastSeen;
 	}
 
-	public get isRegisteredPassword(): boolean {
-		return this.props.isRegisteredPassword;
+  public get sessionId(): string | undefined {
+		return this.props.sessionId;
+	} 
+
+	public set sessionId(sessionId: string | undefined) {
+		this.props.sessionId = sessionId;
 	}
 
-	public set isRegisteredPassword(stat: boolean) {
-		this.props.isRegisteredPassword = stat;
+  public get sessionExpire(): Date | undefined {
+		return this.props.sessionExpire;
+	} 
+
+	public set sessionExpire(expire: Date | undefined) {
+		this.props.sessionExpire = expire;
+	}
+
+  public get retryAfter(): Date | undefined {
+		return this.props.retryAfter;
+	} 
+
+	public set retryAfter(time: Date | undefined) {
+		this.props.retryAfter = time;
 	}
 }

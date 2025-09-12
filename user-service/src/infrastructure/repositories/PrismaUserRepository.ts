@@ -26,6 +26,9 @@ export class PrismaUserRepository implements UserRepository {
 			updatedAt: result.updatedAt,
       isRegisteredPassword: result.isRegisteredPassword,
       isConnectedWithGoogle: result.isConnectedWithGoogle,
+      sessionId: result.sessionId,
+      sessionExpire: result.sessionExpire,
+      retryAfter: result.retryAfter || undefined
 		});
 	}
 
@@ -50,6 +53,9 @@ export class PrismaUserRepository implements UserRepository {
 			updatedAt: result.updatedAt,
 			isRegisteredPassword: result.isRegisteredPassword,
 			isConnectedWithGoogle: result.isConnectedWithGoogle,
+      sessionId: result.sessionId,
+      sessionExpire: result.sessionExpire,
+      retryAfter: result.retryAfter || undefined
 		});
 	}
 
@@ -80,6 +86,9 @@ export class PrismaUserRepository implements UserRepository {
 					twoFactorSecret: user.twoFactorSecret,
 					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
+          sessionId: user.sessionId,
+          sessionExpire: user.sessionExpire,
+          retryAfter: user.retryAfter
 				},
 			});
 		} else {
@@ -95,6 +104,9 @@ export class PrismaUserRepository implements UserRepository {
 					twoFactorSecret: user.twoFactorSecret,
 					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
+          sessionId: user.sessionId,
+          sessionExpire: user.sessionExpire,
+          retryAfter: user.retryAfter
 				},
 			});
 			(user as any).props.id = result.id;

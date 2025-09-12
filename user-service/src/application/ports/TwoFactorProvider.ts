@@ -1,6 +1,6 @@
 export interface TwoFactorProvider {
-	generateSecret(): string;
-	generateQRcode(secret: string, identifier: string): string;
+	generateSecret(): Uint8Array;
+	generateQRcode(secret: Uint8Array, identifier: string): string;
 }
 
 

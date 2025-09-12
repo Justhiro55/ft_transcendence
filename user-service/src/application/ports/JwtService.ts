@@ -1,5 +1,5 @@
 export interface JwtService {
-	sign(payload: object): string;
+	sign(payload: object, expries?: string): string;
 	verify(token: string): object;
 }
 
