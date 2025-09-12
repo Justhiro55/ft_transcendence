@@ -8,7 +8,7 @@ export const ConnectGoogleModalConstants = {
       overlay: 'bg-white rounded-lg p-6 max-w-md mx-4 shadow-md',
       content: 'bg-white rounded-lg p-6 max-w-md mx-4 text-center shadow-md border border-gray-200 text-gray-800',
       title: 'text-xl mb-4 text-gray-800',
-      messaage: 'text-gray-700 mb-6',
+      message: 'text-gray-700 mb-6',
       button_container: 'flex gap-4 justify-center',
       cancel_button: 'bg-gray-400 text-white font-bold py-2 px-3 rounded-md',
       confirm_button: 'bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-3 rounded-md transition-colors'

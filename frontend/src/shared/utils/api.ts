@@ -235,7 +235,7 @@ export class Api {
         throw new ApiError(error.status, error.message, error.data);
       }
       if (error === 'cancel to connect') {
-        throw new Error('cnancel to connect');
+        throw new Error('cancel to connect');
       }
       throw new Error('An unknown error occurred during login.');
     }
