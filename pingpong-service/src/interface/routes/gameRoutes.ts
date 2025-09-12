@@ -21,61 +21,91 @@ export default async function gameRoutes(
 
   fastify.post(
     "/",
-    { schema: createGameSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: createGameSchema
+    },
     gameController.createGame.bind(gameController)
   );
 
   fastify.get(
     "/",
-    { schema: getAllGamesSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: getAllGamesSchema
+    },
     gameController.getAllGames.bind(gameController)
   );
 
   fastify.get(
     "/:id",
-    { schema: gameIdParamSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: gameIdParamSchema
+    },
     gameController.getGame.bind(gameController)
   );
 
   fastify.get(
     "/players/:playerId",
-    { schema: getGamesByPlayerSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: getGamesByPlayerSchema
+    },
     gameController.getGamesByPlayerId.bind(gameController)
   );
 
   fastify.get(
     "/players/:playerId/active",
-    { schema: getActiveGameByPlayerSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: getActiveGameByPlayerSchema
+    },
     gameController.getActiveGamesByPlayerId.bind(gameController)
   );
 
   fastify.put(
     "/:id/state",
-    { schema: updateGameStateSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: updateGameStateSchema
+    },
     gameController.updateGameState.bind(gameController)
   );
 
   fastify.put(
     "/:id/end",
-    { schema: endGameSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: endGameSchema
+    },
     gameController.endGame.bind(gameController)
   );
 
   fastify.post(
     "/:id/finish",
-    { schema: finishGameSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: finishGameSchema
+    },
     gameController.endGame.bind(gameController)
   );
 
   fastify.delete(
     "/:id",
-    { schema: deleteGameSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: deleteGameSchema
+    },
     gameController.deleteGame.bind(gameController)
   );
 
   fastify.post(
     "/:id/start",
-    { schema: startGameSchema },
+    {
+      onRequest: [fastify.authenticate],
+      schema: startGameSchema
+    },
     gameController.startGame.bind(gameController)
   );
 }
