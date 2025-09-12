@@ -113,16 +113,12 @@ export class ConnectGoogleAccountModel {
 
   
   async ConfirmToConnect(): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-      this.renderConfirm().then(() => {
-        this.renderPrompt().then((email: string) => {
-          resolve(email);
-        }).catch(() => {
-          reject(undefined);
-        });
-      }).catch(() => {
-        reject(undefined);
-      })
-    });
+    try {
+      await this.renderConfirm();
+      const email = await this.renderPrompt();
+      return email
+    } catch (error) {
+      throw undefined;
+    }
   }
 }
