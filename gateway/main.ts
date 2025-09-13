@@ -33,10 +33,6 @@ const app = Fastify({
   
   const start = async () => {
   await app.register(configPlugins);
-  app.register(fastifyCors, {
-    origin: getOrigin(),
-    methods: ["GET", "PUT", "POST", "DELETE", "OPTIONS", "PATCH"],
-  });
   await registerRoutes(app);
   const port = Number(process.env.GATEWAY_PORT) || 8080;
   await app.listen({ port, host: "0.0.0.0" });
