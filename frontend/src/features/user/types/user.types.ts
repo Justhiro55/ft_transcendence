@@ -19,4 +19,8 @@ export interface UserState {
   profile: UserProfile | null;
   isLoadingProfile: boolean;
   profileError: string | null;
+  // 相手ユーザーのプロフィール情報
+  otherUserProfile: UserProfile | null;
+  isLoadingOtherProfile: boolean;
+  otherProfileError: string | null;
 }

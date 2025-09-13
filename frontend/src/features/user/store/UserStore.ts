@@ -9,6 +9,9 @@ const initialUserState: UserState = {
   profile: null,
   isLoadingProfile: false,
   profileError: null,
+  otherUserProfile: null,
+  isLoadingOtherProfile: false,
+  otherProfileError: null,
 };
 
 class UserStoreImpl extends Store<UserState> {
@@ -88,6 +91,28 @@ class UserStoreImpl extends Store<UserState> {
         error instanceof Error ? error.message : 'Failed to update profile.';
       this.setState({ profileError: message, isLoadingProfile: false });
       return null;
+    }
+  }
+
+  async loadOtherUserProfile(userId: string): Promise<void> {
+    this.setState({ isLoadingOtherProfile: true, otherProfileError: null });
+    try {
+      const profile = await api.getUserProfileById(userId);
+      if (profile) {
+        // UserWithProfileをUserProfileに変換
+        const userProfile: UserProfile = {
+          email: profile.email,
+          displayName: profile.displayName || null,
+          avatar: profile.avatar || null,
+          isTwoFactorEnabled: profile.isTwoFactorEnabled || false,
+        };
+        this.setState({ otherUserProfile: userProfile, isLoadingOtherProfile: false });
+      } else {
+        this.setState({ otherProfileError: 'Failed to load user profile.', isLoadingOtherProfile: false });
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load user profile.';
+      this.setState({ otherProfileError: message, isLoadingOtherProfile: false });
     }
   }
 

@@ -10,24 +10,24 @@ import { BasePage } from '@app/pages/BasePage.js';
 
 export class ProfileViewPage extends BasePage {
   public element: HTMLElement;
+  private unsubscribe?: () => void;
 
   constructor(params?: Record<string, string>) {
     super();
     this.element = this.createPageElement();
-    this.userId = params?.userId;
+    this.userId = params?.id;
     this.loadProfile();
   }
 
   private userId?: string;
 
   private async loadProfile() {
+    this.unsubscribe = UserStore.subscribe(state => this.update(state));
+    
     if (this.userId) {
-      const { api } = await import('@shared/utils/api.js');
-      const profile = await api.getUserProfileById(this.userId);
-      this.update({ profile });
+      void UserStore.loadOtherUserProfile(this.userId);
     } else {
-      UserStore.subscribe(state => this.update(state));
-      UserStore.loadUserProfile();
+      void UserStore.loadUserProfile();
     }
   }
 
@@ -62,11 +62,26 @@ export class ProfileViewPage extends BasePage {
     if (!profileContainer) return;
     profileContainer.innerHTML = '';
 
-    if (!state.profile) {
+    // 相手ユーザーのプロフィールか自分のプロフィールかを判定
+    const profile = this.userId ? state.otherUserProfile : state.profile;
+    const isLoading = this.userId ? state.isLoadingOtherProfile : state.isLoadingProfile;
+    const error = this.userId ? state.otherProfileError : state.profileError;
+
+    if (isLoading) {
       profileContainer.appendChild(Text({ children: 'Loading...' }));
       return;
     }
-    const { avatar, displayName, email } = state.profile;
+
+    if (error) {
+      profileContainer.appendChild(Text({ children: `Error: ${error}` }));
+      return;
+    }
+
+    if (!profile) {
+      profileContainer.appendChild(Text({ children: 'Profile not found' }));
+      return;
+    }
+    const { avatar, displayName, email } = profile;
     // avatar or default icon
     const avatarWrap = document.createElement('div');
     avatarWrap.className = 'relative mb-4 flex items-center justify-center';
@@ -130,6 +145,15 @@ export class ProfileViewPage extends BasePage {
         Router.getInstance().navigate('/profile/edit');
       };
       profileContainer.appendChild(editBtn);
+    } else {
+      // 他ユーザーの統計ボタンを表示
+      const statsBtn = document.createElement('button');
+      statsBtn.textContent = '統計を見る';
+      statsBtn.className = 'mt-6 px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-full shadow-lg hover:scale-105 transition';
+      statsBtn.onclick = () => {
+        Router.getInstance().navigate(`/stats/${this.userId}`);
+      };
+      profileContainer.appendChild(statsBtn);
     }
   }
 
@@ -138,6 +162,9 @@ export class ProfileViewPage extends BasePage {
   }
 
   unmount(): void {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+    }
     this.element.remove();
   }
 }
