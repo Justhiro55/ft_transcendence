@@ -42,8 +42,11 @@ export class TournamentService {
     private fastify?: any 
   ) { }
 
-  async createTournament(name: string): Promise<Tournament> {
-    const tournament = new TournamentEntity({ name });
+  async createTournament(name: string, ownerId: number): Promise<Tournament> {
+    const tournament = new TournamentEntity({
+      name,
+      ownerId
+    });
     return this.tournamentRepository.create(tournament);
   }
 
@@ -152,6 +155,7 @@ export class TournamentService {
       id: tournament.id,
       name: tournament.name,
       status: tournament.status,
+      ownerId: tournament.ownerId,
       players,
       matches,
       currentRound: tournament.currentRound,
@@ -270,10 +274,15 @@ export class TournamentService {
     return updatedTournament;
   }
 
-  async startTournament(tournamentId: number): Promise<Tournament> {
+  async startTournament(tournamentId: number, userId: number): Promise<Tournament> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new Error(`Tournament with id ${tournamentId} not found`);
+    }
+
+    // Check if user is the tournament owner
+    if (tournament.ownerId !== userId) {
+      throw new Error(`Only the tournament owner can start the tournament`);
     }
 
     if (tournament.status !== TournamentStatus.REGISTRATION) {
@@ -361,12 +370,17 @@ export class TournamentService {
     };
   }
 
-  async createGameForMatch(tournamentId: number, matchId: string): Promise<{ match: MatchResponse; game: GameResponse }> {
+  async createGameForMatch(tournamentId: number, matchId: string, userId: number): Promise<{ match: MatchResponse; game: GameResponse }> {
 
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       console.error(`[createGameForMatch] Tournament not found: ${tournamentId}`);
       throw new Error(`Tournament with id ${tournamentId} not found`);
+    }
+
+    // Check if user is the tournament owner
+    if (tournament.ownerId !== userId) {
+      throw new Error(`Only the tournament owner can start games`);
     }
 
     if (tournament.status !== TournamentStatus.ONGOING) {

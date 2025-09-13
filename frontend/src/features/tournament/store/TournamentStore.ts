@@ -10,6 +10,7 @@ import type {
 } from '../types/index.js';
 import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
+import { UserStore } from '@features/user/store/UserStore.js';
 
 // Enhanced TournamentStore following auth pattern
 export class TournamentStore extends Store<TournamentState> implements TournamentActions {
@@ -71,7 +72,13 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
     this.setState({ listLoading: true, listError: null });
 
     try {
-      await api.createTournament(name);
+      const ownerId = UserStore.getCurrentUser()?.id;
+      if (!ownerId) {
+        this.notificationStore.error('オーナーIDが取得できません');
+        this.setState({ listLoading: false });
+        return;
+      }
+      await api.createTournament(name, ownerId);
       this.setState({ success: `Tournament "${name}" created successfully!` });
       this.notificationStore.success(`Tournament "${name}" created successfully!`);
 

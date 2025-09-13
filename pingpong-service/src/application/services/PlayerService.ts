@@ -12,6 +12,15 @@ export class PlayerService {
   async createPlayerForTournament(alias: string, tournamentId: number, userId?: number): Promise<Player> {
     const aliasVO = new Alias(alias);
 
+    // Check if user already has a player in this tournament
+    if (userId) {
+      const existingPlayers = await this.playerRepository.findByUserId(userId);
+      const hasPlayerInTournament = existingPlayers.some(p => p.tournamentId === tournamentId);
+      if (hasPlayerInTournament) {
+        throw new Error(`User already has a player registered in this tournament`);
+      }
+    }
+
     const isAvailable = await this.isAliasAvailableInTournament(alias, tournamentId);
     if (!isAvailable) {
       throw new Error(`Alias "${alias}" is already taken in this tournament`);

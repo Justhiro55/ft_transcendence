@@ -27,6 +27,7 @@ export enum MatchStatus {
 export interface Tournament {
   id: number;
   name: string;
+  ownerId?: number;
   createdAt: Date;
   updatedAt: Date;
   status: TournamentStatus;
@@ -52,6 +53,7 @@ export interface TournamentCreateOptions {
 export class TournamentEntity implements Tournament {
   public id: number;
   public name: string;
+  public ownerId?: number;
   public createdAt: Date;
   public updatedAt: Date;
   public status: TournamentStatus;
@@ -63,6 +65,7 @@ export class TournamentEntity implements Tournament {
   constructor(data: {
     id?: number;
     name: string;
+    ownerId?: number;
     createdAt?: Date;
     updatedAt?: Date;
     status?: TournamentStatus;
@@ -73,6 +76,7 @@ export class TournamentEntity implements Tournament {
   }) {
     this.id = data.id || 0;
     this.name = data.name;
+    this.ownerId = data.ownerId;
     this.createdAt = data.createdAt || new Date();
     this.updatedAt = data.updatedAt || new Date();
     this.status = data.status || TournamentStatus.REGISTRATION;

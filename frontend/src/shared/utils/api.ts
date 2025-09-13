@@ -273,6 +273,7 @@ export class Api {
         id: String(data.user?.id),
         email: data.user?.email,
         name: (data.user as UserWithProfile)?.displayName,
+        displayName: (data.user as UserWithProfile)?.displayName,
         avatarUrl: (data.user as UserWithProfile)?.avatar,
       });
 
@@ -375,6 +376,7 @@ export class Api {
         id: String(responseData.id),
         email: responseData.email,
         name: responseData.displayName,
+        displayName: responseData.displayName,
         avatarUrl: responseData.avatar,
       });
 
@@ -467,14 +469,14 @@ export class Api {
     }
   }
 
-  async createTournament(name: string): Promise<Tournament | null> {
+  async createTournament(name: string, ownerId: string): Promise<Tournament | null> {
     try {
       return await this._request<Tournament>(
         ServiceUrl.Pingpong,
         '/tournaments',
         {
           method: 'POST',
-          body: JSON.stringify({ name }),
+          body: JSON.stringify({ name, ownerId }),
         }
       );
     } catch (error: unknown) {

@@ -11,12 +11,11 @@ export class UserService {
     private totpService: TOTPService
   ) { }
 
-  async createUser(email: string, password: string, isRegisteredPasswordArg = true, isConnectedWithGoogleArg = false): Promise<User> {
+  async createUser(email: string, password: string, isRegisteredPasswordArg = true, isConnectedWithGoogleArg = false, displayName?: string): Promise<User> {
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       throw new Error('User with this email already exists');
     }
-
     const passwordHash = await this.hashingService.hash(password);
     const user = new User({
       email,
@@ -94,10 +93,10 @@ export class UserService {
   }
 
   async updateUser(id: number, updates: Partial<{
-    email: string; 
-    password: string; 
-    displayName: string; 
-    avatar: string; 
+    email: string;
+    password: string;
+    displayName: string;
+    avatar: string;
     isTwoFactorEnabled: boolean
    }>): Promise<User> {
     const user = await this.getUserById(id);
@@ -115,6 +114,13 @@ export class UserService {
     }
   
     if (updates.displayName !== undefined) {
+      if (updates.displayName.length < 3 || updates.displayName.length > 20) {
+        throw new Error('Display name must be between 3 and 20 characters');
+      }
+      const duplicate = await this.userRepository.findByDisplayName(updates.displayName);
+      if (duplicate && duplicate.id !== id) {
+        throw new Error('Display name is already taken');
+      }
       (user as any).displayName = updates.displayName;
     }
 

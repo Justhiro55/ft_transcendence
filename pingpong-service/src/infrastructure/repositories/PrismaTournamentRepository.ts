@@ -5,6 +5,7 @@ import { PrismaClient } from '../../generated/prisma/index.js';
 type PrismaTournament = {
   id: number;
   name: string;
+  ownerId: number | null;
   createdAt: Date;
   updatedAt: Date;
   status: string;
@@ -40,6 +41,10 @@ export class PrismaTournamentRepository implements TournamentRepository {
         status: tournament.status,
         currentRound: tournament.currentRound
       };
+
+      if (tournament.ownerId) {
+        createData.ownerId = tournament.ownerId;
+      }
 
       if (tournament.winnerId) {
         createData.winnerId = tournament.winnerId;
@@ -117,6 +122,10 @@ export class PrismaTournamentRepository implements TournamentRepository {
         status: tournament.status,
         currentRound: tournament.currentRound
       };
+
+      if (tournament.ownerId) {
+        updateData.ownerId = tournament.ownerId;
+      }
 
       if (tournament.winnerId) {
         updateData.winnerId = tournament.winnerId;
@@ -260,7 +269,10 @@ export class PrismaTournamentRepository implements TournamentRepository {
       };
     });
 
-    const tempTournament = new TournamentEntity({ name: tournament.name });
+    const tempTournament = new TournamentEntity({
+      name: tournament.name,
+      ownerId: tournament.ownerId || undefined
+    });
     tempTournament.id = tournament.id;
     tempTournament.createdAt = tournament.createdAt;
     tempTournament.updatedAt = tournament.updatedAt;

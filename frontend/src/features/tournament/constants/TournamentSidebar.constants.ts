@@ -8,6 +8,12 @@ export const TournamentSidebarText = {
   registerPlayer: 'Register Player',
   roundPrefix: 'Round: ',
   notStarted: 'Not started',
+  joinTournament: 'トーナメントに参加',
+  yourName: 'あなたの名前',
+  joinButton: '参加する',
+  alreadyJoined: '参加済み',
+  loginRequired: 'ログインして参加',
+  loginButton: 'ログイン'
 };
 
 export const TournamentSidebarClassnames = {
