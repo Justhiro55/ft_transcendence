@@ -9,8 +9,8 @@ import {
 } from '../constants/index.js';
 import type { Player, TournamentInfo } from '../types/index.js';
 import { PlayerCard } from './PlayerCard.js';
-import { RegisterPlayerForm } from './RegisterPlayerForm.js';
 import { TournamentSizeValidation } from './TournamentSizeValidation.js';
+import { UserStore } from '@features/user/store/UserStore.js';
 
 export class TournamentSidebar {
   private tournament: TournamentInfo;
@@ -20,6 +20,7 @@ export class TournamentSidebar {
   private onNavigateBack: () => void;
   private currentSidebarElement: HTMLElement | null = null;
   private playersSection: HTMLElement | null = null;
+  private isUserParticipating: boolean = false;
 
   constructor(
     tournament: TournamentInfo,
@@ -39,6 +40,7 @@ export class TournamentSidebar {
 
   updateTournament(tournament: TournamentInfo): void {
     this.tournament = tournament;
+    this.checkUserParticipation();
 
     if (this.playersSection && this.currentSidebarElement) {
       const newPlayersSection = this.renderTournamentPlayersSection();
@@ -49,24 +51,39 @@ export class TournamentSidebar {
     }
   }
 
+  private checkUserParticipation(): void {
+    const currentUser = UserStore.getCurrentUser();
+    if (!currentUser || !this.tournament?.players) {
+      this.isUserParticipating = false;
+      return;
+    }
+    
+    // Check if current user has already joined the tournament
+    this.isUserParticipating = !!currentUser.id && this.tournament.players.some(
+      player => player.userId === parseInt(currentUser.id as string, 10)
+    );
+  }
+
   private updateRegisterSection(): void {
     if (!this.currentSidebarElement) return;
 
-    const existingRegisterSection = this.currentSidebarElement.querySelector('.register-section');
+    const existingRegisterSection = this.currentSidebarElement.querySelector('.join-section');
     if (existingRegisterSection) {
       existingRegisterSection.remove();
     }
 
-    if (this.tournament.status === 'registration') {
+    if (this.tournament.status === 'registration' && !this.isUserParticipating) {
       const currentPlayerCount = this.tournament?.players?.length || 0;
       if (currentPlayerCount < TournamentSidebarConfig.maxPlayers) {
-        const registerPlayerSection = this.renderRegisterPlayerSection();
-        this.currentSidebarElement.appendChild(registerPlayerSection);
+        const joinSection = this.renderJoinTournamentSection();
+        this.currentSidebarElement.appendChild(joinSection);
       }
     }
   }
 
   render(): HTMLElement {
+    this.checkUserParticipation();
+    
     const backButton = Button({
       text: TournamentSidebarText.backToTournaments,
       className: TournamentSidebarClassnames.backButton,
@@ -107,11 +124,31 @@ export class TournamentSidebar {
 
     const children: HTMLElement[] = [backButton, tournamentInfo, this.playersSection];
 
+    // Show join button only if user hasn't joined yet and tournament is in registration
     if (this.tournament.status === 'registration') {
       const currentPlayerCount = this.tournament?.players?.length || 0;
-      if (currentPlayerCount < TournamentSidebarConfig.maxPlayers) {
-        const registerPlayerSection = this.renderRegisterPlayerSection();
-        children.push(registerPlayerSection);
+      if (!this.isUserParticipating && currentPlayerCount < TournamentSidebarConfig.maxPlayers) {
+        const joinSection = this.renderJoinTournamentSection();
+        children.push(joinSection);
+      } else if (this.isUserParticipating) {
+        const joinedSection = Card({
+          className: 'join-section bg-white rounded-lg border border-gray-200 p-4 mt-4',
+          content: Container({
+            children: [
+              Text({
+                as: 'h4',
+                className: 'text-lg font-semibold mb-3 text-gray-800',
+                children: '参加済み'
+              }),
+              Text({
+                as: 'p',
+                className: 'text-sm text-gray-600 mb-3',
+                children: 'あなたはこのトーナメントに参加しています'
+              })
+            ]
+          })
+        });
+        children.push(joinedSection);
       }
     }
 
@@ -188,17 +225,83 @@ export class TournamentSidebar {
     });
   }
 
-  private renderRegisterPlayerSection(): HTMLElement {
-    return RegisterPlayerForm({
-      onRegister: (alias: string) => void this.onPlayerRegister(alias)
+  private renderJoinTournamentSection(): HTMLElement {
+    const currentUser = UserStore.getCurrentUser();
+    
+    // If user is not authenticated, show login prompt
+    if (!currentUser) {
+      return Card({
+        className: 'join-section bg-white rounded-lg border border-gray-200 p-4 mt-4',
+        content: Container({
+          children: [
+            Text({
+              as: 'p',
+              className: 'text-center text-gray-600 mb-3',
+              children: 'ログインして参加'
+            }),
+            Button({
+              text: 'ログイン',
+              className: 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md',
+              onClick: () => {
+                // Navigate to login or show login modal
+                window.location.href = '/auth';
+              }
+            })
+          ]
+        })
+      });
+    }
+
+    // Get user's display name from profile or fallback to email
+    const profileDisplayName = UserStore.getState().profile?.displayName;
+    const displayName = profileDisplayName || currentUser.displayName || currentUser.email || 'Anonymous';
+
+    return Card({
+      className: 'join-section bg-white rounded-lg border border-gray-200 p-4 mt-4',
+      content: Container({
+        children: [
+          Text({
+            as: 'h4',
+            className: 'text-lg font-semibold mb-3 text-gray-800',
+            children: 'トーナメントに参加'
+          }),
+          Text({
+            as: 'p',
+            className: 'text-sm text-gray-600 mb-3',
+            children: `あなたの名前: ${displayName}`
+          }),
+          Button({
+            text: '参加する',
+            className: 'w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-200',
+            onClick: () => {
+              // Use display name as alias
+              void this.onPlayerRegister(displayName);
+            }
+          })
+        ]
+      })
     });
   }
 
   private renderTournamentSizeValidation(playerCount: number): HTMLElement {
+    const currentUser = UserStore.getCurrentUser();
+    const isOwner = (
+      typeof this.tournament?.ownerId === 'number' &&
+      !!currentUser?.id &&
+      this.tournament.ownerId === parseInt(currentUser.id as string, 10)
+    );
+    console.log('[TournamentSidebar] debug:', {
+      playerCount,
+      tournamentStatus: this.tournament?.status,
+      ownerId: this.tournament?.ownerId,
+      currentUserId: currentUser?.id,
+      isOwner
+    });
     return TournamentSizeValidation({
       playerCount,
       tournamentStatus: this.tournament?.status || 'registration',
-      onTournamentStart: () => void this.onTournamentStart()
+      onTournamentStart: () => void this.onTournamentStart(),
+      isOwner
     });
   }
 

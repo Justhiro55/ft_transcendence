@@ -86,6 +86,7 @@ model GameState {
 model Tournament {
   id           Int                @id @default(autoincrement())
   name         String
+  ownerId      Int?               @map("owner_id")
   createdAt    DateTime           @default(now()) @map("created_at")
   updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at")
   status       String

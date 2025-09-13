@@ -16,6 +16,13 @@ interface LoginBody {
   password: string;
 }
 
+interface auth2FABody {
+  email?: string;
+  credential?: string;
+  sessionJwt: string;
+  TOTPCode: number;
+}
+
 interface LoginWithGoogleBody {
   credential: string;
 }
@@ -26,10 +33,14 @@ interface ConnectAccountBody {
 }
 
 interface UpdateProfileBody {
+  id: number | undefined;
   email?: string;
   password?: string;
   displayName?: string;
   avatar?: string;
+  secret?: string;
+  isTwoFactorEnabled?: boolean;
+  message: string;
 }
 
 interface GoogleCallbackQuery {
@@ -41,6 +52,8 @@ export class UserController {
     private userService: UserService,
     private jwtService: FastifyJwtService
   ) {}
+
+  private twoFASessionExpire = '5m';
 
   private makeCredentialResponse(user: User) {
     const token = this.jwtService.sign({
@@ -54,6 +67,7 @@ export class UserController {
       user: {
         id: user.id,
         email: user.email,
+        displayName: user.displayName,
       },
     };
   }
@@ -92,13 +106,58 @@ export class UserController {
   ) {
     try {
       const { email, password } = request.body;
-      const user = await this.userService.authenticateUser(email, password);
+      let user = await this.userService.authenticateUser(email, password);
+      if (user.isTwoFactorEnabled) {
+        user = await this.userService.makeSession(user);
+        const sessionJwt = this.jwtService.signEphemeralSessions({
+          email: user.email,
+          sessionId: user.sessionId,
+          request: 'login'
+        }, this.twoFASessionExpire);
+        reply.code(401).send({ message: '2FA authentication required', sessionJwt: sessionJwt });
+        return;
+      }
       if (user.isRegisteredPassword === false) {
         throw new Error("unregistered password");
       }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
-      reply.code(401).send({ error: "Invalid credentials" });
+      reply.code(403).send({ error: 'Invalid credentials' });
+    }
+  }
+
+  async auth2FA(request: FastifyRequest<{ Body: auth2FABody }>, reply: FastifyReply) {
+    try {
+      const { email, credential, sessionJwt, TOTPCode, } = request.body;
+      let payload;
+      let sessionId;
+      try {
+        payload = this.jwtService.verifyEphemeralSessions(sessionJwt) as any;
+        sessionId = payload.sessionId;
+      } catch (error: any) {
+        throw { status: 403, message: "session expired" };
+      }
+      let userEmail: string;
+      if (typeof email === 'string') {
+        userEmail = email;
+      } else if (typeof credential === 'string') {
+        const payload = await this.getGooglePayload(credential);
+        if (!payload?.email) {
+          throw { status: 400, message: "email is unknown" };
+        }
+        userEmail = payload.email;
+      } else {
+        throw { status: 400, message: "email is unknown" };
+      }
+      const user = await this.userService.auth2FA(userEmail, sessionId, TOTPCode);
+      this.userService.disableSession(user);
+      if (payload.request === 'connect') {
+        await this.userService.connectAccountWithGoogle(payload.email);
+      }
+      reply.send(this.makeCredentialResponse(user));
+    } catch (error: any) {
+      console.log(error);
+      reply.code(error.status).send({ error: error.message });
     }
   }
 
@@ -149,10 +208,20 @@ export class UserController {
           });
         return;
       }
+      if (user.isTwoFactorEnabled) {
+        user = await this.userService.makeSession(user);
+        const sessionJwt = this.jwtService.signEphemeralSessions({
+          email: user.email,
+          sessionId: user.sessionId,
+          request: 'login'
+        }, this.twoFASessionExpire);
+        reply.code(401).send({ message: '2FA authentication required', sessionJwt: sessionJwt });
+        return;
+      }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
       console.log(error);
-      reply.code(401).send({ error: "Invalid credentials" });
+      reply.code(403).send({ error: 'Invalid credentials' });
     }
   }
 
@@ -167,10 +236,20 @@ export class UserController {
         reply.code(400).send({ error: "Invalid credentials" });
         return;
       }
-      const user = await this.userService.authenticateUser(
+      let user = await this.userService.authenticateUser(
         email,
         request.body.password
       );
+      if (user.isTwoFactorEnabled) {
+        user = await this.userService.makeSession(user);
+        const sessionJwt = this.jwtService.signEphemeralSessions({
+          email: user.email,
+          sessionId: user.sessionId,
+          request: 'connect'
+        }, this.twoFASessionExpire);
+        reply.code(401).send({ message: '2FA authentication required', sessionJwt: sessionJwt });
+        return
+      }
       await this.userService.connectAccountWithGoogle(email);
 
       reply.send(this.makeCredentialResponse(user));
@@ -206,15 +285,21 @@ export class UserController {
       const userId = (request as any).user.id;
       const updates = request.body;
 
+      const beforeUpdateUser = await this.userService.getUserById(userId);
       const user = await this.userService.updateUser(userId, updates);
 
-      reply.send({
+      let response: UpdateProfileBody = {
         id: user.id,
         email: user.email,
         displayName: user.displayName,
         avatar: user.avatar,
         message: "Profile updated successfully",
-      });
+      }
+
+      if (beforeUpdateUser.isTwoFactorEnabled === false && user.isTwoFactorEnabled === true) {
+        response.secret = this.userService.encodeBase32(user.twoFactorSecret as Uint8Array);
+      }
+      reply.send(response);
     } catch (error: any) {
       reply.code(400).send({ error: error.message });
     }

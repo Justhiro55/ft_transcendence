@@ -1,5 +1,7 @@
 import { GameState } from '@features/game/types/index.js';
 import { UserStore } from '@features/user/store/UserStore.js';
+import { ConnectGoogleAccountModel } from '@features/auth/components/GoogleLoginModal'
+import { twoFAModal } from '@features/auth/components';
 
 export class ApiError extends Error {
   constructor(
@@ -26,6 +28,7 @@ interface User {
   isTwoFactorEnabled?: boolean;
   isOnline?: boolean;
   lastSeen?: string;
+  secret?: string;
 }
 
 interface UserWithProfile extends User {
@@ -34,8 +37,10 @@ interface UserWithProfile extends User {
 }
 
 interface AuthResponse {
-  token: string;
-  user: User;
+  token?: string;
+  user?: User;
+  message? :string;
+  sessionJwt?: string;
 }
 
 interface Tournament {
@@ -151,7 +156,10 @@ export class Api {
       });
 
       if (!response.ok) {
-        if (response.status === 401 && UserStore.isAuthenticated()) {
+        if (response.status === 401) {
+          return (await response.json()) as T;
+        }
+        if (response.status === 403 && UserStore.isAuthenticated()) {
           this.logout();
         }
         const errorData = (await response.json().catch(() => ({ message: response.statusText }))) as { message?: string };
@@ -188,6 +196,38 @@ export class Api {
     return data;
   }
 
+  private async auth2FA(arg: {email?: string, credential?: string, sessionJwt: string}): Promise<AuthResponse> {
+    let response: AuthResponse = {};
+    const totpPrompt = new twoFAModal;
+    do {
+      try {
+        let totpCode: string | null = null;
+        await totpPrompt.TOTPPrompt().then((response: string) => {
+          totpCode = response;
+        }).catch(() => {
+          totpCode = null;
+        });
+        console.log('await end');
+        if (totpCode === null) {
+          break;
+        }
+        response = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/auth2FA', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: arg.email,
+            credential: arg.credential,
+            sessionJwt: arg.sessionJwt,
+            TOTPCode: totpCode
+          })
+        });
+      } catch (error) {
+        console.log("2fa error: ", error);
+      }
+    } while (typeof response.token !== 'string')
+    return response;
+  }
+
+  // TODO refactor
   async login(credential: {email: string, password: string} | string, LoginType: 'password' | 'google'): Promise<AuthResponse> {
     try {
       let data: AuthResponse;
@@ -202,24 +242,29 @@ export class Api {
             method: 'POST',
             body: JSON.stringify({ 'credential': credential }),
           });
+          console.log(data);
         } catch (error: any) {
           if (error.status !== 409) {
             throw error;
           }
-          if (!confirm('connect already exist account with google?')) {
-            throw new Error("login canceled");
-          } 
-          const password = prompt('enter password of already account');
-          if (password) {
-            data = await  this.connectAccountWithGoogle(password, credential)
-          } else {
-            throw new Error("login canceled");
-          }
+          let model = new ConnectGoogleAccountModel();
+          let password = await model.ConfirmToConnect().catch(() => {
+            throw 'cancel to connect';
+          });
+          data = await this.connectAccountWithGoogle(password, credential);
         }
       } else {
         throw new Error('unknown type');
       }
 
+      console.log(data);
+      if (data.message === "2FA authentication required") { 
+        if (typeof credential === 'object') {
+          data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
+        } else {
+          data = await this.auth2FA({credential: credential, sessionJwt: data.sessionJwt as string});
+        }
+      }
       if (!data.token || !data.user) {
         throw new ApiError(400, 'Login response missing token or user data');
       }
@@ -228,6 +273,7 @@ export class Api {
         id: String(data.user?.id),
         email: data.user?.email,
         name: (data.user as UserWithProfile)?.displayName,
+        displayName: (data.user as UserWithProfile)?.displayName,
         avatarUrl: (data.user as UserWithProfile)?.avatar,
       });
 
@@ -236,6 +282,9 @@ export class Api {
       console.error('Login error:', error);
       if (error instanceof ApiError) {
         throw new ApiError(error.status, error.message, error.data);
+      }
+      if (error === 'cancel to connect') {
+        throw new Error('cancel to connect');
       }
       throw new Error('An unknown error occurred during login.');
     }
@@ -327,6 +376,7 @@ export class Api {
         id: String(responseData.id),
         email: responseData.email,
         name: responseData.displayName,
+        displayName: responseData.displayName,
         avatarUrl: responseData.avatar,
       });
 
@@ -419,14 +469,14 @@ export class Api {
     }
   }
 
-  async createTournament(name: string): Promise<Tournament | null> {
+  async createTournament(name: string, ownerId: string): Promise<Tournament | null> {
     try {
       return await this._request<Tournament>(
         ServiceUrl.Pingpong,
         '/tournaments',
         {
           method: 'POST',
-          body: JSON.stringify({ name }),
+          body: JSON.stringify({ name, ownerId }),
         }
       );
     } catch (error: unknown) {

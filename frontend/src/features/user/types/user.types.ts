@@ -3,6 +3,7 @@ export interface UserProfile {
   isTwoFactorEnabled: boolean;
   avatar: string | null;
   displayName: string | null;
+  secret?: string;
 }
 
 export interface UserState {
@@ -11,6 +12,7 @@ export interface UserState {
     id?: string;
     email?: string;
     name?: string;
+    displayName?: string;
     avatarUrl?: string;
   } | null;
   token: string | null;

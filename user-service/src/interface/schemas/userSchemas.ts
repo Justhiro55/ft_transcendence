@@ -80,6 +80,64 @@ export const loginSchema: FastifySchema = {
     401: {
       type: 'object',
       properties: {
+        message: { type: 'string' },
+        sessionJwt: { type: 'string' },
+      }
+    },
+    403: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    }
+  }
+};
+
+export const auth2FASchema: FastifySchema = {
+  tags: ['users'],
+  description: 'Login with user credentials',
+  body: {
+    type: 'object',
+    required: ['sessionJwt', 'TOTPCode'],
+    properties: {
+      email: {
+        type: 'string',
+        format: 'email'
+      },
+      credential: {
+        type: 'string',
+      },
+      sessionJwt: {
+        type: 'string'
+      }, 
+      TOTPCode: {
+        type: 'number'
+      }
+    }
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        token: { type: 'string' },
+        user: {
+          type: 'object',
+          properties: {
+            id: { type: 'number' },
+            email: { type: 'string' }
+          }
+        }
+      }
+    },
+    400: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' }
+      }
+    },
+    403: {
+      type: 'object',
+      properties: {
         error: { type: 'string' }
       }
     }
@@ -121,7 +179,21 @@ export const loginWithGoogleSchema: FastifySchema = {
     401: {
       type: 'object',
       properties: {
+        message: { type: 'string' },
+        sessionJwt: { type: 'string' },
+      }
+    },
+    403: {
+      type: 'object',
+      properties: {
         error: { type: 'string' }
+      }
+    },
+    409: {
+      type: 'object',
+      properties: {
+        email: { type: 'string' },
+        message: { type: 'string' }
       }
     }
   }
@@ -165,9 +237,10 @@ export const connectAccountSchema: FastifySchema = {
     401: {
       type: 'object',
       properties: {
-        error: { type: 'string' }
+        message: { type: 'string' },
+        sessionJwt: { type: 'string' },
       }
-    }
+    },
   }
 };
 
@@ -209,7 +282,10 @@ export const updateUserProfileSchema: FastifySchema = {
         type: 'string',
         maxLength: 30
       },
-      avatar: {type: 'string'}
+      avatar: {type: 'string'},
+      isTwoFactorEnabled: {
+        type: 'boolean'
+      }
     }
   },
   response: {
@@ -218,6 +294,7 @@ export const updateUserProfileSchema: FastifySchema = {
       properties: {
         id: { type: 'number' },
         email: { type: 'string' },
+        secret: { type: 'string' },
         message: { type: 'string' }
       }
     }

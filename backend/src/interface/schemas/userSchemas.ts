@@ -79,6 +79,13 @@ export const loginSchema: FastifySchema = {
     401: {
       type: 'object',
       properties: {
+        message: { type: 'string' },
+        sessionId: { type: 'string' },
+      }
+    },
+    403: {
+      type: 'object',
+      properties: {
         error: { type: 'string' }
       }
     }
@@ -211,6 +218,7 @@ export const updateUserProfileSchema: FastifySchema = {
       properties: {
         id: { type: 'number' },
         email: { type: 'string' },
+        secret: { type: 'string' },
         message: { type: 'string' }
       }
     }

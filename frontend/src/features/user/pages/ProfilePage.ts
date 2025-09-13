@@ -23,6 +23,7 @@ import {
   ProfilePageClassnames,
   ProfilePageConfig,
 } from '../constants/ProfilePage.constants.js';
+import { toCanvas } from 'qrcode'
 
 export class ProfilePage extends BasePage {
   private toastContainer: ToastContainer;
@@ -397,8 +398,12 @@ export class ProfilePage extends BasePage {
       onClick: () => {
         void (async () => {
           try {
-            await UserStore.updateUserProfile(newProfileData);
+            const response = await UserStore.updateUserProfile(newProfileData);
             await UserStore.loadUserProfile();
+            if (response?.secret) {
+              this.render2faQrCode(response);
+              navigator.clipboard.writeText(response.secret);
+            }
             this.notificationStore.success(ProfilePageText.updateSuccess);
           } finally {
             closeModal();
@@ -428,6 +433,49 @@ export class ProfilePage extends BasePage {
     });
 
     document.body.appendChild(confirmationModal);
+  }
+
+  private get2faURI(user: UserProfile): string {
+    if (!user.secret) {
+      return '';
+    }
+    let url = 'otpauth://totp/Championship:' + user.email + '?secret=' + user.secret;
+    return url;
+  }
+
+  private render2faQrCode(user: UserProfile): void {
+    let qrcodeModal: HTMLElement | null = null;
+
+
+    const close = () => {
+      if (qrcodeModal) {
+        qrcodeModal.remove();
+        qrcodeModal = null;
+      }
+    }
+
+    const confirmButton = Button({
+      text: 'OK',
+      // TODO
+      className: ProfilePageClassnames.modalConfirmButton,
+      onClick: close,
+    });
+
+    const canvas = document.createElement('canvas');
+    // TODO
+    canvas.className = 'mx-auto';
+    toCanvas(canvas, this.get2faURI(user));
+
+    qrcodeModal = Modal({
+      title: '2FA One Time Password (TOTP)',
+      children: [
+        canvas,
+        Text({ as: 'p', children: 'if you cannot read QR code, enter "' + user.secret + '" to your auth app' }),
+        confirmButton,
+      ],
+    });
+
+    document.body.appendChild(qrcodeModal);
   }
 
   unmount(): void {

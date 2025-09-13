@@ -47,51 +47,50 @@ class UserStoreImpl extends Store<UserState> {
   async loadUserProfile(): Promise<void> {
     this.setState({ isLoadingProfile: true, profileError: null });
     try {
-      const profile = await api.getUserProfile();
-      if (profile) {
-        // UserをUserProfileに変換
-        const userProfile: UserProfile = {
-          email: profile.email,
-          displayName: profile.displayName || null,
-          avatar: (profile as any).avatar || null,
-          isTwoFactorEnabled: profile.isTwoFactorEnabled || false,
-        };
-        this.setState({ profile: userProfile, isLoadingProfile: false });
-      } else {
-        this.setState({ profileError: 'Failed to load profile.', isLoadingProfile: false });
+      const user = await api.getUserProfile();
+      if (!user) {
+        this.setState({ profile: null, isLoadingProfile: false });
+        return;
       }
+      const profile: UserProfile = {
+        email: user.email,
+        isTwoFactorEnabled: !!user.isTwoFactorEnabled,
+        avatar: (user as any).avatar ?? null,
+        displayName: user.displayName ?? null,
+        secret: user.secret,
+      };
+      this.setState({ profile, isLoadingProfile: false });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to load profile.';
+      const message =
+        error instanceof Error ? error.message : 'Failed to load profile.';
       this.setState({ profileError: message, isLoadingProfile: false });
     }
   }
 
-  async updateUserProfile(data: Partial<UserProfile>): Promise<void> {
+  async updateUserProfile(
+    data: Partial<UserProfile>
+  ): Promise<UserProfile | null> {
     this.setState({ isLoadingProfile: true, profileError: null });
     try {
-      // UserProfileからAPIの期待する形式に変換
-      const updateData = {
-        email: data.email,
-        displayName: data.displayName || undefined,
-        avatar: data.avatar || undefined,
-        isTwoFactorEnabled: data.isTwoFactorEnabled,
-      };
-      const updatedProfile = await api.updateUserProfile(updateData);
-      if (updatedProfile) {
-        // UserをUserProfileに変換
-        const userProfile: UserProfile = {
-          email: updatedProfile.email,
-          displayName: updatedProfile.displayName || null,
-          avatar: (updatedProfile as any).avatar || null,
-          isTwoFactorEnabled: updatedProfile.isTwoFactorEnabled || false,
-        };
-        this.setState({ profile: userProfile, isLoadingProfile: false });
-      } else {
+      const updatedUser = await api.updateUserProfile(data as any);
+      if (!updatedUser) {
         this.setState({ profileError: 'Failed to update profile.', isLoadingProfile: false });
+        return null;
       }
+      const updatedProfile: UserProfile = {
+        email: updatedUser.email,
+        isTwoFactorEnabled: !!updatedUser.isTwoFactorEnabled,
+        avatar: (updatedUser as any).avatar ?? null,
+        displayName: updatedUser.displayName ?? null,
+        secret: updatedUser.secret,
+      };
+      this.setState({ profile: updatedProfile, isLoadingProfile: false });
+      return updatedProfile;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to update profile.';
+      const message =
+        error instanceof Error ? error.message : 'Failed to update profile.';
       this.setState({ profileError: message, isLoadingProfile: false });
+      return null;
     }
   }
 
@@ -124,7 +123,10 @@ class UserStoreImpl extends Store<UserState> {
       token,
       user,
     });
-    setTimeout(() => this.validateToken(), 0);
+    setTimeout(() => {
+      this.validateToken();
+      this.loadUserProfile();
+    }, 0);
   }
 
   logout(): void {

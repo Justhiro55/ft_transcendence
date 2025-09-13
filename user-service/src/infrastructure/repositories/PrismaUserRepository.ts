@@ -26,6 +26,9 @@ export class PrismaUserRepository implements UserRepository {
 			updatedAt: result.updatedAt,
       isRegisteredPassword: result.isRegisteredPassword,
       isConnectedWithGoogle: result.isConnectedWithGoogle,
+      sessionId: result.sessionId,
+      sessionExpire: result.sessionExpire,
+      retryAfter: result.retryAfter || undefined
 		});
 	}
 
@@ -50,6 +53,9 @@ export class PrismaUserRepository implements UserRepository {
 			updatedAt: result.updatedAt,
 			isRegisteredPassword: result.isRegisteredPassword,
 			isConnectedWithGoogle: result.isConnectedWithGoogle,
+      sessionId: result.sessionId,
+      sessionExpire: result.sessionExpire,
+      retryAfter: result.retryAfter || undefined
 		});
 	}
 
@@ -80,6 +86,9 @@ export class PrismaUserRepository implements UserRepository {
 					twoFactorSecret: user.twoFactorSecret,
 					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
+          sessionId: user.sessionId,
+          sessionExpire: user.sessionExpire,
+          retryAfter: user.retryAfter
 				},
 			});
 		} else {
@@ -95,6 +104,9 @@ export class PrismaUserRepository implements UserRepository {
 					twoFactorSecret: user.twoFactorSecret,
 					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
+          sessionId: user.sessionId,
+          sessionExpire: user.sessionExpire,
+          retryAfter: user.retryAfter
 				},
 			});
 			(user as any).props.id = result.id;
@@ -212,4 +224,28 @@ export class PrismaUserRepository implements UserRepository {
 			updatedAt: result.updatedAt,
 		}));
 	}
+  async findByDisplayName(displayName: string): Promise<User | null> {
+    const result = await this.prisma.user.findFirst({
+      where: { displayName },
+    });
+    if (!result) return null;
+    return new User({
+      id: result.id,
+      email: result.email,
+      passwordHash: result.passwordHash,
+      displayName: result.displayName || undefined,
+      avatar: result.avatar || undefined,
+      isOnline: result.isOnline,
+      lastSeen: result.lastSeen || undefined,
+      isTwoFactorEnabled: result.isTwoFactorEnabled,
+      twoFactorSecret: result.twoFactorSecret || undefined,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
+      isRegisteredPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isConnectedWithGoogle,
+      sessionId: result.sessionId,
+      sessionExpire: result.sessionExpire,
+      retryAfter: result.retryAfter || undefined
+    });
+  }
 }
