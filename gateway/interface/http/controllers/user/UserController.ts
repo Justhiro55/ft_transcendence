@@ -3,7 +3,7 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 
 const USER_SERVICE_BASE_URL =
-  process.env.USER_SERVICE_BASE_URL || "http://user-service:3000";
+  process.env.USER_SERVICE_BASE_URL || "https://user-service:3000";
 
 export class UserController {
   async login(request: FastifyRequest, reply: FastifyReply) {

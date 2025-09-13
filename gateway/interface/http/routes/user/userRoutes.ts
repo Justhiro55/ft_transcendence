@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import proxy from "@fastify/http-proxy";
 
 const USER_SERVICE_BASE_URL =
-  process.env.USER_SERVICE_BASE_URL || "http://user-service:3000";
+  process.env.USER_SERVICE_BASE_URL || "https://user-service:3000";
 
 export async function userRoutes(fastify: FastifyInstance) {
   fastify.register(proxy, {
