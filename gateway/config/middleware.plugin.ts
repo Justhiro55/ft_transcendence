@@ -16,6 +16,17 @@ declare module "fastify" {
 
 import fs from "fs";
 
+function getOrigin() : string[] {
+  if (process.env.ACCEPT_ORIGIN) {
+    return process.env.ACCEPT_ORIGIN?.split(',');
+  } else {
+    return ['http://localhost:8080', 'https://localhost:8080',
+      'http://127.0.0.1:8080', 'https://127.0.0.1:8080',
+      'http://[::1]:8080', 'https://[::1]:8080',
+    ];
+  }
+}
+
 async function middleware(app: FastifyInstance) {
   await app.register(jwt, {
     secret: {
@@ -47,7 +58,7 @@ async function middleware(app: FastifyInstance) {
   );
 
   await app.register(cors, {
-    origin: true,
+    origin: getOrigin(),
     methods: ["GET", "PUT", "POST", "DELETE", "OPTIONS", "PATCH"],
     credentials: true,
   });
