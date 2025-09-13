@@ -4,7 +4,9 @@ import { MatchmakingService } from '../application/services/MatchmakingService.j
 import { MatchmakingController } from '../interface/controllers/MatchmakingController.js';
 import { PlayerController } from '../interface/controllers/PlayerController.js';
 import { GameController } from '../interface/controllers/GameController.js';
+import { StatsController } from '../interface/controllers/StatsController.js';
 import { PlayerService } from '../application/services/PlayerService.js';
+import { StatsService } from '../application/services/StatsService.js';
 import { FastifyJwtService } from '../infrastructure/services/FastifyJwtService.js';
 import { PrismaMatchmakingRepository } from '../infrastructure/repositories/PrismaMatchmakingRepository.js';
 import { GameService } from '../application/services/GameService.js';
@@ -73,6 +75,11 @@ export default fp(async (fastify: FastifyInstance) => {
       return new HealthService(prisma);
     }, {
       lifetime: Lifetime.SINGLETON
+    }),
+    statsService: asFunction(({ prisma }) => {
+      return new StatsService(prisma);
+    }, {
+      lifetime: Lifetime.SINGLETON
     })
   });
 
@@ -86,6 +93,10 @@ export default fp(async (fastify: FastifyInstance) => {
       injectionMode: 'CLASSIC'
     }),
     playerController: asClass(PlayerController, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    statsController: asClass(StatsController, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     })
