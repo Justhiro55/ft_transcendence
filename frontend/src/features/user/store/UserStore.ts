@@ -44,22 +44,48 @@ class UserStoreImpl extends Store<UserState> {
   async loadUserProfile(): Promise<void> {
     this.setState({ isLoadingProfile: true, profileError: null });
     try {
-      const profile = (await api.getUserProfile()) as UserProfile;
+      const user = await api.getUserProfile();
+      if (!user) {
+        this.setState({ profile: null, isLoadingProfile: false });
+        return;
+      }
+      const profile: UserProfile = {
+        email: user.email,
+        isTwoFactorEnabled: !!user.isTwoFactorEnabled,
+        avatar: (user as any).avatar ?? null,
+        displayName: user.displayName ?? null,
+        secret: user.secret,
+      };
       this.setState({ profile, isLoadingProfile: false });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to load profile.';
+      const message =
+        error instanceof Error ? error.message : 'Failed to load profile.';
       this.setState({ profileError: message, isLoadingProfile: false });
     }
   }
 
-  async updateUserProfile(data: Partial<UserProfile>): Promise<UserProfile | null> {
+  async updateUserProfile(
+    data: Partial<UserProfile>
+  ): Promise<UserProfile | null> {
     this.setState({ isLoadingProfile: true, profileError: null });
     try {
-      const updatedProfile = (await api.updateUserProfile(data)) as UserProfile;
+      const updatedUser = await api.updateUserProfile(data as any);
+      if (!updatedUser) {
+        this.setState({ profileError: 'Failed to update profile.', isLoadingProfile: false });
+        return null;
+      }
+      const updatedProfile: UserProfile = {
+        email: updatedUser.email,
+        isTwoFactorEnabled: !!updatedUser.isTwoFactorEnabled,
+        avatar: (updatedUser as any).avatar ?? null,
+        displayName: updatedUser.displayName ?? null,
+        secret: updatedUser.secret,
+      };
       this.setState({ profile: updatedProfile, isLoadingProfile: false });
       return updatedProfile;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to update profile.';
+      const message =
+        error instanceof Error ? error.message : 'Failed to update profile.';
       this.setState({ profileError: message, isLoadingProfile: false });
       return null;
     }
@@ -72,7 +98,10 @@ class UserStoreImpl extends Store<UserState> {
       token,
       user,
     });
-    setTimeout(() => this.validateToken(), 0);
+    setTimeout(() => {
+      this.validateToken();
+      this.loadUserProfile();
+    }, 0);
   }
 
   logout(): void {

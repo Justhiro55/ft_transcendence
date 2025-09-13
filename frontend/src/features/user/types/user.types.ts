@@ -12,6 +12,7 @@ export interface UserState {
     id?: string;
     email?: string;
     name?: string;
+    displayName?: string;
     avatarUrl?: string;
   } | null;
   token: string | null;

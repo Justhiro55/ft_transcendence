@@ -224,4 +224,28 @@ export class PrismaUserRepository implements UserRepository {
 			updatedAt: result.updatedAt,
 		}));
 	}
+  async findByDisplayName(displayName: string): Promise<User | null> {
+    const result = await this.prisma.user.findFirst({
+      where: { displayName },
+    });
+    if (!result) return null;
+    return new User({
+      id: result.id,
+      email: result.email,
+      passwordHash: result.passwordHash,
+      displayName: result.displayName || undefined,
+      avatar: result.avatar || undefined,
+      isOnline: result.isOnline,
+      lastSeen: result.lastSeen || undefined,
+      isTwoFactorEnabled: result.isTwoFactorEnabled,
+      twoFactorSecret: result.twoFactorSecret || undefined,
+      createdAt: result.createdAt,
+      updatedAt: result.updatedAt,
+      isRegisteredPassword: result.isRegisteredPassword,
+      isConnectedWithGoogle: result.isConnectedWithGoogle,
+      sessionId: result.sessionId,
+      sessionExpire: result.sessionExpire,
+      retryAfter: result.retryAfter || undefined
+    });
+  }
 }

@@ -38,7 +38,9 @@ export class TournamentListPage extends BasePage {
     }
     target.appendChild(this.element);
 
-    this.unsubscribe = tournamentStore.subscribe((state: TournamentState) => this.update(state));
+    this.unsubscribe = tournamentStore.subscribe((state: TournamentState) =>
+      this.update(state)
+    );
     void tournamentStore.loadTournaments();
     this.setupEventListeners();
   }
@@ -108,7 +110,7 @@ export class TournamentListPage extends BasePage {
     this.tournamentList.setDeleteHandler(
       (tournamentId: number, tournamentName: string) => {
         this.showDeleteTournamentModal(tournamentId, tournamentName);
-      },
+      }
     );
     this.tournamentList.setupEventListeners();
   }
@@ -133,7 +135,7 @@ export class TournamentListPage extends BasePage {
 
   showDeleteTournamentModal(
     tournamentId: number,
-    tournamentName: string,
+    tournamentName: string
   ): void {
     const modal: DeleteTournamentModal = new DeleteTournamentModal({
       tournamentName,

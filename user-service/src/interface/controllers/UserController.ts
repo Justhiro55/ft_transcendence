@@ -67,6 +67,7 @@ export class UserController {
       user: {
         id: user.id,
         email: user.email,
+        displayName: user.displayName,
       },
     };
   }
