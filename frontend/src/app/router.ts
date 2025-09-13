@@ -37,6 +37,7 @@ export class Router {
     { path: '/profile', component: ProfilePage, requiresAuth: true },
     { path: '/profile/:id', component: ProfileViewPage, requiresAuth: true },
     { path: '/stats', component: StatsPage, requiresAuth: true },
+    { path: '/stats/:id', component: StatsPage, requiresAuth: true },
     { path: '/match-history', component: MatchHistoryPage, requiresAuth: true },
     { path: '/chat', component: ChatPage, requiresAuth: true },
     { path: '/game/invite/:token', component: InviteGamePage, requiresAuth: false },

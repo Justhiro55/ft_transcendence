@@ -145,6 +145,15 @@ export class ProfileViewPage extends BasePage {
         Router.getInstance().navigate('/profile/edit');
       };
       profileContainer.appendChild(editBtn);
+    } else {
+      // 他ユーザーの統計ボタンを表示
+      const statsBtn = document.createElement('button');
+      statsBtn.textContent = '統計を見る';
+      statsBtn.className = 'mt-6 px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-full shadow-lg hover:scale-105 transition';
+      statsBtn.onclick = () => {
+        Router.getInstance().navigate(`/stats/${this.userId}`);
+      };
+      profileContainer.appendChild(statsBtn);
     }
   }
 

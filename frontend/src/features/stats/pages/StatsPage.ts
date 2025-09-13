@@ -13,9 +13,11 @@ export class StatsPage extends BasePage {
   private statsStore: StatsStore;
   private statsUnsubscribe: (() => void) | null = null;
   private currentView: 'overview' | 'history' = 'overview';
+  private userId?: string; // 他ユーザーのID（未指定の場合は自分の統計）
 
-  constructor() {
+  constructor(params?: Record<string, string>) {
     super();
+    this.userId = params?.id;
     this.notificationStore = NotificationStore.getInstance();
     this.router = Router.getInstance();
     this.statsStore = StatsStore.getInstance();
@@ -56,11 +58,11 @@ export class StatsPage extends BasePage {
     
     const title = document.createElement('h1');
     title.className = 'text-xl font-bold text-primary-900';
-    title.textContent = 'ゲーム統計';
+    title.textContent = this.userId ? 'ユーザー統計' : 'ゲーム統計';
     
     const subtitle = document.createElement('p');
     subtitle.className = 'text-sm text-primary-600 mt-1';
-    subtitle.textContent = 'あなたの戦績を確認';
+    subtitle.textContent = this.userId ? 'ユーザーの戦績を確認' : 'あなたの戦績を確認';
     
     header.appendChild(title);
     header.appendChild(subtitle);
@@ -82,7 +84,13 @@ export class StatsPage extends BasePage {
       </svg>
       プロフィールに戻る
     `;
-    backButton.onclick = () => this.router.navigate('/profile');
+    backButton.onclick = () => {
+      if (this.userId) {
+        this.router.navigate(`/profile/${this.userId}`);
+      } else {
+        this.router.navigate('/profile');
+      }
+    };
     
     backSection.appendChild(backButton);
     sidebar.appendChild(backSection);
@@ -339,12 +347,18 @@ export class StatsPage extends BasePage {
 
     this.statsUnsubscribe = this.statsStore.subscribe(state => this.handleStatsUpdate(state));
     
-    // ユーザーIDを取得して統計を読み込み
-    const userState = UserStore.getState();
-    if (userState.user?.id) {
-      const userId = parseInt(userState.user.id);
+    // 統計を読み込み（他ユーザーまたは自分）
+    if (this.userId) {
+      const userId = parseInt(this.userId);
       void this.statsStore.loadUserStats(userId);
       void this.statsStore.loadMatchHistory(userId);
+    } else {
+      const userState = UserStore.getState();
+      if (userState.user?.id) {
+        const userId = parseInt(userState.user.id);
+        void this.statsStore.loadUserStats(userId);
+        void this.statsStore.loadMatchHistory(userId);
+      }
     }
 
     // 初期表示
