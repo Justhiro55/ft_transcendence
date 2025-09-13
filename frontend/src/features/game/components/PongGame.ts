@@ -351,10 +351,6 @@ export class PongGame {
     this.gameEngine.setMessage(message);
   }
   
-  updateMessage(message: string): void {
-    this.gameEngine.setMessage(message);
-  }
-
   private draw(): void {
     const ball = this.gameEngine.getBall();
     const leftPaddle = this.gameEngine.getLeftPaddle();

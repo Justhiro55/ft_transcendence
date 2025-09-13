@@ -133,8 +133,8 @@ services:
       - .env
     environment:
       - USER_SERVICE_BASE_URL=https://user-service:3000
-      - GAME_SERVICE_BASE_URL=https://pingpong-service:3000
-      - LIVECHAT_SERVICE_BASE_URL=https://livechat-service:3000
+      - GAME_SERVICE_BASE_URL=http://pingpong-service:3000
+      - LIVECHAT_SERVICE_BASE_URL=http://livechat-service:3000
       - NODE_ENV=production
       - LOGSTASH_HOST=logstash
       - NODE_EXTRA_CA_CERTS=/app/certs/ca.crt
