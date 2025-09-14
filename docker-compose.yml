@@ -27,7 +27,7 @@ services:
       vault:
         condition: service_started
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health/liveness"]
+      test: ["CMD", "curl", "-k", "-f", "https://localhost:3000/api/health/liveness"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -59,7 +59,7 @@ services:
       vault:
         condition: service_started
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health/liveness"]
+      test: ["CMD", "curl", "-k", "-f", "https://localhost:3000/api/health/liveness"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -158,7 +158,7 @@ services:
       - backend_network
       - elk_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "https://localhost:8080/auth/api/users"]
+      test: ["CMD", "curl", "-kf", "https://localhost:8080/health"]
       interval: 30s
       timeout: 10s
       retries: 3
