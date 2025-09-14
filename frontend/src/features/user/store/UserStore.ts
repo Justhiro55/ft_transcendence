@@ -15,9 +15,13 @@ const initialUserState: UserState = {
 };
 
 class UserStoreImpl extends Store<UserState> {
+  private heartbeatInterval: number | null = null;
+  private readonly HEARTBEAT_INTERVAL = 60000; // 60 seconds (1 minute)
+
   constructor() {
     super(initialUserState, 'user-store');
     this.validateToken();
+    this.setupOnlineStatusHandlers();
   }
 
   private validateToken(): void {
@@ -41,6 +45,120 @@ class UserStoreImpl extends Store<UserState> {
       }
     } catch {
       this.logout();
+    }
+  }
+
+  private setupOnlineStatusHandlers(): void {
+    // Set user online when page becomes visible
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && this.isAuthenticated()) {
+        this.setOnline();
+      }
+    });
+
+    // Set user offline when page is about to unload
+    window.addEventListener('beforeunload', () => {
+      if (this.isAuthenticated()) {
+        // Use synchronous fetch for reliable offline status update
+        try {
+          const token = this.getToken();
+          if (token) {
+            fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/auth/api/users/me/online-status`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ isOnline: false }),
+              keepalive: true
+            }).catch(() => {
+              // Ignore errors during page unload
+            });
+          }
+        } catch (error) {
+          // Ignore errors during page unload
+        }
+      }
+    });
+
+    // Handle page focus/blur
+    window.addEventListener('focus', () => {
+      if (this.isAuthenticated()) {
+        this.setOnline();
+      }
+    });
+
+    // Remove blur event listener as it's too aggressive
+    // Users should remain online when switching tabs
+  }
+
+  private startHeartbeat(): void {
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+    }
+
+    this.heartbeatInterval = window.setInterval(async () => {
+      if (this.isAuthenticated()) {
+        try {
+          console.log('[UserStore] Sending heartbeat...');
+          await api.sendHeartbeat();
+          console.log('[UserStore] Heartbeat sent successfully');
+        } catch (error) {
+          console.error('[UserStore] Heartbeat failed:', error);
+        }
+      }
+    }, this.HEARTBEAT_INTERVAL);
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = null;
+    }
+  }
+
+  async setOnline(): Promise<void> {
+    if (!this.isAuthenticated()) return;
+    
+    try {
+      console.log('[UserStore] Setting user online...');
+      await api.updateOnlineStatus(true);
+      this.startHeartbeat();
+      console.log('[UserStore] User set online successfully');
+    } catch (error) {
+      console.error('[UserStore] Failed to set online status:', error);
+    }
+  }
+
+  async setOffline(): Promise<void> {
+    if (!this.isAuthenticated()) return;
+    
+    try {
+      console.log('[UserStore] Setting user offline...');
+      await api.updateOnlineStatus(false);
+      this.stopHeartbeat();
+      console.log('[UserStore] User set offline successfully');
+    } catch (error) {
+      console.error('[UserStore] Failed to set offline status:', error);
+    }
+  }
+
+  async getOnlineUsers(): Promise<any[]> {
+    if (!this.isAuthenticated()) {
+      console.log('[UserStore] Not authenticated, returning empty online users list');
+      return [];
+    }
+    
+    try {
+      console.log('[UserStore] Fetching online users...');
+      const result = await api.getOnlineUsers();
+      console.log('[UserStore] Online users API response:', result);
+      const users = result.success ? result.users || [] : [];
+      console.log('[UserStore] Returning online users:', users.length, 'users');
+      return users;
+    } catch (error) {
+      console.error('[UserStore] Failed to get online users:', error);
+      return [];
     }
   }
 
@@ -125,11 +243,14 @@ class UserStoreImpl extends Store<UserState> {
     });
     setTimeout(() => {
       this.validateToken();
+      this.setOnline(); // Set user online after login
       this.loadUserProfile();
     }, 0);
   }
 
   logout(): void {
+    this.setOffline(); // Set user offline before logout
+    this.stopHeartbeat();
     this.reset(initialUserState);
   }
 

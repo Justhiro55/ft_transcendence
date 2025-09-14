@@ -10,11 +10,18 @@ export class ChatWindow {
 	private sendMessageCallback?: (content: string) => void;
 	private currentUserId: number = 1; // This should come from auth store
 	private isUserBlockedCallback?: (userId: number) => boolean;
+	private onlineUsers: any[] = [];
 
 	constructor() {
-	this.element = this.createElement();
-	this.getCurrentUserId();
-}
+		this.element = this.createElement();
+		this.getCurrentUserId();
+		
+		// Load online users immediately and set up refresh interval
+		this.loadOnlineUsers();
+		setInterval(() => this.loadOnlineUsers(), 60000); // 60 seconds to match heartbeat interval
+		
+		console.log('[ChatWindow] Constructor completed, online users will be loaded');
+	}
 	private getCurrentUserId(): void {
 		try {
 			// Import UserStore dynamically to avoid circular dependencies
@@ -39,6 +46,53 @@ export class ChatWindow {
 			console.error('Error getting current user ID:', error);
 			this.currentUserId = 1; // fallback
 		}
+	}
+
+	private async loadOnlineUsers(): Promise<void> {
+		console.log('[ChatWindow] loadOnlineUsers() called');
+		try {
+			console.log('[ChatWindow] Importing UserStore...');
+			// Import UserStore dynamically to avoid circular dependencies
+			const { UserStore } = await import('../../user/store/UserStore.js');
+			console.log('[ChatWindow] UserStore imported successfully');
+			
+			console.log('[ChatWindow] Calling UserStore.getOnlineUsers()...');
+			this.onlineUsers = await UserStore.getOnlineUsers();
+			console.log('[ChatWindow] Loaded online users:', this.onlineUsers.length, 'users');
+			console.log('[ChatWindow] Online users data:', this.onlineUsers);
+			
+			// Re-render header if we have a conversation to update online status
+			if (this.conversation) {
+				console.log('[ChatWindow] Updating header with conversation:', this.conversation.user.id);
+				this.updateHeader();
+			} else {
+				console.log('[ChatWindow] No conversation set, skipping header update');
+			}
+		} catch (error) {
+			console.error('[ChatWindow] Failed to load online users:', error);
+			console.error('[ChatWindow] Error details:', error);
+		}
+	}
+
+	private isUserOnline(userId: number): boolean {
+		console.log(`[ChatWindow] Checking online status for user ${userId}`);
+		console.log(`[ChatWindow] Current onlineUsers array:`, this.onlineUsers);
+		console.log(`[ChatWindow] onlineUsers length:`, this.onlineUsers.length);
+		
+		if (this.onlineUsers.length > 0) {
+			console.log(`[ChatWindow] First online user:`, this.onlineUsers[0]);
+			console.log(`[ChatWindow] Online user IDs:`, this.onlineUsers.map(u => u.id));
+		}
+		
+		const isOnline = this.onlineUsers.some(user => user.id === userId);
+		console.log(`[ChatWindow] User ${userId} online status:`, isOnline);
+		return isOnline;
+	}
+
+	private createOnlineIndicator(isOnline: boolean): string {
+		return isOnline
+			? '<span class="w-3 h-3 bg-green-500 rounded-full border-2 border-white absolute -bottom-1 -right-1 animate-pulse"></span>'
+			: '<span class="w-3 h-3 bg-gray-400 rounded-full border-2 border-white absolute -bottom-1 -right-1"></span>';
 	}
 
 	private createElement(): HTMLElement {
@@ -126,8 +180,14 @@ export class ChatWindow {
 
 
 	public setConversation(conversation: ChatConversation | null): void {
+		console.log('[ChatWindow] Setting conversation:', conversation?.user?.id);
 		this.conversation = conversation;
-		this.updateHeader();
+		
+		// Load online users when conversation is set to ensure fresh data
+		this.loadOnlineUsers().then(() => {
+			this.updateHeader();
+		});
+		
 		this.updateInputState();
 		this.renderMessages();
 	}
@@ -151,6 +211,9 @@ export class ChatWindow {
 
 		const user = this.conversation.user;
 		const isBlocked = this.isUserBlockedCallback?.(user.id) || false;
+		const isOnline = this.isUserOnline(user.id);
+		const onlineIndicator = this.createOnlineIndicator(isOnline);
+		const onlineText = isOnline ? 'Online' : 'Offline';
 		
 		// Status section (for blocked indicator)
 		const statusSection = isBlocked ? `
@@ -166,7 +229,7 @@ export class ChatWindow {
 		` : '';
 		
 		const blockButtonTitle = isBlocked ? "Unblock User" : "Block User";
-		const blockButtonClass = isBlocked 
+		const blockButtonClass = isBlocked
 			? "p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors"
 			: "p-2 text-secondary-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors";
 		const blockButtonIcon = isBlocked ? `
@@ -187,12 +250,23 @@ export class ChatWindow {
 						<div class="player-avatar">
 							${(user.displayName || user.email).charAt(0).toUpperCase()}
 						</div>
+						${onlineIndicator}
 					</div>
 					<div>
-						<h3 class="text-lg font-semibold text-secondary-900">
-							${user.displayName || user.email}
-						</h3>
-						<p class="text-sm text-secondary-500">
+						<div class="flex items-center gap-2">
+							<h3 class="text-lg font-semibold text-secondary-900">
+								${user.displayName || user.email}
+							</h3>
+							<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+								isOnline
+									? 'bg-green-100 text-green-800 border border-green-200'
+									: 'bg-gray-100 text-gray-600 border border-gray-200'
+							}">
+								<span class="w-1.5 h-1.5 ${isOnline ? 'bg-green-500' : 'bg-gray-400'} rounded-full mr-1 ${isOnline ? 'animate-pulse' : ''}"></span>
+								${onlineText}
+							</span>
+						</div>
+						<p class="text-sm text-secondary-500 mt-1">
 							${user.email}
 						</p>
 					</div>

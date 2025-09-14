@@ -429,4 +429,69 @@ export class UserController {
       reply.code(400).send({ error: error.message });
     }
   }
+
+  async updateOnlineStatus(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { isOnline } = request.body as any;
+      const userId = (request as any).user?.id;
+
+      if (!userId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      await this.userService.updateOnlineStatus(userId, isOnline);
+
+      reply.send({
+        message: "Online status updated successfully",
+        isOnline,
+      });
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
+
+  async getOnlineUsers(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      const users = await this.userService.getOnlineUsers(currentUserId);
+
+      reply.send(
+        users.map((user) => ({
+          id: user.id,
+          email: user.email,
+          displayName: (user as any).displayName || user.email.split("@")[0],
+          avatar: (user as any).avatar,
+          isOnline: (user as any).isOnline,
+          lastSeen: (user as any).lastSeen,
+        }))
+      );
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
+
+  async heartbeat(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const userId = (request as any).user?.id;
+
+      if (!userId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      // 専用のハートビートメソッドを使用してアクティブ状態を維持
+      await this.userService.heartbeat(userId);
+
+      reply.send({
+        message: "Heartbeat received",
+        timestamp: new Date().toISOString(),
+      });
+    } catch (error: any) {
+      reply.code(400).send({ error: error.message });
+    }
+  }
 }

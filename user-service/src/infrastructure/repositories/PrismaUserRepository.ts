@@ -224,6 +224,67 @@ export class PrismaUserRepository implements UserRepository {
 			updatedAt: result.updatedAt,
 		}));
 	}
+
+	async findOnlineUsers(excludeUserId?: number): Promise<User[]> {
+		// オンライン判定: isOnline=true かつ lastSeen が5分以内（またはnull）
+		const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+		
+		const whereClause: any = {
+			AND: [
+				{ isOnline: true },
+				{
+					OR: [
+						{ lastSeen: null }, // 現在アクティブ（ハートビート中）
+						{ lastSeen: { gte: fiveMinutesAgo } } // 5分以内にアクティビティあり
+					]
+				}
+			]
+		};
+
+		if (excludeUserId) {
+			whereClause.AND.push({ id: { not: excludeUserId } });
+		}
+
+		const results = await this.prisma.user.findMany({
+			where: whereClause,
+			select: {
+				id: true,
+				email: true,
+				passwordHash: true,
+				displayName: true,
+				avatar: true,
+				isOnline: true,
+				lastSeen: true,
+				isTwoFactorEnabled: true,
+				twoFactorSecret: true,
+				isRegisteredPassword: true,
+				isConnectedWithGoogle: true,
+				createdAt: true,
+				updatedAt: true,
+			},
+			take: 50, // Limit results
+			orderBy: {
+				lastSeen: 'desc'
+			}
+		});
+
+		return results.map(result => new User({
+			id: result.id,
+			email: result.email,
+			passwordHash: result.passwordHash,
+			displayName: result.displayName || undefined,
+			avatar: result.avatar || undefined,
+			isOnline: result.isOnline,
+			lastSeen: result.lastSeen || undefined,
+			isTwoFactorEnabled: result.isTwoFactorEnabled,
+			twoFactorSecret: result.twoFactorSecret || undefined,
+			isRegisteredPassword: result.isRegisteredPassword ?? true,
+			isConnectedWithGoogle: result.isConnectedWithGoogle ?? false,
+			createdAt: result.createdAt,
+			updatedAt: result.updatedAt,
+		}));
+	}
+
   async findByDisplayName(displayName: string): Promise<User | null> {
     const result = await this.prisma.user.findFirst({
       where: { displayName },

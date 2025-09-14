@@ -173,6 +173,27 @@ export class UserService {
     await this.userRepository.save(user);
   }
 
+  async updateOnlineStatus(userId: number, isOnline: boolean): Promise<void> {
+    await this.userRepository.updateOnlineStatus(userId, isOnline);
+  }
+
+  async getOnlineUsers(excludeUserId?: number): Promise<User[]> {
+    return this.userRepository.findOnlineUsers(excludeUserId);
+  }
+
+  async setUserOffline(userId: number): Promise<void> {
+    await this.updateOnlineStatus(userId, false);
+  }
+
+  async setUserOnline(userId: number): Promise<void> {
+    await this.updateOnlineStatus(userId, true);
+  }
+
+  // ハートビート専用メソッド - アクティブ状態を維持
+  async heartbeat(userId: number): Promise<void> {
+    await this.userRepository.updateOnlineStatus(userId, true);
+  }
+
   private getAfterMinutes(minutes: number): Date {
     const now = new Date();
     return new Date(now.getTime() + minutes * 60 * 1000);
