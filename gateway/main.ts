@@ -6,16 +6,15 @@ import path from "path";
 import { fileURLToPath } from "url";
 import jwt, { FastifyJWTOptions, JWT } from "@fastify/jwt";
 import fs from "fs";
+import getLoggerOptions from "./config/logger.config";
 
 const httpsOptions = {
   key: fs.readFileSync('/app/certs/server.key'),
   cert: fs.readFileSync('/app/certs/server.crt')
 };
 
-const app = fastify({
-  // TODO: CHECK: unused loggerOption, but is that okay? //
-  logger: true,
-  disableRequestLogging: true,
+const app = Fastify({
+  logger: getLoggerOptions(),
   https: httpsOptions,
 });
 

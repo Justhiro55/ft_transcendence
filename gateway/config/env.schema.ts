@@ -29,7 +29,13 @@ export const schema = {
     KIBANA_URL: {
       type: 'string'
     },
+    LOGSTASH_HOST: {
+      type: 'string'
+    },
     LOGSTASH_PORT: {
+      type: 'string'
+    },
+    SERVICE_NAME: {
       type: 'string'
     },
     PROMETHEUS_URL: {

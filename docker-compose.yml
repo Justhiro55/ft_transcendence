@@ -1,34 +1,4 @@
 services:
-  # backend:
-  #   build:
-  #     context: .
-  #     dockerfile: backend/Dockerfile
-  #   ports:
-  #     - ${BACKEND_PORT:-3000}:3000
-  #   env_file:
-  #     - .env
-  #   environment:
-  #     - LOGSTASH_HOST=logstash
-  #   volumes:
-  #     - ./backend/src:/app/src
-  #     - ./backend/tsconfig.json:/app/tsconfig.json
-  #     - ./backend/database:/app/database
-  #     - backend_logs:/app/logs
-  #     - ./certs:/app/certs
-  #   working_dir: /app
-  #   restart: unless-stopped
-  #   networks:
-  #     - backend_network
-  #     - elk_network
-  #   depends_on:
-  #     vault:
-  #       condition: service_started
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-kf", "https://localhost:3000/api/health/liveness"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 40s
 
   user-service:
     build:
@@ -38,6 +8,10 @@ services:
       - ${USER_SERVICE_PORT:-3030}:3000
     env_file:
       - .env
+    environment:
+      - NODE_ENV=production
+      - LOGSTASH_HOST=logstash
+      - SERVICE_NAME=user-service
     volumes:
       - ./user-service/src:/app/src
       - ./user-service/tsconfig.json:/app/tsconfig.json
@@ -66,6 +40,10 @@ services:
       - ${PINGPONG_SERVICE_PORT:-3040}:3000
     env_file:
       - .env
+    environment:
+      - NODE_ENV=production
+      - LOGSTASH_HOST=logstash
+      - SERVICE_NAME=pingpong-service
     volumes:
       - ./pingpong-service/src:/app/src
       - ./pingpong-service/tsconfig.json:/app/tsconfig.json
@@ -95,6 +73,10 @@ services:
       - ${LIVECHAT_SERVICE_PORT:-3050}:3000
     env_file:
       - .env
+    environment:
+      - NODE_ENV=production
+      - LOGSTASH_HOST=logstash
+      - SERVICE_NAME=livechat-service
     volumes:
       - ./livechat-service/src:/app/src
       - ./livechat-service/tsconfig.json:/app/tsconfig.json
@@ -164,7 +146,10 @@ services:
     environment:
       - USER_SERVICE_BASE_URL=https://user-service:3000
       - GAME_SERVICE_BASE_URL=https://pingpong-service:3000
-      - LIVECHAT_SERVICE_BASE_URL=https://livechat-service:3000
+      - LIVECHAT_SERVICE_BASE_URL=http://livechat-service:3000
+      - NODE_ENV=production
+      - LOGSTASH_HOST=logstash
+      - SERVICE_NAME=gateway
     volumes:
       - ./gateway/src:/app/src
       - ./gateway/tsconfig.json:/app/tsconfig.json
@@ -173,6 +158,7 @@ services:
     restart: unless-stopped
     networks:
       - backend_network
+      - elk_network
     # depends_on:
     #   backend:
     #     condition: service_started
