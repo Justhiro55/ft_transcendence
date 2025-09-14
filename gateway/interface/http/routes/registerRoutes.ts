@@ -23,6 +23,11 @@ export async function registerGameServiceRoutes(fastify: FastifyInstance) {
 
 // 全サービスのルートをまとめて登録
 export async function registerRoutes(fastify: FastifyInstance) {
+  // Gateway自身のヘルスチェック
+  fastify.get('/health', async (request, reply) => {
+    return { status: 'ok', service: 'gateway' };
+  });
+
   await chatRoutes(fastify)
   await registerUserServiceRoutes(fastify);
   await registerGameServiceRoutes(fastify);
