@@ -34,7 +34,7 @@ declare module 'fastify' {
 }
 
 const app = fastify({
-  logger: process.env.NODE_ENV === 'production' ? true : false,
+  logger: loggerOptions,
   disableRequestLogging: true,
   https: httpsOptions,
   ajv: {
