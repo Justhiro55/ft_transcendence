@@ -122,8 +122,6 @@ services:
       - VITE_API_URL=https://localhost:8000
       - VITE_WEBSOCKET_URL=wss://localhost:3050
     depends_on:
-      # backend:
-      #   condition: service_started
       vault:
         condition: service_started
     networks:
@@ -159,9 +157,6 @@ services:
     networks:
       - backend_network
       - elk_network
-    # depends_on:
-    #   backend:
-    #     condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-f", "https://localhost:8080/auth/api/users"]
       interval: 30s
