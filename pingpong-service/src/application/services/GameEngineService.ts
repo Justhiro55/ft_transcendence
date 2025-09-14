@@ -2,6 +2,8 @@ import { WebsockeBroadCaster } from "../../infrastructure/services/websocketBroa
 import { randomUUID } from "crypto";
 import { GameConstants, GameDefaultConfig } from './constants/Game.constants.js';
 import { GameService } from "./GameService.js";
+import { PlayerService } from "./PlayerService.js";
+import { registerPlayerForTournamentSchema } from "../../interface/schemas/tournamentSchemas.js";
 
 export interface PaddleState {
   y: number;
@@ -176,15 +178,12 @@ class GameEngine {
   }
 }
 
-
-
-
-
 export interface ConnectionId {
   connectionId: any;
   userId: any;
   gamePath: string;
 }
+
 interface FrameStatus {
   position: {
     ball: BallState,
@@ -214,22 +213,6 @@ interface GameInfo {
   score: { left: number, right: number }
 }
 
-interface GameInfo {
-  gameEngine: GameEngine;
-  lastUpdateTime: DOMHighResTimeStamp;
-  player1: ConnectionId | null;
-  player2: ConnectionId | null;
-  update: paddleMovement;
-  isStarted: boolean;
-  isJoinedTwoPlayer: boolean;
-  didPlayerLeave: boolean;
-  isBallMoving: boolean;
-  startTime: DOMHighResTimeStamp | null;
-  prevMessage: string | null;
-  prevFrameStatus: FrameStatus,
-  score: { left: number, right: number }
-}
-
 export class GameEngineService {
   private refreshRate = 1000 / 60;
 
@@ -241,11 +224,23 @@ export class GameEngineService {
 
   constructor(
     private websocketBroadCaster: WebsockeBroadCaster,
-    private gameService: GameService
-  ) { }
+    private gameService: GameService,
+    private playerService: PlayerService
+  ) {
+    //TODO remove;
+    setInterval(() => {
+      console.log('plaing count:', this.plaingGame);
+    }, 3000);
+  }
 
-  connect(userId: any, gamePath: string, socket: any): ConnectionId {
+  async connect(userId: any, gamePath: string, socket: any): Promise<ConnectionId | null> {
     const id = { connectionId: randomUUID(), userId: userId, gamePath: gamePath };
+    const registerdGameInfo = await this.gameService.getGame(gamePath);
+    if (registerdGameInfo === null || registerdGameInfo.players.length !== 2) {
+      return null;
+    }
+    const player1 = await this.playerService.getPlayerById(registerdGameInfo.players[1]);
+    const player2 = await this.playerService.getPlayerById(registerdGameInfo.players[0]);
     this.websocketBroadCaster.register(id.connectionId, socket, id.gamePath);
     if (!this.games) {
       console.log("!this.games");
@@ -292,10 +287,9 @@ export class GameEngineService {
       };
       console.log("create object");
     }
-    // TODO 適切な方に詰める //
-    if (!this.games[id.gamePath].player1) {
+    if (player1.userId === userId) {
       this.games[id.gamePath].player1 = id;
-    } else if (!this.games[id.gamePath].player2) {
+    } else if (player2.userId === userId) {
       this.games[id.gamePath].player2 = id;
     } else {
       console.log('gameEngine.connect: ????');
@@ -314,6 +308,7 @@ export class GameEngineService {
         this.intervalId = setInterval(this.gameLoop.bind(this), this.refreshRate);
       }
     }
+    socket.send(JSON.stringify(this.games[id.gamePath].prevFrameStatus));
     return id;
   }
 
@@ -331,10 +326,13 @@ export class GameEngineService {
     } else {
       console.log("disconnect: ???");
     }
-    if (!game.player1 && !game.player2) {
-      // TODO delete game object;
+    const wsMessageObj = this.createWSMessage(this.games[id.gamePath]);
+    this.websocketBroadCaster.broadcast(id.gamePath, JSON.stringify(wsMessageObj));
+    if (!game.player1 && !game.player2 && game.isStarted) {
       game.gameEngine.reset();
+      game.isStarted = false;
       this.plaingGame--;
+      delete this.games[id.gamePath];
     }
     if (this.plaingGame === 0 && this.intervalId != undefined) {
       clearInterval(this.intervalId);
