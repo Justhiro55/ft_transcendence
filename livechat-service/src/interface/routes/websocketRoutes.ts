@@ -23,7 +23,7 @@ async function websocketRoutes(
     "/ws",
     { websocket: true } as any,
     (connection: any, request) => {
-      const url = new URL(request.url, `http://${request.headers.host}`);
+      const url = new URL(request.url, `https://${request.headers.host}`);
       const userId = url.searchParams.get("userId");
 
       if (!userId || isNaN(parseInt(userId))) {

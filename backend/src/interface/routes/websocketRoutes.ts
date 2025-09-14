@@ -16,7 +16,7 @@ async function websocketRoutes(fastify: FastifyInstance, options: FastifyPluginO
   fastify.get('/ws', { websocket: true }, (connection: any, request) => {
       console.log('DEBUG: WebSocket connection attempt, URL:', request.url);
       
-      const url = new URL(request.url, `http://${request.headers.host}`);
+      const url = new URL(request.url, `https://${request.headers.host}`);
       const userId = url.searchParams.get('userId');
       
       console.log('DEBUG: Extracted userId from WebSocket URL:', userId);
