@@ -22,7 +22,7 @@ export class StatsService {
   constructor(private prisma: PrismaClient) {}
 
   async getUserStats(userId: number): Promise<UserStats> {
-    // ユーザーが参加したゲームを取得
+    // 1. ユーザーが参加したゲーム（1v1）を取得
     const userGames = await this.prisma.game.findMany({
       where: {
         players: {
@@ -44,14 +44,60 @@ export class StatsService {
       }
     });
 
+    // 2. ユーザーが参加したトーナメントマッチを取得
+    const userTournamentMatches = await this.prisma.tournamentMatch.findMany({
+      where: {
+        OR: [
+          {
+            player1: {
+              userId: userId
+            }
+          },
+          {
+            player2: {
+              userId: userId
+            }
+          }
+        ],
+        status: 'finished'
+      },
+      include: {
+        player1: true,
+        player2: true,
+        winner: true,
+        game: {
+          include: {
+            players: {
+              include: {
+                player: true
+              }
+            }
+          }
+        }
+      }
+    });
+
     let wins = 0;
     let losses = 0;
 
+    // ゲームからの統計
     userGames.forEach(game => {
       if (game.winner?.userId === userId) {
         wins++;
       } else {
         losses++;
+      }
+    });
+
+    // トーナメントマッチからの統計
+    userTournamentMatches.forEach(match => {
+      if (match.winner?.userId === userId) {
+        wins++;
+      } else {
+        // プレイヤー1または2として参加し、勝者でない場合は敗北
+        if (match.player1?.userId === userId || match.player2?.userId === userId) {
+          losses++;
+        }
       }
     });
 
@@ -67,6 +113,9 @@ export class StatsService {
   }
 
   async getMatchHistory(userId: number): Promise<MatchHistory[]> {
+    const matchHistory: MatchHistory[] = [];
+
+    // 1. 通常ゲーム（1v1）の履歴を取得
     const userGames = await this.prisma.game.findMany({
       where: {
         players: {
@@ -96,8 +145,6 @@ export class StatsService {
       }
     });
 
-    const matchHistory: MatchHistory[] = [];
-
     for (const game of userGames) {
       const userPlayer = game.players.find(p => p.player.userId === userId);
       const opponentPlayer = game.players.find(p => p.player.userId !== userId);
@@ -122,6 +169,84 @@ export class StatsService {
         tournamentId
       });
     }
+
+    // 2. トーナメントマッチの履歴を取得（ゲームがない場合も含む）
+    const userTournamentMatches = await this.prisma.tournamentMatch.findMany({
+      where: {
+        OR: [
+          {
+            player1: {
+              userId: userId
+            }
+          },
+          {
+            player2: {
+              userId: userId
+            }
+          }
+        ],
+        status: 'finished'
+      },
+      include: {
+        player1: true,
+        player2: true,
+        winner: true,
+        tournament: true,
+        game: {
+          include: {
+            players: {
+              include: {
+                player: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: {
+        id: 'desc' // マッチIDで降順ソート
+      }
+    });
+
+    for (const match of userTournamentMatches) {
+      // 既にゲーム経由で追加されている場合はスキップ
+      if (match.game && matchHistory.some(h => h.id === match.game?.id)) {
+        continue;
+      }
+
+      const isPlayer1 = match.player1?.userId === userId;
+      const opponent = isPlayer1 ? match.player2 : match.player1;
+      
+      if (!opponent) continue;
+
+      const isWin = match.winner?.userId === userId;
+      const opponentName = await this.resolvePlayerName(opponent);
+
+      // スコアを取得（ゲームがある場合）
+      let userScore = 0;
+      let opponentScore = 0;
+      
+      if (match.game?.players) {
+        const userGamePlayer = match.game.players.find(p => p.player.userId === userId);
+        const opponentGamePlayer = match.game.players.find(p => p.player.userId === opponent.userId);
+        
+        if (userGamePlayer) userScore = userGamePlayer.score;
+        if (opponentGamePlayer) opponentScore = opponentGamePlayer.score;
+      }
+
+      matchHistory.push({
+        id: match.id,
+        date: new Date().toISOString(), // トーナメントマッチの日時（実際は作成日時がないため現在時刻）
+        opponent: opponentName,
+        result: isWin ? 'win' : 'loss',
+        userScore,
+        opponentScore,
+        gameType: 'tournament',
+        tournamentId: match.tournament.id
+      });
+    }
+
+    // 日付でソート（新しい順）
+    matchHistory.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     return matchHistory;
   }
