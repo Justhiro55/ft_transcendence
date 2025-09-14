@@ -1,10 +1,13 @@
-import { IncomingMessage, ServerResponse } from 'http';
-
 const isProduction = process.env.NODE_ENV === 'production';
+
+const base = {
+  service: { name: process.env.SERVICE_NAME || 'livechat-service' }
+};
 
 const loggerConfig = isProduction
   ? {
       level: process.env.LOG_LEVEL || 'info',
+      base,
       transport: {
         target: 'pino-socket',
         options: {
@@ -17,6 +20,7 @@ const loggerConfig = isProduction
     }
   : {
       level: process.env.LOG_LEVEL || 'info',
+      base,
       transport: {
         target: 'pino-pretty',
         options: {

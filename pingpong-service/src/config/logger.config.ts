@@ -1,6 +1,11 @@
+const base = {
+  service: { name: process.env.SERVICE_NAME || 'pingpong-service' }
+};
+
 const loggerConfig = {
   production: {
     level: process.env.LOG_LEVEL || 'info',
+    base,
     transport: {
       target: 'pino-socket',
       options: {
@@ -14,6 +19,7 @@ const loggerConfig = {
   },
   development: {
     level: process.env.LOG_LEVEL || 'debug',
+    base,
     transport: {
       target: 'pino-pretty',
       options: {

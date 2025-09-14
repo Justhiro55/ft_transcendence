@@ -1,15 +1,32 @@
-import { IncomingMessage, ServerResponse } from 'http';
-
 const isProduction = process.env.NODE_ENV === 'production';
 
-const loggerConfig = {
+const base = {
+  service: { name: process.env.SERVICE_NAME || 'gateway' }
+};
+
+const production = {
   level: process.env.LOG_LEVEL || 'info',
+  base,
+  transport: {
+    target: 'pino-socket',
+    options: {
+      address: process.env.LOGSTASH_HOST || 'logstash',
+      port: process.env.LOGSTASH_PORT ? parseInt(process.env.LOGSTASH_PORT, 10) : 5044,
+      mode: 'tcp',
+      reconnect: true
+    }
+  }
+};
+
+const development = {
+  level: process.env.LOG_LEVEL || 'debug',
+  base,
   transport: {
     target: 'pino-pretty',
     options: {
       colorize: true,
-      translateTime: 'yyyy-mm-dd HH:MM:ss.l',
-    },
+      translateTime: 'yyyy-mm-dd HH:MM:ss.l'
+    }
   }
 };
 
@@ -17,7 +34,7 @@ export const getLoggerOptions = () => {
   if (process.env.NODE_ENV === 'test') {
     return false;
   }
-  return loggerConfig;
+  return isProduction ? production : development;
 };
 
 export default getLoggerOptions;
