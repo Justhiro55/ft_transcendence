@@ -39,6 +39,7 @@ const app = fastify({
   logger: loggerOptions,
   disableRequestLogging: true,
   https: httpsOptions,
+  bodyLimit: 3145728,
   ajv: {
     customOptions: {
       removeAdditional: "all",

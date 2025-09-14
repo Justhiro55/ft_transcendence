@@ -16,6 +16,7 @@ const httpsOptions = {
 const app = Fastify({
   logger: getLoggerOptions(),
   https: httpsOptions,
+  bodyLimit: 3145728,
 });
 
 const start = async () => {
