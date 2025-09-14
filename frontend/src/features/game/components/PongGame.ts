@@ -91,6 +91,9 @@ export class PongGame {
     this.ws = api.connectWebsocket(wsUrl);
     this.ws.onmessage = (message) => {
       const update = JSON.parse(message.data);
+      if (update.status) {
+        this.updateStatus(update.status);
+      }
       if (update.position) {
         this.updatePosition(update.position);
       }
@@ -100,7 +103,9 @@ export class PongGame {
       if (update.score) {
         this.setScores(update.score.left, update.score.right);
       }
-      this.draw();
+      if (update.status != 'end') {
+        this.draw();
+      }
     }
     this.ws.onclose = (message) => {
       console.log('ws closed');
@@ -337,6 +342,12 @@ export class PongGame {
     const rightPaddle = this.gameEngine.getRightPaddle();
 
     this.ws.send(JSON.stringify({ball, leftPaddle, rightPaddle}));
+  }
+
+  updateStatus(status: string): void {
+    if (status === 'end') {
+      this.checkWinCondition();
+    }
   }
 
   updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState }): void {

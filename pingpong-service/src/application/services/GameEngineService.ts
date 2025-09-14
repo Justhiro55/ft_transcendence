@@ -4,6 +4,9 @@ import { GameConstants, GameDefaultConfig } from './constants/Game.constants.js'
 import { GameService } from "./GameService.js";
 import { PlayerService } from "./PlayerService.js";
 import { registerPlayerForTournamentSchema } from "../../interface/schemas/tournamentSchemas.js";
+import { GameState } from "../../domain/entities/Game.js";
+
+const winScore = 5;
 
 export interface PaddleState {
   y: number;
@@ -185,6 +188,7 @@ export interface ConnectionId {
 }
 
 interface FrameStatus {
+  status: string;
   position: {
     ball: BallState,
     leftPaddle: PaddleState,
@@ -207,10 +211,11 @@ interface GameInfo {
   isJoinedTwoPlayer: boolean;
   didPlayerLeave: boolean;
   isBallMoving: boolean;
+  status: string;
   startTime: DOMHighResTimeStamp | null;
   prevMessage: string | null;
   prevFrameStatus: FrameStatus,
-  score: { left: number, right: number }
+  gameState: GameState,
 }
 
 export class GameEngineService {
@@ -228,9 +233,9 @@ export class GameEngineService {
     private playerService: PlayerService
   ) {
     //TODO remove;
-    setInterval(() => {
-      console.log('plaing count:', this.plaingGame);
-    }, 3000);
+    //setInterval(() => {
+    //  console.log('plaing count:', this.plaingGame);
+    //}, 3000);
   }
 
   async connect(userId: any, gamePath: string, socket: any): Promise<ConnectionId | null> {
@@ -239,8 +244,8 @@ export class GameEngineService {
     if (registerdGameInfo === null || registerdGameInfo.players.length !== 2) {
       return null;
     }
-    const player1 = await this.playerService.getPlayerById(registerdGameInfo.players[1]);
-    const player2 = await this.playerService.getPlayerById(registerdGameInfo.players[0]);
+    const player1 = await this.playerService.getPlayerById(registerdGameInfo.players[0]);
+    const player2 = await this.playerService.getPlayerById(registerdGameInfo.players[1]);
     this.websocketBroadCaster.register(id.connectionId, socket, id.gamePath);
     if (!this.games) {
       console.log("!this.games");
@@ -268,10 +273,12 @@ export class GameEngineService {
         isJoinedTwoPlayer: false,
         didPlayerLeave: false,
         isBallMoving: false,
+        status: 'beforeStart',
         startTime: null,
         prevMessage: null,
         // TODO;
         prevFrameStatus: {
+          status: 'beforeStart',
           position: {
             ball: { x: 0, y: 0, speedX: 0, speedY: 0, radius: 0 },
             leftPaddle: { y: 0, speed: 0 },
@@ -283,7 +290,7 @@ export class GameEngineService {
             right: 0,
           },
         },
-        score: { left: 0, right: 0 }
+        gameState: registerdGameInfo.state,
       };
       console.log("create object");
     }
@@ -373,7 +380,7 @@ export class GameEngineService {
     }
   }
 
-  private updateGame(game: GameInfo) {
+  private async updateGame(game: GameInfo, gameId: string): Promise<void> {
     if (!game.isStarted || (game.didPlayerLeave && !game.isBallMoving)) {
       return;
     }
@@ -397,14 +404,21 @@ export class GameEngineService {
       return;
     }
     if (point === 'left') {
-      game.score.left++;
+      game.gameState.players[0].score++;
     } else if (point === 'right') {
-      game.score.right++;
+      game.gameState.players[1].score++;
     }
     game.isBallMoving = false;
     game.startTime = now + 4 * 1000;
 
-    // TODO: update GameService;
+    await this.gameService.updateGameState(gameId, game.gameState);
+    if (game.gameState.players[0].score === winScore) {
+      await this.gameService.endGame(gameId, game.gameState.players[0].id);
+      game.status = 'end';
+    } else if (game.gameState.players[1].score === winScore) {
+      await this.gameService.endGame(gameId, game.gameState.players[1].id);
+      game.status = 'end';
+    }
   }
 
   private createMessage(game: GameInfo): string | null {
@@ -427,13 +441,14 @@ export class GameEngineService {
   getCurrentFrameStatus(game: GameInfo) {
     const engine = game.gameEngine;
     const state: FrameStatus = {
+      status: game.status,
       position: {
         ball: engine.getBall(),
         leftPaddle: engine.getLeftPaddle(),
         rightPaddle: engine.getRightPaddle(),
       },
       message: this.createMessage(game),
-      score: { left: game.score.left, right: game.score.right },
+      score: { left: game.gameState.players[0].score, right: game.gameState.players[1].score },
     }
     return state;
   }
@@ -441,8 +456,12 @@ export class GameEngineService {
   private createWSMessage(game: GameInfo): Object | null {
     const currentFrameStatus = this.getCurrentFrameStatus(game);
     const prevFrameStatus = game.prevFrameStatus;
-    let payload: { position?: object, message?: string | null, score?: object } = {};
+    let payload: { status?: string, position?: object, message?: string | null, score?: object } = {};
     let haveUpdate = false;
+    if (currentFrameStatus.status !== prevFrameStatus.status) {
+      payload.status = currentFrameStatus.status;
+      haveUpdate = true;
+    }
     if (JSON.stringify(currentFrameStatus.position) !== JSON.stringify(prevFrameStatus.position)) {
       payload.position = currentFrameStatus.position;
       haveUpdate = true;
@@ -462,17 +481,17 @@ export class GameEngineService {
     return payload;
   }
 
-  private gameLoop() {
+  private async gameLoop() {
     for (const gameId in this.games) {
       const game = this.games[gameId];
-      if (!game.isStarted && !game.isJoinedTwoPlayer) {
+      if ((!game.isStarted && !game.isJoinedTwoPlayer) || game.status === 'end') {
         continue;
       }
       // TODO
       if (game.isJoinedTwoPlayer) {
         game.isStarted = true;
       }
-      this.updateGame(game);
+      await this.updateGame(game, gameId);
       const wsMessageObj = this.createWSMessage(game);
       if (wsMessageObj !== null) {
         this.websocketBroadCaster.broadcast(gameId, JSON.stringify(wsMessageObj));
