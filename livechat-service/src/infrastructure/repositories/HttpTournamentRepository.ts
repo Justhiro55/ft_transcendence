@@ -1,7 +1,16 @@
 import fetch from "node-fetch";
+import https from "https";
+import fs from "fs";
 import { TournamentRepository } from "../../application/ports/TournamentRepository.js";
 
-const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "http://pingpong-service:3000";
+// CA証明書を使用した安全なHTTPS agent
+const caCert = fs.readFileSync('/app/certs/ca.crt');
+const httpsAgent = new https.Agent({
+  ca: caCert,
+  rejectUnauthorized: true
+});
+
+const GAME_SERVICE_BASE_URL = process.env.GAME_SERVICE_BASE_URL || "https://pingpong-service:3000";
 
 export class HttpTournamentRepository implements TournamentRepository {
 
@@ -14,6 +23,7 @@ export class HttpTournamentRepository implements TournamentRepository {
 					Authorization: `Bearer ${jwt}`,
 				},
 				body: JSON.stringify({ alias }),
+				agent: httpsAgent,
 			});
 			const data = await res.json() as { success: boolean; error?: string };
 			if (!res.ok) {

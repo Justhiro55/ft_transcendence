@@ -4,6 +4,7 @@ import { UserController } from '../interface/controllers/UserController.js';
 import { BlockController } from '../interface/controllers/BlockController.js';
 import { FriendController } from '../interface/controllers/FriendController.js';
 import { UserService } from '../application/services/UserService.js';
+import { TOTPService } from '../application/services/TOTPService.js';
 import { AuthService } from '../application/services/AuthService.js';
 import { BlockService } from '../application/services/BlockService.js';
 import { FriendService } from '../application/services/FriendService.js';
@@ -53,6 +54,10 @@ export default fp(async (fastify: FastifyInstance) => {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     }),
+    totpService: asClass(TOTPService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
     authService: asClass(AuthService, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
@@ -97,6 +102,10 @@ export default fp(async (fastify: FastifyInstance) => {
       lifetime: Lifetime.SINGLETON
     }),
     userService: asClass(UserService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    totpService: asClass(TOTPService, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     }),

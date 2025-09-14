@@ -8,13 +8,15 @@ import fs from "fs";
 
 const loggerOptions = getLoggerOptions();
 
-const httpsOptions = {};
+const httpsOptions = {
+  key: fs.readFileSync('/app/certs/server.key'),
+  cert: fs.readFileSync('/app/certs/server.crt')
+};
 
 const app = fastify({
   logger: getLoggerOptions(),
   disableRequestLogging: true,
-  // http2: true,
-  // https: httpsOptions,
+  https: httpsOptions,
   ajv: {
     customOptions: {
       removeAdditional: true,

@@ -67,6 +67,7 @@ export class PrismaUserRepository implements UserRepository {
   } 
 
 	async save(user: User): Promise<void> {
+    console.log('saving', user);
 		if (user.id) {
 			await this.prisma.user.update({
 				where: { id: user.id },
@@ -81,6 +82,9 @@ export class PrismaUserRepository implements UserRepository {
 					twoFactorSecret: user.twoFactorSecret,
 					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
+          sessionId: user.sessionId,
+          sessionExpire: user.sessionExpire
+          
 				},
 			});
 		} else {
@@ -96,6 +100,8 @@ export class PrismaUserRepository implements UserRepository {
 					twoFactorSecret: user.twoFactorSecret,
 					isRegisteredPassword: user.isRegisteredPassword,
 					isConnectedWithGoogle: user.isConnectedWithGoogle,
+          sessionId: user.sessionId,
+          sessionExpire: user.sessionExpire
 				},
 			});
 			(user as any).props.id = result.id;

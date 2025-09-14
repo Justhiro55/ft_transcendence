@@ -137,8 +137,8 @@ services:
       - CHOKIDAR_USEPOLLING=true
       - VAULT_TOKEN=${VAULT_DEV_ROOT_TOKEN_ID:-root}
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
-      - VITE_API_URL=http://localhost:8000
-      - VITE_WEBSOCKET_URL=ws://localhost:3050
+      - VITE_API_URL=https://localhost:8000
+      - VITE_WEBSOCKET_URL=wss://localhost:3050
     depends_on:
       # backend:
       #   condition: service_started
@@ -155,15 +155,16 @@ services:
       start_period: 60s
   gateway:
     build:
-      context: ./gateway
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./gateway/Dockerfile
     ports:
       - ${GATEWAY_PORT:-8000}:8080
     env_file:
       - .env
     environment:
-      - USER_SERVICE_BASE_URL=http://user-service:3000
-      - LIVECHAT_SERVICE_BASE_URL=http://livechat-service:3000
+      - USER_SERVICE_BASE_URL=https://user-service:3000
+      - GAME_SERVICE_BASE_URL=https://pingpong-service:3000
+      - LIVECHAT_SERVICE_BASE_URL=https://livechat-service:3000
     volumes:
       - ./gateway/src:/app/src
       - ./gateway/tsconfig.json:/app/tsconfig.json
@@ -176,7 +177,7 @@ services:
     #   backend:
     #     condition: service_started
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/auth/api/users"]
+      test: ["CMD", "curl", "-f", "https://localhost:8080/auth/api/users"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -201,7 +202,7 @@ services:
     depends_on:
       - frontend
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      test: ["CMD", "curl", "-f", "https://localhost:8080/healthz"]
       interval: 30s
       timeout: 10s
       retries: 3

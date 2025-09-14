@@ -1,4 +1,5 @@
-import Fastify, { FastifyRequest, FastifyReply } from "fastify";
+import Fastify, { FastifyRequest, FastifyReply, fastify } from "fastify";
+import fastifyCors from "@fastify/cors"
 import { registerRoutes } from "./interface/http/routes/registerRoutes";
 import configPlugins from "./config/index";
 import path from "path";
@@ -6,7 +7,17 @@ import { fileURLToPath } from "url";
 import jwt, { FastifyJWTOptions, JWT } from "@fastify/jwt";
 import fs from "fs";
 
-const app = Fastify({ logger: true });
+const httpsOptions = {
+  key: fs.readFileSync('/app/certs/server.key'),
+  cert: fs.readFileSync('/app/certs/server.crt')
+};
+
+const app = fastify({
+  // TODO: CHECK: unused loggerOption, but is that okay? //
+  logger: true,
+  disableRequestLogging: true,
+  https: httpsOptions,
+});
 
 const start = async () => {
   await app.register(configPlugins);

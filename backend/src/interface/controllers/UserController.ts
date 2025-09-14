@@ -32,6 +32,13 @@ interface UpdateProfileBody {
   password?: string;
 }
 
+interface UpdateProfileResponse {
+  id: number | undefined;
+  email: string;
+  message: string;
+  secret?: string;
+}
+
 interface GoogleCallbackQuery {
   code: string;
 }
@@ -85,13 +92,18 @@ export class UserController {
   async login(request: FastifyRequest<{ Body: LoginBody }>, reply: FastifyReply) {
     try {
       const { email, password } = request.body;
-      const user = await this.userService.authenticateUser(email, password);
+      let user = await this.userService.authenticateUser(email, password);
+      if (user.isTwoFactorEnabled) {
+        user = await this.userService.makeSession(user);
+        reply.code(401).send({ message: '2FA authentication required', sessionId: user.sessionId });
+        return;
+      }
       if (user.isRegisteredPassword === false) {
         throw new Error("unregistered password");
       }
       reply.send(this.makeCredentialResponse(user));
     } catch (error: any) {
-      reply.code(401).send({ error: 'Invalid credentials' });
+      reply.code(403).send({ error: 'Invalid credentials' });
     }
   }
 
@@ -138,7 +150,7 @@ export class UserController {
       const payload = await this.getGooglePayload(request.body.credential);
       const email = payload?.email
       if (!email) {
-        reply.send(400).send({ error: "Invalid credentials"});
+        reply.send(400).send({ error: "Invalid credentials" });
         return;
       }
       const user = await this.userService.authenticateUser(email, request.body.password);
@@ -172,13 +184,19 @@ export class UserController {
       const userId = (request as any).user.id;
       const updates = request.body;
 
+      const beforeUpdateUser = await this.userService.getUserById(userId);
       const user = await this.userService.updateUser(userId, updates);
 
-      reply.send({
+      let response: UpdateProfileResponse = {
         id: user.id,
         email: user.email,
-        message: 'Profile updated successfully'
-      });
+        message: 'Profile updated successfully',
+      }
+
+      if (beforeUpdateUser.isTwoFactorEnabled === false && user.isTwoFactorEnabled === true) {
+        response.secret = user.twoFactorSecret;
+      }
+      reply.send(response);
     } catch (error: any) {
       reply.code(400).send({ error: error.message });
     }

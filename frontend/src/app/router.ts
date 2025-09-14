@@ -6,7 +6,10 @@ import { InviteGamePage } from '@features/game/pages/InviteGamePage.js';
 import { TournamentListPage } from '@features/tournament/pages/TournamentListPage.js';
 import { TournamentDetailPage } from '@features/tournament/pages/TournamentDetailPage.js';
 import { ProfilePage } from '@features/user/pages/ProfilePage.js';
+import { ProfileViewPage } from '@features/user/pages/ProfileViewPage.js';
 import { ChatPage } from '@features/chat/pages/ChatPage.js';
+import { StatsPage } from '@features/stats/pages/StatsPage.js';
+import { MatchHistoryPage } from '@features/stats/pages/MatchHistoryPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 import { ErrorPage } from './pages/ErrorPage.js';
 import { UserStore } from '@features/user/store/UserStore.js';
@@ -32,6 +35,10 @@ export class Router {
     { path: '/tournaments', component: TournamentListPage, requiresAuth: false },
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
+    { path: '/profile/:id', component: ProfileViewPage, requiresAuth: true },
+    { path: '/stats', component: StatsPage, requiresAuth: true },
+    { path: '/stats/:id', component: StatsPage, requiresAuth: true },
+    { path: '/match-history', component: MatchHistoryPage, requiresAuth: true },
     { path: '/chat', component: ChatPage, requiresAuth: true },
     { path: '/game/invite/:token', component: InviteGamePage, requiresAuth: false },
   ];
@@ -241,3 +248,4 @@ export class Router {
     document.removeEventListener('click', this.handleLinkClick.bind(this));
   }
 }
+

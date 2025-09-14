@@ -10,14 +10,13 @@ RUN apt-get update && \
 COPY user-service/package.json ./
 RUN npm install
 
+COPY certs ./certs
+RUN chmod 644 ./certs/server.key ./certs/server.crt && \
+    chown node:node ./certs/server.key ./certs/server.crt
+
 COPY user-service/tsconfig.json ./
 COPY user-service/prisma ./prisma
 COPY user-service/src ./src
-COPY certs ./certs
-
-
-RUN chmod 644 ./certs/server.key ./certs/server.crt && \
-    chown node:node ./certs/server.key ./certs/server.crt
 
 ENV NODE_OPTIONS="--experimental-specifier-resolution=node"
 

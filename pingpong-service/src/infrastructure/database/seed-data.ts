@@ -9,7 +9,8 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     data: {
       name: 'Sample Tournament',
       status: 'registration',
-      currentRound: 1
+      currentRound: 1,
+      ownerId: null // owner_id is optional
     }
   });
 }

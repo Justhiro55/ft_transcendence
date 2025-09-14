@@ -1,6 +1,33 @@
 import { User } from '../../domain/entities/User.js';
 import { UserRepository } from '../ports/UserRepository.js';
 import { HashingService } from '../ports/HashingService.js';
+import { randomBytes } from 'crypto';
+
+function encodeBase32(data: Uint8Array): string {
+  const base32Char = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const padding = '=';
+  let base32 = '';
+  let buffer = 0;
+  let bufferLength = 0;
+  for (let i = 0; i < data.length; i++) {
+    buffer <<= 8;
+    buffer |= data[i];
+    bufferLength += 8;
+
+    while (5 <= bufferLength) {
+      let index = buffer >>> (bufferLength - 5) & 0b11111;
+      base32 += base32Char[index];
+      bufferLength -= 5;
+    }
+  }
+  if (0 < bufferLength) {
+    buffer <<= (5 - bufferLength);
+    let index = buffer & 0b11111;
+    base32 += base32Char[index];
+  }
+  base32 += padding.repeat((8 - (base32.length % 8)) % 8);
+  return base32;
+} 
 
 export class UserService {
   constructor(
@@ -67,6 +94,7 @@ export class UserService {
     password: string; 
     displayName: string; 
     avatar: string; 
+    isTwoFactorEnabled: boolean
   }>): Promise<User> {
     const user = await this.getUserById(id);
 
@@ -90,11 +118,21 @@ export class UserService {
       (user as any).avatar = updates.avatar;
     }
 
+    if (user.isTwoFactorEnabled !== updates.isTwoFactorEnabled) {
+      if (updates.isTwoFactorEnabled) {
+        let secret = new Uint8Array(20);
+        crypto.getRandomValues(secret);
+        user.enableTwoFactor(secret);
+      } else {
+        user.disableTwoFactor()
+      }
+    }
+
     await this.userRepository.save(user);
     return user;
   }
 
-  async enableTwoFactor(id: number, secret: string): Promise<void> {
+  async enableTwoFactor(id: number, secret: Uint8Array): Promise<void> {
     const user = await this.getUserById(id);
     user.isTwoFactorEnabled = true;
     user.twoFactorSecret = secret;

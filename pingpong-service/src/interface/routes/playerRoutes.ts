@@ -21,10 +21,12 @@ export default async function (fastify: FastifyInstance, options: any) {
   }, playerController.createPlayer.bind(playerController));
 
   fastify.get('/:id', {
+    onRequest: [fastify.authenticate],
     schema: getPlayerSchema
   }, playerController.getPlayerById.bind(playerController));
 
   fastify.get('/', {
+    onRequest: [fastify.authenticate],
     schema: getAllPlayersSchema
   }, playerController.getAllPlayers.bind(playerController));
 

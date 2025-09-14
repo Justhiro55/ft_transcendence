@@ -3,7 +3,7 @@ import proxy from "@fastify/http-proxy";
 import { GameInviteController } from "../../controllers/game/GameInviteController";
 
 const LIVECHAT_SERVICE_BASE_URL =
-  process.env.LIVECHAT_SERVICE_BASE_URL || "http://livechat-service:3000";
+  process.env.LIVECHAT_SERVICE_BASE_URL || "https://livechat-service:3000";
 
 export async function chatRoutes(fastify: FastifyInstance) {
   const gameInviteController = new GameInviteController();

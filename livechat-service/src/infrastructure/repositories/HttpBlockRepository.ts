@@ -1,5 +1,14 @@
 import fetch from "node-fetch";
+import https from "https";
+import fs from "fs";
 import { BlockRepository } from "../../application/ports/BlockRepository.js";
+
+// CA証明書を使用した安全なHTTPS agent
+const caCert = fs.readFileSync('/app/certs/ca.crt');
+const httpsAgent = new https.Agent({
+  ca: caCert,
+  rejectUnauthorized: true
+});
 
 export interface IsBlockedApiResponseData {
 	success: boolean;
@@ -19,6 +28,7 @@ export class HttpBlockRepository implements BlockRepository {
 		headers: {
 			Authorization: `Bearer ${jwt}`,
 		},
+		agent: httpsAgent,
 		});
 
 		const data = await res.json() as IsBlockedApiResponseData;
