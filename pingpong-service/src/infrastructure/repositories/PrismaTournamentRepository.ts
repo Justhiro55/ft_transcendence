@@ -180,16 +180,22 @@ export class PrismaTournamentRepository implements TournamentRepository {
           });
         }
 
+        // 外部キー制約を回避するため、参照を先にnullに設定
+        // ゲームの勝者をnullに設定
         if (gameIds.length > 0) {
-          await tx.game.deleteMany({
-            where: { id: { in: gameIds } }
+          await tx.game.updateMany({
+            where: { id: { in: gameIds } },
+            data: { winnerId: null }
           });
         }
 
+        // トーナメントの勝者をnullに設定
         await tx.tournament.update({
           where: { id },
           data: { winnerId: null }
         });
+
+        // トーナメントマッチの参照をnullに設定
         await tx.tournamentMatch.updateMany({
           where: { tournamentId: id },
           data: {
@@ -199,10 +205,19 @@ export class PrismaTournamentRepository implements TournamentRepository {
           }
         });
 
+        // ゲームを削除
+        if (gameIds.length > 0) {
+          await tx.game.deleteMany({
+            where: { id: { in: gameIds } }
+          });
+        }
+
+        // トーナメントマッチを削除
         await tx.tournamentMatch.deleteMany({
           where: { tournamentId: id }
         });
 
+        // キューエントリを削除
         await tx.queueEntry.deleteMany({
           where: {
             player: {
@@ -211,10 +226,12 @@ export class PrismaTournamentRepository implements TournamentRepository {
           }
         });
 
+        // プレイヤーを削除
         await tx.player.deleteMany({
           where: { tournamentId: id }
         });
 
+        // 最後にトーナメント自体を削除
         await tx.tournament.delete({
           where: { id }
         });

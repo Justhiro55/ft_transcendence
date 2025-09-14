@@ -34,7 +34,7 @@ declare module 'fastify' {
 }
 
 const app = fastify({
-  logger: loggerOptions,
+  logger: process.env.NODE_ENV === 'production' ? true : false,
   disableRequestLogging: true,
   https: httpsOptions,
   ajv: {
@@ -101,8 +101,8 @@ const start = async () => {
         contentSecurityPolicy: process.env.NODE_ENV === 'development' ? false : undefined
       });
     } catch (helmetErr) {
-      console.log(helmetErr);
-      process.exit(1);
+      app.log.error(helmetErr, 'Failed to register helmet plugin');
+      await gracefulShutdown();
     }
 
     await app.register(dbPlugin);
@@ -116,8 +116,26 @@ const start = async () => {
     const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
     await app.listen({ port, host: '0.0.0.0' });
   } catch (err) {
+    app.log.error(err, 'Failed to start server');
+    await gracefulShutdown();
+  }
+};
+
+// Graceful shutdown function
+const gracefulShutdown = async () => {
+  try {
+    if (app) {
+      await app.close();
+    }
+    process.exit(1);
+  } catch (error) {
+    console.error('Error during graceful shutdown:', error);
     process.exit(1);
   }
 };
+
+// Handle termination signals
+process.on('SIGTERM', gracefulShutdown);
+process.on('SIGINT', gracefulShutdown);
 
 start();

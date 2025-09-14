@@ -43,13 +43,8 @@ class StatsStore {
     this.setState({ isLoadingStats: true, statsError: null });
     
     try {
-      // APIが実装されるまでは空のデータを返す
-      const stats: UserStats = {
-        totalGames: 0,
-        wins: 0,
-        losses: 0,
-        winRate: 0,
-      };
+      const response = await api.get(`/api/stats/users/${userId}/stats`);
+      const stats: UserStats = response.data;
       this.setState({ stats, isLoadingStats: false });
     } catch (error) {
       this.setState({
@@ -63,8 +58,8 @@ class StatsStore {
     this.setState({ isLoadingHistory: true, historyError: null });
     
     try {
-      // APIが実装されるまでは空の配列を返す
-      const matchHistory: MatchHistory[] = [];
+      const response = await api.get(`/api/stats/users/${userId}/match-history`);
+      const matchHistory: MatchHistory[] = response.data;
       this.setState({ matchHistory, isLoadingHistory: false });
     } catch (error) {
       this.setState({

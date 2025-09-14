@@ -8,6 +8,7 @@ const loggerConfig = {
         port: process.env.LOGSTASH_PORT ? parseInt(process.env.LOGSTASH_PORT, 10) : 5044,
         mode: 'tcp',
         reconnect: true,
+        timeout: 3000,
       },
     },
   },
@@ -18,6 +19,7 @@ const loggerConfig = {
       options: {
         translateTime: 'HH:MM:ss Z',
         ignore: 'pid,hostname',
+        sync: false,
       },
     },
   },
@@ -32,7 +34,23 @@ export const getLoggerOptions = () => {
     return false;
   }
 
-  return loggerConfig[env];
+  // Fallback to console logging if transport fails
+  try {
+    return loggerConfig[env];
+  } catch (error) {
+    console.warn('Logger transport failed, falling back to console logging');
+    return {
+      level: process.env.LOG_LEVEL || 'info',
+      transport: {
+        target: 'pino-pretty',
+        options: {
+          translateTime: 'HH:MM:ss Z',
+          ignore: 'pid,hostname',
+          sync: false,
+        },
+      },
+    };
+  }
 };
 
 export default getLoggerOptions;

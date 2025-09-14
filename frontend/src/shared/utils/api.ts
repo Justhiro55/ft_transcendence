@@ -910,6 +910,13 @@ export class Api {
       return { success: false, error: 'Failed to get friends' };
     }
   }
+
+  async get(endpoint: string): Promise<any> {
+    if (endpoint.startsWith('/api/stats/')) {
+      return await this._request<any>(ServiceUrl.Pingpong, endpoint.replace('/api', ''));
+    }
+    return await this._request<any>(null, endpoint);
+  }
 }
 
 export const api: Api = Api.getInstance();
