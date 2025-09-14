@@ -53,7 +53,7 @@ export default fp(
       ),
       blockRepository: asFunction(
         ({}) => {
-          return new HttpBlockRepository("http://user-service:3000");
+          return new HttpBlockRepository("https://user-service:3000");
         },
         {
           lifetime: Lifetime.SINGLETON,
@@ -69,7 +69,7 @@ export default fp(
       ),
       userRepository: asFunction(
         () => {
-          return new HttpUserRepository("http://user-service:3000");
+          return new HttpUserRepository("https://user-service:3000");
         },
         {
           lifetime: Lifetime.SINGLETON,
