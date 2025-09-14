@@ -201,7 +201,7 @@ interface FrameStatus {
   },
 };
 
-interface GameInfo {
+class GameInfo {
   gameEngine: GameEngine;
   lastUpdateTime: DOMHighResTimeStamp;
   player1: ConnectionId | null;
@@ -214,8 +214,45 @@ interface GameInfo {
   status: string;
   startTime: DOMHighResTimeStamp | null;
   prevMessage: string | null;
-  prevFrameStatus: FrameStatus,
-  gameState: GameState,
+  prevFrameStatus: FrameStatus;
+  gameState: GameState;
+
+  constructor(gameState: GameState) {
+    this.gameEngine = new GameEngine({
+        width: GameDefaultConfig.CanvasWidth,
+        height: GameDefaultConfig.CanvasHeight,
+        paddleWidth: GameConstants.paddleWidth,
+        paddleHeight: GameConstants.paddleHeight
+      },
+      GameDefaultConfig.PaddleSpeed,
+      GameDefaultConfig.BallSpeed
+    );
+    this.lastUpdateTime = performance.now();
+    this.player1 = null;
+    this.player2 = null;
+    this.update = {
+      left: { up: false, down: false, },
+      right: { up: false, down: false, },
+    },
+    this.isStarted = false;
+    this.isJoinedTwoPlayer = false;
+    this.didPlayerLeave = false;
+    this.isBallMoving = false;
+    this.status = 'beforeStart';
+    this.startTime = null;
+    this.prevMessage = null;
+    this.prevFrameStatus = {
+      status: 'beforeStart',
+      position: {
+        ball: { x: 0, y: 0, speedX: 0, speedY: 0, radius: 0 },
+        leftPaddle: { y: 0, speed: 0 },
+        rightPaddle: { y: 0, speed: 0 },
+      },
+      message: null,
+      score: { left: 0, right: 0, },
+    };
+    this.gameState = gameState;
+  }
 }
 
 export class GameEngineService {
@@ -251,47 +288,7 @@ export class GameEngineService {
       console.log("!this.games");
     }
     if (!this.games[id.gamePath]) {
-      this.games[id.gamePath] = {
-        gameEngine: new GameEngine(
-          {
-            width: GameDefaultConfig.CanvasWidth,
-            height: GameDefaultConfig.CanvasHeight,
-            paddleWidth: GameConstants.paddleWidth,
-            paddleHeight: GameConstants.paddleHeight
-          },
-          GameDefaultConfig.PaddleSpeed,
-          GameDefaultConfig.BallSpeed
-        ),
-        lastUpdateTime: performance.now(),
-        player1: null,
-        player2: null,
-        update: {
-          left: { up: false, down: false, },
-          right: { up: false, down: false, },
-        },
-        isStarted: false,
-        isJoinedTwoPlayer: false,
-        didPlayerLeave: false,
-        isBallMoving: false,
-        status: 'beforeStart',
-        startTime: null,
-        prevMessage: null,
-        // TODO;
-        prevFrameStatus: {
-          status: 'beforeStart',
-          position: {
-            ball: { x: 0, y: 0, speedX: 0, speedY: 0, radius: 0 },
-            leftPaddle: { y: 0, speed: 0 },
-            rightPaddle:  { y: 0, speed: 0 },
-          },
-          message: null,
-          score: {
-            left: 0,
-            right: 0,
-          },
-        },
-        gameState: registerdGameInfo.state,
-      };
+      this.games[id.gamePath] = new GameInfo(registerdGameInfo.state);
       console.log("create object");
     }
     if (player1.userId === userId) {
@@ -300,6 +297,7 @@ export class GameEngineService {
       this.games[id.gamePath].player2 = id;
     } else {
       console.log('gameEngine.connect: ????');
+      return id;
     }
     if (this.games[id.gamePath].player1 && this.games[id.gamePath].player2) {
       if (!this.games[id.gamePath].didPlayerLeave) {
@@ -331,7 +329,7 @@ export class GameEngineService {
     } else if (id === game.player2) {
       game.player2 = null;
     } else {
-      console.log("disconnect: ???");
+      return;
     }
     const wsMessageObj = this.createWSMessage(this.games[id.gamePath]);
     this.websocketBroadCaster.broadcast(id.gamePath, JSON.stringify(wsMessageObj));
@@ -487,7 +485,6 @@ export class GameEngineService {
       if ((!game.isStarted && !game.isJoinedTwoPlayer) || game.status === 'end') {
         continue;
       }
-      // TODO
       if (game.isJoinedTwoPlayer) {
         game.isStarted = true;
       }
