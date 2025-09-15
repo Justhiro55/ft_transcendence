@@ -337,7 +337,7 @@ export class GameEngineService {
       }
 
       if (this.intervalId === null) {
-        this.intervalId = setInterval(this.gameLoop.bind(this), this.refreshRate);
+        this.intervalId = setTimeout(this.gameLoop.bind(this), this.refreshRate);
       }
     }
     socket.send(JSON.stringify(this.games[id.gamePath].prevFrameStatus));
@@ -370,7 +370,7 @@ export class GameEngineService {
       delete this.games[id.gamePath];
     }
     if (this.plaingGame === 0 && this.intervalId != undefined) {
-      clearInterval(this.intervalId);
+      clearTimeout(this.intervalId);
       this.intervalId = null;
     }
   }
@@ -417,7 +417,7 @@ export class GameEngineService {
     let deltaTime = (now - game.lastUpdateTime) / 1000;
     let point: string | null = null;
     game.lastUpdateTime = now;
-    if (0.1 < deltaTime) {
+    if (this.refreshRate < deltaTime) {
       deltaTime = this.refreshRate;
     }
     engine.updatePaddles(game.update, deltaTime);
@@ -525,6 +525,9 @@ export class GameEngineService {
       if (wsMessageObj !== null) {
         this.websocketBroadCaster.broadcast(gameId, JSON.stringify(wsMessageObj));
       }
-    };
+    }
+    if (this.intervalId) {
+      this.intervalId = setTimeout(this.gameLoop.bind(this), this.refreshRate);
+    }
   }
 }
