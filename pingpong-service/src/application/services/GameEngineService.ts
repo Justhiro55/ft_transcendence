@@ -3,8 +3,8 @@ import { randomUUID } from "crypto";
 import { GameConstants, GameDefaultConfig } from './constants/Game.constants.js';
 import { GameService } from "./GameService.js";
 import { PlayerService } from "./PlayerService.js";
-import { registerPlayerForTournamentSchema } from "../../interface/schemas/tournamentSchemas.js";
-import { GameState } from "../../domain/entities/Game.js";
+import { GameState, TournamentMatchInterface } from "../../domain/entities/Game.js";
+import { TournamentService } from "./TournamentService.js";
 
 const winScore = 5;
 
@@ -204,6 +204,10 @@ interface FrameStatus {
 class GameInfo {
   gameEngine: GameEngine;
   lastUpdateTime: DOMHighResTimeStamp;
+  tournamentId: number;
+  matchId: string;
+  player1Id: number | null;
+  player2Id: number | null;
   player1: ConnectionId | null;
   player2: ConnectionId | null;
   update: paddleMovement;
@@ -217,7 +221,7 @@ class GameInfo {
   prevFrameStatus: FrameStatus;
   gameState: GameState;
 
-  constructor(gameState: GameState) {
+  constructor(gameState: GameState, match: TournamentMatchInterface) {
     this.gameEngine = new GameEngine({
         width: GameDefaultConfig.CanvasWidth,
         height: GameDefaultConfig.CanvasHeight,
@@ -228,6 +232,10 @@ class GameInfo {
       GameDefaultConfig.BallSpeed
     );
     this.lastUpdateTime = performance.now();
+    this.tournamentId = match.tournamentId;
+    this.matchId = match.id;
+    this.player1Id = match.player1Id || null;
+    this.player2Id = match.player2Id || null;
     this.player1 = null;
     this.player2 = null;
     this.update = {
@@ -267,7 +275,8 @@ export class GameEngineService {
   constructor(
     private websocketBroadCaster: WebsockeBroadCaster,
     private gameService: GameService,
-    private playerService: PlayerService
+    private playerService: PlayerService,
+    private tournamentService: TournamentService,
   ) {
     //TODO remove;
     //setInterval(() => {
@@ -288,7 +297,25 @@ export class GameEngineService {
       console.log("!this.games");
     }
     if (!this.games[id.gamePath]) {
-      this.games[id.gamePath] = new GameInfo(registerdGameInfo.state);
+      let match: TournamentMatchInterface | undefined;
+      if (registerdGameInfo.tournamentMatches) {
+        for (const it of registerdGameInfo.tournamentMatches) {
+          if (gamePath === it.gameId) {
+            match = it;
+            console.log('match:', it);
+            break;
+          }
+        }
+      }
+      if (match === undefined) {
+        console.log('unknown');
+        match = {
+          id: 'unknown',
+          tournamentId: -1,
+          status: 'unknown',
+        }
+      }
+      this.games[id.gamePath] = new GameInfo(registerdGameInfo.state, match);
       console.log("create object");
     }
     if (player1.userId === userId) {
@@ -329,6 +356,9 @@ export class GameEngineService {
     } else if (id === game.player2) {
       game.player2 = null;
     } else {
+      return;
+    }
+    if (!this.games[id.gamePath]) {
       return;
     }
     const wsMessageObj = this.createWSMessage(this.games[id.gamePath]);
@@ -412,9 +442,11 @@ export class GameEngineService {
     await this.gameService.updateGameState(gameId, game.gameState);
     if (game.gameState.players[0].score === winScore) {
       await this.gameService.endGame(gameId, game.gameState.players[0].id);
+      this.tournamentService.setMatchResult(game.tournamentId, game.matchId, game.gameState.players[0].id);
       game.status = 'end';
     } else if (game.gameState.players[1].score === winScore) {
       await this.gameService.endGame(gameId, game.gameState.players[1].id);
+      this.tournamentService.setMatchResult(game.tournamentId, game.matchId, game.gameState.players[1].id);
       game.status = 'end';
     }
   }

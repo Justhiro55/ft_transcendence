@@ -22,6 +22,18 @@ export interface GameState {
   lastUpdate: Date;
 }
 
+export interface TournamentMatchInterface {
+  id: string;
+  tournamentId: number;
+  gameId?: string;
+  round?: number;
+  player1Id?: number;
+  player2Id?: number;
+  winnerId?: number;
+  nextMatchId?: string;
+  status: string;
+}
+
 export interface Game {
   id: string;
   createdAt: Date;
@@ -35,6 +47,7 @@ export interface Game {
     matchId?: string;
     [key: string]: any;
   };
+  tournamentMatches?: TournamentMatchInterface[];
 }
 
 export interface GameCreateOptions {

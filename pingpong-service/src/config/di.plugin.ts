@@ -18,6 +18,7 @@ import { PrismaPlayerRepository } from '../infrastructure/repositories/PrismaPla
 import { PrismaTournamentRepository } from '../infrastructure/repositories/PrismaTournamentRepository.js';
 import { prisma } from '../infrastructure/database/prisma/index.js';
 import { WebsockeBroadCaster } from '../infrastructure/services/websocketBroadCaster.js';
+import { TournamentService } from '../application/services/TournamentService.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -29,7 +30,8 @@ export default fp(async (fastify: FastifyInstance) => {
   const container = createContainer();
 
   container.register({
-    prisma: asValue(prisma)
+    prisma: asValue(prisma),
+    fastify: asValue(fastify)
   });
 
   container.register({
@@ -56,6 +58,10 @@ export default fp(async (fastify: FastifyInstance) => {
   });
 
   container.register({
+    tournamentService: asClass(TournamentService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
     gameService: asClass(GameService, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
