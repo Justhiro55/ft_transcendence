@@ -171,25 +171,6 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
     }
   }
 
-  private validatePlayerAlias(alias: string): boolean {
-    if (!alias || alias.trim() === '') {
-      this.notificationStore.error('Player name cannot be empty');
-      return false;
-    }
-
-    if (alias.length < 3 || alias.length > 20) {
-      this.notificationStore.error('Player name must be between 3 and 20 characters');
-      return false;
-    }
-
-    const validNameRegex = /^[A-Za-z0-9_-]+$/;
-    if (!validNameRegex.test(alias)) {
-      this.notificationStore.error('Player name can only contain letters, numbers, underscores, and hyphens');
-      return false;
-    }
-
-    return true;
-  }
 
   private handleApiError(error: unknown, defaultMessage: string, _alias?: string): void {
     let errorMessage = defaultMessage;
@@ -226,8 +207,6 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
   async registerPlayer(alias: string): Promise<void> {
     const currentState = this.getState();
     if (!currentState.tournament) return;
-
-    if (!this.validatePlayerAlias(alias)) return;
 
     try {
       const result = await api.enrollInTournament(currentState.tournament.id.toString(), alias);

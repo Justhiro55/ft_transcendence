@@ -74,7 +74,7 @@ export class ProfilePage extends BasePage {
     this.toastContainer.mount();
 
     this.userUnsubscribe = UserStore.subscribe(state => this.update(state));
-    
+
     // 相手ユーザーのIDが指定されている場合は相手のプロフィールを読み込み、そうでなければ自分のプロフィールを読み込み
     if (this.userId) {
       void UserStore.loadOtherUserProfile(this.userId);
@@ -382,7 +382,31 @@ export class ProfilePage extends BasePage {
     return profileContainer;
   }
 
+  private validateDisplayName(displayName: string): boolean {
+    if (!displayName || displayName.trim() === '') {
+      this.notificationStore.error('Display name cannot be empty');
+      return false;
+    }
+
+    if (displayName.length < 3 || displayName.length > 20) {
+      this.notificationStore.error('Display name must be between 3 and 20 characters');
+      return false;
+    }
+
+    const validNameRegex = /^[A-Za-z0-9_-]+$/;
+    if (!validNameRegex.test(displayName)) {
+      this.notificationStore.error('Display name can only contain letters, numbers, underscores, and hyphens');
+      return false;
+    }
+
+    return true;
+  }
+
   private showConfirmationModal(newProfileData: UserProfile): void {
+    if (!this.validateDisplayName(newProfileData.displayName || '')) {
+      return;
+    }
+
     let confirmationModal: HTMLElement | null = null;
 
     const closeModal = () => {
