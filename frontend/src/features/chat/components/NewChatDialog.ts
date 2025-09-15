@@ -1,5 +1,6 @@
 import { User } from '../types/index.js';
 import { SuccessToast } from './SuccessToast.js';
+import { ErrorToast } from './ErrorToast.js';
 import { UserStore } from '../../user/store/UserStore.js';
 import { FriendStore } from '../store/FriendStore.js';
 
@@ -335,14 +336,14 @@ export class NewChatDialog {
 			
 			if (errorMessage.includes('already friends')) {
 				console.log(`[NewChatDialog] Already friends error for userId: ${userId} (${userEmail})`);
-				alert('このユーザーは既にフレンドです。');
+				ErrorToast.show('このユーザーは既にフレンドです。');
 				// Change button to show friend status
 				button.textContent = '✓ フレンド';
 				button.className = 'px-3 py-1 text-xs bg-green-600 text-white rounded cursor-not-allowed';
 				button.disabled = true;
 			} else {
 				console.log(`[NewChatDialog] Other error for userId: ${userId} (${userEmail}): ${errorMessage}`);
-				alert(`フレンドの追加に失敗しました: ${errorMessage}`);
+				ErrorToast.show(`フレンドの追加に失敗しました: ${errorMessage}`);
 				// Reset button state
 				button.disabled = false;
 				button.textContent = 'フレンド追加';

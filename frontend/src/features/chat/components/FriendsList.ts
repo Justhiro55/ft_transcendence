@@ -1,4 +1,5 @@
 import { Friend, FriendStore } from '../store/FriendStore.js';
+import { ErrorToast } from './ErrorToast.js';
 
 export class FriendsList {
   private element: HTMLElement;
@@ -204,7 +205,7 @@ export class FriendsList {
         if (success) {
           console.log('Friend removed successfully');
         } else {
-          alert('Failed to remove friend. Please try again.');
+          ErrorToast.show('Failed to remove friend. Please try again.');
         }
       } else {
         // Fallback: remove from local state only
