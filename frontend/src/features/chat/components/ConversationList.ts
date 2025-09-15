@@ -58,9 +58,9 @@ export class ConversationList {
 	private createConversationElement(conversation: ChatConversation): HTMLElement {
 		const div = document.createElement('div');
 		const isBlocked = this.isUserBlockedCallback?.(conversation.userId) || false;
-		
+
 		console.log(`[ConversationList] Creating element for user ${conversation.userId}, isBlocked: ${isBlocked}, callback exists: ${!!this.isUserBlockedCallback}`);
-		
+
 		div.className = `player-card mb-2 hover:bg-secondary-50 cursor-pointer transition-colors border border-secondary-200 hover:border-primary-300 ${isBlocked ? 'opacity-75' : ''}`;
 		div.onclick = () => this.onConversationSelect?.(conversation.userId);
 
@@ -68,10 +68,18 @@ export class ConversationList {
 		const avatarContainer = document.createElement('div');
 		avatarContainer.className = 'relative flex-shrink-0';
 
-		const avatar = document.createElement('div');
-		avatar.className = `player-avatar ${isBlocked ? 'grayscale' : ''}`;
-		avatar.textContent = (conversation.user.displayName || conversation.user.email).charAt(0).toUpperCase();
-		avatarContainer.appendChild(avatar);
+		if (conversation.user.avatar) {
+			const avatarImg = document.createElement('img');
+			avatarImg.src = conversation.user.avatar;
+			avatarImg.alt = 'Avatar';
+			avatarImg.className = `w-10 h-10 rounded-full object-cover border-2 border-white shadow-md ${isBlocked ? 'grayscale' : ''}`;
+			avatarContainer.appendChild(avatarImg);
+		} else {
+			const avatar = document.createElement('div');
+			avatar.className = `player-avatar ${isBlocked ? 'grayscale' : ''}`;
+			avatar.textContent = (conversation.user.displayName || conversation.user.email).charAt(0).toUpperCase();
+			avatarContainer.appendChild(avatar);
+		}
 
 		// User info
 		const userInfo = document.createElement('div');
@@ -114,10 +122,10 @@ export class ConversationList {
 		if (!isBlocked && conversation.lastMessage) {
 			const messagePreview = document.createElement('div');
 			messagePreview.className = 'text-sm text-secondary-600 truncate';
-			
+
 			let previewText = conversation.lastMessage.content;
 			let icon = '';
-			
+
 			if (conversation.lastMessage.type === 'game_invite') {
 				previewText = 'Game invitation';
 				icon = '🎮 ';
@@ -125,7 +133,7 @@ export class ConversationList {
 				previewText = 'Tournament notification';
 				icon = '🏆 ';
 			}
-			
+
 			messagePreview.innerHTML = `${icon}<span class="truncate">${previewText}</span>`;
 			userInfo.appendChild(messagePreview);
 		} else if (isBlocked) {
