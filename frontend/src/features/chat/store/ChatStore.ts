@@ -161,9 +161,6 @@ export class ChatStore extends Store<ChatState> {
 		}
 	}
 
-	// Polling functionality as temporary WebSocket replacement
-	private pollingInterval: number | null = null;
-	private lastMessageCheck: { [conversationId: number]: string } = {};
 	// User information cache to avoid repeated API calls
 	private userCache = new Map<number, any>();
 
@@ -189,88 +186,6 @@ export class ChatStore extends Store<ChatState> {
 		return null;
 	}
 
-	private startPolling(userId: number): void {
-		console.log('DEBUG: Starting message polling for userId:', userId);
-		
-		// Stop any existing polling
-		this.stopPolling();
-		
-		// Poll every 2 seconds
-		this.pollingInterval = window.setInterval(() => {
-			this.pollForNewMessages();
-		}, 2000);
-	}
-
-	private stopPolling(): void {
-		if (this.pollingInterval) {
-			clearInterval(this.pollingInterval);
-			this.pollingInterval = null;
-		}
-	}
-
-	private async pollForNewMessages(): Promise<void> {
-		try {
-			const conversations = this.getAllConversations();
-			
-			// Check each conversation for new messages
-			for (const conversation of conversations) {
-				await this.checkForNewMessagesInConversation(conversation.userId);
-			}
-		} catch (error) {
-			console.error('Error polling for new messages:', error);
-		}
-	}
-
-	private async checkForNewMessagesInConversation(userId: number): Promise<void> {
-		try {
-			const token = UserStore.getToken();
-			if (!token) return;
-
-			// Get all messages for this conversation (API doesn't support 'since' parameter)
-			const url = `${import.meta.env.VITE_API_URL}/livechat/api/chat/messages/${userId}?limit=200`;
-			
-			const response = await fetch(url, {
-				headers: {
-					'Authorization': `Bearer ${token}`
-				}
-			});
-
-			if (!response.ok) return;
-
-			const result = await response.json();
-			
-			if (result.success && Array.isArray(result.messages)) {
-				console.log('DEBUG: Polling returned', result.messages.length, 'messages');
-				
-				// Update conversation with all messages from database (complete refresh)
-				this.setState(state => {
-					const conversations = new Map(state.conversations);
-					let conversation = conversations.get(userId);
-
-					if (!conversation) {
-						// Skip creating conversation if we can't find real user info
-						console.warn('DEBUG: Skipping message for non-existent conversation with user:', userId);
-						return state;
-					}
-
-					// Replace all messages with the complete set from database
-					conversation.messages = [...result.messages];
-					
-					// Update lastMessage
-					if (result.messages.length > 0) {
-						conversation.lastMessage = JSON.parse(JSON.stringify(result.messages[result.messages.length - 1]));
-					}
-					
-					conversations.set(userId, conversation);
-					console.log('DEBUG: Updated conversation via polling with', result.messages.length, 'total messages');
-
-					return { ...state, conversations };
-				});
-			}
-		} catch (error) {
-			console.error('Error checking for new messages in conversation:', userId, error);
-		}
-	}
 
 	private async handleIncomingMessage(messageData: any): Promise<void> {
 		console.log('DEBUG: handleIncomingMessage received full data:', messageData);
