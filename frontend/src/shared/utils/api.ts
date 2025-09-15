@@ -258,7 +258,7 @@ export class Api {
       }
 
       console.log(data);
-      if (data.message === "2FA authentication required") { 
+      if (data.message === "2FA authentication required") {
         if (typeof credential === 'object') {
           data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
         } else {
@@ -383,7 +383,7 @@ export class Api {
       return responseData;
     } catch (error: unknown) {
       console.error('Error updating user profile:', error);
-      return null;
+      throw error;
     }
   }
 
@@ -792,16 +792,16 @@ export class Api {
     }
   }
 
-  async checkMultipleBlockStatus(targetUserIds: number[]): Promise<{ 
-    success: boolean; 
-    blockStatuses?: { userId: number; isBlocked: boolean }[]; 
-    error?: string 
+  async checkMultipleBlockStatus(targetUserIds: number[]): Promise<{
+    success: boolean;
+    blockStatuses?: { userId: number; isBlocked: boolean }[];
+    error?: string
   }> {
     try {
-      const result = await this._request<{ 
-        success: boolean; 
-        blockStatuses?: { userId: number; isBlocked: boolean }[]; 
-        error?: string 
+      const result = await this._request<{
+        success: boolean;
+        blockStatuses?: { userId: number; isBlocked: boolean }[];
+        error?: string
       }>(
         ServiceUrl.Auth,
         '/chat/check-multiple',
@@ -817,10 +817,10 @@ export class Api {
     }
   }
 
-  async isUserBlocked(blockerId: number, blockedId: number): Promise<{ 
-    success: boolean; 
-    isBlocked: boolean; 
-    error?: string 
+  async isUserBlocked(blockerId: number, blockedId: number): Promise<{
+    success: boolean;
+    isBlocked: boolean;
+    error?: string
   }> {
     try {
       const result = await this._request<{ success: boolean; isBlocked: boolean; error?: string }>(
@@ -853,7 +853,7 @@ export class Api {
       console.log(`[API] addFriend called for friendId: ${friendId}`);
       const requestBody = { friendId };
       console.log(`[API] Request body:`, requestBody);
-      
+
       const result = await this._request<{ success: boolean; error?: string }>(
         ServiceUrl.Auth,
         '/friends',
@@ -862,7 +862,7 @@ export class Api {
           body: JSON.stringify(requestBody),
         }
       );
-      
+
       console.log(`[API] addFriend response for friendId ${friendId}:`, result);
       return { success: result.success, error: result.error };
     } catch (error: unknown) {
@@ -872,12 +872,12 @@ export class Api {
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : 'No stack trace'
       });
-      
+
       if (error instanceof ApiError) {
         console.error(`[API] ApiError details - status: ${error.status}, message: ${error.message}, data:`, error.data);
         return { success: false, error: error.message };
       }
-      
+
       return { success: false, error: 'Failed to add friend' };
     }
   }

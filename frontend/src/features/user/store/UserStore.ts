@@ -1,5 +1,5 @@
 import { Store } from '@shared/store/Store.js';
-import { api } from '@shared/utils/api.js';
+import { api, ApiError } from '@shared/utils/api.js';
 import type { UserProfile, UserState } from '../types/index.js';
 
 const initialUserState: UserState = {
@@ -119,7 +119,7 @@ class UserStoreImpl extends Store<UserState> {
 
   async setOnline(): Promise<void> {
     if (!this.isAuthenticated()) return;
-    
+
     try {
       console.log('[UserStore] Setting user online...');
       await api.updateOnlineStatus(true);
@@ -132,7 +132,7 @@ class UserStoreImpl extends Store<UserState> {
 
   async setOffline(): Promise<void> {
     if (!this.isAuthenticated()) return;
-    
+
     try {
       console.log('[UserStore] Setting user offline...');
       await api.updateOnlineStatus(false);
@@ -148,7 +148,7 @@ class UserStoreImpl extends Store<UserState> {
       console.log('[UserStore] Not authenticated, returning empty online users list');
       return [];
     }
-    
+
     try {
       console.log('[UserStore] Fetching online users...');
       const result = await api.getOnlineUsers();
@@ -205,8 +205,15 @@ class UserStoreImpl extends Store<UserState> {
       this.setState({ profile: updatedProfile, isLoadingProfile: false });
       return updatedProfile;
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Failed to update profile.';
+      if (error instanceof ApiError) {
+        if (error.status === 413) {
+          this.setState({ profileError: 'PAYLOAD_TOO_LARGE', isLoadingProfile: false });
+          return null;
+        }
+        this.setState({ profileError: error.message || 'Failed to update profile.', isLoadingProfile: false });
+        return null;
+      }
+      const message = error instanceof Error ? error.message : 'Failed to update profile.';
       this.setState({ profileError: message, isLoadingProfile: false });
       return null;
     }
