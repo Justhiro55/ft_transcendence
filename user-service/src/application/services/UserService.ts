@@ -11,12 +11,36 @@ export class UserService {
     private totpService: TOTPService
   ) { }
 
+  private async generateDisplayNameFromEmail(email: string): Promise<string> {
+    const localPart = email.split('@')[0];
+    let baseName = localPart.replace(/[^a-zA-Z0-9_-]/g, '');
+
+    // Ensure minimum 3 characters
+    if (baseName.length < 3) {
+      baseName = baseName.padEnd(3, '0');
+    }
+
+    let displayName = baseName;
+    let counter = 1;
+
+    // Find unique displayName by appending counter if needed
+    while (await this.userRepository.findByDisplayName(displayName)) {
+      displayName = `${baseName}${counter}`;
+      counter++;
+    }
+
+    return displayName;
+  }
+
   async createUser(email: string, password: string, isRegisteredPasswordArg = true, isConnectedWithGoogleArg = false, displayName?: string): Promise<User> {
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       throw new Error('User with this email already exists');
     }
     const passwordHash = await this.hashingService.hash(password);
+
+    const generatedDisplayName = displayName || await this.generateDisplayNameFromEmail(email);
+
     const user = new User({
       email,
       passwordHash,
@@ -25,6 +49,8 @@ export class UserService {
       isRegisteredPassword: isRegisteredPasswordArg,
       isConnectedWithGoogle: isConnectedWithGoogleArg,
     });
+
+    (user as any).displayName = generatedDisplayName;
 
     await this.userRepository.save(user);
     return user;
@@ -112,7 +138,7 @@ export class UserService {
     if (updates.password) {
       user.passwordHash = await this.hashingService.hash(updates.password);
     }
-  
+
     if (updates.displayName !== undefined) {
       if (updates.displayName.length < 3 || updates.displayName.length > 20) {
         throw new Error('Display name must be between 3 and 20 characters');
