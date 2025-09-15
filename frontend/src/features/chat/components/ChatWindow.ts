@@ -15,11 +15,11 @@ export class ChatWindow {
 	constructor() {
 		this.element = this.createElement();
 		this.getCurrentUserId();
-		
+
 		// Load online users immediately and set up refresh interval
 		this.loadOnlineUsers();
 		setInterval(() => this.loadOnlineUsers(), 60000); // 60 seconds to match heartbeat interval
-		
+
 		console.log('[ChatWindow] Constructor completed, online users will be loaded');
 	}
 	private getCurrentUserId(): void {
@@ -32,7 +32,7 @@ export class ChatWindow {
 					const payload = JSON.parse(atob(token.split('.')[1]));
 					this.currentUserId = payload.id || 1;
 					console.log('ChatWindow: Current user ID set to:', this.currentUserId);
-					
+
 					// Re-render messages if we have a conversation to apply correct alignment
 					if (this.conversation) {
 						this.renderMessages();
@@ -55,12 +55,12 @@ export class ChatWindow {
 			// Import UserStore dynamically to avoid circular dependencies
 			const { UserStore } = await import('../../user/store/UserStore.js');
 			console.log('[ChatWindow] UserStore imported successfully');
-			
+
 			console.log('[ChatWindow] Calling UserStore.getOnlineUsers()...');
 			this.onlineUsers = await UserStore.getOnlineUsers();
 			console.log('[ChatWindow] Loaded online users:', this.onlineUsers.length, 'users');
 			console.log('[ChatWindow] Online users data:', this.onlineUsers);
-			
+
 			// Re-render header if we have a conversation to update online status
 			if (this.conversation) {
 				console.log('[ChatWindow] Updating header with conversation:', this.conversation.user.id);
@@ -78,12 +78,12 @@ export class ChatWindow {
 		console.log(`[ChatWindow] Checking online status for user ${userId}`);
 		console.log(`[ChatWindow] Current onlineUsers array:`, this.onlineUsers);
 		console.log(`[ChatWindow] onlineUsers length:`, this.onlineUsers.length);
-		
+
 		if (this.onlineUsers.length > 0) {
 			console.log(`[ChatWindow] First online user:`, this.onlineUsers[0]);
 			console.log(`[ChatWindow] Online user IDs:`, this.onlineUsers.map(u => u.id));
 		}
-		
+
 		const isOnline = this.onlineUsers.some(user => user.id === userId);
 		console.log(`[ChatWindow] User ${userId} online status:`, isOnline);
 		return isOnline;
@@ -170,7 +170,7 @@ export class ChatWindow {
 
 	private handleSendMessage(event: Event): void {
 		event.preventDefault();
-		
+
 		const content = this.messageInput.value.trim();
 		if (!content || !this.conversation) return;
 
@@ -182,12 +182,12 @@ export class ChatWindow {
 	public setConversation(conversation: ChatConversation | null): void {
 		console.log('[ChatWindow] Setting conversation:', conversation?.user?.id);
 		this.conversation = conversation;
-		
+
 		// Load online users when conversation is set to ensure fresh data
 		this.loadOnlineUsers().then(() => {
 			this.updateHeader();
 		});
-		
+
 		this.updateInputState();
 		this.renderMessages();
 	}
@@ -214,7 +214,7 @@ export class ChatWindow {
 		const isOnline = this.isUserOnline(user.id);
 		const onlineIndicator = this.createOnlineIndicator(isOnline);
 		const onlineText = isOnline ? 'Online' : 'Offline';
-		
+
 		// Status section (for blocked indicator)
 		const statusSection = isBlocked ? `
 			<div class="mb-4 px-3 py-2 bg-red-50 border border-red-200 rounded-lg">
@@ -227,7 +227,7 @@ export class ChatWindow {
 				<p class="text-xs text-red-600 mt-1">このユーザーをブロックしています</p>
 			</div>
 		` : '';
-		
+
 		const blockButtonTitle = isBlocked ? "Unblock User" : "Block User";
 		const blockButtonClass = isBlocked
 			? "p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors"
@@ -241,15 +241,19 @@ export class ChatWindow {
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
 			</svg>
 		`;
-		
+
 		header.innerHTML = `
 			${statusSection}
 			<div class="flex items-center justify-between">
 				<div class="flex items-center gap-4">
 					<div class="relative">
-						<div class="player-avatar">
-							${(user.displayName || user.email).charAt(0).toUpperCase()}
-						</div>
+						${user.avatar ? `
+							<img src="${user.avatar}" alt="Avatar" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-md" />
+						` : `
+							<div class="player-avatar">
+								${(user.displayName || user.email).charAt(0).toUpperCase()}
+							</div>
+						`}
 						${onlineIndicator}
 					</div>
 					<div>
@@ -272,7 +276,7 @@ export class ChatWindow {
 					</div>
 				</div>
 				<div class="flex items-center gap-2">
-					<button 
+					<button
 						class="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors ${isBlocked ? 'opacity-50 cursor-not-allowed' : ''}"
 						title="Invite to Game"
 						${isBlocked ? 'disabled' : ''}
@@ -282,7 +286,7 @@ export class ChatWindow {
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M17 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
 						</svg>
 					</button>
-					<button 
+					<button
 						class="p-2 text-secondary-500 hover:text-secondary-700 hover:bg-secondary-100 rounded-lg transition-colors"
 						title="View Profile"
 						onclick="this.dispatchEvent(new CustomEvent('viewProfile', { detail: { userId: ${user.id} }, bubbles: true }))"
@@ -291,7 +295,7 @@ export class ChatWindow {
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
 						</svg>
 					</button>
-					<button 
+					<button
 						class="${blockButtonClass}"
 						title="${blockButtonTitle}"
 						onclick="this.dispatchEvent(new CustomEvent('${isBlocked ? 'unblockUser' : 'blockUser'}', { detail: { userId: ${user.id} }, bubbles: true }))"
@@ -307,11 +311,11 @@ export class ChatWindow {
 		const isActive = !!this.conversation;
 		const isBlocked = this.conversation && this.isUserBlockedCallback?.(this.conversation.user.id);
 		const isInputEnabled = isActive && !isBlocked;
-		
+
 		this.messageInput.disabled = !isInputEnabled;
-		
+
 		const sendButton = this.element.querySelector('button[type="submit"]') as HTMLButtonElement;
-		
+
 		if (sendButton) sendButton.disabled = !isInputEnabled;
 
 		if (!isActive) {
@@ -375,7 +379,7 @@ export class ChatWindow {
 		sortedMessages.forEach(message => {
 			const isOwnMessage = message.senderId === this.currentUserId;
 			const messageComponent = new ChatMessage(message, isOwnMessage);
-			
+
 			this.messageComponents.set(message.id, messageComponent);
 			this.messagesContainer.appendChild(messageComponent.getElement());
 		});
@@ -389,10 +393,10 @@ export class ChatWindow {
 
 		const isOwnMessage = message.senderId === this.currentUserId;
 		const messageComponent = new ChatMessage(message, isOwnMessage);
-		
+
 		this.messageComponents.set(message.id, messageComponent);
 		this.messagesContainer.appendChild(messageComponent.getElement());
-		
+
 		this.scrollToBottom();
 	}
 
