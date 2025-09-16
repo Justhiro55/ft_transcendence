@@ -9,6 +9,7 @@ export class CreateTournamentModal {
   private props: CreateTournamentModalProps;
   private modal: HTMLDivElement;
   private input: HTMLInputElement;
+  private charCounter: HTMLSpanElement;
 
   constructor(props: CreateTournamentModalProps) {
     this.props = props;
@@ -27,6 +28,13 @@ export class CreateTournamentModal {
     this.input.placeholder = TournamentListPageText.createModal.placeholder;
     this.input.className = TournamentListPageClassnames.modal.input;
     this.input.autofocus = true;
+    this.input.maxLength = 30;
+
+    this.charCounter = document.createElement('span');
+    this.charCounter.className = 'text-xs text-gray-500 mb-2 block';
+    this.charCounter.textContent = '0/30 characters';
+
+    this.input.addEventListener('input', this.updateCharCounter);
 
     const buttonContainer = document.createElement('div');
     buttonContainer.className = TournamentListPageClassnames.modal.buttonContainer;
@@ -49,6 +57,7 @@ export class CreateTournamentModal {
     buttonContainer.appendChild(createButton);
     modalContent.appendChild(title);
     modalContent.appendChild(this.input);
+    modalContent.appendChild(this.charCounter);
     modalContent.appendChild(buttonContainer);
     this.modal.appendChild(modalContent);
 
@@ -76,6 +85,20 @@ export class CreateTournamentModal {
       e.preventDefault();
       e.stopPropagation();
       this.handleClose();
+    }
+  };
+
+  private updateCharCounter = () => {
+    const currentLength = this.input.value.length;
+    const maxLength = this.input.maxLength;
+    this.charCounter.textContent = `${currentLength}/${maxLength} characters`;
+
+    if (currentLength >= maxLength * 0.9) {
+      this.charCounter.className = 'text-xs text-red-500 mb-2 block';
+    } else if (currentLength >= maxLength * 0.8) {
+      this.charCounter.className = 'text-xs text-yellow-500 mb-2 block';
+    } else {
+      this.charCounter.className = 'text-xs text-gray-500 mb-2 block';
     }
   };
 

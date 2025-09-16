@@ -6,7 +6,7 @@ export const CardDefaults = {
 } as const;
 
 export const CardClassnames = {
-  base: 'rounded-lg border p-4 shadow-sm',
+  base: 'rounded-lg border p-4 shadow-sm min-w-0',
 } as const;
 
 export const CardBackgrounds = {
