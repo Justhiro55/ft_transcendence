@@ -35,11 +35,20 @@ export function GoogleSignInButton(props: GoogleSiginButtonProps) {
   }
   
   function renderGoogleSigninButton() {
-    window.google.accounts.id.initialize({
-      client_id: props.client_id,
-      callback: props.callback,
-      use_fedcm_for_button: true,
-    });
+    try {
+      window.google.accounts.id.initialize({
+        client_id: props.client_id,
+        callback: props.callback,
+        use_fedcm_for_button: true,
+      });
+    } catch (e) {
+      console.log(e);
+      window.google.accounts.id.initialize({
+        client_id: props.client_id,
+        callback: props.callback,
+        use_fedcm_for_button: false,
+      });
+    }
     window.google.accounts.id.renderButton(div, {
       'scope': props.scope,
       'type': props.type,
