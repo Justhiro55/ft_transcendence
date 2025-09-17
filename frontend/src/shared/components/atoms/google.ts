@@ -34,30 +34,34 @@ export function GoogleSignInButton(props: GoogleSiginButtonProps) {
     return div;
   }
   
-  // Function to initialize Google Sign-In
-  const initializeGoogleSignIn = () => {
-    if (window.google && window.google.accounts) {
-      try {
-        window.google.accounts.id.initialize({
-          client_id: props.client_id,
-          callback: props.callback,
-          use_fedcm_for_button: true,
-        });
-        window.google.accounts.id.renderButton(div, {
-          'scope': props.scope,
-          'type': props.type,
-        });
-      } catch (error) {
-        console.error('Error initializing Google Sign-In:', error);
-      }
-    } else {
-      // If Google script is not loaded yet, try again after a short delay
-      setTimeout(initializeGoogleSignIn, 100);
+  function renderGoogleSigninButton() {
+    try {
+      window.google.accounts.id.initialize({
+        client_id: props.client_id,
+        callback: props.callback,
+        use_fedcm_for_button: true,
+      });
+    } catch (e) {
+      console.log(e);
+      window.google.accounts.id.initialize({
+        client_id: props.client_id,
+        callback: props.callback,
+        use_fedcm_for_button: false,
+      });
     }
-  };
-  
-  // Start initialization
-  initializeGoogleSignIn();
-  
+    window.google.accounts.id.renderButton(div, {
+      'scope': props.scope,
+      'type': props.type,
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    renderGoogleSigninButton();
+  } else {
+    window.addEventListener('load', renderGoogleSigninButton)
+    if (document.readyState === 'complete') {
+      renderGoogleSigninButton();
+    } 
+  }
   return div;
 }
