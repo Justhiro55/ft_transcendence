@@ -81,7 +81,7 @@ export class PongGame {
 
   initalizeWebsocket() {
     // TODO;
-    const baseurl = import.meta.env.VITE_API_URL || `wss://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
+    const baseurl = import.meta.env.VITE_API_URL || 'wss://localhost:3040';
     console.log(baseurl);
     console.log(this.config.gameId);
     const wsUrl = baseurl + '/pingpong/api/games/' + this.config.gameId + '/websocket';
@@ -91,9 +91,6 @@ export class PongGame {
     this.ws = api.connectWebsocket(wsUrl);
     this.ws.onmessage = (message) => {
       const update = JSON.parse(message.data);
-      if (update.status) {
-        this.updateStatus(update.status);
-      }
       if (update.position) {
         this.updatePosition(update.position);
       }
@@ -103,12 +100,16 @@ export class PongGame {
       if (update.score) {
         this.setScores(update.score.left, update.score.right);
       }
+      if (update.status) {
+        this.updateStatus(update.status);
+      }
       if (update.status != 'end') {
         this.draw();
       }
     }
     this.ws.onclose = (message) => {
       console.log('ws closed');
+      console.log(message);
     }
   }
 

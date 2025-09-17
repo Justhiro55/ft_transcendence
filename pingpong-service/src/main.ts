@@ -20,10 +20,10 @@ const __dirname = path.dirname(__filename);
 
 const loggerOptions = getLoggerOptions();
 
-//const httpsOptions = {
-//  key: fs.readFileSync('/app/certs/server.key'),
-//  cert: fs.readFileSync('/app/certs/server.crt')
-//};
+const httpsOptions = {
+  key: fs.readFileSync('/app/certs/server.key'),
+  cert: fs.readFileSync('/app/certs/server.crt')
+};
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -36,7 +36,7 @@ declare module 'fastify' {
 const app = fastify({
   logger: loggerOptions,
   disableRequestLogging: true,
-  //https: httpsOptions,
+  https: httpsOptions,
   ajv: {
     customOptions: {
       removeAdditional: 'all',
