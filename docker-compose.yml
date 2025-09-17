@@ -11,6 +11,7 @@ services:
     environment:
       - NODE_ENV=production
       - LOGSTASH_HOST=logstash
+      - NODE_EXTRA_CA_CERTS=/app/certs/ca.crt
       - SERVICE_NAME=user-service
     volumes:
       - ./user-service/src:/app/src
@@ -43,6 +44,7 @@ services:
     environment:
       - NODE_ENV=production
       - LOGSTASH_HOST=logstash
+      - NODE_EXTRA_CA_CERTS=/app/certs/ca.crt
       - SERVICE_NAME=pingpong-service
     volumes:
       - ./pingpong-service/src:/app/src
@@ -76,6 +78,7 @@ services:
     environment:
       - NODE_ENV=production
       - LOGSTASH_HOST=logstash
+      - NODE_EXTRA_CA_CERTS=/app/certs/ca.crt
       - SERVICE_NAME=livechat-service
     volumes:
       - ./livechat-service/src:/app/src
@@ -147,6 +150,7 @@ services:
       - LIVECHAT_SERVICE_BASE_URL=https://livechat-service:3000
       - NODE_ENV=production
       - LOGSTASH_HOST=logstash
+      - NODE_EXTRA_CA_CERTS=/app/certs/ca.crt
       - SERVICE_NAME=gateway
     volumes:
       - ./gateway/src:/app/src
@@ -220,7 +224,7 @@ services:
     env_file:
       - .env
     healthcheck:
-      test: ["CMD", "curl", "-k", "-u", "elastic:${ELASTIC_PASSWORD}", "-f", "https://localhost:9200"]
+      test: ["CMD", "curl", "--cacert", "/usr/share/elasticsearch/config/certs/ca.crt", "-u", "elastic:${ELASTIC_PASSWORD}", "-f", "https://127.0.0.1:9200"]
       interval: 5s
       timeout: 5s
       start_period: 5s
@@ -229,6 +233,7 @@ services:
       - ./elk/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
       - ./certs:/usr/share/elasticsearch/config/certs
       - es-data:/usr/share/elasticsearch/data
+      - es-snapshots:/usr/share/elasticsearch/snapshots
       - ./elk/elasticsearch/entrypoint.sh:/usr/local/bin/custom-entrypoint.sh
       - ./.env:/usr/share/elasticsearch/.env
     ports:
@@ -343,6 +348,7 @@ volumes:
   frontend_assets:
   vault_data:
   es-data:
+  es-snapshots:
   prometheus_data:
   grafana_data:
 

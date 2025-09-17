@@ -21,3 +21,4 @@ discovery.type: single-node
 # Node instance settings
 node.name: es01
 http.port: 9200
+path.repo: ["/usr/share/elasticsearch/snapshots"]

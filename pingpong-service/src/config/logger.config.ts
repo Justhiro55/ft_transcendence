@@ -12,6 +12,7 @@ const loggerConfig = {
         address: process.env.LOGSTASH_HOST || 'logstash',
         port: process.env.LOGSTASH_PORT ? parseInt(process.env.LOGSTASH_PORT, 10) : 5044,
         mode: 'tcp',
+        secure: true,
         reconnect: true,
         timeout: 3000,
       },
