@@ -1,23 +1,29 @@
 #!/usr/bin/env bash
 set -e
 
-/usr/local/bin/docker-entrypoint.sh elasticsearch &
+ES_URL="https://127.0.0.1:9200"
+ES_CA="/usr/share/elasticsearch/config/certs/ca.crt"
 
-until curl -s -u elastic:"${ELASTIC_PASSWORD}" -k https://localhost:9200 > /dev/null; do
-  sleep 1
-done
+wait_for_es() {
+  until curl -s -u elastic:"${ELASTIC_PASSWORD}" --cacert "${ES_CA}" "${ES_URL}" > /dev/null; do
+    sleep 1
+  done
+}
+
+/usr/local/bin/docker-entrypoint.sh elasticsearch &
+ES_PID=$!
+
+wait_for_es
 
 curl -s -X DELETE \
-  -u elastic:"${ELASTIC_PASSWORD}" -k \
-  "https://localhost:9200/_security/service/elastic/kibana/credential/token/kibanatoken" || true
+  -u elastic:"${ELASTIC_PASSWORD}" --cacert "${ES_CA}" \
+  "${ES_URL}/_security/service/elastic/kibana/credential/token/kibanatoken" || true
 
-# Add ILM policy, index template, and initial rollover index for pong-logs
-until curl -s -u elastic:"${ELASTIC_PASSWORD}" -k https://localhost:9200 > /dev/null; do
-  sleep 1
-done
+# Configure ILM policy, index template, and the initial write alias for pong-logs
+cURL_base_opts=(-s -u elastic:"${ELASTIC_PASSWORD}" --cacert "${ES_CA}")
 
-curl -s -X PUT -u elastic:"${ELASTIC_PASSWORD}" -k \
-  https://localhost:9200/_ilm/policy/pong-logs-policy \
+curl "${cURL_base_opts[@]}" -X PUT \
+  "${ES_URL}/_ilm/policy/pong-logs-policy" \
   -H 'Content-Type: application/json' \
   -d '{
     "policy": {
@@ -38,8 +44,8 @@ curl -s -X PUT -u elastic:"${ELASTIC_PASSWORD}" -k \
     }
   }'
 
-curl -s -X PUT -u elastic:"${ELASTIC_PASSWORD}" -k \
-  https://localhost:9200/_index_template/pong-logs-template \
+curl "${cURL_base_opts[@]}" -X PUT \
+  "${ES_URL}/_index_template/pong-logs-template" \
   -H 'Content-Type: application/json' \
   -d '{
     "index_patterns": ["pong-logs-*"],
@@ -51,12 +57,47 @@ curl -s -X PUT -u elastic:"${ELASTIC_PASSWORD}" -k \
     }
   }'
 
-curl -s -X PUT -u elastic:"${ELASTIC_PASSWORD}" -k \
-  https://localhost:9200/pong-logs-000001 \
+INDEX_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -u elastic:"${ELASTIC_PASSWORD}" --cacert "${ES_CA}" "${ES_URL}/pong-logs-000001")
+if [ "${INDEX_STATUS}" = "404" ]; then
+  curl "${cURL_base_opts[@]}" -X PUT \
+    "${ES_URL}/pong-logs-000001" \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "aliases": {
+        "pong-logs": { "is_write_index": true }
+      }
+    }'
+fi
+
+# Ensure snapshot repository and policy exist for log archiving
+SNAPSHOT_DIR="/usr/share/elasticsearch/snapshots"
+mkdir -p "${SNAPSHOT_DIR}"
+
+curl "${cURL_base_opts[@]}" -X PUT \
+  "${ES_URL}/_snapshot/pong-logs-repo" \
   -H 'Content-Type: application/json' \
   -d '{
-    "aliases": {
-      "pong-logs": { "is_write_index": true }
+    "type": "fs",
+    "settings": {
+      "location": "/usr/share/elasticsearch/snapshots",
+      "compress": true
+    }
+  }'
+
+curl "${cURL_base_opts[@]}" -X PUT \
+  "${ES_URL}/_slm/policy/pong-logs-daily" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "schedule": "0 30 2 * * ?",
+    "name": "<pong-logs-snapshot-{now/d{yyyy.MM.dd}}>",
+    "repository": "pong-logs-repo",
+    "config": {
+      "indices": ["pong-logs-*"],
+      "include_global_state": false
+    },
+    "retention": {
+      "expire_after": "30d",
+      "max_count": 30
     }
   }'
 
@@ -64,16 +105,15 @@ ENV_FILE="/usr/share/elasticsearch/.env"
 
 TOKEN_VALID=false
 if [ -n "$ELASTIC_TOKEN" ]; then
-  RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $ELASTIC_TOKEN" -k https://localhost:9200/_security/service/elastic/kibana/credential/token)
+  RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $ELASTIC_TOKEN" --cacert "${ES_CA}" "${ES_URL}/_security/service/elastic/kibana/credential/token")
   if [ "$RESPONSE" = "200" ]; then
     TOKEN_VALID=true
   fi
 fi
 
 if [ "$TOKEN_VALID" = false ]; then
-  SERVICE_TOKEN=$(curl -s -X POST \
-    -u elastic:"${ELASTIC_PASSWORD}" -k \
-    "https://localhost:9200/_security/service/elastic/kibana/credential/token/kibanatoken?pretty" \
+  SERVICE_TOKEN=$(curl "${cURL_base_opts[@]}" -X POST \
+    "${ES_URL}/_security/service/elastic/kibana/credential/token/kibanatoken?pretty" \
     | jq -r .token.value)
   export ELASTIC_TOKEN="${SERVICE_TOKEN}"
 
@@ -85,5 +125,4 @@ if [ "$TOKEN_VALID" = false ]; then
   echo "ELASTIC_TOKEN=${SERVICE_TOKEN}" >> "$ENV_FILE"
 fi
 
-wait -n
-!/usr/bin/env bash
+wait "$ES_PID"
