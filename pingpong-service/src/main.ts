@@ -7,7 +7,6 @@ import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
 import cors from "@fastify/cors";
 import jwt, { FastifyJWTOptions, JWT } from '@fastify/jwt';
-import { VaultService } from "./infrastructure/services/vault.service.js";
 import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
 import fs from "fs";
 import fastifyCompress from "@fastify/compress";
@@ -27,7 +26,6 @@ const httpsOptions = {
 
 declare module 'fastify' {
   interface FastifyInstance {
-    vault: VaultService;
     jwt: JWT;
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
