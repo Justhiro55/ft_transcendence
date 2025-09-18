@@ -1,6 +1,4 @@
 export interface AppConfig {
-  VAULT_ADDR?: string;
-  VAULT_DEV_ROOT_TOKEN_ID?: string;
   BACKEND_PORT: string;
   JWT_SECRET: string;
   DATABASE_PATH: string;

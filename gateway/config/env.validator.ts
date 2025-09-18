@@ -5,15 +5,10 @@ interface ConfigSchema {
   JWT_SECRET: string;
   DATABASE_PATH: string;
   NODE_ENV: string;
-  VAULT_ADDR?: string;
-  VAULT_DEV_ROOT_TOKEN_ID?: string;
   JWT_EXPIRES_IN?: string;
   ELASTICSEARCH_URL?: string;
   KIBANA_URL?: string;
   LOGSTASH_PORT?: string;
-  PROMETHEUS_URL?: string;
-  GRAFANA_URL?: string;
-  WAF_ENABLED?: string;
   PONG_MAX_SCORE?: string;
   PONG_MATCH_DURATION?: string;
   LOG_LEVEL?: string;
@@ -53,10 +48,7 @@ export function validateRequiredEnv(fastify: FastifyInstance): void {
 }
 
 export function logEnvironment(fastify: FastifyInstance): void {
-  const sensitiveKeys = [
-    'JWT_SECRET',
-    'VAULT_DEV_ROOT_TOKEN_ID'
-  ];
+  const sensitiveKeys = ['JWT_SECRET'];
 
   const envVars = { ...fastify.config } as ConfigSchema;
 
