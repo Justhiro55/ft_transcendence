@@ -230,6 +230,7 @@ volumes:
   backend_logs:
   frontend_assets:
   es-data:
+  es-snapshots:
 
 networks:
   frontend_network:
