@@ -26,14 +26,13 @@ export class ChatMessage {
 		const contentP = document.createElement('p');
 		contentP.className = 'break-words text-sm leading-relaxed';
 
-		const decodedContent = HtmlUtils.decodeHtmlEntities(this.message.content);
+		const safeContent = HtmlUtils.decodeHtmlEntities(this.message.content);
 
 		if (this.message.type === "game_invite") {
-			// For game invites
-			const urlMatch = decodedContent.match(/https?:\/\/[^\s]+/);
+			const urlMatch = safeContent.match(/https?:\/\/[^\s]+/);
 			if (urlMatch) {
-				const beforeUrl = decodedContent.substring(0, decodedContent.indexOf(urlMatch[0]));
-				const afterUrl = decodedContent.substring(decodedContent.indexOf(urlMatch[0]) + urlMatch[0].length);
+				const beforeUrl = safeContent.substring(0, safeContent.indexOf(urlMatch[0]));
+				const afterUrl = safeContent.substring(safeContent.indexOf(urlMatch[0]) + urlMatch[0].length);
 
 				if (beforeUrl) {
 					contentP.appendChild(document.createTextNode(beforeUrl));
@@ -55,10 +54,10 @@ export class ChatMessage {
 					contentP.appendChild(document.createTextNode(afterUrl));
 				}
 			} else {
-				contentP.textContent = decodedContent;
+				contentP.textContent = safeContent;
 			}
 		} else {
-			contentP.textContent = decodedContent;
+			contentP.textContent = safeContent;
 		}
 		messageContent.appendChild(contentP);
 

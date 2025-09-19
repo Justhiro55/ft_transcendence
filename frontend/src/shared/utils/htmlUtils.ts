@@ -45,8 +45,40 @@ export class HtmlUtils {
     });
   }
 
+  static normalizeContentForComparison(content: string): string {
+    if (typeof content !== 'string') {
+      return '';
+    }
+
+    let normalized = this.decodeHtmlEntities(content);
+    
+    normalized = normalized.replace(/\s+/g, ' ').trim();
+    
+    return normalized;
+  }
+
   static safeDisplay(text: string): string {
     return this.escapeHtmlChars(text);
+  }
+
+  static createSafeTextNode(text: string): Text {
+    const decodedText = this.decodeHtmlEntities(text);
+    return document.createTextNode(decodedText);
+  }
+
+  static containsXSSPatterns(text: string): boolean {
+    const xssPatterns = [
+      /<script[^>]*>/i,
+      /javascript:/i,
+      /on\w+\s*=/i,
+      /<iframe[^>]*>/i,
+      /<object[^>]*>/i,
+      /<embed[^>]*>/i,
+      /<img[^>]*onerror/i,
+      /<svg[^>]*onload/i
+    ];
+    
+    return xssPatterns.some(pattern => pattern.test(text));
   }
 
   static validateUrl(url: string): string | null {

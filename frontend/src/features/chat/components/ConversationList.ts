@@ -139,7 +139,18 @@ export class ConversationList {
 				icon = '🏆 ';
 			}
 
-			messagePreview.innerHTML = `${icon}<span class="truncate">${previewText}</span>`;
+			if (icon) {
+				const iconSpan = document.createElement('span');
+				iconSpan.textContent = icon;
+				messagePreview.appendChild(iconSpan);
+			}
+
+			const textSpan = document.createElement('span');
+			textSpan.className = 'truncate';
+			const safeText = HtmlUtils.decodeHtmlEntities(previewText);
+			textSpan.textContent = safeText;
+			messagePreview.appendChild(textSpan);
+
 			userInfo.appendChild(messagePreview);
 		} else if (isBlocked) {
 			const blockedText = document.createElement('div');
