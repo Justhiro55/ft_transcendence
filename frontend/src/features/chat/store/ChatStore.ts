@@ -493,33 +493,20 @@ export class ChatStore extends Store<ChatState> {
 				if (!userInfo) {
 					throw new Error('Cannot send message: recipient user not found');
 				}
-				
+
 				conversation = {
 					userId: receiverId,
 					user: userInfo,
 					messages: []
 				};
+
+				this.setState(state => {
+					const conversations = new Map(state.conversations);
+					conversations.set(receiverId, conversation!);
+					return { ...state, conversations };
+				});
 			}
 
-			// Optimistic update: Add message immediately to UI
-			console.log('DEBUG: Adding optimistic message to UI:', tempMessage);
-			this.setState(state => {
-				const conversations = new Map(state.conversations);
-				let conv = conversations.get(receiverId);
-				
-				if (!conv) {
-					// Use the conversation we created above
-					conv = conversation!;
-				}
-
-				// Add the optimistic message
-				conv.messages.push(tempMessage);
-				conv.lastMessage = tempMessage;
-				conversations.set(receiverId, conv);
-
-				return { ...state, conversations };
-			});
-			
 			// Send to backend API - no local optimistic update
 			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
 				method: 'POST',
