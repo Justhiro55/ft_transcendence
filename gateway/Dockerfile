@@ -22,7 +22,5 @@ ENV NODE_OPTIONS="--experimental-specifier-resolution=node"
 
 EXPOSE 8080
 
-USER node
-
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["npx", "ts-node", "main.ts"]
