@@ -2,7 +2,7 @@
 set -xe
 
 # Wait for Elasticsearch to be ready
-until curl -s -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/http_ca.crt \
+until curl -s -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/ca.crt \
   https://elasticsearch:9200/_cluster/health?wait_for_status=yellow | grep -q '"status"'; do
   echo "Waiting for ES"
   sleep 1
@@ -10,14 +10,14 @@ done
 
 # Wait for Elasticsearch initialization to complete (pong-logs index pattern)
 echo "Waiting for ES initialization to complete..."
-until curl -s -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/http_ca.crt \
+until curl -s -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/ca.crt \
   https://elasticsearch:9200/_index_template/pong-logs-template | grep -q '"pong-logs-template"'; do
   echo "Waiting for ES initialization (pong-logs template)..."
   sleep 2
 done
 
 # Wait for initial index to be created
-until curl -s -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/http_ca.crt \
+until curl -s -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/ca.crt \
   https://elasticsearch:9200/pong-logs-000001 | grep -q '"pong-logs-000001"'; do
   echo "Waiting for initial pong-logs index..."
   sleep 2
@@ -37,14 +37,14 @@ if [ -n "${ELASTIC_TOKEN}" ]; then
 fi
 
 STATUS=$(curl -s -o /dev/null -w '%{http_code}' \
-  --cacert /usr/share/kibana/config/certs/http_ca.crt \
+  --cacert /usr/share/kibana/config/certs/ca.crt \
   "${AUX_HEADERS[@]}" \
   https://elasticsearch:9200/_security/_authenticate)
 if [ "$STATUS" != "200" ]; then
   echo "Rotating token"
-  curl -s -X DELETE -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/http_ca.crt \
+  curl -s -X DELETE -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/ca.crt \
     "https://elasticsearch:9200/_security/service/elastic/kibana/credential/token/kibanatoken" || true
-  NEW_TOKEN=$(curl -s -X POST -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/http_ca.crt \
+  NEW_TOKEN=$(curl -s -X POST -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/ca.crt \
     "https://elasticsearch:9200/_security/service/elastic/kibana/credential/token/kibanatoken?pretty" | jq -r .token.value)
   ENV_FILE="/usr/share/kibana/.env"
   mkdir -p "$(dirname "${ENV_FILE}")"
