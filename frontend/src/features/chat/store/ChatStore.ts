@@ -246,14 +246,6 @@ export class ChatStore extends Store<ChatState> {
 					}
 				}
 				
-				if (!msg._isOptimistic && !actualMessage._isOptimistic) {
-					const isSameContent = msg.content === actualMessage.content;
-					const isSameSender = msg.senderId === actualMessage.senderId;
-					const timeDiff = Math.abs(new Date(msg.createdAt).getTime() - new Date(actualMessage.createdAt).getTime());
-					const isRecentDuplicate = timeDiff < 5000; // 5 seconds window
-					
-					return isSameContent && isSameSender && isRecentDuplicate;
-				}
 				
 				return false;
 			});
