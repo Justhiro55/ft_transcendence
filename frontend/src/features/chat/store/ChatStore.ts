@@ -29,18 +29,15 @@ export class ChatStore extends Store<ChatState> {
 
 	// WebSocket connection management
 	public connectWebSocket(userId: number): void {
-		console.log('DEBUG: Starting real-time messaging for userId:', userId);
 		
 		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
 			return;
 		}
 
 		const wsUrl = `${import.meta.env.VITE_WEBSOCKET_URL}/ws?userId=${userId}`;
-		console.log('DEBUG: Connecting to WebSocket:', wsUrl, 'for userId:', userId);
 		this.wsConnection = new WebSocket(wsUrl);
 
 		this.wsConnection.onopen = () => {
-			console.log('DEBUG: WebSocket connected successfully for userId:', userId);
 			this.reconnectAttempts = 0;
 			this.setState(state => ({
 				...state,
@@ -52,10 +49,8 @@ export class ChatStore extends Store<ChatState> {
 		};
 
 		this.wsConnection.onmessage = (event) => {
-			console.log('DEBUG: WebSocket message received:', event.data);
 			try {
 				const message: WebSocketMessage = JSON.parse(event.data);
-				console.log('DEBUG: Parsed WebSocket message:', message);
 				this.handleWebSocketMessage(message);
 			} catch (error) {
 				console.error('Error parsing WebSocket message:', error, 'Raw data:', event.data);
@@ -63,7 +58,6 @@ export class ChatStore extends Store<ChatState> {
 		};
 
 		this.wsConnection.onclose = () => {
-			console.log('DEBUG: WebSocket disconnected for userId:', userId);
 			this.setState(state => ({
 				...state,
 				isConnected: false
@@ -103,27 +97,21 @@ export class ChatStore extends Store<ChatState> {
 			isConnected: false
 		}));
 		
-		console.log('DEBUG: Disconnected WebSocket');
 	}
 
 	private handleWebSocketMessage(message: WebSocketMessage): void {
-		console.log('DEBUG: handleWebSocketMessage called with type:', message.type, 'data:', message.data);
 		
 		switch (message.type) {
 			case 'chat_message':
-				console.log('DEBUG: Processing chat_message via WebSocket');
 				this.handleIncomingMessage(message.data);
 				break;
 			case 'chat_message_sent':
-				console.log('DEBUG: Processing chat_message_sent via WebSocket');
 				this.handleIncomingMessage(message.data);
 				break;
 			case 'chat_message_received':
-				console.log('DEBUG: Processing chat_message_received via WebSocket');
 				this.handleIncomingMessage(message.data);
 				break;
 			case 'game_invite':
-				console.log('DEBUG: Processing game_invite via WebSocket');
 				this.handleGameInvite(message.data);
 				break;
 			case 'tournament_notification':
@@ -153,10 +141,8 @@ export class ChatStore extends Store<ChatState> {
 					clearTimeout(this.heartbeatTimeout);
 					this.heartbeatTimeout = null;
 				}
-				console.log('Received pong from server');
 				break;
 			default:
-				console.log('DEBUG: Unknown WebSocket message type:', message.type, 'data:', message.data);
 				break;
 		}
 	}
@@ -190,7 +176,6 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	private startPolling(userId: number): void {
-		console.log('DEBUG: Starting message polling for userId:', userId);
 		
 		// Stop any existing polling
 		this.stopPolling();
@@ -240,7 +225,6 @@ export class ChatStore extends Store<ChatState> {
 			const result = await response.json();
 			
 			if (result.success && Array.isArray(result.messages)) {
-				console.log('DEBUG: Polling returned', result.messages.length, 'messages');
 				
 				// Update conversation with all messages from database (complete refresh)
 				this.setState(state => {
@@ -262,7 +246,6 @@ export class ChatStore extends Store<ChatState> {
 					}
 					
 					conversations.set(userId, conversation);
-					console.log('DEBUG: Updated conversation via polling with', result.messages.length, 'total messages');
 
 					return { ...state, conversations };
 				});
@@ -273,7 +256,6 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	private async handleIncomingMessage(messageData: any): Promise<void> {
-		console.log('DEBUG: handleIncomingMessage received full data:', messageData);
 		
 		// Extract the actual message and partner info from WebSocket data
 		const actualMessage = messageData.message || messageData;
@@ -281,7 +263,6 @@ export class ChatStore extends Store<ChatState> {
 		const partnerInfo = messageData.partnerInfo || messageData.conversationWith;
 		const direction = messageData.direction;
 		
-		console.log('DEBUG: Extracted - partnerId:', partnerId, 'partnerInfo:', partnerInfo, 'direction:', direction);
 		
 		// Use the partner ID to identify which conversation this message belongs to
 		const conversationId = partnerId || actualMessage.senderId;
@@ -308,7 +289,6 @@ export class ChatStore extends Store<ChatState> {
 			let conversation = conversations.get(conversationId);
 
 			if (!conversation) {
-				console.log('DEBUG: Creating new conversation with userInfo:', userInfo);
 				
 				conversation = {
 					userId: conversationId,
@@ -323,7 +303,6 @@ export class ChatStore extends Store<ChatState> {
 						email: userInfo.email,
 						displayName: userInfo.displayName || userInfo.email
 					};
-					console.log('DEBUG: Updated conversation with better userInfo:', conversation.user);
 				}
 			}
 
@@ -341,10 +320,7 @@ export class ChatStore extends Store<ChatState> {
 
 				conversations.set(conversationId, conversation);
 
-				console.log('DEBUG: Added new message, conversationId:', conversationId, 'message:', actualMessage);
-				console.log('DEBUG: Total messages in conversation:', conversation.messages.length);
 			} else {
-				console.log('DEBUG: Duplicate message detected, skipping:', actualMessage);
 			}
 
 			return {
@@ -356,7 +332,6 @@ export class ChatStore extends Store<ChatState> {
 		// Force UI update for the active conversation
 		const currentState = this.getState();
 		if (currentState.activeConversationId === conversationId) {
-			console.log('DEBUG: Message received for active conversation, triggering UI update');
 			// Trigger an additional state update to ensure UI refreshes
 			setTimeout(() => {
 				this.setState(state => ({ ...state }));
@@ -365,41 +340,33 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	private handleGameInvite(inviteData: any): void {
-		console.log('Game invite received:', inviteData);
 	}
 
 	private handleTournamentNotification(notificationData: any): void {
-		console.log('Tournament notification received:', notificationData);
 	}
 
 	private handleFriendRequest(data: any): void {
-		console.log('Friend request received:', data);
 		// TODO: Show notification to user
 	}
 
 	private handleFriendRequestAccepted(data: any): void {
-		console.log('Friend request accepted:', data);
 		// TODO: Show notification to user
 	}
 
 	private handleFriendRemoved(data: any): void {
-		console.log('Friend removed:', data);
 		// TODO: Update friends list
 	}
 
 	private handleUserBlocked(data: any): void {
-		console.log('User blocked you:', data);
 		// TODO: Remove conversations with blocked user
 		this.blockUserLegacy(data.blockerId);
 	}
 
 	private handleUserTyping(data: any): void {
-		console.log('User typing:', data);
 		// TODO: Show typing indicator
 	}
 
 	private handleUserStatusChange(data: any): void {
-		console.log('User status changed:', data);
 		// TODO: Update user online status in friends list
 	}
 
@@ -480,7 +447,6 @@ export class ChatStore extends Store<ChatState> {
 			this.setState(state => ({ ...state, isLoading: true, error: null }));
 
 			const token = UserStore.getToken();
-			console.log('Token for sendMessage:', token ? `exists (${token.substring(0, 50)}...)` : 'null');
 			if (!token) {
 				throw new Error('Authentication required');
 			}
@@ -502,7 +468,6 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			// Optimistic update: Add message immediately to UI
-			console.log('DEBUG: Adding optimistic message to UI:', tempMessage);
 			this.setState(state => {
 				const conversations = new Map(state.conversations);
 				let conv = conversations.get(receiverId);
@@ -539,7 +504,6 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			const result = await response.json();
-			console.log('Message sent successfully, backend will send WebSocket confirmation:', result);
 
 			// Replace the temporary message with the real message from server
 			if (result.success && result.message) {
@@ -554,7 +518,6 @@ export class ChatStore extends Store<ChatState> {
 							conversation.messages[tempMessageIndex] = result.message;
 							conversation.lastMessage = result.message;
 							conversations.set(receiverId, conversation);
-							console.log('DEBUG: Replaced temporary message with real message:', result.message);
 						}
 					}
 
@@ -592,7 +555,6 @@ export class ChatStore extends Store<ChatState> {
 
 	public async loadMessages(userId: number, limit = 200, offset = 0): Promise<void> {
 	try {
-		console.log(`Loading messages for user ${userId}`);
 		this.setState(state => ({ ...state, isLoading: true, error: null }));
 
 		const token = UserStore.getToken();
@@ -601,7 +563,6 @@ export class ChatStore extends Store<ChatState> {
 		}
 
 		const url = `${import.meta.env.VITE_API_URL}/livechat/api/chat/messages/${userId}?limit=${limit}&offset=${offset}`;
-		console.log('Fetching messages from:', url);
 
 		const response = await fetch(url, {
 			headers: {
@@ -609,16 +570,13 @@ export class ChatStore extends Store<ChatState> {
 			}
 		});
 
-		console.log('Messages response status:', response.status);
 
 		if (!response.ok) {
 			const errorText = await response.text();
-			console.log('Messages error response:', errorText);
 			throw new Error(`Failed to load messages: ${response.status} - ${errorText}`);
 		}
 
 		const result = await response.json();
-		console.log('Loaded messages result:', result);
 
 		if (result.success && Array.isArray(result.messages)) {
 			this.setState(state => {
@@ -633,7 +591,6 @@ export class ChatStore extends Store<ChatState> {
 				}
 
 				// Use all messages from database - no filtering to ensure complete history
-				console.log(`loadMessages: Loading ${result.messages.length} messages from database`);
 				
 				const allMessages = result.messages;
 				
@@ -649,7 +606,6 @@ export class ChatStore extends Store<ChatState> {
 				
 				conversations.set(userId, updatedConversation);
 
-				console.log(`Updated conversation for userId ${userId} with ${allMessages.length} messages from database:`, updatedConversation);
 				console.log(`Messages for user ${userId}:`, allMessages.map((msg: any) => ({
 					id: msg.id,
 					senderId: msg.senderId,
@@ -663,7 +619,6 @@ export class ChatStore extends Store<ChatState> {
 				};
 			});
 		} else {
-			console.log('No messages returned or API failed:', result);
 		}
 
 	} catch (error) {
@@ -697,7 +652,6 @@ export class ChatStore extends Store<ChatState> {
 	// Load existing conversations from backend
 	public async loadConversations(): Promise<void> {
 		try {
-			console.log('ChatStore: Starting loadConversations...');
 			this.setState(state => ({ ...state, isLoading: true, error: null }));
 
 			const token = UserStore.getToken();
@@ -705,43 +659,30 @@ export class ChatStore extends Store<ChatState> {
 				throw new Error('Authentication required');
 			}
 
-			console.log('ChatStore: Fetching conversations from API...');
 			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/conversations`, {
 				headers: {
 					'Authorization': `Bearer ${token}`
 				}
 			});
 
-			console.log('ChatStore: API response status:', response.status);
 
 			if (!response.ok) {
 				throw new Error(`Failed to load conversations: ${response.status}`);
 			}
 
 			const result = await response.json();
-			console.log('ChatStore: API response result:', result);
-			console.log('ChatStore: Detailed conversations:', JSON.stringify(result.conversations, null, 2));
 
 			if (result.success && result.conversations) {
-				console.log('ChatStore: Processing', result.conversations.length, 'conversations');
 				const currentUserId = this.getCurrentUserId();
-				console.log('ChatStore: Current user ID:', currentUserId);
 				
 				this.setState(state => {
 					const conversations = new Map(state.conversations);
 
 					// Add loaded conversations
 					result.conversations.forEach((conv: any, index: number) => {
-						console.log(`ChatStore: Processing conversation ${index + 1}:`, conv);
-						console.log(`ChatStore: - userId: ${conv.userId}`);
-						console.log(`ChatStore: - user email: ${conv.user?.email}`);
-						console.log(`ChatStore: - lastMessage: ${conv.lastMessage?.content}`);
-						console.log(`ChatStore: - lastMessage senderId: ${conv.lastMessage?.senderId}`);
-						console.log(`ChatStore: - lastMessage receiverId: ${conv.lastMessage?.receiverId}`);
-						
+												
 						// Skip conversation with current user (don't show yourself in chat list)
 						if (conv.userId === currentUserId) {
-							console.log(`ChatStore: Skipping conversation with self (userId: ${conv.userId})`);
 							return;
 						}
 						
@@ -756,21 +697,17 @@ export class ChatStore extends Store<ChatState> {
 								lastMessage: conv.lastMessage
 							};
 
-							console.log(`ChatStore: Created conversation object:`, conversation);
 							conversations.set(conv.userId, conversation);
 						} else {
-							console.log(`ChatStore: Skipping fake user conversation:`, user);
 						}
 					});
 
-					console.log('ChatStore: Total conversations in store:', conversations.size);
 					return {
 						...state,
 						conversations
 					};
 				});
 			} else {
-				console.log('ChatStore: No conversations returned or API failed:', result);
 			}
 
 		} catch (error) {
@@ -899,7 +836,6 @@ export class ChatStore extends Store<ChatState> {
 	// Block state management methods (Phase 3 - Real API integration)
 	public isUserBlockedMock(userId: number): boolean {
 		const isBlocked = this.blockedStateMap[userId] || false;
-		console.log(`[ChatStore] isUserBlockedMock(${userId}): ${isBlocked}, blockedStateMap:`, this.blockedStateMap);
 		return isBlocked;
 	}
 
@@ -1010,52 +946,29 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			if (userIds.length === 0) {
-				console.log('[ChatStore] No users to check block status for');
-				return { success: true };
+					return { success: true };
 			}
 
-			console.log('[ChatStore] Checking block status for users:', userIds);
 
 			const result = await api.checkMultipleBlockStatus(userIds);
 			const durationMs = Date.now() - startTime;
 
 			if (result.success && result.blockStatuses) {
-				console.log('[ChatStore] API block status result:', result.blockStatuses);
 				
 				// Update block state map
 				result.blockStatuses.forEach(status => {
-					console.log(`[ChatStore] Setting block state for user ${status.userId}: ${status.isBlocked}`);
 					this.blockedStateMap[status.userId] = status.isBlocked;
 				});
 				
-				console.log('[ChatStore] Updated blockedStateMap:', this.blockedStateMap);
 				
 				// Trigger UI update
 				this.setState(state => ({ ...state }));
 				
-				console.log(`[ChatStore Block] REFRESH_BLOCK_STATES SUCCESS`, {
-					requestId,
-					durationMs,
-					totalUsers: userIds.length,
-					blockedCount: result.blockStatuses.filter(s => s.isBlocked).length,
-					blockedStateMap: this.blockedStateMap
-				});
-			} else {
-				console.error(`[ChatStore Block] REFRESH_BLOCK_STATES ERROR`, {
-					requestId,
-					durationMs,
-					error: result.error
-				});
 			}
 
 			return { success: result.success, error: result.error };
 		} catch (error) {
 			const durationMs = Date.now() - startTime;
-			console.error(`[ChatStore Block] REFRESH_BLOCK_STATES EXCEPTION`, {
-				requestId,
-				durationMs,
-				error
-			});
 			return { success: false, error: 'Network error' };
 		}
 	}
@@ -1081,22 +994,18 @@ export class ChatStore extends Store<ChatState> {
 	public async connect(): Promise<void> {
 		const currentUser = UserStore.getCurrentUser();
 		if (currentUser && currentUser.id) {
-			console.log('[ChatStore] Connecting WebSocket for user:', currentUser.id);
 			this.connectWebSocket(Number(currentUser.id));
 		}
 	}
 
 	public disconnect(): void {
-		console.log('[ChatStore] Disconnecting WebSocket');
 		this.disconnectWebSocket();
 	}
 
 	// Initialize all block states
 	public async initializeAllBlockStates(): Promise<void> {
-		console.log('[ChatStore] Initializing all block states...');
 		try {
 			await this.refreshBlockStates();
-			console.log('[ChatStore] Block states initialized successfully');
 		} catch (error) {
 			console.error('[ChatStore] Failed to initialize block states:', error);
 		}
@@ -1104,14 +1013,12 @@ export class ChatStore extends Store<ChatState> {
 
 	// Create conversation with user info for NewChatDialog compatibility
 	public async createConversationWithUser(userId: number, userInfo: { email: string; displayName?: string }): Promise<void> {
-		console.log('[ChatStore] Creating conversation with user:', userId, userInfo);
 		
 		this.setState(state => {
 			const conversations = new Map(state.conversations);
 			
 			// Check if conversation already exists
 			if (conversations.has(userId)) {
-				console.log('[ChatStore] Conversation already exists, switching to it');
 				return {
 					...state,
 					activeConversationId: userId
@@ -1131,7 +1038,6 @@ export class ChatStore extends Store<ChatState> {
 			};
 			
 			conversations.set(userId, newConversation);
-			console.log('[ChatStore] New conversation created');
 			
 			return {
 				...state,

@@ -20,7 +20,6 @@ export class ChatWindow {
 		this.loadOnlineUsers();
 		setInterval(() => this.loadOnlineUsers(), 60000); // 60 seconds to match heartbeat interval
 
-		console.log('[ChatWindow] Constructor completed, online users will be loaded');
 	}
 	private getCurrentUserId(): void {
 		try {
@@ -31,7 +30,6 @@ export class ChatWindow {
 					// Decode JWT to get user ID
 					const payload = JSON.parse(atob(token.split('.')[1]));
 					this.currentUserId = payload.id || 1;
-					console.log('ChatWindow: Current user ID set to:', this.currentUserId);
 
 					// Re-render messages if we have a conversation to apply correct alignment
 					if (this.conversation) {
@@ -49,24 +47,15 @@ export class ChatWindow {
 	}
 
 	private async loadOnlineUsers(): Promise<void> {
-		console.log('[ChatWindow] loadOnlineUsers() called');
 		try {
-			console.log('[ChatWindow] Importing UserStore...');
 			// Import UserStore dynamically to avoid circular dependencies
 			const { UserStore } = await import('../../user/store/UserStore.js');
-			console.log('[ChatWindow] UserStore imported successfully');
 
-			console.log('[ChatWindow] Calling UserStore.getOnlineUsers()...');
 			this.onlineUsers = await UserStore.getOnlineUsers();
-			console.log('[ChatWindow] Loaded online users:', this.onlineUsers.length, 'users');
-			console.log('[ChatWindow] Online users data:', this.onlineUsers);
 
 			// Re-render header if we have a conversation to update online status
 			if (this.conversation) {
-				console.log('[ChatWindow] Updating header with conversation:', this.conversation.user.id);
 				this.updateHeader();
-			} else {
-				console.log('[ChatWindow] No conversation set, skipping header update');
 			}
 		} catch (error) {
 			console.error('[ChatWindow] Failed to load online users:', error);
@@ -75,17 +64,7 @@ export class ChatWindow {
 	}
 
 	private isUserOnline(userId: number): boolean {
-		console.log(`[ChatWindow] Checking online status for user ${userId}`);
-		console.log(`[ChatWindow] Current onlineUsers array:`, this.onlineUsers);
-		console.log(`[ChatWindow] onlineUsers length:`, this.onlineUsers.length);
-
-		if (this.onlineUsers.length > 0) {
-			console.log(`[ChatWindow] First online user:`, this.onlineUsers[0]);
-			console.log(`[ChatWindow] Online user IDs:`, this.onlineUsers.map(u => u.id));
-		}
-
 		const isOnline = this.onlineUsers.some(user => user.id === userId);
-		console.log(`[ChatWindow] User ${userId} online status:`, isOnline);
 		return isOnline;
 	}
 
@@ -180,7 +159,6 @@ export class ChatWindow {
 
 
 	public setConversation(conversation: ChatConversation | null): void {
-		console.log('[ChatWindow] Setting conversation:', conversation?.user?.id);
 		this.conversation = conversation;
 
 		// Load online users when conversation is set to ensure fresh data
