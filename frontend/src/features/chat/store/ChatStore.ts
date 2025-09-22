@@ -67,7 +67,7 @@ export class ChatStore extends Store<ChatState> {
 		};
 
 		this.wsConnection.onerror = (error) => {
-			console.error('DEBUG: WebSocket error for userId:', userId, error);
+			console.error('WebSocket error:', error);
 			this.setState(state => ({
 				...state,
 				error: 'Connection error'
@@ -279,7 +279,6 @@ export class ChatStore extends Store<ChatState> {
 			// Fetch real user info from API
 			userInfo = await this.fetchUserInfo(conversationId);
 			if (!userInfo) {
-				console.warn('DEBUG: Could not fetch user info for userId:', conversationId, 'skipping message');
 				return;
 			}
 		}
@@ -586,7 +585,6 @@ export class ChatStore extends Store<ChatState> {
 				if (!conversation) {
 					// Skip creating conversation if we don't have real user info
 					// Only load messages for existing conversations
-					console.warn('DEBUG: Skipping loadMessages for non-existent conversation with user:', userId);
 					return state;
 				}
 
@@ -606,12 +604,6 @@ export class ChatStore extends Store<ChatState> {
 				
 				conversations.set(userId, updatedConversation);
 
-				console.log(`Messages for user ${userId}:`, allMessages.map((msg: any) => ({
-					id: msg.id,
-					senderId: msg.senderId,
-					receiverId: msg.receiverId,
-					content: msg.content.substring(0, 50)
-				})));
 
 				return {
 					...state,
@@ -839,17 +831,6 @@ export class ChatStore extends Store<ChatState> {
 		return isBlocked;
 	}
 
-	private logBlockAction(action: string, userId: number, prevBlocked: boolean, nextBlocked: boolean, requestId: string, durationMs: number, result: string) {
-		console.log(`[ChatStore Block] ${action}`, {
-			action,
-			userId,
-			prevBlocked,
-			nextBlocked,
-			requestId,
-			durationMs,
-			result
-		});
-	}
 
 	public async getBlockState(userId: number): Promise<{ success: boolean; isBlocked: boolean; error?: string }> {
 		const requestId = `getBlockState_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -870,15 +851,11 @@ export class ChatStore extends Store<ChatState> {
 				this.blockedStateMap[userId] = result.isBlocked;
 				this.setState(state => ({ ...state }));
 				
-				this.logBlockAction('GET_BLOCK_STATE', userId, prevBlocked, result.isBlocked, requestId, durationMs, 'SUCCESS');
-			} else {
-				this.logBlockAction('GET_BLOCK_STATE', userId, prevBlocked, prevBlocked, requestId, durationMs, `ERROR: ${result.error}`);
 			}
 			
 			return result;
 		} catch (error) {
 			const durationMs = Date.now() - startTime;
-			this.logBlockAction('GET_BLOCK_STATE', userId, prevBlocked, prevBlocked, requestId, durationMs, `EXCEPTION: ${error}`);
 			return { success: false, isBlocked: false, error: 'Network error' };
 		}
 	}
@@ -895,15 +872,11 @@ export class ChatStore extends Store<ChatState> {
 			if (result.success) {
 				// After successful block, refresh block state
 				await this.getBlockState(userId);
-				this.logBlockAction('BLOCK_USER', userId, prevBlocked, true, requestId, durationMs, 'SUCCESS');
-			} else {
-				this.logBlockAction('BLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `ERROR: ${result.error}`);
 			}
 			
 			return result;
 		} catch (error) {
 			const durationMs = Date.now() - startTime;
-			this.logBlockAction('BLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `EXCEPTION: ${error}`);
 			return { success: false, error: 'Network error' };
 		}
 	}
@@ -920,15 +893,11 @@ export class ChatStore extends Store<ChatState> {
 			if (result.success) {
 				// After successful unblock, refresh block state
 				await this.getBlockState(userId);
-				this.logBlockAction('UNBLOCK_USER', userId, prevBlocked, false, requestId, durationMs, 'SUCCESS');
-			} else {
-				this.logBlockAction('UNBLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `ERROR: ${result.error}`);
 			}
 			
 			return result;
 		} catch (error) {
 			const durationMs = Date.now() - startTime;
-			this.logBlockAction('UNBLOCK_USER', userId, prevBlocked, prevBlocked, requestId, durationMs, `EXCEPTION: ${error}`);
 			return { success: false, error: 'Network error' };
 		}
 	}

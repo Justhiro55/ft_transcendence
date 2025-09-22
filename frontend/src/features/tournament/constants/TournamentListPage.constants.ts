@@ -3,7 +3,7 @@ export const TournamentListPageText = {
   createButton: 'New Tournament',
   createModal: {
     title: 'Create New Tournament',
-    placeholder: 'Tournament name',
+    placeholder: 'Tournament name (max 30 characters)',
     cancel: 'Cancel',
     create: 'Create',
   },
@@ -26,10 +26,10 @@ export const TournamentListPageClassnames = {
     overlay:
       'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50',
     content:
-      'bg-white rounded-lg p-6 max-w-md mx-4 shadow-md border border-gray-200 text-gray-800',
+      'bg-white rounded-lg p-6 max-w-lg mx-4 shadow-md border border-gray-200 text-gray-800 min-w-0',
     title: 'text-xl font-bold mb-4 text-gray-800',
     input:
-      'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4',
+      'w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4 min-w-0 text-sm',
     buttonContainer: 'flex gap-4 justify-end',
     cancelButton:
       'bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-md transition-colors',
@@ -37,7 +37,7 @@ export const TournamentListPageClassnames = {
       'bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition-colors',
     deleteButton:
       'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition-colors',
-    message: 'text-gray-600 mb-6',
+    message: 'text-gray-600 mb-6 break-words overflow-wrap-anywhere word-break-break-all',
   },
 };
 
@@ -79,9 +79,9 @@ export const TournamentListClassnames: TournamentListClassnamesType = {
   grid: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6',
   emptyState: 'text-center py-12',
   emptyMessage: 'text-gray-200 text-lg mb-4',
-  header: 'flex justify-between items-start mb-4',
-  title: 'text-xl font-semibold text-gray-800',
-  statusBadge: 'px-2 py-1 text-xs font-semibold rounded-full',
+  header: 'flex justify-between items-start mb-4 gap-2 min-w-0',
+  title: 'text-xl font-semibold text-gray-800 break-words overflow-wrap-anywhere word-break-break-all flex-1 min-w-0',
+  statusBadge: 'px-2 py-1 text-xs font-semibold rounded-full flex-shrink-0',
   details: 'text-sm text-gray-600 mb-4 space-y-1',
   actions: 'flex gap-2',
   viewButton: 'view-tournament-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors',

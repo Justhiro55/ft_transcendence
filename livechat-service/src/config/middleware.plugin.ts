@@ -54,7 +54,7 @@ async function middleware(app: FastifyInstance) {
   });
 
   await app.register(fastifyRateLimit, {
-    max: process.env.NODE_ENV === "development" ? 1000 : 100,
+    max: 10000,
     timeWindow: "1 minute",
   });
 
