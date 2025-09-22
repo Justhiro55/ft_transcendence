@@ -426,24 +426,6 @@ export class ChatStore extends Store<ChatState> {
 				});
 			}
 
-			// Optimistic update: Add message immediately to UI
-			this.setState(state => {
-				const conversations = new Map(state.conversations);
-				let conv = conversations.get(receiverId);
-				
-				if (!conv) {
-					// Use the conversation we created above
-					conv = conversation!;
-				}
-
-				// Add the optimistic message
-				conv.messages.push(tempMessage);
-				conv.lastMessage = tempMessage;
-				conversations.set(receiverId, conv);
-
-				return { ...state, conversations };
-			});
-			
 			// Send to backend API - no local optimistic update
 			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
 				method: 'POST',
