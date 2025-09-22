@@ -44,4 +44,4 @@ EXPOSE 3000
 USER node
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["sh", "-c", "npx prisma db push --force-reset --accept-data-loss && node dist/main.js"]
+CMD ["sh", "-c", "npx prisma db push && node dist/main.js"]
