@@ -66,11 +66,9 @@ export class Bootstrap {
 
   private async connectChatForUser(userId: number): Promise<void> {
     try {
-      console.log('Bootstrap: Connecting chat for user:', userId);
       const chatState = this.chatStore.getState();
       if (!chatState.isConnected) {
         await this.chatStore.connect();
-        console.log('Bootstrap: Chat connected successfully');
       }
     } catch (error) {
       console.error('Bootstrap: Failed to connect chat:', error);

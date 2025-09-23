@@ -850,9 +850,7 @@ export class Api {
   // Friend functionality methods
   async addFriend(friendId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log(`[API] addFriend called for friendId: ${friendId}`);
       const requestBody = { friendId };
-      console.log(`[API] Request body:`, requestBody);
 
       const result = await this._request<{ success: boolean; error?: string }>(
         ServiceUrl.Auth,
@@ -863,7 +861,6 @@ export class Api {
         }
       );
 
-      console.log(`[API] addFriend response for friendId ${friendId}:`, result);
       return { success: result.success, error: result.error };
     } catch (error: unknown) {
       console.error(`[API] Error adding friend ${friendId}:`, error);
@@ -931,12 +928,10 @@ export class Api {
 
   async getOnlineUsers(): Promise<{ success: boolean; users?: User[]; error?: string }> {
     try {
-      console.log('[API] Fetching online users from:', `${this.baseUrl}${ServiceUrl.Auth}/users/online`);
       const users = await this._request<User[]>(
         ServiceUrl.Auth,
         '/users/online'
       );
-      console.log('[API] Online users response:', users);
       return { success: true, users };
     } catch (error: unknown) {
       console.error('[API] Error getting online users:', error);

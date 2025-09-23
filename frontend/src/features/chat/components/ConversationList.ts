@@ -24,7 +24,6 @@ export class ConversationList {
 	}
 
 	public updateConversations(conversations: ChatConversation[]): void {
-		console.log(`[ConversationList] updateConversations called with ${conversations.length} conversations`);
 		this.renderConversations(conversations);
 	}
 
@@ -59,8 +58,6 @@ export class ConversationList {
 	private createConversationElement(conversation: ChatConversation): HTMLElement {
 		const div = document.createElement('div');
 		const isBlocked = this.isUserBlockedCallback?.(conversation.userId) || false;
-
-		console.log(`[ConversationList] Creating element for user ${conversation.userId}, isBlocked: ${isBlocked}, callback exists: ${!!this.isUserBlockedCallback}`);
 
 		div.className = `player-card mb-2 hover:bg-secondary-50 cursor-pointer transition-colors border border-secondary-200 hover:border-primary-300 ${isBlocked ? 'opacity-75' : ''}`;
 		div.onclick = () => this.onConversationSelect?.(conversation.userId);

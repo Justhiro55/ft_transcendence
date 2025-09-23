@@ -100,9 +100,7 @@ class UserStoreImpl extends Store<UserState> {
     this.heartbeatInterval = window.setInterval(async () => {
       if (this.isAuthenticated()) {
         try {
-          console.log('[UserStore] Sending heartbeat...');
           await api.sendHeartbeat();
-          console.log('[UserStore] Heartbeat sent successfully');
         } catch (error) {
           console.error('[UserStore] Heartbeat failed:', error);
         }
@@ -121,10 +119,8 @@ class UserStoreImpl extends Store<UserState> {
     if (!this.isAuthenticated()) return;
 
     try {
-      console.log('[UserStore] Setting user online...');
       await api.updateOnlineStatus(true);
       this.startHeartbeat();
-      console.log('[UserStore] User set online successfully');
     } catch (error) {
       console.error('[UserStore] Failed to set online status:', error);
     }
@@ -134,10 +130,8 @@ class UserStoreImpl extends Store<UserState> {
     if (!this.isAuthenticated()) return;
 
     try {
-      console.log('[UserStore] Setting user offline...');
       await api.updateOnlineStatus(false);
       this.stopHeartbeat();
-      console.log('[UserStore] User set offline successfully');
     } catch (error) {
       console.error('[UserStore] Failed to set offline status:', error);
     }
@@ -145,16 +139,12 @@ class UserStoreImpl extends Store<UserState> {
 
   async getOnlineUsers(): Promise<any[]> {
     if (!this.isAuthenticated()) {
-      console.log('[UserStore] Not authenticated, returning empty online users list');
       return [];
     }
 
     try {
-      console.log('[UserStore] Fetching online users...');
       const result = await api.getOnlineUsers();
-      console.log('[UserStore] Online users API response:', result);
       const users = result.success ? result.users || [] : [];
-      console.log('[UserStore] Returning online users:', users.length, 'users');
       return users;
     } catch (error) {
       console.error('[UserStore] Failed to get online users:', error);

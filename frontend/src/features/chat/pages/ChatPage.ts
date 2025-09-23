@@ -265,11 +265,8 @@ export class ChatPage extends BasePage {
 		this.chatStore.subscribe((state) => {
 			// Update conversations list only after block states are initialized
 			if (this.blockStatesInitialized) {
-				console.log('[ChatPage] Updating ConversationList with block states initialized');
 				const conversations = this.chatStore.getAllConversations();
 				this.conversationList.updateConversations(conversations);
-			} else {
-				console.log('[ChatPage] Skipping ConversationList update - block states not yet initialized');
 			}
 
 			// Update active conversation in chat window
@@ -295,7 +292,6 @@ export class ChatPage extends BasePage {
 	}
 
 	private handleGameInvite(receiverId: number): void {
-		console.log('Sending game invite to user:', receiverId);
 
 		fetch('/api/chat/users/' + receiverId + '/game-invite', {
 			method: 'POST',
@@ -321,7 +317,6 @@ export class ChatPage extends BasePage {
 	}
 
 	private handleGameInviteResponse(data: { token: string; accept: boolean }): void {
-		console.log('Responding to game invite:', data);
 
 		fetch('/api/chat/game-invites/respond', {
 			method: 'POST',
@@ -357,7 +352,6 @@ export class ChatPage extends BasePage {
 			const result = await dialog.show();
 			
 			if (result.confirmed && result.selectedUser) {
-				console.log('Starting chat with user:', result.selectedUser);
 				
 				// Create conversation with user info
 				await this.chatStore.createConversationWithUser(result.selectedUser.id, {
@@ -388,7 +382,6 @@ export class ChatPage extends BasePage {
 			const confirmed = await dialog.show(activeConversation.user);
 			
 			if (confirmed) {
-				console.log('Blocking user:', userId);
 				const result = await this.chatStore.blockUser(userId);
 				
 				if (result.success) {
@@ -421,7 +414,6 @@ export class ChatPage extends BasePage {
 			const confirmed = await dialog.show(activeConversation.user);
 			
 			if (confirmed) {
-				console.log('Unblocking user:', userId);
 				const result = await this.chatStore.unblockUser(userId);
 				
 				if (result.success) {
@@ -443,12 +435,10 @@ export class ChatPage extends BasePage {
 	}
 
 	private handleViewProfile(userId: number): void {
-		console.log('Viewing profile for user:', userId);
 		Router.getInstance().navigate('/profile/' + userId);
 	}
 
 	private handleFriendAdded(detail: { friend: Friend }): void {
-		console.log('Friend added:', detail);
 		// Add the friend directly to the friends list
 		this.friendsList.addFriend(detail.friend);
 		
@@ -458,7 +448,6 @@ export class ChatPage extends BasePage {
 
 	private updateConnectionStatus(isConnected: boolean): void {
 		// Could add connection status indicator to UI
-		console.log('Connection status:', isConnected ? 'connected' : 'disconnected');
 	}
 
 	private showError(message: string): void {
@@ -467,7 +456,6 @@ export class ChatPage extends BasePage {
 	}
 
 	async mount(target: HTMLElement): Promise<void> {
-		console.log('[ChatPage] Mounting...');
 		
 		// Create and mount content
 		const content = this.createContent();
@@ -480,37 +468,26 @@ export class ChatPage extends BasePage {
 
 	private async initializeChatStore(): Promise<void> {
 		try {
-			console.log('[ChatPage] Initializing chat store...');
 			
 			// Load conversations first
-			console.log('[ChatPage] Loading conversations...');
 			await this.chatStore.loadConversations();
-			console.log('[ChatPage] Conversations loaded');
 			
 			// Load friends list
-			console.log('[ChatPage] Loading friends...');
 			await this.friendStore.loadFriends();
-			console.log('[ChatPage] Friends loaded');
 			
 			// Initialize block states after conversations are loaded
-			console.log('[ChatPage] Initializing block states...');
 			await this.chatStore.initializeAllBlockStates();
 			this.blockStatesInitialized = true;
-			console.log('[ChatPage] Block states initialized');
 			
 			// Update conversation list with block states applied
-			console.log('[ChatPage] Updating conversation list with initialized block states');
 			const conversations = this.chatStore.getAllConversations();
 			this.conversationList.updateConversations(conversations);
 			
 			// Only connect if not already connected (for global instance)
 			const state = this.chatStore.getState();
 			if (!state.isConnected) {
-				console.log('[ChatPage] Connecting WebSocket...');
 				await this.chatStore.connect();
-				console.log('[ChatPage] WebSocket connected');
 			} else {
-				console.log('[ChatPage] WebSocket already connected globally');
 			}
 			
 		} catch (error) {
@@ -520,12 +497,10 @@ export class ChatPage extends BasePage {
 	}
 
 	update(data?: unknown): void {
-		console.log('[ChatPage] Updating...', data);
 		// Implementation can be added if needed
 	}
 
 	unmount(): void {
-		console.log('[ChatPage] Unmounting...');
 		this.chatStore.disconnect();
 		if (this.element && this.element.parentNode) {
 			this.element.parentNode.removeChild(this.element);
