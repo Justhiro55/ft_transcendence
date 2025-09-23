@@ -1,4 +1,5 @@
 import { ChatConversation } from '../types/index.js';
+import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
 
 export class ConversationList {
 	private element: HTMLElement;
@@ -77,7 +78,9 @@ export class ConversationList {
 		} else {
 			const avatar = document.createElement('div');
 			avatar.className = `player-avatar ${isBlocked ? 'grayscale' : ''}`;
-			avatar.textContent = (conversation.user.displayName || conversation.user.email).charAt(0).toUpperCase();
+			const displayText = conversation.user.displayName || conversation.user.email;
+			const decodedText = HtmlUtils.decodeHtmlEntities(displayText);
+			avatar.textContent = decodedText.charAt(0).toUpperCase();
 			avatarContainer.appendChild(avatar);
 		}
 
@@ -91,7 +94,9 @@ export class ConversationList {
 
 		const userName = document.createElement('span');
 		userName.className = 'font-medium text-secondary-900 truncate';
-		userName.textContent = conversation.user.displayName || conversation.user.email;
+		const displayText = conversation.user.displayName || conversation.user.email;
+
+		userName.textContent = HtmlUtils.decodeHtmlEntities(displayText);
 
 		const timeAndBadge = document.createElement('div');
 		timeAndBadge.className = 'flex items-center gap-2';
@@ -134,7 +139,18 @@ export class ConversationList {
 				icon = '🏆 ';
 			}
 
-			messagePreview.innerHTML = `${icon}<span class="truncate">${previewText}</span>`;
+			if (icon) {
+				const iconSpan = document.createElement('span');
+				iconSpan.textContent = icon;
+				messagePreview.appendChild(iconSpan);
+			}
+
+			const textSpan = document.createElement('span');
+			textSpan.className = 'truncate';
+			const safeText = HtmlUtils.decodeHtmlEntities(previewText);
+			textSpan.textContent = safeText;
+			messagePreview.appendChild(textSpan);
+
 			userInfo.appendChild(messagePreview);
 		} else if (isBlocked) {
 			const blockedText = document.createElement('div');
