@@ -3,6 +3,7 @@ import { Store } from '../../../shared/store/Store.js';
 import { ChatState, ChatConversation, Message, WebSocketMessage } from '../types/index.js';
 import { UserStore } from '../../user/store/UserStore.js';
 import { api } from '../../../shared/utils/api.js';
+import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
 
 export class ChatStore extends Store<ChatState> {
 	private wsConnection: WebSocket | null = null;
@@ -103,13 +104,13 @@ export class ChatStore extends Store<ChatState> {
 		
 		switch (message.type) {
 			case 'chat_message':
-				this.handleIncomingMessage(message.data);
+			case 'chat_message_received':
+				const currentUserId = this.getCurrentUserId();
+				if (message.data?.message?.senderId !== currentUserId) {
+					this.handleIncomingMessage(message.data);
+				}
 				break;
 			case 'chat_message_sent':
-				this.handleIncomingMessage(message.data);
-				break;
-			case 'chat_message_received':
-				this.handleIncomingMessage(message.data);
 				break;
 			case 'game_invite':
 				this.handleGameInvite(message.data);
@@ -305,12 +306,37 @@ export class ChatStore extends Store<ChatState> {
 				}
 			}
 
-			// Check for duplicate messages to prevent adding the same message twice
-			const isDuplicate = conversation.messages.some(msg => 
-				msg.id === actualMessage.id || 
-				(msg.content === actualMessage.content && 
-				 Math.abs(new Date(msg.createdAt).getTime() - new Date(actualMessage.createdAt).getTime()) < 1000)
-			);
+			const isDuplicate = conversation.messages.some(msg => {
+				if (msg.id === actualMessage.id) {
+					return true;
+				}
+				
+				if (msg._isOptimistic && !actualMessage._isOptimistic) {
+					const normalizeContent = (content: string) => {
+						return HtmlUtils.normalizeContentForComparison(content);
+					};
+					
+					const normalizedMsgContent = normalizeContent(msg.content);
+					const normalizedActualContent = normalizeContent(actualMessage.content);
+					const isSameContent = normalizedMsgContent === normalizedActualContent;
+					const isSameSender = msg.senderId === actualMessage.senderId;
+					const timeDiff = Math.abs(new Date(msg.createdAt).getTime() - new Date(actualMessage.createdAt).getTime());
+					const isRecentDuplicate = timeDiff < 10000; // 10 seconds window for server confirmation
+
+					if (isSameContent && isSameSender && isRecentDuplicate) {
+						// Replace optimistic message with server message
+						const msgIndex = conversation.messages.indexOf(msg);
+						if (msgIndex !== -1) {
+							conversation.messages[msgIndex] = { ...actualMessage, _replacedOptimistic: true };
+							console.debug('✅ Replaced optimistic message with server message (normalized content match)');
+							return true; // Skip adding as duplicate
+						}
+					}
+				}
+				
+				
+				return false;
+			});
 
 			if (!isDuplicate) {
 				// Add message to conversation
@@ -431,15 +457,16 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	public async sendMessage(receiverId: number, content: string): Promise<void> {
-		// Create temporary message for optimistic update
+		const tempId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 		const tempMessage: Message = {
-			id: String(Date.now()), // Temporary ID as string
+			id: tempId,
 			senderId: this.getCurrentUserId(),
 			receiverId: receiverId,
 			content: content,
 			type: 'text',
 			createdAt: new Date(),
-			updatedAt: new Date()
+			updatedAt: new Date(),
+			_isOptimistic: true
 		};
 
 		try {
@@ -458,32 +485,20 @@ export class ChatStore extends Store<ChatState> {
 				if (!userInfo) {
 					throw new Error('Cannot send message: recipient user not found');
 				}
-				
+
 				conversation = {
 					userId: receiverId,
 					user: userInfo,
 					messages: []
 				};
+
+				this.setState(state => {
+					const conversations = new Map(state.conversations);
+					conversations.set(receiverId, conversation!);
+					return { ...state, conversations };
+				});
 			}
 
-			// Optimistic update: Add message immediately to UI
-			this.setState(state => {
-				const conversations = new Map(state.conversations);
-				let conv = conversations.get(receiverId);
-				
-				if (!conv) {
-					// Use the conversation we created above
-					conv = conversation!;
-				}
-
-				// Add the optimistic message
-				conv.messages.push(tempMessage);
-				conv.lastMessage = tempMessage;
-				conversations.set(receiverId, conv);
-
-				return { ...state, conversations };
-			});
-			
 			// Send to backend API - no local optimistic update
 			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
 				method: 'POST',
@@ -504,24 +519,7 @@ export class ChatStore extends Store<ChatState> {
 
 			const result = await response.json();
 
-			// Replace the temporary message with the real message from server
 			if (result.success && result.message) {
-				this.setState(state => {
-					const conversations = new Map(state.conversations);
-					const conversation = conversations.get(receiverId);
-					
-					if (conversation) {
-						// Find and replace the temporary message with the real one
-						const tempMessageIndex = conversation.messages.findIndex(msg => msg.id === tempMessage.id);
-						if (tempMessageIndex !== -1) {
-							conversation.messages[tempMessageIndex] = result.message;
-							conversation.lastMessage = result.message;
-							conversations.set(receiverId, conversation);
-						}
-					}
-
-					return { ...state, conversations };
-				});
 			}
 
 		} catch (error) {

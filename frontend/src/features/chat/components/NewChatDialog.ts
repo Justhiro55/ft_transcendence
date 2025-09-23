@@ -230,28 +230,45 @@ export class NewChatDialog {
 						 フレンド追加
 					   </button>`;
 
-				userItem.innerHTML = `
-					<div class="flex items-center justify-between">
-						<div class="flex items-center gap-3">
-							${user.avatar ? `
-								<img src="${user.avatar}" alt="Avatar" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-md" />
-							` : `
-								<div class="player-avatar text-sm">
-									${(user.displayName || user.email).charAt(0).toUpperCase()}
-								</div>
-							`}
-							<div>
-								<div class="font-medium text-secondary-900">
-									${user.displayName || user.email}
-								</div>
-								<div class="text-sm text-secondary-500">
-									${user.email}
-								</div>
-							</div>
-						</div>
-						${friendButton}
-					</div>
-				`;
+				const itemContainer = document.createElement('div');
+				itemContainer.className = 'flex items-center justify-between';
+				
+				const userInfoContainer = document.createElement('div');
+				userInfoContainer.className = 'flex items-center gap-3';
+				
+				if (user.avatar) {
+					const avatarImg = document.createElement('img');
+					avatarImg.src = user.avatar;
+					avatarImg.alt = 'Avatar';
+					avatarImg.className = 'w-10 h-10 rounded-full object-cover border-2 border-white shadow-md';
+					userInfoContainer.appendChild(avatarImg);
+				} else {
+					const avatarDiv = document.createElement('div');
+					avatarDiv.className = 'player-avatar text-sm';
+					avatarDiv.textContent = (user.displayName || user.email).charAt(0).toUpperCase();
+					userInfoContainer.appendChild(avatarDiv);
+				}
+				
+				const textInfo = document.createElement('div');
+				
+				const nameDiv = document.createElement('div');
+				nameDiv.className = 'font-medium text-secondary-900';
+				nameDiv.textContent = user.displayName || user.email;
+				textInfo.appendChild(nameDiv);
+				
+				const emailDiv = document.createElement('div');
+				emailDiv.className = 'text-sm text-secondary-500';
+				emailDiv.textContent = user.email;
+				textInfo.appendChild(emailDiv);
+				
+				userInfoContainer.appendChild(textInfo);
+				itemContainer.appendChild(userInfoContainer);
+				
+				const buttonContainer = document.createElement('div');
+				buttonContainer.innerHTML = friendButton;
+				itemContainer.appendChild(buttonContainer);
+				
+				userItem.appendChild(itemContainer);
 
 				// Add event listener for add friend button only if not already friends
 				if (!isFriend) {

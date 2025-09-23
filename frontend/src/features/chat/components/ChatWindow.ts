@@ -1,5 +1,6 @@
 import { ChatConversation, Message } from '../types/index.js';
 import { ChatMessage } from './ChatMessage.js';
+import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
 
 export class ChatWindow {
 	private element: HTMLElement;
@@ -220,69 +221,139 @@ export class ChatWindow {
 			</svg>
 		`;
 
-		header.innerHTML = `
-			${statusSection}
-			<div class="flex items-center justify-between">
-				<div class="flex items-center gap-4">
-					<div class="relative">
-						${user.avatar ? `
-							<img src="${user.avatar}" alt="Avatar" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-md" />
-						` : `
-							<div class="player-avatar">
-								${(user.displayName || user.email).charAt(0).toUpperCase()}
-							</div>
-						`}
-						${onlineIndicator}
-					</div>
-					<div>
-						<div class="flex items-center gap-2">
-							<h3 class="text-lg font-semibold text-secondary-900">
-								${user.displayName || user.email}
-							</h3>
-							<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-								isOnline
-									? 'bg-green-100 text-green-800 border border-green-200'
-									: 'bg-gray-100 text-gray-600 border border-gray-200'
-							}">
-								<span class="w-1.5 h-1.5 ${isOnline ? 'bg-green-500' : 'bg-gray-400'} rounded-full mr-1 ${isOnline ? 'animate-pulse' : ''}"></span>
-								${onlineText}
-							</span>
-						</div>
-						<p class="text-sm text-secondary-500 mt-1">
-							${user.email}
-						</p>
-					</div>
-				</div>
-				<div class="flex items-center gap-2">
-					<button
-						class="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors ${isBlocked ? 'opacity-50 cursor-not-allowed' : ''}"
-						title="Invite to Game"
-						${isBlocked ? 'disabled' : ''}
-						onclick="this.dispatchEvent(new CustomEvent('sendGameInvite', { detail: { receiverId: ${user.id} }, bubbles: true }))"
-					>
-						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M17 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-						</svg>
-					</button>
-					<button
-						class="p-2 text-secondary-500 hover:text-secondary-700 hover:bg-secondary-100 rounded-lg transition-colors"
-						title="View Profile"
-						onclick="this.dispatchEvent(new CustomEvent('viewProfile', { detail: { userId: ${user.id} }, bubbles: true }))"
-					>
-						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-						</svg>
-					</button>
-					<button
-						class="${blockButtonClass}"
-						title="${blockButtonTitle}"
-						onclick="this.dispatchEvent(new CustomEvent('${isBlocked ? 'unblockUser' : 'blockUser'}', { detail: { userId: ${user.id} }, bubbles: true }))"
-					>
-						${blockButtonIcon}
-					</button>
-				</div>
-			</div>
+		// Clear header and rebuild safely
+		header.innerHTML = '';
+		
+		// Add status section if blocked
+		if (statusSection) {
+			header.innerHTML = statusSection;
+		}
+		
+		// Create main content container
+		const mainContainer = document.createElement('div');
+		mainContainer.className = 'flex items-center justify-between';
+		
+		// User info section
+		const userInfoContainer = document.createElement('div');
+		userInfoContainer.className = 'flex items-center gap-4';
+		
+		// Avatar container
+		const avatarContainer = document.createElement('div');
+		avatarContainer.className = 'relative';
+		
+		if (user.avatar) {
+			const avatarImg = document.createElement('img');
+			avatarImg.src = user.avatar;
+			avatarImg.alt = 'Avatar';
+			avatarImg.className = 'w-10 h-10 rounded-full object-cover border-2 border-white shadow-md';
+			avatarContainer.appendChild(avatarImg);
+		} else {
+			const avatarDiv = document.createElement('div');
+			avatarDiv.className = 'player-avatar';
+			const displayText = user.displayName || user.email;
+			// Safely decode and display the first character
+			const decodedText = HtmlUtils.decodeHtmlEntities(displayText);
+			avatarDiv.textContent = decodedText.charAt(0).toUpperCase();
+			avatarContainer.appendChild(avatarDiv);
+		}
+		
+		// Add online indicator safely
+		const indicatorDiv = document.createElement('div');
+		indicatorDiv.innerHTML = onlineIndicator;
+		avatarContainer.appendChild(indicatorDiv);
+		
+		// User details
+		const userDetails = document.createElement('div');
+		
+		// Name and status row
+		const nameStatusRow = document.createElement('div');
+		nameStatusRow.className = 'flex items-center gap-2';
+		
+		// User name
+		const userName = document.createElement('h3');
+		userName.className = 'text-lg font-semibold text-secondary-900';
+		const displayText = user.displayName || user.email;
+		userName.textContent = HtmlUtils.decodeHtmlEntities(displayText);
+		
+		// Status badge
+		const statusBadge = document.createElement('span');
+		statusBadge.className = `inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+			isOnline
+				? 'bg-green-100 text-green-800 border border-green-200'
+				: 'bg-gray-100 text-gray-600 border border-gray-200'
+		}`;
+		
+		const statusDot = document.createElement('span');
+		statusDot.className = `w-1.5 h-1.5 ${isOnline ? 'bg-green-500' : 'bg-gray-400'} rounded-full mr-1 ${isOnline ? 'animate-pulse' : ''}`;
+		statusBadge.appendChild(statusDot);
+		statusBadge.appendChild(document.createTextNode(onlineText));
+		
+		nameStatusRow.appendChild(userName);
+		nameStatusRow.appendChild(statusBadge);
+		
+		// Email
+		const userEmail = document.createElement('p');
+		userEmail.className = 'text-sm text-secondary-500 mt-1';
+		userEmail.textContent = user.email;
+		
+		userDetails.appendChild(nameStatusRow);
+		userDetails.appendChild(userEmail);
+		
+		userInfoContainer.appendChild(avatarContainer);
+		userInfoContainer.appendChild(userDetails);
+		
+		mainContainer.appendChild(userInfoContainer);
+		
+		// Action buttons container
+		const actionsContainer = document.createElement('div');
+		actionsContainer.className = 'flex items-center gap-2';
+		
+		// Game invite button
+		const inviteButton = document.createElement('button');
+		inviteButton.className = `p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors ${isBlocked ? 'opacity-50 cursor-not-allowed' : ''}`;
+		inviteButton.title = 'Invite to Game';
+		inviteButton.disabled = isBlocked;
+		inviteButton.innerHTML = `
+			<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M17 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+			</svg>
 		`;
+		inviteButton.addEventListener('click', () => {
+			const event = new CustomEvent('sendGameInvite', { detail: { receiverId: user.id }, bubbles: true });
+			inviteButton.dispatchEvent(event);
+		});
+		
+		// View profile button
+		const profileButton = document.createElement('button');
+		profileButton.className = 'p-2 text-secondary-500 hover:text-secondary-700 hover:bg-secondary-100 rounded-lg transition-colors';
+		profileButton.title = 'View Profile';
+		profileButton.innerHTML = `
+			<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+			</svg>
+		`;
+		profileButton.addEventListener('click', () => {
+			const event = new CustomEvent('viewProfile', { detail: { userId: user.id }, bubbles: true });
+			profileButton.dispatchEvent(event);
+		});
+		
+		// Block/Unblock button
+		const blockButton = document.createElement('button');
+		blockButton.className = blockButtonClass;
+		blockButton.title = blockButtonTitle;
+		blockButton.innerHTML = blockButtonIcon;
+		blockButton.addEventListener('click', () => {
+			const eventName = isBlocked ? 'unblockUser' : 'blockUser';
+			const event = new CustomEvent(eventName, { detail: { userId: user.id }, bubbles: true });
+			blockButton.dispatchEvent(event);
+		});
+		
+		actionsContainer.appendChild(inviteButton);
+		actionsContainer.appendChild(profileButton);
+		actionsContainer.appendChild(blockButton);
+		
+		mainContainer.appendChild(actionsContainer);
+		header.appendChild(mainContainer);
 	}
 
 	private updateInputState(): void {

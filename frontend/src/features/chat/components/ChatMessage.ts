@@ -1,4 +1,5 @@
 import { Message } from '../types/index.js';
+import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
 
 export class ChatMessage {
 	private element: HTMLElement;
@@ -24,24 +25,45 @@ export class ChatMessage {
 		// Message content
 		const contentP = document.createElement('p');
 		contentP.className = 'break-words text-sm leading-relaxed';
+
+		const safeContent = HtmlUtils.decodeHtmlEntities(this.message.content);
+
 		if (this.message.type === "game_invite") {
-			const urlMatch = this.message.content.match(/https?:\/\/[^\s]+/);
+			const urlMatch = safeContent.match(/https?:\/\/[^\s]+/);
 			if (urlMatch) {
-				const [before, url] = this.message.content.split(urlMatch[0]);
-				contentP.innerHTML = `${before}<a href="${urlMatch[0]}" target="_self" class="text-blue-600 underline">${urlMatch[0]}</a>`;
+				const beforeUrl = safeContent.substring(0, safeContent.indexOf(urlMatch[0]));
+				const afterUrl = safeContent.substring(safeContent.indexOf(urlMatch[0]) + urlMatch[0].length);
+
+				if (beforeUrl) {
+					contentP.appendChild(document.createTextNode(beforeUrl));
+				}
+
+				const safeUrl = HtmlUtils.validateUrl(urlMatch[0]);
+				if (safeUrl) {
+					const link = document.createElement('a');
+					link.href = safeUrl;
+					link.textContent = urlMatch[0];
+					link.target = "_self";
+					link.className = "text-blue-600 underline";
+					contentP.appendChild(link);
+				} else {
+					contentP.appendChild(document.createTextNode(urlMatch[0]));
+				}
+
+				if (afterUrl) {
+					contentP.appendChild(document.createTextNode(afterUrl));
+				}
 			} else {
-				contentP.textContent = this.message.content;
+				contentP.textContent = safeContent;
 			}
 		} else {
-			contentP.textContent = this.message.content;
+			contentP.textContent = safeContent;
 		}
 		messageContent.appendChild(contentP);
 
-		// Timestamp and read status container
 		const metaContainer = document.createElement('div');
 		metaContainer.className = `flex items-center justify-between mt-2 gap-2`;
 
-		// Timestamp
 		const timestamp = document.createElement('div');
 		timestamp.className = `text-xs ${
 			this.isOwnMessage ? 'text-primary-100' : 'text-secondary-500'
@@ -49,7 +71,6 @@ export class ChatMessage {
 		timestamp.textContent = this.formatTime(this.message.createdAt);
 		metaContainer.appendChild(timestamp);
 
-		// Read indicator for own messages
 		if (this.isOwnMessage) {
 			const readIndicator = document.createElement('div');
 			readIndicator.className = 'text-xs text-primary-100 flex items-center gap-1';
@@ -58,7 +79,6 @@ export class ChatMessage {
 
 		messageContent.appendChild(metaContainer);
 
-		// Game invite handling
 		if (this.message.type === 'game_invite') {
 			this.addGameInviteActions(messageContent);
 		}
