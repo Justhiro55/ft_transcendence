@@ -1,6 +1,6 @@
 import { GameRepository } from '../../application/ports/GameRepository.js';
-import { Game, GameStatus, GameEntity } from '../../domain/entities/Game.js';
-import { PrismaClient } from '../../generated/prisma/index.js';
+import { Game, GameStatus, GameEntity, TournamentMatchInterface } from '../../domain/entities/Game.js';
+import { PrismaClient, TournamentMatch } from '../../generated/prisma/index.js';
 
 export class PrismaGameRepository implements GameRepository {
   constructor(private prisma: PrismaClient) {}
@@ -15,7 +15,8 @@ export class PrismaGameRepository implements GameRepository {
       where: { id },
       include: {
         players: true,
-        state: true
+        state: true,
+        tournament_matches: true,
       }
     });
 
@@ -26,6 +27,25 @@ export class PrismaGameRepository implements GameRepository {
     const statePlayers = game.state ? JSON.parse(game.state.players) : [];
     const stateBall = game.state ? JSON.parse(game.state.ball) : null;
     const metadata = game.metadata ? JSON.parse(game.metadata) : {};
+
+    let matches: TournamentMatchInterface[] | undefined = undefined;
+    if (game.tournament_matches) {
+      matches = [];
+    }
+    for (const it of game.tournament_matches) {
+      matches?.push({
+        id: it.id,
+        tournamentId: it.tournamentId,
+        gameId: it.gameId || undefined,
+        round: it.round,
+        player1Id: it.player1Id || undefined,
+        player2Id: it.player2Id || undefined,
+        winnerId: it.winnerId || undefined,
+        nextMatchId: it.nextMatchId || undefined,
+        status: it.status,
+      })
+    }
+
 
     return {
       id: game.id,
@@ -39,7 +59,8 @@ export class PrismaGameRepository implements GameRepository {
         ball: stateBall,
         lastUpdate: game.state?.lastUpdate || new Date()
       },
-      metadata
+      metadata,
+      tournamentMatches: matches,
     };
   }
 

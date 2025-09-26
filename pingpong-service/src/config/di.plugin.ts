@@ -10,12 +10,15 @@ import { StatsService } from '../application/services/StatsService.js';
 import { FastifyJwtService } from '../infrastructure/services/FastifyJwtService.js';
 import { PrismaMatchmakingRepository } from '../infrastructure/repositories/PrismaMatchmakingRepository.js';
 import { GameService } from '../application/services/GameService.js';
+import { GameEngineService } from '../application/services/GameEngineService.js';
 import { HealthService } from '../application/services/HealthService.js';
 import { createContainer, asClass, asFunction, asValue, Lifetime, AwilixContainer } from 'awilix';
 import { PrismaGameRepository } from '../infrastructure/repositories/PrismaGameRepository.js';
 import { PrismaPlayerRepository } from '../infrastructure/repositories/PrismaPlayerRepository.js';
 import { PrismaTournamentRepository } from '../infrastructure/repositories/PrismaTournamentRepository.js';
 import { prisma } from '../infrastructure/database/prisma/index.js';
+import { WebsockeBroadCaster } from '../infrastructure/services/websocketBroadCaster.js';
+import { TournamentService } from '../application/services/TournamentService.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -27,7 +30,8 @@ export default fp(async (fastify: FastifyInstance) => {
   const container = createContainer();
 
   container.register({
-    prisma: asValue(prisma)
+    prisma: asValue(prisma),
+    fastify: asValue(fastify)
   });
 
   container.register({
@@ -54,7 +58,15 @@ export default fp(async (fastify: FastifyInstance) => {
   });
 
   container.register({
+    tournamentService: asClass(TournamentService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
     gameService: asClass(GameService, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    gameEngineService: asClass(GameEngineService, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     }),
@@ -97,6 +109,10 @@ export default fp(async (fastify: FastifyInstance) => {
       injectionMode: 'CLASSIC'
     }),
     statsController: asClass(StatsController, {
+      lifetime: Lifetime.SINGLETON,
+      injectionMode: 'CLASSIC'
+    }),
+    websocketBroadCaster: asClass(WebsockeBroadCaster, {
       lifetime: Lifetime.SINGLETON,
       injectionMode: 'CLASSIC'
     })

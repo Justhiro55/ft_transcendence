@@ -185,6 +185,14 @@ export class Api {
     }
   }
 
+  connectWebsocket(path: string) {
+    const token = UserStore.getToken();
+    const uri = path + '?token=' + token;
+    const headers: Record<string, string> = {};
+    const ws = new WebSocket(uri);
+    return ws;
+  }
+
   async connectAccountWithGoogle(password: string, credential: string): Promise<AuthResponse> {
     const data = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/connectAccountWithGoogle', {
       method: 'PUT',

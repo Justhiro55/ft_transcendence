@@ -113,7 +113,11 @@ services:
       - CHOKIDAR_USEPOLLING=true
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
       - VITE_API_URL=https://localhost:8000
-      - VITE_WEBSOCKET_URL=wss://localhost:3050
+      - VITE_LIVECHAT_WEBSOCKET_URL=wss://localhost:3050
+      - VITE_PONG_WEBSOCKET_URL=wss://localhost:3040
+    depends_on:
+      vault:
+        condition: service_started
     networks:
       - frontend_network
       - backend_network
@@ -133,8 +137,8 @@ services:
       - .env
     environment:
       - USER_SERVICE_BASE_URL=https://user-service:3000
-      - GAME_SERVICE_BASE_URL=https://pingpong-service:3000
-      - LIVECHAT_SERVICE_BASE_URL=https://livechat-service:3000
+      - GAME_SERVICE_BASE_URL=http://pingpong-service:3000
+      - LIVECHAT_SERVICE_BASE_URL=http://livechat-service:3000
       - NODE_ENV=production
       - LOGSTASH_HOST=logstash
       - NODE_EXTRA_CA_CERTS=/app/certs/ca.crt

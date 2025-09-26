@@ -1,10 +1,14 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { GameService } from '../../application/services/GameService.js';
+import { GameEngineService } from '../../application/services/GameEngineService.js';
 import { Game, GameState } from '../../domain/entities/Game.js';
 import { v4 as uuidv4 } from 'uuid';
 
 export class GameController {
-  constructor(private gameService: GameService) {}
+  constructor(
+    private gameService: GameService,
+    private gameEngineService: GameEngineService,
+  ) {}
 
   async createGame(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
@@ -136,5 +140,32 @@ export class GameController {
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
     }
+  }
+
+  async websocket(socket: any, req: FastifyRequest): Promise<void> {
+    console.log('websocket connected')
+    const { id } = req.params as { id: string };
+    const user = req.user as { id: number, email: string };
+    const email = user.email
+    const gameId = id;
+    const userId = user.id;
+    const connectionId = await this.gameEngineService.connect(userId, gameId, socket);
+    if (connectionId === null) {
+      return;
+    }
+
+    socket.on('message', (message: any) => {
+      this.gameEngineService.onMessage(message.toString(), connectionId);
+    });
+
+    const wsPingIntervalId = setInterval(() => {
+      socket.ping();
+    }, 2000)
+
+    socket.on('close', () => {
+      console.log('connection closed');
+      this.gameEngineService.disconnect(connectionId);
+      clearInterval(wsPingIntervalId);
+    })
   }
 }

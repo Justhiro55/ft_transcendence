@@ -1,4 +1,5 @@
 import fastify, { FastifyRequest, FastifyReply } from "fastify";
+import websocket from "@fastify/websocket"
 import configPlugins from "./config/index.js";
 import dbPlugin from "./infrastructure/database/index.js";
 import routes from "./interface/routes/index.js";
@@ -28,6 +29,7 @@ declare module 'fastify' {
   interface FastifyInstance {
     jwt: JWT;
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    authenticateByQuery: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
 
@@ -81,6 +83,22 @@ const start = async () => {
       }
     });
 
+
+    app.decorate('user', {});
+    app.decorate("authenticateByQuery", async function (request: FastifyRequest, reply: FastifyReply) {
+      try {
+        const query = request.query as {token?: string};
+        const token = query.token;
+        if (!token) {
+          throw new Error();
+        }
+        const credential = await app.jwt.verify(token);
+        request.user = credential;
+      } catch (err) {
+        reply.code(403).send(err);
+      }
+    });
+
     await app.register(cors, {
       origin: true,
       methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS', 'PATCH'],
@@ -107,12 +125,16 @@ const start = async () => {
 
     addSchemas(app);
 
+    await app.register(websocket);
+
     await app.register(routes, { prefix: '/api' });
 
     await app.ready();
 
     const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
-    await app.listen({ port, host: '0.0.0.0' });
+    await app.listen({ port, host: '0.0.0.0' }, (err) => {
+      console.log('listen on', port);
+    });
   } catch (err) {
     app.log.error(err, 'Failed to start server');
     await gracefulShutdown();
