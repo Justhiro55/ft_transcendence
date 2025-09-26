@@ -115,9 +115,6 @@ services:
       - VITE_API_URL=https://localhost:8000
       - VITE_LIVECHAT_WEBSOCKET_URL=wss://localhost:3050
       - VITE_PONG_WEBSOCKET_URL=wss://localhost:3040
-    depends_on:
-      vault:
-        condition: service_started
     networks:
       - frontend_network
       - backend_network
