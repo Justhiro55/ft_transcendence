@@ -79,6 +79,24 @@ export interface GetUserConversationsOutput {
   error?: string;
 }
 
+export interface SendNotificationInput {
+  recipientIds: number[];
+  content: string;
+  systemAccountId: number;
+}
+
+export interface SendTournamentNotificationOutput {
+  success: boolean;
+  sentCount?: number;
+  failedCount?: number;
+  error?: string;
+  details?: Array<{
+    recipientId: number;
+    success: boolean;
+    error?: string;
+  }>;
+}
+
 export class ChatService {
   constructor(
     private messageRepository: MessageRepository,
@@ -389,12 +407,12 @@ export class ChatService {
         return { success: false, error: "Game invite not found" };
       }
 
-       if (gameInvite.status !== "pending") {
+      if (gameInvite.status !== "pending") {
         return {
           success: false,
           error: `this game invited is fucked up.`,
         };
-       }
+      }
 
       if (gameInvite.inviteeId != accepterId) {
         return {
@@ -420,13 +438,96 @@ export class ChatService {
         jwt
       );
 
-      this.gameInviteRepository.updateStatusById(gameInvite.id, "accepted")
+      this.gameInviteRepository.updateStatusById(gameInvite.id, "accepted");
 
       return { success: true, gameInvite };
     } catch (error) {
       return {
         success: false,
         error: `Failed to accept game invite: ${error}`,
+      };
+    }
+  }
+
+  async sendNotification(
+    input: SendNotificationInput,
+    jwt: string
+  ): Promise<SendTournamentNotificationOutput> {
+    try {
+      // Use provided system account ID or default
+      const systemAccountId = input.systemAccountId;
+      
+      // Verify system account exists
+      const systemAccount = await this.userRepository.findById(systemAccountId, jwt);
+      if (!systemAccount) {
+        return {
+          success: false,
+          error: `System account with ID ${systemAccountId} not found. Please ensure system account is created.`
+        };
+      }
+
+      let sentCount = 0;
+      let failedCount = 0;
+      const details: Array<{
+        recipientId: number;
+        success: boolean;
+        error?: string;
+      }> = [];
+
+      // Send notification to each recipient using sendMessage
+      for (const recipientId of input.recipientIds) {
+        try {
+          // Skip if recipient is the system account itself
+          if (recipientId === systemAccountId) {
+            continue;
+          }
+
+          // Use existing sendMessage method which handles all checks
+          const result = await this.sendMessage(
+            {
+              senderId: systemAccountId,
+              receiverId: recipientId,
+              content: input.content,
+              type: "tournament_notification",
+            },
+            jwt
+          );
+
+          if (result.success) {
+            sentCount++;
+            details.push({
+              recipientId,
+              success: true
+            });
+          } else {
+            failedCount++;
+            details.push({
+              recipientId,
+              success: false,
+              error: result.error
+            });
+          }
+        } catch (error) {
+          console.error(`Failed to send notification to user ${recipientId}:`, error);
+          failedCount++;
+          details.push({
+            recipientId,
+            success: false,
+            error: String(error)
+          });
+        }
+      }
+
+      return {
+        success: true,
+        sentCount,
+        failedCount,
+        details
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: `Failed to send tournament notifications: ${error}`
       };
     }
   }

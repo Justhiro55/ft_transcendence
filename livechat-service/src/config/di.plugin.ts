@@ -4,6 +4,7 @@ import { ChatController } from "../interface/controllers/ChatController.js";
 import { ChatService } from "../application/services/ChatService.js";
 import { FastifyJwtService } from "../infrastructure/services/FastifyJwtService.js";
 import { HealthService } from "../application/services/HealthService.js";
+import { ServiceAuth } from "../infrastructure/auth/ServiceAuth.js";
 import {
   createContainer,
   asClass,
@@ -113,6 +114,14 @@ export default fp(
         lifetime: Lifetime.SINGLETON,
         injectionMode: "CLASSIC",
       }),
+    });
+
+    // Register service authentication
+    container.register({
+      serviceAuth: asValue(new ServiceAuth({
+        allowedServices: ["pingpong-service", "user-service"],
+        secretKey: process.env.SERVICE_SECRET_KEY || "development-secret-key-change-in-production"
+      }))
     });
 
     fastify.decorate("diContainer", container);

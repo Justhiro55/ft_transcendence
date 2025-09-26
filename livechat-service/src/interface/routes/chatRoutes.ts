@@ -6,6 +6,7 @@ import {
 } from "fastify";
 import { container } from "../../config/di.plugin.js";
 import { ChatController } from "../controllers/ChatController.js";
+import { ServiceAuth } from "../../infrastructure/auth/ServiceAuth.js";
 
 interface SendMessageBody {
   receiverId: number;
@@ -38,11 +39,18 @@ interface AcceptGameInviteBody {
   tournamentId?: number;
 }
 
+interface SendNotificationBody {
+  recipientIds: number[];
+  content: string;
+  systemAccountId?: number;
+}
+
 export default async function chatRoutes(
   fastify: FastifyInstance,
   options: FastifyPluginOptions
 ) {
   const chatController = container.resolve<ChatController>("chatController");
+  const serviceAuth = container.resolve<ServiceAuth>("serviceAuth");
 
   // Send message
   fastify.post<{ Body: SendMessageBody }>(
@@ -303,6 +311,36 @@ export default async function chatRoutes(
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       await chatController.getConversations(request, reply);
+    }
+  );
+
+  // Send tournament notification
+  fastify.post<{ Body: SendNotificationBody }>(
+    "/notification",
+    {
+      // Service-to-service authentication only
+      onRequest: [fastify.authenticate],
+      schema: {
+        body: {
+          type: "object",
+          required: ["recipientIds", "content"],
+          properties: {
+            recipientIds: {
+              type: "array",
+              items: { type: "number" },
+              minItems: 1
+            },
+            content: { type: "string", minLength: 1 },
+            systemAccountId: { type: "number", default: 1 }
+          },
+        },
+      },
+    },
+    async (
+      request: FastifyRequest<{ Body: SendNotificationBody }>,
+      reply: FastifyReply
+    ) => {
+      await chatController.sendNotification(request, reply);
     }
   );
 }

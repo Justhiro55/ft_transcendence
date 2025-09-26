@@ -1,50 +1,38 @@
 import { PrismaClient } from '../../generated/prisma/index.js';
-import { Alias } from '../../domain/value-objects/Alias.js';
-import { Player, PlayerProps } from '../../domain/entities/Player.js';
-import { User, UserProps } from '../../domain/entities/User.js';
-import bcrypt from 'bcrypt';
+import * as bcrypt from 'bcrypt';
 
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
-  const userCount = await prisma.user.count();
-  if (userCount > 0) {
-    return;
-  }
+  // Create system notification account
+  const systemAccountEmail = 'system@pingpong.internal';
+  const existingSystemAccount = await prisma.user.findUnique({
+    where: { email: systemAccountEmail }
+  });
 
-  const passwordHash = await bcrypt.hash('password', 10);
+  if (!existingSystemAccount) {
+    // Generate a random complex password that won't be used for login
+    const randomPassword = Array.from({ length: 32 }, () => 
+      Math.random().toString(36).charAt(2)).join('');
+    const passwordHash = await bcrypt.hash(randomPassword, 10);
 
-  const users: UserProps[] = [
-    {
-      email: 'user1@example.com',
-      passwordHash,
-      isTwoFactorEnabled: false,
-      isRegisteredPassword: true,
-      isConnectedWithGoogle: false,
-    },
-    {
-      email: 'user2@example.com',
-      passwordHash,
-      isTwoFactorEnabled: false,
-      isRegisteredPassword: true,
-      isConnectedWithGoogle: false,
-    }
-  ];
-
-  const createdUsers = [];
-  for (const userProps of users) {
-    const user = new User(userProps);
-
-    const createdUser = await prisma.user.create({
+    await prisma.user.create({
       data: {
-        email: user.email,
-        passwordHash: user.passwordHash,
-        isTwoFactorEnabled: user.isTwoFactorEnabled,
-        twoFactorSecret: user.twoFactorSecret || null,
+        id: 1, // Reserve ID 1 for system account
+        email: systemAccountEmail,
+        passwordHash: passwordHash,
+        displayName: '🏆 Pingpong運営',
+        avatar: '/images/system-avatar.png', // You can add a system avatar image
+        isOnline: true, // Always shown as online
+        isRegisteredPassword: false, // Cannot login with password
+        isConnectedWithGoogle: false
       }
     });
 
-    createdUsers.push(createdUser);
+    console.log('System notification account created');
+  } else {
+    console.log('System notification account already exists');
   }
 
+  console.log('Database initialized - ready for user registration');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

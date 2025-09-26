@@ -310,6 +310,12 @@ export class TournamentService {
       }
     });
 
+    // Send chat notification for tournament start
+    await this.sendChatNotification(
+      tournamentId,
+      `🏆 トーナメント「${tournament.name}」が開始されました！\n\n第1回戦の対戦が決定しました。\n頑張ってください！`
+    );
+
     return updatedTournament;
   }
 
@@ -450,6 +456,7 @@ export class TournamentService {
       })
     );
 
+    // WebSocket notification (existing)
     this.notifyTournamentParticipants(tournamentId, {
       type: 'tournament_notification',
       data: {
@@ -461,6 +468,13 @@ export class TournamentService {
         message: `Match started: ${players.join(' vs ')}`
       }
     });
+
+    // Chat notification (new) - send to all tournament participants
+    await this.sendChatNotification(
+      tournamentId,
+      `🎮 試合が始まります！\n${players.join(' vs ')}\n準備してください！`,
+      matchId
+    );
 
     return {
       match: {
@@ -566,6 +580,12 @@ export class TournamentService {
             message: `Next match: ${nextPlayers.join(' vs ')}`
           }
         });
+
+        // Send chat notification for next match
+        await this.sendChatNotification(
+          tournamentId,
+          `⏭️ 次の試合が決定しました！\n\n${nextPlayers.join(' vs ')}\n\n準備を整えてお待ちください。`
+        );
       }
     }
   
@@ -666,6 +686,29 @@ export class TournamentService {
       this.fastify.wsManager.broadcastToUsers(userIds, message);
     } catch (error) {
       console.error('Failed to notify tournament participants:', error);
+    }
+  }
+
+  // Private method to send chat notifications
+  private async sendChatNotification(
+    tournamentId: number,
+    message: string,
+    matchId?: string
+  ): Promise<void> {
+    try {
+      // Get all tournament players with their userIds
+      const players = await this.getTournamentPlayers(tournamentId);
+      const recipientIds = players
+        .map(player => player.userId)
+        .filter(userId => userId !== null && userId !== undefined);
+
+      if (recipientIds.length === 0) {
+        console.log('No users to notify via chat');
+        return;
+
+
+    } catch (error) {
+      console.error('Error sending chat notification:', error);
     }
   }
 }

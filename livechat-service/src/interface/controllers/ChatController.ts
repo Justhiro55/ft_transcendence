@@ -166,4 +166,37 @@ export class ChatController {
       reply.code(500).send({ error: "Internal server error" });
     }
   }
+
+  async sendNotification(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { recipientIds, content, systemAccountId } = request.body as any;
+
+      if (!recipientIds || !Array.isArray(recipientIds) || recipientIds.length === 0) {
+        return reply.code(400).send({ error: "recipientIds array is required" });
+      }
+
+      if (!content) {
+        return reply.code(400).send({ error: "content is required" });
+      }
+
+      const jwt =
+        (request.headers["authorization"] as string)?.replace(
+          /^Bearer\s+/i,
+          ""
+        ) ?? "";
+
+      const result = await this.chatService.sendNotification(
+        {
+          recipientIds,
+          content,
+          systemAccountId: systemAccountId || 1,
+        },
+        jwt
+      );
+
+      reply.send(result);
+    } catch (error) {
+      reply.code(500).send({ error: "Internal server error" });
+    }
+  }
 }

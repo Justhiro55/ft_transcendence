@@ -69,6 +69,10 @@ export const schema = {
     DEBUG: {
       type: 'string',
       default: 'false'
+    },
+    SERVICE_SECRET_KEY: {
+      type: 'string',
+      description: 'Secret key for service-to-service authentication'
     }
   }
 };
