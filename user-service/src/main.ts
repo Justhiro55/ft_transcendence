@@ -6,7 +6,6 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
 import jwt, { FastifyJWTOptions, JWT } from "@fastify/jwt";
-import { VaultService } from "./infrastructure/services/vault.service.js";
 import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
 import fs from "fs";
 import fastifyCompress from "@fastify/compress";
@@ -26,7 +25,6 @@ const httpsOptions = {
 
 declare module "fastify" {
   interface FastifyInstance {
-    vault: VaultService;
     jwt: JWT;
     authenticate: (
       request: FastifyRequest,
@@ -39,6 +37,7 @@ const app = fastify({
   logger: loggerOptions,
   disableRequestLogging: true,
   https: httpsOptions,
+  bodyLimit: 3145728,
   ajv: {
     customOptions: {
       removeAdditional: "all",
@@ -69,7 +68,7 @@ const start = async () => {
     await app.register(configPlugins);
 
     await app.register(fastifyRateLimit, {
-      max: process.env.NODE_ENV === "development" ? 1000 : 100,
+      max: process.env.NODE_ENV === "development" ? 10000 : 1000,
       timeWindow: "1 minute",
     });
 

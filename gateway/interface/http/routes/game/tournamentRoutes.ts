@@ -10,6 +10,7 @@ export async function tournamentRoutes(fastify: FastifyInstance) {
     upstream: GAME_SERVICE_BASE_URL,
     prefix: "/pingpong/api",
     rewritePrefix: "/api",
+    websocket: true,
     http2: false,
   });
 

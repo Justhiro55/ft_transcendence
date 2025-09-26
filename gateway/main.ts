@@ -6,20 +6,32 @@ import path from "path";
 import { fileURLToPath } from "url";
 import jwt, { FastifyJWTOptions, JWT } from "@fastify/jwt";
 import fs from "fs";
+import getLoggerOptions from "./config/logger.config";
 
 const httpsOptions = {
   key: fs.readFileSync('/app/certs/server.key'),
   cert: fs.readFileSync('/app/certs/server.crt')
 };
 
-const app = fastify({
-  // TODO: CHECK: unused loggerOption, but is that okay? //
-  logger: true,
-  disableRequestLogging: true,
+const app = Fastify({
+  logger: getLoggerOptions(),
   https: httpsOptions,
+  bodyLimit: 3145728,
 });
 
-const start = async () => {
+  function getOrigin() : string[] {
+    if (process.env.ACCEPT_ORIGIN) {
+      return process.env.ACCEPT_ORIGIN?.split('');
+    } else {
+      return ['http://localhost:8080', 'https://localhost:8080',
+        'http://127.0.0.1:8080', 'https://127.0.0.1:8080',
+        'http://[::1]:8080', 'https://[::1]:8080',
+      ];
+    }
+  }
+  
+  
+  const start = async () => {
   await app.register(configPlugins);
   await registerRoutes(app);
   const port = Number(process.env.GATEWAY_PORT) || 8080;

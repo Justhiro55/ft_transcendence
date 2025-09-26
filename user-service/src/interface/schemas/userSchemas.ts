@@ -109,7 +109,7 @@ export const auth2FASchema: FastifySchema = {
       },
       sessionJwt: {
         type: 'string'
-      }, 
+      },
       TOTPCode: {
         type: 'number'
       }

@@ -2,6 +2,7 @@ import { User } from '../../domain/entities/User.js';
 import { UserRepository } from '../ports/UserRepository.js';
 import { HashingService } from '../ports/HashingService.js';
 import { TOTPService } from '../services/TOTPService.js';
+import { HtmlSanitizer } from '../../infrastructure/utils/sanitizer.js';
 import { randomBytes } from 'crypto';
 
 export class UserService {
@@ -11,12 +12,37 @@ export class UserService {
     private totpService: TOTPService
   ) { }
 
+  private async generateDisplayNameFromEmail(email: string): Promise<string> {
+    const localPart = email.split('@')[0];
+    let baseName = localPart.replace(/[^a-zA-Z0-9_-]/g, '');
+
+    // Ensure minimum 3 characters
+    if (baseName.length < 3) {
+      baseName = baseName.padEnd(3, '0');
+    }
+
+    let displayName = baseName;
+    let counter = 1;
+
+    // Find unique displayName by appending counter if needed
+    while (await this.userRepository.findByDisplayName(displayName)) {
+      displayName = `${baseName}${counter}`;
+      counter++;
+    }
+
+    return displayName;
+  }
+
   async createUser(email: string, password: string, isRegisteredPasswordArg = true, isConnectedWithGoogleArg = false, displayName?: string): Promise<User> {
     const existingUser = await this.userRepository.findByEmail(email);
     if (existingUser) {
       throw new Error('User with this email already exists');
     }
     const passwordHash = await this.hashingService.hash(password);
+
+    const generatedDisplayName = displayName || await this.generateDisplayNameFromEmail(email);
+    const sanitizedDisplayName = HtmlSanitizer.sanitizeDisplayName(generatedDisplayName);
+
     const user = new User({
       email,
       passwordHash,
@@ -25,6 +51,8 @@ export class UserService {
       isRegisteredPassword: isRegisteredPasswordArg,
       isConnectedWithGoogle: isConnectedWithGoogleArg,
     });
+
+    (user as any).displayName = sanitizedDisplayName;
 
     await this.userRepository.save(user);
     return user;
@@ -112,16 +140,21 @@ export class UserService {
     if (updates.password) {
       user.passwordHash = await this.hashingService.hash(updates.password);
     }
-  
+
     if (updates.displayName !== undefined) {
-      if (updates.displayName.length < 3 || updates.displayName.length > 20) {
+      // Sanitize display name to prevent XSS
+      const sanitizedDisplayName = HtmlSanitizer.sanitizeDisplayName(updates.displayName);
+      
+      if (sanitizedDisplayName.length < 3 || sanitizedDisplayName.length > 20) {
         throw new Error('Display name must be between 3 and 20 characters');
       }
-      const duplicate = await this.userRepository.findByDisplayName(updates.displayName);
+      
+      const duplicate = await this.userRepository.findByDisplayName(sanitizedDisplayName);
       if (duplicate && duplicate.id !== id) {
         throw new Error('Display name is already taken');
       }
-      (user as any).displayName = updates.displayName;
+      
+      (user as any).displayName = sanitizedDisplayName;
     }
 
     if (updates.avatar !== undefined) {
@@ -171,6 +204,27 @@ export class UserService {
     }
     user.isConnectedWithGoogle = true;
     await this.userRepository.save(user);
+  }
+
+  async updateOnlineStatus(userId: number, isOnline: boolean): Promise<void> {
+    await this.userRepository.updateOnlineStatus(userId, isOnline);
+  }
+
+  async getOnlineUsers(excludeUserId?: number): Promise<User[]> {
+    return this.userRepository.findOnlineUsers(excludeUserId);
+  }
+
+  async setUserOffline(userId: number): Promise<void> {
+    await this.updateOnlineStatus(userId, false);
+  }
+
+  async setUserOnline(userId: number): Promise<void> {
+    await this.updateOnlineStatus(userId, true);
+  }
+
+  // ハートビート専用メソッド - アクティブ状態を維持
+  async heartbeat(userId: number): Promise<void> {
+    await this.userRepository.updateOnlineStatus(userId, true);
   }
 
   private getAfterMinutes(minutes: number): Date {

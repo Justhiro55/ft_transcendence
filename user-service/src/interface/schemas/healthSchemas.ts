@@ -10,8 +10,7 @@ export const healthCheckSchema = {
         services: {
           type: 'object',
           properties: {
-            database: { type: 'string' },
-            vault: { type: 'string' }
+            database: { type: 'string' }
           }
         }
       }
@@ -25,7 +24,6 @@ export const healthCheckSchema = {
           type: 'object',
           properties: {
             database: { type: 'string' },
-            vault: { type: 'string' },
             memory: { type: 'string' },
           }
         }

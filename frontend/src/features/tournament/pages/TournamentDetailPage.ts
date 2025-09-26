@@ -209,13 +209,13 @@ export class TournamentDetailPage extends BasePage {
 
     this.gameManager.createGame(match, gameId, {
       onGameEnd: async (winnerId: number) => {
-        try {
-          await tournamentStore.setMatchResult(match.id, winnerId);
-        } catch (error) {
-          console.error('Error recording match result:', error);
-        } finally {
+        //try {
+        //  await tournamentStore.setMatchResult(match.id, winnerId);
+        //} catch (error) {
+        //  console.error('Error recording match result:', error);
+        //} finally {
           await this.handleGameEnd();
-        }
+        //}
       },
       onGameStateUpdate: async (gameState: GameState) => {
         await tournamentStore.updateGameState(gameId, gameState);

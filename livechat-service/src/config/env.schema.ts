@@ -17,12 +17,6 @@ export const schema = {
       type: 'string',
       default: '1h'
     },
-    VAULT_DEV_ROOT_TOKEN_ID: {
-      type: 'string'
-    },
-    VAULT_ADDR: {
-      type: 'string'
-    },
     ELASTICSEARCH_URL: {
       type: 'string'
     },
@@ -31,16 +25,6 @@ export const schema = {
     },
     LOGSTASH_PORT: {
       type: 'string'
-    },
-    PROMETHEUS_URL: {
-      type: 'string'
-    },
-    GRAFANA_URL: {
-      type: 'string'
-    },
-    WAF_ENABLED: {
-      type: 'string',
-      default: 'false'
     },
     NODE_ENV: {
       type: 'string',

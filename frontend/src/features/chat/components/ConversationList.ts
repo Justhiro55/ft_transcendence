@@ -1,4 +1,5 @@
 import { ChatConversation } from '../types/index.js';
+import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
 
 export class ConversationList {
 	private element: HTMLElement;
@@ -23,7 +24,6 @@ export class ConversationList {
 	}
 
 	public updateConversations(conversations: ChatConversation[]): void {
-		console.log(`[ConversationList] updateConversations called with ${conversations.length} conversations`);
 		this.renderConversations(conversations);
 	}
 
@@ -58,9 +58,7 @@ export class ConversationList {
 	private createConversationElement(conversation: ChatConversation): HTMLElement {
 		const div = document.createElement('div');
 		const isBlocked = this.isUserBlockedCallback?.(conversation.userId) || false;
-		
-		console.log(`[ConversationList] Creating element for user ${conversation.userId}, isBlocked: ${isBlocked}, callback exists: ${!!this.isUserBlockedCallback}`);
-		
+
 		div.className = `player-card mb-2 hover:bg-secondary-50 cursor-pointer transition-colors border border-secondary-200 hover:border-primary-300 ${isBlocked ? 'opacity-75' : ''}`;
 		div.onclick = () => this.onConversationSelect?.(conversation.userId);
 
@@ -68,10 +66,20 @@ export class ConversationList {
 		const avatarContainer = document.createElement('div');
 		avatarContainer.className = 'relative flex-shrink-0';
 
-		const avatar = document.createElement('div');
-		avatar.className = `player-avatar ${isBlocked ? 'grayscale' : ''}`;
-		avatar.textContent = (conversation.user.displayName || conversation.user.email).charAt(0).toUpperCase();
-		avatarContainer.appendChild(avatar);
+		if (conversation.user.avatar) {
+			const avatarImg = document.createElement('img');
+			avatarImg.src = conversation.user.avatar;
+			avatarImg.alt = 'Avatar';
+			avatarImg.className = `w-10 h-10 rounded-full object-cover border-2 border-white shadow-md ${isBlocked ? 'grayscale' : ''}`;
+			avatarContainer.appendChild(avatarImg);
+		} else {
+			const avatar = document.createElement('div');
+			avatar.className = `player-avatar ${isBlocked ? 'grayscale' : ''}`;
+			const displayText = conversation.user.displayName || conversation.user.email;
+			const decodedText = HtmlUtils.decodeHtmlEntities(displayText);
+			avatar.textContent = decodedText.charAt(0).toUpperCase();
+			avatarContainer.appendChild(avatar);
+		}
 
 		// User info
 		const userInfo = document.createElement('div');
@@ -83,7 +91,9 @@ export class ConversationList {
 
 		const userName = document.createElement('span');
 		userName.className = 'font-medium text-secondary-900 truncate';
-		userName.textContent = conversation.user.displayName || conversation.user.email;
+		const displayText = conversation.user.displayName || conversation.user.email;
+
+		userName.textContent = HtmlUtils.decodeHtmlEntities(displayText);
 
 		const timeAndBadge = document.createElement('div');
 		timeAndBadge.className = 'flex items-center gap-2';
@@ -114,10 +124,10 @@ export class ConversationList {
 		if (!isBlocked && conversation.lastMessage) {
 			const messagePreview = document.createElement('div');
 			messagePreview.className = 'text-sm text-secondary-600 truncate';
-			
+
 			let previewText = conversation.lastMessage.content;
 			let icon = '';
-			
+
 			if (conversation.lastMessage.type === 'game_invite') {
 				previewText = 'Game invitation';
 				icon = '🎮 ';
@@ -125,8 +135,19 @@ export class ConversationList {
 				previewText = 'Tournament notification';
 				icon = '🏆 ';
 			}
-			
-			messagePreview.innerHTML = `${icon}<span class="truncate">${previewText}</span>`;
+
+			if (icon) {
+				const iconSpan = document.createElement('span');
+				iconSpan.textContent = icon;
+				messagePreview.appendChild(iconSpan);
+			}
+
+			const textSpan = document.createElement('span');
+			textSpan.className = 'truncate';
+			const safeText = HtmlUtils.decodeHtmlEntities(previewText);
+			textSpan.textContent = safeText;
+			messagePreview.appendChild(textSpan);
+
 			userInfo.appendChild(messagePreview);
 		} else if (isBlocked) {
 			const blockedText = document.createElement('div');

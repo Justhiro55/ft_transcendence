@@ -185,6 +185,14 @@ export class Api {
     }
   }
 
+  connectWebsocket(path: string) {
+    const token = UserStore.getToken();
+    const uri = path + '?token=' + token;
+    const headers: Record<string, string> = {};
+    const ws = new WebSocket(uri);
+    return ws;
+  }
+
   async connectAccountWithGoogle(password: string, credential: string): Promise<AuthResponse> {
     const data = await this._request<AuthResponse>(ServiceUrl.Auth, '/users/connectAccountWithGoogle', {
       method: 'PUT',
@@ -258,7 +266,7 @@ export class Api {
       }
 
       console.log(data);
-      if (data.message === "2FA authentication required") { 
+      if (data.message === "2FA authentication required") {
         if (typeof credential === 'object') {
           data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
         } else {
@@ -383,7 +391,7 @@ export class Api {
       return responseData;
     } catch (error: unknown) {
       console.error('Error updating user profile:', error);
-      return null;
+      throw error;
     }
   }
 
@@ -792,16 +800,16 @@ export class Api {
     }
   }
 
-  async checkMultipleBlockStatus(targetUserIds: number[]): Promise<{ 
-    success: boolean; 
-    blockStatuses?: { userId: number; isBlocked: boolean }[]; 
-    error?: string 
+  async checkMultipleBlockStatus(targetUserIds: number[]): Promise<{
+    success: boolean;
+    blockStatuses?: { userId: number; isBlocked: boolean }[];
+    error?: string
   }> {
     try {
-      const result = await this._request<{ 
-        success: boolean; 
-        blockStatuses?: { userId: number; isBlocked: boolean }[]; 
-        error?: string 
+      const result = await this._request<{
+        success: boolean;
+        blockStatuses?: { userId: number; isBlocked: boolean }[];
+        error?: string
       }>(
         ServiceUrl.Auth,
         '/chat/check-multiple',
@@ -817,10 +825,10 @@ export class Api {
     }
   }
 
-  async isUserBlocked(blockerId: number, blockedId: number): Promise<{ 
-    success: boolean; 
-    isBlocked: boolean; 
-    error?: string 
+  async isUserBlocked(blockerId: number, blockedId: number): Promise<{
+    success: boolean;
+    isBlocked: boolean;
+    error?: string
   }> {
     try {
       const result = await this._request<{ success: boolean; isBlocked: boolean; error?: string }>(
@@ -850,10 +858,8 @@ export class Api {
   // Friend functionality methods
   async addFriend(friendId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log(`[API] addFriend called for friendId: ${friendId}`);
       const requestBody = { friendId };
-      console.log(`[API] Request body:`, requestBody);
-      
+
       const result = await this._request<{ success: boolean; error?: string }>(
         ServiceUrl.Auth,
         '/friends',
@@ -862,8 +868,7 @@ export class Api {
           body: JSON.stringify(requestBody),
         }
       );
-      
-      console.log(`[API] addFriend response for friendId ${friendId}:`, result);
+
       return { success: result.success, error: result.error };
     } catch (error: unknown) {
       console.error(`[API] Error adding friend ${friendId}:`, error);
@@ -872,12 +877,12 @@ export class Api {
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : 'No stack trace'
       });
-      
+
       if (error instanceof ApiError) {
         console.error(`[API] ApiError details - status: ${error.status}, message: ${error.message}, data:`, error.data);
         return { success: false, error: error.message };
       }
-      
+
       return { success: false, error: 'Failed to add friend' };
     }
   }
@@ -909,6 +914,60 @@ export class Api {
       console.error(`Error getting friends:`, error);
       return { success: false, error: 'Failed to get friends' };
     }
+  }
+
+  // Online status methods
+  async updateOnlineStatus(isOnline: boolean): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ message: string; isOnline: boolean }>(
+        ServiceUrl.Auth,
+        '/users/me/online-status',
+        {
+          method: 'PUT',
+          body: JSON.stringify({ isOnline }),
+        }
+      );
+      return { success: true };
+    } catch (error: unknown) {
+      console.error(`Error updating online status to ${isOnline}:`, error);
+      return { success: false, error: 'Failed to update online status' };
+    }
+  }
+
+  async getOnlineUsers(): Promise<{ success: boolean; users?: User[]; error?: string }> {
+    try {
+      const users = await this._request<User[]>(
+        ServiceUrl.Auth,
+        '/users/online'
+      );
+      return { success: true, users };
+    } catch (error: unknown) {
+      console.error('[API] Error getting online users:', error);
+      return { success: false, error: 'Failed to get online users' };
+    }
+  }
+
+  async sendHeartbeat(): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this._request<{ message: string; timestamp: string }>(
+        ServiceUrl.Auth,
+        '/users/me/heartbeat',
+        {
+          method: 'POST',
+        }
+      );
+      return { success: true };
+    } catch (error: unknown) {
+      console.error('Error sending heartbeat:', error);
+      return { success: false, error: 'Failed to send heartbeat' };
+    }
+  }
+
+  async get(endpoint: string): Promise<any> {
+    if (endpoint.startsWith('/api/stats/')) {
+      return await this._request<any>(ServiceUrl.Pingpong, endpoint.replace('/api', ''));
+    }
+    return await this._request<any>(null, endpoint);
   }
 }
 

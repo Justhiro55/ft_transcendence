@@ -17,30 +17,20 @@ export const schema = {
       type: 'string',
       default: '1h'
     },
-    VAULT_DEV_ROOT_TOKEN_ID: {
-      type: 'string'
-    },
-    VAULT_ADDR: {
-      type: 'string'
-    },
     ELASTICSEARCH_URL: {
       type: 'string'
     },
     KIBANA_URL: {
       type: 'string'
     },
+    LOGSTASH_HOST: {
+      type: 'string'
+    },
     LOGSTASH_PORT: {
       type: 'string'
     },
-    PROMETHEUS_URL: {
+    SERVICE_NAME: {
       type: 'string'
-    },
-    GRAFANA_URL: {
-      type: 'string'
-    },
-    WAF_ENABLED: {
-      type: 'string',
-      default: 'false'
     },
     NODE_ENV: {
       type: 'string',

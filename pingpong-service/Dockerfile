@@ -41,7 +41,5 @@ RUN echo "Checking critical files..." && \
 
 EXPOSE 3000
 
-USER node
-
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["sh", "-c", "if [ -d prisma/migrations ] && [ \"$(ls -A prisma/migrations 2>/dev/null)\" ]; then npx prisma migrate deploy; else npx prisma db push; fi && node dist/main.js"]

@@ -7,6 +7,7 @@ export class GameEngine {
   private leftPaddle: PaddleState;
   private rightPaddle: PaddleState;
   private baseSpeed: number;
+  private message: string | null = null;
 
   constructor(dimensions: GameDimensions, paddleSpeed: number = 400, ballSpeed: number = 250) {
     this.dimensions = dimensions;
@@ -139,5 +140,20 @@ export class GameEngine {
 
   getRightPaddle(): PaddleState {
     return { ...this.rightPaddle };
+  }
+
+  getMessage(): string | null {
+    return this.message;
+  }
+
+  setPositions(ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState) {
+    this.ball.x = ball.x;
+    this.ball.y = ball.y;
+    this.leftPaddle.y = leftPaddle.y;
+    this.rightPaddle.y = rightPaddle.y;
+  }
+
+  setMessage(message: string) {
+    this.message = message;
   }
 }

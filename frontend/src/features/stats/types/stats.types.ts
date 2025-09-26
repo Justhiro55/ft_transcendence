@@ -1,11 +1,12 @@
 export interface MatchHistory {
-  id: number;
+  id: string;
   date: string;
   opponent: string;
   result: 'win' | 'loss';
   userScore: number;
   opponentScore: number;
   gameType: 'tournament' | '1v1';
+  tournamentId?: number;
 }
 
 export interface UserStats {

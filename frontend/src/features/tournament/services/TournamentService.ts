@@ -114,12 +114,6 @@ export class TournamentService {
     }
   }
 
-  validatePlayer(player: Player): { isValid: boolean; message?: string } {
-    if (!player.alias || player.alias.trim().length < 3) {
-      return { isValid: false, message: 'Alias must be at least 3 characters long.' };
-    }
-    return { isValid: true };
-  }
 
   public getGameStateForPlayer(player: Player): GameState | undefined {
     if (!this.tournament || !this.tournament.matches) return undefined;

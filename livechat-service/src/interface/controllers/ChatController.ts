@@ -31,6 +31,33 @@ export class ChatController {
       );
 
       if (result.success) {
+        // Send WebSocket notification to receiver
+        const fastify = request.server as FastifyInstance;
+        if (fastify.wsManager) {
+          const wsMessage = {
+            type: 'chat_message_received' as const,
+            data: {
+              message: result.message,
+              partnerId: senderId,
+              partnerInfo: result.sender,
+              direction: 'incoming'
+            }
+          };
+          fastify.wsManager.sendToUser(receiverId, wsMessage);
+          
+          // Also send confirmation to sender
+          const senderMessage = {
+            type: 'chat_message_sent' as const,
+            data: {
+              message: result.message,
+              partnerId: receiverId,
+              partnerInfo: result.receiver,
+              direction: 'outgoing'
+            }
+          };
+          fastify.wsManager.sendToUser(senderId, senderMessage);
+        }
+
         reply.send(result);
         return result;
       } else {

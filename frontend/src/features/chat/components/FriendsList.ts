@@ -1,4 +1,5 @@
 import { Friend, FriendStore } from '../store/FriendStore.js';
+import { ErrorToast } from './ErrorToast.js';
 
 export class FriendsList {
   private element: HTMLElement;
@@ -103,13 +104,13 @@ export class FriendsList {
     const item = document.createElement('div');
     item.className = 'bg-white border border-secondary-200 rounded-lg p-3 mb-2 hover:bg-secondary-50 transition-colors';
 
-    const onlineStatus = friend.isOnline 
+    const onlineStatus = friend.isOnline
       ? '<span class="w-2 h-2 bg-green-500 rounded-full"></span>'
       : '<span class="w-2 h-2 bg-secondary-400 rounded-full"></span>';
 
-    const lastSeenText = friend.isOnline 
-      ? 'Online' 
-      : friend.lastSeen 
+    const lastSeenText = friend.isOnline
+      ? 'Online'
+      : friend.lastSeen
         ? `Last seen ${this.formatLastSeen(friend.lastSeen)}`
         : 'Offline';
 
@@ -117,9 +118,13 @@ export class FriendsList {
       <div class="flex items-center justify-between w-full">
         <div class="flex items-center gap-3 flex-1 min-w-0">
           <div class="relative flex-shrink-0">
-            <div class="player-avatar text-sm bg-primary-100 text-primary-600">
-              ${(friend.displayName || friend.email).charAt(0).toUpperCase()}
-            </div>
+            ${friend.avatar ? `
+              <img src="${friend.avatar}" alt="Avatar" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-md" />
+            ` : `
+              <div class="player-avatar text-sm bg-primary-100 text-primary-600">
+                ${(friend.displayName || friend.email).charAt(0).toUpperCase()}
+              </div>
+            `}
             <div class="absolute -bottom-1 -right-1 flex items-center justify-center w-4 h-4 bg-white rounded-full border border-secondary-200">
               ${onlineStatus}
             </div>
@@ -134,7 +139,7 @@ export class FriendsList {
           </div>
         </div>
         <div class="flex gap-0 flex-shrink-0 pr-0 ml-auto">
-          <button 
+          <button
             class="p-2 text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded transition-colors"
             title="Start Chat"
           >
@@ -142,7 +147,7 @@ export class FriendsList {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
           </button>
-          <button 
+          <button
             class="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
             title="Remove Friend"
           >
@@ -168,16 +173,23 @@ export class FriendsList {
     return item;
   }
 
-  private formatLastSeen(lastSeen: Date): string {
+  private formatLastSeen(lastSeen: Date | string): string {
     const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - lastSeen.getTime()) / (1000 * 60));
+    const lastSeenDate = typeof lastSeen === 'string' ? new Date(lastSeen) : lastSeen;
+
+    // Invalid date check
+    if (isNaN(lastSeenDate.getTime())) {
+      return 'unknown';
+    }
+
+    const diffInMinutes = Math.floor((now.getTime() - lastSeenDate.getTime()) / (1000 * 60));
 
     if (diffInMinutes < 1) return 'just now';
     if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-    
+
     const diffInHours = Math.floor(diffInMinutes / 60);
     if (diffInHours < 24) return `${diffInHours}h ago`;
-    
+
     const diffInDays = Math.floor(diffInHours / 24);
     return `${diffInDays}d ago`;
   }
@@ -197,7 +209,7 @@ export class FriendsList {
         if (success) {
           console.log('Friend removed successfully');
         } else {
-          alert('Failed to remove friend. Please try again.');
+          ErrorToast.show('Failed to remove friend. Please try again.');
         }
       } else {
         // Fallback: remove from local state only

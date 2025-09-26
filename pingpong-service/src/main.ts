@@ -1,4 +1,5 @@
 import fastify, { FastifyRequest, FastifyReply } from "fastify";
+import websocket from "@fastify/websocket"
 import configPlugins from "./config/index.js";
 import dbPlugin from "./infrastructure/database/index.js";
 import routes from "./interface/routes/index.js";
@@ -7,7 +8,6 @@ import { fileURLToPath } from "url";
 import { addSchemas } from "./interface/schemas/index.js";
 import cors from "@fastify/cors";
 import jwt, { FastifyJWTOptions, JWT } from '@fastify/jwt';
-import { VaultService } from "./infrastructure/services/vault.service.js";
 import helmetPlugin from "./infrastructure/services/helmet.plugin.js";
 import fs from "fs";
 import fastifyCompress from "@fastify/compress";
@@ -27,9 +27,9 @@ const httpsOptions = {
 
 declare module 'fastify' {
   interface FastifyInstance {
-    vault: VaultService;
     jwt: JWT;
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    authenticateByQuery: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
 
@@ -83,6 +83,22 @@ const start = async () => {
       }
     });
 
+
+    app.decorate('user', {});
+    app.decorate("authenticateByQuery", async function (request: FastifyRequest, reply: FastifyReply) {
+      try {
+        const query = request.query as {token?: string};
+        const token = query.token;
+        if (!token) {
+          throw new Error();
+        }
+        const credential = await app.jwt.verify(token);
+        request.user = credential;
+      } catch (err) {
+        reply.code(403).send(err);
+      }
+    });
+
     await app.register(cors, {
       origin: true,
       methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS', 'PATCH'],
@@ -101,23 +117,45 @@ const start = async () => {
         contentSecurityPolicy: process.env.NODE_ENV === 'development' ? false : undefined
       });
     } catch (helmetErr) {
-      console.log(helmetErr);
-      process.exit(1);
+      app.log.error(helmetErr, 'Failed to register helmet plugin');
+      await gracefulShutdown();
     }
 
     await app.register(dbPlugin);
 
     addSchemas(app);
 
+    await app.register(websocket);
+
     await app.register(routes, { prefix: '/api' });
 
     await app.ready();
 
     const port = parseInt(process.env.BACKEND_PORT || '3000', 10);
-    await app.listen({ port, host: '0.0.0.0' });
+    await app.listen({ port, host: '0.0.0.0' }, (err) => {
+      console.log('listen on', port);
+    });
   } catch (err) {
+    app.log.error(err, 'Failed to start server');
+    await gracefulShutdown();
+  }
+};
+
+// Graceful shutdown function
+const gracefulShutdown = async () => {
+  try {
+    if (app) {
+      await app.close();
+    }
+    process.exit(1);
+  } catch (error) {
+    console.error('Error during graceful shutdown:', error);
     process.exit(1);
   }
 };
+
+// Handle termination signals
+process.on('SIGTERM', gracefulShutdown);
+process.on('SIGINT', gracefulShutdown);
 
 start();

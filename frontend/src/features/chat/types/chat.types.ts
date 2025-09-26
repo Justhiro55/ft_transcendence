@@ -7,12 +7,16 @@ export interface Message {
 	gameInviteId?: string;
 	createdAt: Date;
 	updatedAt?: Date;
+	_isOptimistic?: boolean;
+	_isOptimisticReplacement?: boolean;
+	_replacedOptimistic?: boolean;
 }
 
 export interface User {
 	id: number;
 	email: string;
 	displayName?: string;
+	avatar?: string;
 	isOnline?: boolean;
 	lastSeen?: string;
 }

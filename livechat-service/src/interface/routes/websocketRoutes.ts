@@ -6,18 +6,11 @@ async function websocketRoutes(
   fastify: FastifyInstance,
   options: FastifyPluginOptions
 ) {
-  console.log("DEBUG: WebSocket routes registering...");
-
   // Create WebSocket manager
   const wsManager = new WebSocketManager(fastify);
 
   // Store WebSocket manager in fastify context for use in other parts of the application
   fastify.decorate("wsManager", wsManager);
-
-  console.log(
-    "DEBUG: WebSocket manager decorated, fastify.wsManager =",
-    fastify.wsManager
-  );
 
   fastify.get(
     "/ws",
@@ -74,7 +67,6 @@ function handleWebSocketMessage(
 
     case "chat_message":
       // This would be handled by the chat service
-      fastify.log.info(`Chat message from user ${userId}:`, message.data);
       break;
 
     case "typing_start":
@@ -98,7 +90,8 @@ function handleWebSocketMessage(
       break;
 
     default:
-      fastify.log.warn(`Unknown WebSocket message type: ${message.type}`);
+      // Unknown message type - could log for debugging if needed
+      break;
   }
 }
 

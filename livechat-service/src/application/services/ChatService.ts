@@ -5,6 +5,7 @@ import { GameInviteRepository } from "../ports/GameInviteRepository.js";
 import { UserRepository } from "../ports/UserRepository.js";
 import { BlockRepository } from "../ports/BlockRepository.js";
 import { TournamentRepository } from "../ports/TournamentRepository.js";
+import { MessageSanitizer } from "../../infrastructure/utils/sanitizer.js";
 import { v4 as uuidv4 } from "uuid";
 
 export interface SendMessageInput {
@@ -136,9 +137,14 @@ export class ChatService {
         return { success: false, error: "You are blocked by this user" };
       }
 
+      const sanitizedContent = MessageSanitizer.sanitizeContent(input.content);
+      if (!sanitizedContent) {
+        return { success: false, error: "Message content is empty or invalid" };
+      }
+
       // Create message
       const message = new Message({
-        content: input.content,
+        content: sanitizedContent,
         senderId: input.senderId,
         receiverId: input.receiverId,
         type: input.type || "text",

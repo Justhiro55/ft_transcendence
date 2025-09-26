@@ -96,4 +96,57 @@ export default async function (fastify: FastifyInstance, options: any) {
       }
     }
   }, userController.getAllUsers.bind(userController));
+
+  // Update online status
+  fastify.put('/me/online-status', {
+    onRequest: [fastify.authenticate],
+    schema: {
+      body: {
+        type: 'object',
+        required: ['isOnline'],
+        properties: {
+          isOnline: { type: 'boolean' }
+        }
+      }
+    }
+  }, userController.updateOnlineStatus.bind(userController));
+
+  // Get online users
+  fastify.get('/online', {
+    onRequest: [fastify.authenticate],
+    schema: {
+      response: {
+        200: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'number' },
+              email: { type: 'string' },
+              displayName: { type: 'string' },
+              avatar: { type: 'string' },
+              isOnline: { type: 'boolean' },
+              lastSeen: { type: 'string' }
+            }
+          }
+        }
+      }
+    }
+  }, userController.getOnlineUsers.bind(userController));
+
+  // Heartbeat endpoint
+  fastify.post('/me/heartbeat', {
+    onRequest: [fastify.authenticate],
+    schema: {
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+            timestamp: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, userController.heartbeat.bind(userController));
 }
