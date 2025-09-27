@@ -32,19 +32,17 @@ export class GameEngine {
     };
   }
 
-  updatePaddles(keysPressed: Record<string, boolean>, deltaTime: number): void {
+  updatePaddles(keysPressed: Record<string, boolean>, deltaTime: number, aiEnabled: boolean = false, isPracticeMode: boolean = false): void {
     const paddleMovement = this.leftPaddle.speed * deltaTime;
 
-    if (keysPressed['w'] || keysPressed['W']) {
-      this.leftPaddle.y = Math.max(0, this.leftPaddle.y - paddleMovement);
-    }
-    if (keysPressed['s'] || keysPressed['S']) {
-      this.leftPaddle.y = Math.min(
-        this.dimensions.height - this.dimensions.paddleHeight,
-        this.leftPaddle.y + paddleMovement
-      );
+    if (aiEnabled) {
+      this.updateAIPaddle(deltaTime);
+    } else {
+      // 연습 모드가 아닌 경우 (리모트 게임) 왼쪽 패들은 웹소켓으로 제어됨
+      // 로컬 키 입력은 오른쪽 패들만 처리
     }
 
+    // 오른쪽 패들은 Arrow Up/Down 사용 (리모트 게임에서 로컬 플레이어)
     if (keysPressed['ArrowUp']) {
       this.rightPaddle.y = Math.max(0, this.rightPaddle.y - paddleMovement);
     }
@@ -53,6 +51,38 @@ export class GameEngine {
         this.dimensions.height - this.dimensions.paddleHeight,
         this.rightPaddle.y + paddleMovement
       );
+    }
+  }
+
+  private updateAIPaddle(deltaTime: number): void {
+    const paddleMovement = this.leftPaddle.speed * deltaTime * 0.4;
+    const ballY = this.ball.y;
+    const ballX = this.ball.x;
+    const ballSpeedX = this.ball.speedX;
+    const ballSpeedY = this.ball.speedY;
+
+    // Only react when ball is moving towards the left paddle
+    if (ballSpeedX < 0) {
+      // Simple prediction - just follow the ball with some delay
+      const timeToReachPaddle = Math.abs(ballX - 50) / Math.abs(ballSpeedX);
+      const predictedY = ballY + (ballSpeedY * timeToReachPaddle);
+
+      const distance = predictedY - (this.leftPaddle.y + this.dimensions.paddleHeight / 2);
+      const threshold = 30; // Increased threshold for less perfect AI
+
+      // Slower reaction for more human-like behavior
+      const adjustedMovement = paddleMovement * 0.5;
+
+      if (Math.abs(distance) > threshold) {
+        if (distance > 0) {
+          this.leftPaddle.y = Math.min(
+            this.dimensions.height - this.dimensions.paddleHeight,
+            this.leftPaddle.y + adjustedMovement
+          );
+        } else {
+          this.leftPaddle.y = Math.max(0, this.leftPaddle.y - adjustedMovement);
+        }
+      }
     }
   }
 
@@ -74,11 +104,13 @@ export class GameEngine {
     if (this.checkLeftPaddleCollision(previousBallX, previousBallY)) {
       this.ball.x = this.dimensions.paddleWidth + this.ball.radius;
       this.ball.speedX = Math.abs(this.ball.speedX);
+      this.adjustBallAngle(this.leftPaddle.y);
     }
 
     if (this.checkRightPaddleCollision(previousBallX, previousBallY)) {
       this.ball.x = this.dimensions.width - this.dimensions.paddleWidth - this.ball.radius;
       this.ball.speedX = -Math.abs(this.ball.speedX);
+      this.adjustBallAngle(this.rightPaddle.y);
     }
 
     if (this.ball.x < 0) {
@@ -115,6 +147,26 @@ export class GameEngine {
       (ballY < paddleY && this.ball.y > paddleY + this.dimensions.paddleHeight) ||
       (ballY > paddleY + this.dimensions.paddleHeight && this.ball.y < paddleY)
     );
+  }
+
+  private adjustBallAngle(paddleY: number): void {
+    // Calculate where on the paddle the ball hit (0 = top, 1 = bottom)
+    const paddleCenter = paddleY + this.dimensions.paddleHeight / 2;
+    const hitPosition = (this.ball.y - paddleCenter) / (this.dimensions.paddleHeight / 2);
+
+    // Clamp hit position between -1 and 1
+    const clampedHitPosition = Math.max(-1, Math.min(1, hitPosition));
+
+    // Adjust ball Y speed based on hit position
+    const maxAngle = Math.PI / 4; // 45 degrees max angle
+    const angle = clampedHitPosition * maxAngle;
+
+    // Calculate new speed maintaining the same total speed
+    const currentSpeed = Math.sqrt(this.ball.speedX * this.ball.speedX + this.ball.speedY * this.ball.speedY);
+
+    // Calculate new speeds maintaining the same total speed
+    this.ball.speedY = Math.sin(angle) * currentSpeed;
+    this.ball.speedX = Math.cos(angle) * currentSpeed * (this.ball.speedX > 0 ? 1 : -1);
   }
 
   resetBall(): void {

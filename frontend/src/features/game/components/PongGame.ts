@@ -279,11 +279,14 @@ export class PongGame {
     }
 
     if (GameInputKeys.startGame.includes(e.key) && !this.gameStarted && this.gameActive) {
-      this.gameStarted = true;
+      // 연습 모드에서만 엔터키로 게임 시작 허용
+      if (this.config.isPracticeMode) {
+        this.gameStarted = true;
 
-      GameStore.setGameStarted(true);
+        GameStore.setGameStarted(true);
 
-      this.gameLoop();
+        this.gameLoop();
+      }
     }
 
     this.keysPressed[e.key] = true;
@@ -335,11 +338,12 @@ export class PongGame {
       deltaTime = GameConstants.maxDeltaTime;
     }
 
-    this.gameEngine.updatePaddles(this.keysPressed, deltaTime);
+    this.gameEngine.updatePaddles(this.keysPressed, deltaTime, Boolean(this.config.aiEnabled), Boolean(this.config.isPracticeMode));
 
     if (!this.gameStarted) return;
 
-    const scoreResult = this.gameEngine.updateBall(deltaTime);
+    // 토너먼트 게임에서는 서버에서 게임 상태를 받아오므로 로컬 updateBall 비활성화
+    const scoreResult = this.config.isPracticeMode ? this.gameEngine.updateBall(deltaTime) : null;
 
     if (scoreResult === 'left') {
       this.leftScore++;
