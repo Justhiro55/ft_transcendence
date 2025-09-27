@@ -15,6 +15,8 @@ export interface GameConfig {
   canvasHeight?: number;
   paddleSpeed?: number;
   ballSpeed?: number;
+  aiEnabled?: boolean;
+  isPracticeMode?: boolean;
 }
 
 export interface GameState {
