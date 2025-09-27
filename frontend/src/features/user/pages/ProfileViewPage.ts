@@ -146,14 +146,27 @@ export class ProfileViewPage extends BasePage {
       };
       profileContainer.appendChild(editBtn);
     } else {
-      // 他ユーザーの統計ボタンを表示
+      // 他ユーザーの統計ボタンと戻るボタンを表示
+      const buttonContainer = document.createElement('div');
+      buttonContainer.className = 'mt-6 flex gap-4 justify-center';
+
+      const backBtn = document.createElement('button');
+      backBtn.textContent = '戻る';
+      backBtn.className = 'px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-600 text-white font-bold rounded-full shadow-lg hover:scale-105 transition';
+      backBtn.onclick = () => {
+        window.history.back();
+      };
+
       const statsBtn = document.createElement('button');
       statsBtn.textContent = '統計を見る';
-      statsBtn.className = 'mt-6 px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-full shadow-lg hover:scale-105 transition';
+      statsBtn.className = 'px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-full shadow-lg hover:scale-105 transition';
       statsBtn.onclick = () => {
         Router.getInstance().navigate(`/stats/${this.userId}`);
       };
-      profileContainer.appendChild(statsBtn);
+
+      buttonContainer.appendChild(backBtn);
+      buttonContainer.appendChild(statsBtn);
+      profileContainer.appendChild(buttonContainer);
     }
   }
 
