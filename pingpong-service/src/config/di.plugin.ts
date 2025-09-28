@@ -19,6 +19,7 @@ import { PrismaTournamentRepository } from '../infrastructure/repositories/Prism
 import { prisma } from '../infrastructure/database/prisma/index.js';
 import { WebsockeBroadCaster } from '../infrastructure/services/websocketBroadCaster.js';
 import { TournamentService } from '../application/services/TournamentService.js';
+import { HttpMessageRepository } from '../infrastructure/repositories/HttpMessageRepository.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -52,6 +53,11 @@ export default fp(async (fastify: FastifyInstance) => {
     }),
     tournamentRepository: asFunction(({ prisma }) => {
       return new PrismaTournamentRepository(prisma);
+    }, {
+      lifetime: Lifetime.SINGLETON
+    }),
+    messageRepository: asFunction(() => {
+      return new HttpMessageRepository();
     }, {
       lifetime: Lifetime.SINGLETON
     })
