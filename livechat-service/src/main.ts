@@ -9,8 +9,8 @@ import fs from "fs";
 const loggerOptions = getLoggerOptions();
 
 const httpsOptions = {
-  key: fs.readFileSync('/app/certs/server.key'),
-  cert: fs.readFileSync('/app/certs/server.crt')
+  key: fs.readFileSync("/app/certs/server.key"),
+  cert: fs.readFileSync("/app/certs/server.crt"),
 };
 
 const app = fastify({

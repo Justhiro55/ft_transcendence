@@ -64,9 +64,10 @@ export default fp(async (fastify: FastifyInstance) => {
   });
 
   container.register({
-    tournamentService: asClass(TournamentService, {
-      lifetime: Lifetime.SINGLETON,
-      injectionMode: 'CLASSIC'
+    tournamentService: asFunction(({ tournamentRepository, gameService, playerService, messageRepository, fastify }) => {
+      return new TournamentService(tournamentRepository, gameService, playerService, messageRepository, fastify);
+    }, {
+      lifetime: Lifetime.SINGLETON
     }),
     gameService: asClass(GameService, {
       lifetime: Lifetime.SINGLETON,

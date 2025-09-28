@@ -340,6 +340,31 @@ export class UserController {
     }
   }
 
+  async getUserProfileByDisplayName(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const { displayName } = request.params as any;
+      const currentUserId = (request as any).user?.id;
+
+      if (!currentUserId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
+      const user = await this.userService.getUserByDisplayName(displayName);
+
+      reply.send({
+        id: user.id,
+        email: user.email,
+        displayName: (user as any).displayName,
+        avatar: (user as any).avatar,
+        isOnline: (user as any).isOnline,
+        lastSeen: (user as any).lastSeen,
+        createdAt: user.createdAt,
+      });
+    } catch (error: any) {
+      reply.code(404).send({ error: "User not found" });
+    }
+  }
+
   async updateUserProfile(request: FastifyRequest, reply: FastifyReply) {
     try {
       const { displayName, avatar } = request.body as any;

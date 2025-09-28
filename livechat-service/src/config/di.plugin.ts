@@ -4,7 +4,6 @@ import { ChatController } from "../interface/controllers/ChatController.js";
 import { ChatService } from "../application/services/ChatService.js";
 import { FastifyJwtService } from "../infrastructure/services/FastifyJwtService.js";
 import { HealthService } from "../application/services/HealthService.js";
-import { ServiceAuth } from "../infrastructure/auth/ServiceAuth.js";
 import {
   createContainer,
   asClass,
@@ -19,6 +18,7 @@ import { HttpBlockRepository } from "../infrastructure/repositories/HttpBlockRep
 import { HttpUserRepository } from "../infrastructure/repositories/HttpUserRepository.js";
 import { HttpTournamentRepository } from "../infrastructure/repositories/HttpTournamentRepository.js";
 import { PrismaClient } from "../generated/prisma/index.js";
+import { MTLSServiceAuth } from "../infrastructure/auth/MTLSServiceAuth.js";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -54,7 +54,7 @@ export default fp(
       ),
       blockRepository: asFunction(
         ({}) => {
-          return new HttpBlockRepository("https://user-service:3000");
+          return new HttpBlockRepository();
         },
         {
           lifetime: Lifetime.SINGLETON,
@@ -70,7 +70,7 @@ export default fp(
       ),
       userRepository: asFunction(
         () => {
-          return new HttpUserRepository("https://user-service:3000");
+          return new HttpUserRepository();
         },
         {
           lifetime: Lifetime.SINGLETON,
@@ -116,12 +116,19 @@ export default fp(
       }),
     });
 
-    // Register service authentication
+    // Authentication services
     container.register({
-      serviceAuth: asValue(new ServiceAuth({
-        allowedServices: ["pingpong-service", "user-service"],
-        secretKey: process.env.SERVICE_SECRET_KEY || "development-secret-key-change-in-production"
-      }))
+      mtlsAuth: asFunction(
+        () => {
+          return new MTLSServiceAuth({
+            allowedServices: ['pingpong-service', 'user-service', 'gateway'],
+            requireClientCert: true
+          });
+        },
+        {
+          lifetime: Lifetime.SINGLETON,
+        }
+      ),
     });
 
     fastify.decorate("diContainer", container);

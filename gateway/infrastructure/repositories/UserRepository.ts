@@ -13,7 +13,7 @@ const httpsAgent = new https.Agent({
 export class UserRepository {
   async getById(userId: number, jwt: string) {
     const baseUrl =
-      process.env.USER_SERVICE_URL ?? "https://user-service:3000";
+      process.env.USER_SERVICE_BASE_URL ?? "https://user-service:3000";
       const res = await fetch(`${baseUrl}/api/users/${userId}/profile`, {
       method: "GET",
       headers: {
