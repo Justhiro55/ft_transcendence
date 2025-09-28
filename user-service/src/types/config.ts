@@ -1,7 +1,6 @@
 export interface AppConfig {
   BACKEND_PORT: string;
   JWT_SECRET: string;
-  DATABASE_PATH: string;
   NODE_ENV: string;
   [key: string]: string | undefined;
 }
