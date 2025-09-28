@@ -8,6 +8,9 @@ export class GameEngine {
   private rightPaddle: PaddleState;
   private baseSpeed: number;
   private message: string | null = null;
+  private aiThreshold: number = 50;
+  private aiReactionDelay: number = 0.5;
+  private lastReactionTime: number = 0;
 
   constructor(dimensions: GameDimensions, paddleSpeed: number = 400, ballSpeed: number = 250) {
     this.dimensions = dimensions;
@@ -52,7 +55,7 @@ export class GameEngine {
   }
 
   private updateAIPaddle(deltaTime: number): void {
-    const paddleMovement = this.leftPaddle.speed * deltaTime * 0.4;
+    const paddleMovement = this.leftPaddle.speed * deltaTime;
     const ballY = this.ball.y;
     const ballX = this.ball.x;
     const ballSpeedX = this.ball.speedX;
@@ -65,19 +68,20 @@ export class GameEngine {
       const predictedY = ballY + (ballSpeedY * timeToReachPaddle);
 
       const distance = predictedY - (this.leftPaddle.y + this.dimensions.paddleHeight / 2);
-      const threshold = 30; // Increased threshold for less perfect AI
 
-      // Slower reaction for more human-like behavior
-      const adjustedMovement = paddleMovement * 0.5;
-
-      if (Math.abs(distance) > threshold) {
-        if (distance > 0) {
-          this.leftPaddle.y = Math.min(
-            this.dimensions.height - this.dimensions.paddleHeight,
-            this.leftPaddle.y + adjustedMovement
-          );
-        } else {
-          this.leftPaddle.y = Math.max(0, this.leftPaddle.y - adjustedMovement);
+      // Check if enough time has passed since last reaction
+      const currentTime = Date.now();
+      if (currentTime - this.lastReactionTime >= this.aiReactionDelay * 1000) {
+        if (Math.abs(distance) > this.aiThreshold) {
+          if (distance > 0) {
+            this.leftPaddle.y = Math.min(
+              this.dimensions.height - this.dimensions.paddleHeight,
+              this.leftPaddle.y + paddleMovement
+            );
+          } else {
+            this.leftPaddle.y = Math.max(0, this.leftPaddle.y - paddleMovement);
+          }
+          this.lastReactionTime = currentTime;
         }
       }
     }
@@ -102,12 +106,14 @@ export class GameEngine {
       this.ball.x = this.dimensions.paddleWidth + this.ball.radius;
       this.ball.speedX = Math.abs(this.ball.speedX);
       this.adjustBallAngle(this.leftPaddle.y);
+      this.updateAIParameters();
     }
 
     if (this.checkRightPaddleCollision(previousBallX, previousBallY)) {
       this.ball.x = this.dimensions.width - this.dimensions.paddleWidth - this.ball.radius;
       this.ball.speedX = -Math.abs(this.ball.speedX);
       this.adjustBallAngle(this.rightPaddle.y);
+      this.updateAIParameters();
     }
 
     if (this.ball.x < 0) {
@@ -204,5 +210,11 @@ export class GameEngine {
 
   setMessage(message: string) {
     this.message = message;
+  }
+
+  private updateAIParameters(): void {
+    this.aiThreshold = 50 + Math.random() * 5;
+    this.aiReactionDelay = 0.002 + Math.random() * 0.008;
+    this.lastReactionTime = 0;
   }
 }
