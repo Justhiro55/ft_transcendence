@@ -477,14 +477,14 @@ export class Api {
     }
   }
 
-  async createTournament(name: string, ownerId: string): Promise<Tournament | null> {
+  async createTournament(name: string, ownerId: string, ownerAlias?: string): Promise<Tournament | null> {
     try {
       return await this._request<Tournament>(
         ServiceUrl.Pingpong,
         '/tournaments',
         {
           method: 'POST',
-          body: JSON.stringify({ name, ownerId }),
+          body: JSON.stringify({ name, ownerId, ownerAlias }),
         }
       );
     } catch (error: unknown) {

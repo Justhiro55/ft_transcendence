@@ -11,6 +11,7 @@ import type { Player, TournamentInfo } from '../types/index.js';
 import { PlayerCard } from './PlayerCard.js';
 import { TournamentSizeValidation } from './TournamentSizeValidation.js';
 import { UserStore } from '@features/user/store/UserStore.js';
+import { api } from '@shared/utils/api.js';
 
 export class TournamentSidebar {
   private tournament: TournamentInfo;
@@ -21,6 +22,7 @@ export class TournamentSidebar {
   private currentSidebarElement: HTMLElement | null = null;
   private playersSection: HTMLElement | null = null;
   private isUserParticipating: boolean = false;
+  private playerProfiles = new Map<number, { avatar: string | null; displayName: string | null }>();
 
   constructor(
     tournament: TournamentInfo,
@@ -41,6 +43,7 @@ export class TournamentSidebar {
   updateTournament(tournament: TournamentInfo): void {
     this.tournament = tournament;
     this.checkUserParticipation();
+    void this.preloadPlayerProfiles(this.tournament.players || []);
 
     if (this.playersSection && this.currentSidebarElement) {
       const newPlayersSection = this.renderTournamentPlayersSection();
@@ -78,6 +81,33 @@ export class TournamentSidebar {
         const joinSection = this.renderJoinTournamentSection();
         this.currentSidebarElement.appendChild(joinSection);
       }
+    }
+  }
+
+  private async preloadPlayerProfiles(players: Player[]): Promise<void> {
+    const missingUserIds = players
+      .map(player => player.userId)
+      .filter((userId): userId is number => typeof userId === 'number' && !this.playerProfiles.has(userId));
+
+    if (missingUserIds.length === 0) return;
+
+    await Promise.all(missingUserIds.map(async userId => {
+      try {
+        const profile = await api.getUserById(userId);
+        this.playerProfiles.set(userId, {
+          avatar: profile?.avatar ?? null,
+          displayName: profile?.displayName ?? null,
+        });
+      } catch (error) {
+        console.error(`[TournamentSidebar] Failed to load profile for user ${userId}:`, error);
+        this.playerProfiles.set(userId, { avatar: null, displayName: null });
+      }
+    }));
+
+    if (this.playersSection && this.currentSidebarElement) {
+      const newPlayersSection = this.renderTournamentPlayersSection(true);
+      this.currentSidebarElement.replaceChild(newPlayersSection, this.playersSection);
+      this.playersSection = newPlayersSection;
     }
   }
 
@@ -137,12 +167,12 @@ export class TournamentSidebar {
             children: [
               Text({
                 as: 'h4',
-                className: 'text-lg font-semibold mb-3 text-gray-800',
+                className: 'text-lg font-semibold mb-3 text-gray-800 text-center',
                 children: '参加済み'
               }),
               Text({
                 as: 'p',
-                className: 'text-sm text-gray-600 mb-3',
+                className: 'text-sm text-gray-600 mb-3 text-center',
                 children: 'あなたはこのトーナメントに参加しています'
               })
             ]
@@ -161,16 +191,41 @@ export class TournamentSidebar {
     return sidebar;
   }
 
-  private renderTournamentPlayersSection(): HTMLElement {
+  private renderTournamentPlayersSection(skipProfilePreload = false): HTMLElement {
     const players = this.tournament?.players || [];
-    const children = [
-      Text({
-        as: 'h3',
-        className: TournamentSidebarClassnames.playersTitle,
-        children: `${TournamentSidebarText.playersTitle} (${players.length})`
-      })
-    ];
-  
+
+    if (!skipProfilePreload) {
+      void this.preloadPlayerProfiles(players);
+    }
+
+    const playersHeader = Container({
+      className: 'flex justify-between items-center mb-3',
+      children: [
+        Text({
+          as: 'h3',
+          className: TournamentSidebarClassnames.playersTitle,
+          children: `${TournamentSidebarText.playersTitle} (${players.length})`
+        }),
+        ...(this.tournament?.status === 'registration' ? [
+          Button({
+            text: 'プレイヤーを招待',
+            className: 'text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md transition duration-200',
+            onClick: () => {
+              void (async () => {
+                const { InvitePlayerDialog } = await import('./InvitePlayerDialog.js');
+                const dialog = new InvitePlayerDialog(this.tournament.id);
+                const result = await dialog.show();
+                if (result.confirmed && result.selectedUser) {
+                  alert(`${result.selectedUser.displayName || result.selectedUser.email}に招待しました`);
+                }
+              })();
+            }
+          })
+        ] : [])
+      ]
+    });
+
+    const children = [playersHeader];
     if (players.length === 0) {
       const emptyMessage = Text({
         as: 'p',
@@ -185,25 +240,6 @@ export class TournamentSidebar {
       });
       children.push(playersContainer);
     }
-
-    // 招待ボタンをプレイヤー一覧の下に追加
-    if (this.tournament?.status !== 'started') {
-      const inviteButton = Button({
-        text: 'プレイヤーを招待',
-        className: 'btn btn-primary mt-4',
-        onClick: async () => {
-          const { InvitePlayerDialog } = await import('./InvitePlayerDialog.js');
-          const dialog = new InvitePlayerDialog(this.tournament.id);
-          const result = await dialog.show();
-          if (result.confirmed && result.selectedUser) {
-            // ここで招待APIやチャット送信処理を追加
-            alert(`${result.selectedUser.displayName || result.selectedUser.email}に招待しました`);
-          }
-        }
-      });
-      children.push(inviteButton);
-    }
-  
     if (this.tournament?.status === 'registration') {
       children.push(this.renderTournamentSizeValidation(players.length));
     }
@@ -218,11 +254,34 @@ export class TournamentSidebar {
   }
 
   private renderTournamentPlayerCard(player: Player): HTMLElement {
+    const profile = player.userId ? this.playerProfiles.get(player.userId) : undefined;
+    const isOwner = this.isTournamentOwnerPlayer(player);
+    const normalizedPlayer: Player = {
+      ...player,
+      alias: profile?.displayName?.trim() || player.displayName?.trim() || player.alias,
+      avatar: profile?.avatar ?? player.avatar ?? null,
+      displayName: profile?.displayName ?? player.displayName,
+    };
+
     return PlayerCard({
-      player,
-      showRemoveButton: this.tournament?.status === 'registration',
-      onRemove: (player: Player) => void this.onPlayerRemove(player)
+      player: normalizedPlayer,
+      avatarUrl: normalizedPlayer.avatar ?? null,
+      isOwner,
+      showRemoveButton: this.tournament?.status === 'registration' && !isOwner,
+      onRemove: (removalTarget: Player) => void this.onPlayerRemove(removalTarget)
     });
+  }
+
+  private isTournamentOwnerPlayer(player: Player): boolean {
+    if (!this.tournament?.ownerId) {
+      return false;
+    }
+
+    if (typeof player.userId === 'number') {
+      return player.userId === this.tournament.ownerId;
+    }
+
+    return false;
   }
 
   private renderJoinTournamentSection(): HTMLElement {
@@ -262,7 +321,7 @@ export class TournamentSidebar {
         children: [
           Text({
             as: 'h4',
-            className: 'text-lg font-semibold mb-3 text-gray-800',
+            className: 'text-lg font-semibold mb-3 text-gray-800 text-center',
             children: 'トーナメントに参加'
           }),
           Text({
@@ -290,13 +349,6 @@ export class TournamentSidebar {
       !!currentUser?.id &&
       this.tournament.ownerId === parseInt(currentUser.id as string, 10)
     );
-    console.log('[TournamentSidebar] debug:', {
-      playerCount,
-      tournamentStatus: this.tournament?.status,
-      ownerId: this.tournament?.ownerId,
-      currentUserId: currentUser?.id,
-      isOwner
-    });
     return TournamentSizeValidation({
       playerCount,
       tournamentStatus: this.tournament?.status || 'registration',
@@ -308,5 +360,6 @@ export class TournamentSidebar {
   destroy(): void {
     this.currentSidebarElement = null;
     this.playersSection = null;
+    this.playerProfiles.clear();
   }
 }
