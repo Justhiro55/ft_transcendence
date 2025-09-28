@@ -279,7 +279,7 @@ export class PongGame {
     }
 
     if (GameInputKeys.startGame.includes(e.key) && !this.gameStarted && this.gameActive) {
-      // 연습 모드에서만 엔터키로 게임 시작 허용
+      // Only allow Enter key to start game in practice mode
       if (this.config.isPracticeMode) {
         this.gameStarted = true;
 
@@ -342,7 +342,7 @@ export class PongGame {
 
     if (!this.gameStarted) return;
 
-    // 토너먼트 게임에서는 서버에서 게임 상태를 받아오므로 로컬 updateBall 비활성화
+    // Disable local updateBall in tournament games as server handles game state
     const scoreResult = this.config.isPracticeMode ? this.gameEngine.updateBall(deltaTime) : null;
 
     if (scoreResult === 'left') {

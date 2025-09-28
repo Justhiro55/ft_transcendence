@@ -37,12 +37,9 @@ export class GameEngine {
 
     if (aiEnabled) {
       this.updateAIPaddle(deltaTime);
-    } else {
-      // 연습 모드가 아닌 경우 (리모트 게임) 왼쪽 패들은 웹소켓으로 제어됨
-      // 로컬 키 입력은 오른쪽 패들만 처리
     }
 
-    // 오른쪽 패들은 Arrow Up/Down 사용 (리모트 게임에서 로컬 플레이어)
+    // Right paddle uses Arrow Up/Down (local player in remote game)
     if (keysPressed['ArrowUp']) {
       this.rightPaddle.y = Math.max(0, this.rightPaddle.y - paddleMovement);
     }
