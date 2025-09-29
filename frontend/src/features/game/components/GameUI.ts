@@ -89,25 +89,10 @@ export class GameUI {
       return null;
     }
 
-    const player1Info = Text({
-      as: 'span',
-      className: `${this.getPlayerTextColorClass(this.config.player1Color)} font-semibold`,
-      children: this.config.player1Name
-    });
-
-    const player2Info = Text({
-      as: 'span',
-      className: `${this.getPlayerTextColorClass(this.config.player2Color)} font-semibold`,
-      children: this.config.player2Name
-    });
-
     const controlsTextContainer = Section({
       className: GameUIClassnames.controlsText,
       children: [
-        player1Info,
-        Text({ as: 'span', children: `: ${GameInputText.player1Description} | ` }),
-        player2Info,
-        Text({ as: 'span', children: `: ${GameInputText.player2Description}` })
+        Text({ as: 'span', children: this.config.aiEnabled ? GameInputText.player2Description : GameInputText.player2Description })
       ]
     });
 
