@@ -364,7 +364,17 @@ export class ChatStore extends Store<ChatState> {
 		}
 	}
 
-	private handleGameInvite(inviteData: any): void {
+	private handleGameInvite(inviteData: WebSocketMessage['data']): void {
+		if (!inviteData?.message) return;
+
+		const message = inviteData.message;
+		const currentUserId = this.getCurrentUserId();
+
+		if (message.receiverId === currentUserId) {
+			this.addMessageToConversation(message.receiverId, message);
+		}
+
+		this.setState(state => ({ ...state }));
 	}
 
 	private handleTournamentNotification(notificationData: any): void {
@@ -448,6 +458,27 @@ export class ChatStore extends Store<ChatState> {
 			conversation.messages.push(message);
 			conversation.lastMessage = message;
 			conversations.set(targetUserId, conversation);
+
+			return {
+				...state,
+				conversations
+			};
+		});
+	}
+
+	public addMessageToConversation(userId: number, message: Message): void {
+		this.setState(state => {
+			const conversations = new Map(state.conversations);
+			const conversation = conversations.get(userId);
+
+			if (!conversation) {
+				console.warn('DEBUG: Skipping addMessageToConversation for non-existent conversation with user:', userId);
+				return state;
+			}
+
+			conversation.messages.push(message);
+			conversation.lastMessage = message;
+			conversations.set(userId, conversation);
 
 			return {
 				...state,

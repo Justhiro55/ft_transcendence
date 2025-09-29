@@ -11,6 +11,8 @@ import { NewChatDialog } from '../components/NewChatDialog.js';
 import { TabNavigation, TabType } from '../components/TabNavigation.js';
 import { FriendsList } from '../components/FriendsList.js';
 import { Router } from '../../../app/router.js';
+import { Message } from '../types/chat.types.js';
+import { UserStore } from '../../user/store/UserStore.js';
 
 export class ChatPage extends BasePage {
 	private chatStore: ChatStore;
@@ -291,39 +293,41 @@ export class ChatPage extends BasePage {
 		this.chatWindow.setBlockStateCallback(blockStateCallback);
 	}
 
-	private handleGameInvite(receiverId: number): void {
-
-		fetch('/api/chat/users/' + receiverId + '/game-invite', {
+	private handleGameInvite(receiverId: number, tournamentId?: number): void {
+		void fetch('/api/chat/users/' + receiverId + '/game-invite', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 			},
 			body: JSON.stringify({
-				expiresInMinutes: 5
+				expiresInMinutes: 5,
+				tournamentId: tournamentId || 1
 			})
 		})
 		.then(response => response.json())
-		.then(result => {
+		.then((result: { success: boolean; error?: string }) => {
 			if (result.success) {
 				SuccessToast.show('Game invite sent successfully!');
 			} else {
 				this.showError(result.error || 'Failed to send game invite');
 			}
 		})
-		.catch(error => {
+		.catch((error: unknown) => {
 			console.error('Error sending game invite:', error);
 			this.showError('Failed to send game invite');
 		});
 	}
 
-	private handleGameInviteResponse(data: { token: string; accept: boolean }): void {
-
-		fetch('/api/chat/game-invites/respond', {
+	private handleGameInviteResponse(data: { token: string; accept: boolean; tournamentId?: number }): void {
+		void fetch('/api/chat/game-invites/respond', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify(data)
+			body: JSON.stringify({
+				token: data.token,
+				tournamentId: data.tournamentId || 1
+			})
 		})
 		.then(response => response.json())
 		.then(result => {
