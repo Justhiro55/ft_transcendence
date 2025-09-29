@@ -15,5 +15,5 @@ export const TournamentSizeValidationClassnames = {
   messageInvalid: 'text-yellow-800 bg-yellow-100 px-2 py-1 rounded-md',
   infoSection: 'p-3 rounded-lg mt-4 bg-white border border-gray-200 shadow-sm',
   startButton:
-    'start-tournament-btn mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-200',
+    'start-tournament-btn mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50',
 };

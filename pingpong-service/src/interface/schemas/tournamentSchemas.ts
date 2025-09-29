@@ -6,6 +6,7 @@ export const createTournamentSchema = {
     required: ["name"],
     properties: {
       name: { type: "string", minLength: 1 },
+      ownerAlias: { type: "string", minLength: 1, nullable: true },
     },
   },
   response: {
