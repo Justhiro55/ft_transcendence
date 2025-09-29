@@ -194,11 +194,11 @@ export class ChatPage extends BasePage {
 					displayName: friend.displayName
 				});
 			} else {
-				// Fallback - just set active conversation
-				this.chatStore.setActiveConversation(userId);
-			}
-			
-			// Switch to messages tab and load messages
+			// Fallback - just set active conversation
+			this.chatStore.setActiveConversation(userId);
+		}
+		
+		// Switch to messages tab and load messages
 			this.tabNavigation.setActiveTab('messages');
 			this.chatStore.loadMessages(userId);
 			this.chatWindow.focus();
@@ -377,9 +377,9 @@ export class ChatPage extends BasePage {
 			if (!activeConversation || activeConversation.userId !== userId) {
 				throw new Error('User information not found');
 			}
-			
+
 			const dialog = new BlockUserDialog();
-			const confirmed = await dialog.show(activeConversation.user);
+			const { confirmed } = await dialog.show(activeConversation.user);
 			
 			if (confirmed) {
 				const result = await this.chatStore.blockUser(userId);
@@ -409,9 +409,9 @@ export class ChatPage extends BasePage {
 			if (!activeConversation || activeConversation.userId !== userId) {
 				throw new Error('User information not found');
 			}
-			
+
 			const dialog = new UnblockUserDialog();
-			const confirmed = await dialog.show(activeConversation.user);
+			const { confirmed } = await dialog.show(activeConversation.user);
 			
 			if (confirmed) {
 				const result = await this.chatStore.unblockUser(userId);

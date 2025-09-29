@@ -10,6 +10,12 @@ export class BlockUserDialog {
 
 	public show(user: User): Promise<BlockUserDialogResult> {
 		return new Promise((resolve) => {
+			// Clean up any existing dialog
+			if (this.element) {
+				document.body.removeChild(this.element);
+				this.element = null;
+			}
+			
 			this.resolve = resolve;
 			this.createElement(user);
 			document.body.appendChild(this.element!);
@@ -20,7 +26,11 @@ export class BlockUserDialog {
 		// Overlay
 		const overlay = document.createElement('div');
 		overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
-		overlay.onclick = () => this.close(false);
+		overlay.onclick = (e) => {
+			if (e.target === overlay) {
+				this.close(false);
+			}
+		};
 
 		// Dialog
 		const dialog = document.createElement('div');
@@ -57,12 +67,20 @@ export class BlockUserDialog {
 		const cancelButton = document.createElement('button');
 		cancelButton.className = 'flex-1 px-4 py-2 text-sm font-medium text-secondary-700 bg-secondary-100 hover:bg-secondary-200 rounded-lg transition-colors';
 		cancelButton.textContent = 'キャンセル';
-		cancelButton.onclick = () => this.close(false);
+		cancelButton.onclick = (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			this.close(false);
+		};
 
 		const confirmButton = document.createElement('button');
 		confirmButton.className = 'flex-1 px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors';
 		confirmButton.textContent = 'ブロック';
-		confirmButton.onclick = () => this.close(true);
+		confirmButton.onclick = (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			this.close(true);
+		};
 
 		buttonContainer.appendChild(cancelButton);
 		buttonContainer.appendChild(confirmButton);
