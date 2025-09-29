@@ -8,7 +8,7 @@ export class GameEngine {
   private rightPaddle: PaddleState;
   private baseSpeed: number;
   private message: string | null = null;
-  private aiThreshold: number = 50;
+  private aiThreshold: number = 80;
   private aiReactionDelay: number = 0.5;
   private lastReactionTime: number = 0;
 
@@ -42,7 +42,6 @@ export class GameEngine {
       this.updateAIPaddle(deltaTime);
     }
 
-    // Right paddle uses Arrow Up/Down (local player in remote game)
     if (keysPressed['ArrowUp']) {
       this.rightPaddle.y = Math.max(0, this.rightPaddle.y - paddleMovement);
     }
@@ -61,17 +60,19 @@ export class GameEngine {
     const ballSpeedX = this.ball.speedX;
     const ballSpeedY = this.ball.speedY;
 
-    // Only react when ball is moving towards the left paddle
     if (ballSpeedX < 0) {
-      // Simple prediction - just follow the ball with some delay
-      const timeToReachPaddle = Math.abs(ballX - 50) / Math.abs(ballSpeedX);
-      const predictedY = ballY + (ballSpeedY * timeToReachPaddle);
+      const timeToReachPaddle = Math.abs(ballX - this.dimensions.paddleWidth) / Math.abs(ballSpeedX);
+      const predictionError = (Math.random() - 0.5) * 80;
+      const predictedY = ballY + (ballSpeedY * timeToReachPaddle) + predictionError;
 
-      const distance = predictedY - (this.leftPaddle.y + this.dimensions.paddleHeight / 2);
-
-      // Check if enough time has passed since last reaction
       const currentTime = Date.now();
-      if (currentTime - this.lastReactionTime >= this.aiReactionDelay * 1000) {
+      const timeSinceLastReaction = currentTime - this.lastReactionTime;
+      const requiredDelay = this.aiReactionDelay * 1000;
+
+      if (timeSinceLastReaction >= requiredDelay) {
+        const paddleCenter = this.leftPaddle.y + this.dimensions.paddleHeight / 2;
+        const distance = predictedY - paddleCenter;
+
         if (Math.abs(distance) > this.aiThreshold) {
           if (distance > 0) {
             this.leftPaddle.y = Math.min(
@@ -82,6 +83,7 @@ export class GameEngine {
             this.leftPaddle.y = Math.max(0, this.leftPaddle.y - paddleMovement);
           }
           this.lastReactionTime = currentTime;
+          this.aiReactionDelay = 0;
         }
       }
     }
@@ -97,9 +99,11 @@ export class GameEngine {
     if (this.ball.y - this.ball.radius < 0) {
       this.ball.y = this.ball.radius;
       this.ball.speedY = -this.ball.speedY;
+      this.updateAIParameters();
     } else if (this.ball.y + this.ball.radius > this.dimensions.height) {
       this.ball.y = this.dimensions.height - this.ball.radius;
       this.ball.speedY = -this.ball.speedY;
+      this.updateAIParameters();
     }
 
     if (this.checkLeftPaddleCollision(previousBallX, previousBallY)) {
@@ -153,21 +157,16 @@ export class GameEngine {
   }
 
   private adjustBallAngle(paddleY: number): void {
-    // Calculate where on the paddle the ball hit (0 = top, 1 = bottom)
     const paddleCenter = paddleY + this.dimensions.paddleHeight / 2;
     const hitPosition = (this.ball.y - paddleCenter) / (this.dimensions.paddleHeight / 2);
 
-    // Clamp hit position between -1 and 1
     const clampedHitPosition = Math.max(-1, Math.min(1, hitPosition));
 
-    // Adjust ball Y speed based on hit position
-    const maxAngle = Math.PI / 4; // 45 degrees max angle
+    const maxAngle = Math.PI / 4;
     const angle = clampedHitPosition * maxAngle;
 
-    // Calculate new speed maintaining the same total speed
     const currentSpeed = Math.sqrt(this.ball.speedX * this.ball.speedX + this.ball.speedY * this.ball.speedY);
 
-    // Calculate new speeds maintaining the same total speed
     this.ball.speedY = Math.sin(angle) * currentSpeed;
     this.ball.speedX = Math.cos(angle) * currentSpeed * (this.ball.speedX > 0 ? 1 : -1);
   }
@@ -213,8 +212,9 @@ export class GameEngine {
   }
 
   private updateAIParameters(): void {
-    this.aiThreshold = 50 + Math.random() * 5;
-    this.aiReactionDelay = 0.002 + Math.random() * 0.008;
-    this.lastReactionTime = 0;
+    this.aiThreshold = 60 + Math.random() * 40;
+    if (this.aiReactionDelay === 0.5) {
+      this.aiReactionDelay = 0.25 + Math.random() * 0.05;
+    }
   }
 }
