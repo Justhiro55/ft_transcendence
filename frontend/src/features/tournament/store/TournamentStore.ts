@@ -10,6 +10,7 @@ import type {
 } from '../types/index.js';
 import { api } from '@shared/utils/api.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
+import { UserStore } from '@features/user/store/UserStore.js';
 
 // Enhanced TournamentStore following auth pattern
 export class TournamentStore extends Store<TournamentState> implements TournamentActions {
@@ -71,7 +72,13 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
     this.setState({ listLoading: true, listError: null });
 
     try {
-      await api.createTournament(name);
+      const ownerId = UserStore.getCurrentUser()?.id;
+      if (!ownerId) {
+        this.notificationStore.error('オーナーIDが取得できません');
+        this.setState({ listLoading: false });
+        return;
+      }
+      await api.createTournament(name, ownerId);
       this.setState({ success: `Tournament "${name}" created successfully!` });
       this.notificationStore.success(`Tournament "${name}" created successfully!`);
 
@@ -164,25 +171,6 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
     }
   }
 
-  private validatePlayerAlias(alias: string): boolean {
-    if (!alias || alias.trim() === '') {
-      this.notificationStore.error('Player name cannot be empty');
-      return false;
-    }
-
-    if (alias.length < 3 || alias.length > 20) {
-      this.notificationStore.error('Player name must be between 3 and 20 characters');
-      return false;
-    }
-
-    const validNameRegex = /^[A-Za-z0-9_-]+$/;
-    if (!validNameRegex.test(alias)) {
-      this.notificationStore.error('Player name can only contain letters, numbers, underscores, and hyphens');
-      return false;
-    }
-
-    return true;
-  }
 
   private handleApiError(error: unknown, defaultMessage: string, _alias?: string): void {
     let errorMessage = defaultMessage;
@@ -219,8 +207,6 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
   async registerPlayer(alias: string): Promise<void> {
     const currentState = this.getState();
     if (!currentState.tournament) return;
-
-    if (!this.validatePlayerAlias(alias)) return;
 
     try {
       const result = await api.enrollInTournament(currentState.tournament.id.toString(), alias);

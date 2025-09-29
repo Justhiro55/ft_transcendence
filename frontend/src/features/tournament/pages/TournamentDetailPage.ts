@@ -139,6 +139,8 @@ export class TournamentDetailPage extends BasePage {
   private renderTournamentView(main: HTMLElement, state: TournamentState): void {
     if (!state.tournament) return;
 
+    // サイドバーに招待ボタンを移動したため、元の招待ボタンUIは削除
+
     if (!this.tournamentSidebar) {
       this.tournamentSidebar = new TournamentSidebar(state.tournament, {
         onPlayerRegister: (alias: string) => tournamentStore.registerPlayer(alias),
@@ -207,13 +209,13 @@ export class TournamentDetailPage extends BasePage {
 
     this.gameManager.createGame(match, gameId, {
       onGameEnd: async (winnerId: number) => {
-        try {
-          await tournamentStore.setMatchResult(match.id, winnerId);
-        } catch (error) {
-          console.error('Error recording match result:', error);
-        } finally {
+        //try {
+        //  await tournamentStore.setMatchResult(match.id, winnerId);
+        //} catch (error) {
+        //  console.error('Error recording match result:', error);
+        //} finally {
           await this.handleGameEnd();
-        }
+        //}
       },
       onGameStateUpdate: async (gameState: GameState) => {
         await tournamentStore.updateGameState(gameId, gameState);

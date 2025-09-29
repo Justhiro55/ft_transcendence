@@ -30,5 +30,7 @@ export const DefaultGameConfig: Partial<GameConfig> = {
   showControls: false,
   showResetButton: false,
   player1Color: 'white',
-  player2Color: 'white'
+  player2Color: 'white',
+  aiEnabled: false,
+  isPracticeMode: false
 };

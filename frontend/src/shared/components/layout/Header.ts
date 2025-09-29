@@ -10,6 +10,8 @@ import { Link } from '../atoms/Link.js';
 import { Container } from '../layout/Container.js';
 import { Icon, IconNames } from '../atoms/Icon.js';
 import { Text } from '../atoms/Text.js';
+import { GoogleSignInButton } from '../atoms/google.js';
+import { authStore } from '@features/auth/store/AuthStore.js';
 
 export class Header {
   private element: HTMLElement;
@@ -61,6 +63,7 @@ export class Header {
         { text: HeaderText.home, href: HeaderRoutes.home },
         { text: HeaderText.practice, href: HeaderRoutes.practice },
         { text: HeaderText.tournaments, href: HeaderRoutes.tournaments },
+        { text: HeaderText.chat, href: HeaderRoutes.chat },
         { text: HeaderText.profile, href: HeaderRoutes.profile },
         {
           text: HeaderText.logout,
@@ -117,6 +120,16 @@ export class Header {
 
         nav.appendChild(userInfoContainer);
       }
+    }
+
+    if (!isAuthenticated) {
+      const GoogleSiginButtonDiv = GoogleSignInButton({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        callback: authStore.loginWithGoogle.bind(authStore),
+        scope: 'profile email',
+        type: 'standard'
+      })
+      nav.appendChild(GoogleSiginButtonDiv);
     }
 
     const container = Container({

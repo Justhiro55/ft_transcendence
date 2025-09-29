@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../database/db.sqlite"
+}
+
+model Message {
+  id           String   @id @default(uuid())
+  content      String
+  senderId     Int      @map("sender_id")
+  receiverId   Int      @map("receiver_id")
+  type         String   @default("text")
+  gameInviteId String?  @map("game_invite_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  gameInvite   GameInvite? @relation(fields: [gameInviteId], references: [id], onDelete: SetNull)
+
+  @@map("messages")
+}
+
+model GameInvite {
+  id           String   @id @default(uuid())
+  inviterId    Int      @map("inviter_id")
+  inviteeId    Int      @map("invitee_id")
+  tournamentId Int      @map("tournament_id")
+  token        String   @unique @map("token")
+  status       String   @default("pending")
+  expiresAt    DateTime @map("expires_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+  messages     Message[]
+
+  @@map("game_invites")
+}

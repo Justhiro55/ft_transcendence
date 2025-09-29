@@ -2,8 +2,9 @@ import { GameEngine } from './GameEngine.js';
 import { GameRenderer } from './GameRenderer.js';
 import { GameUI } from './GameUI.js';
 import { GameStore } from '../store/GameStore.js';
-import type { GameDimensions, GameState, PongGameConfig } from '../types/index.js';
+import type { GameDimensions, GameState, PongGameConfig, BallState, PaddleState } from '../types/index.js';
 import { DefaultGameConfig, GameConstants, GameInputKeys } from '../constants/index.js';
+import { api } from '@shared/utils/api.js';
 
 export class PongGame {
   private canvas: HTMLCanvasElement;
@@ -27,21 +28,23 @@ export class PongGame {
 
   private unsubscribeFromStore: (() => void) | null = null;
 
+  private ws: WebSocket | null = null;
+
   constructor(config: PongGameConfig) {
     this.config = { ...DefaultGameConfig, ...config };
 
     this.dimensions = {
-              width: this.config.canvasWidth || DefaultGameConfig.canvasWidth!,
-        height: this.config.canvasHeight || DefaultGameConfig.canvasHeight!,
-              paddleWidth: GameConstants.paddleWidth,
-        paddleHeight: GameConstants.paddleHeight
+      width: this.config.canvasWidth || DefaultGameConfig.canvasWidth!,
+      height: this.config.canvasHeight || DefaultGameConfig.canvasHeight!,
+      paddleWidth: GameConstants.paddleWidth,
+      paddleHeight: GameConstants.paddleHeight
     };
 
     this.canvas = this.createCanvas();
     this.gameEngine = new GameEngine(
       this.dimensions,
-              this.config.paddleSpeed || DefaultGameConfig.paddleSpeed!,
-        this.config.ballSpeed || DefaultGameConfig.ballSpeed!
+      this.config.paddleSpeed || DefaultGameConfig.paddleSpeed!,
+      this.config.ballSpeed || DefaultGameConfig.ballSpeed!
     );
     this.gameRenderer = new GameRenderer(this.canvas, this.dimensions, this.config);
     this.gameUI = new GameUI(this.config);
@@ -49,6 +52,10 @@ export class PongGame {
     this.setupEventListeners();
     this.initializeScores();
     this.initializeStore();
+
+    if (this.config.gameId) {
+      this.initalizeWebsocket();
+    }
   }
 
   private initializeStore(): void {
@@ -73,6 +80,55 @@ export class PongGame {
         this.updateScore();
       }
     });
+  }
+
+  initalizeWebsocket() {
+    try {
+      const baseurl = import.meta.env.VITE_API_URL || 'wss://localhost:3040';
+      console.log(baseurl);
+      console.log(this.config.gameId);
+      const wsUrl = baseurl + '/pingpong/api/games/' + this.config.gameId + '/websocket';
+
+      console.log(wsUrl);
+
+      this.ws = api.connectWebsocket(wsUrl);
+
+      this.ws.onmessage = (message) => {
+        try {
+          const update = JSON.parse(message.data);
+          if (update.position) {
+            this.updatePosition(update.position);
+          }
+          if (update.message || update.message === null) {
+            this.updateMessage(update.message);
+          }
+          if (update.score) {
+            this.setScores(update.score.left, update.score.right);
+          }
+          if (update.status) {
+            this.updateStatus(update.status);
+          }
+          if (update.status != 'end') {
+            this.draw();
+          }
+        } catch (error) {
+          console.error('Error parsing websocket message:', error);
+        }
+      }
+
+      this.ws.onclose = (event) => {
+        console.log('WebSocket closed:', event);
+        this.ws = null;
+      }
+
+      this.ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        GameStore.setError('Connection error occurred');
+      }
+    } catch (error) {
+      console.error('Failed to initialize websocket:', error);
+      GameStore.setError('Failed to connect to game server');
+    }
   }
 
   render(): HTMLElement {
@@ -157,7 +213,16 @@ export class PongGame {
       this.unsubscribeFromStore = null;
     }
 
+    if (this.ws) {
+      this.ws.close();
+    }
     GameStore.endGame();
+  }
+
+  private sendWebSocketMessage(message: any): void {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify(message));
+    }
   }
 
   getScores(): { left: number; right: number } {
@@ -177,10 +242,10 @@ export class PongGame {
     this.gameUI.updateScore(this.leftScore, this.rightScore);
 
     if (this.config.player1Id) {
-      GameStore.updateScore(this.config.player1Id, this.leftScore);
+      GameStore.updateScore(this.config.player1Id, p1s);
     }
     if (this.config.player2Id) {
-      GameStore.updateScore(this.config.player2Id, this.rightScore);
+      GameStore.updateScore(this.config.player2Id, p2s);
     }
   }
 
@@ -214,18 +279,31 @@ export class PongGame {
     }
 
     if (GameInputKeys.startGame.includes(e.key) && !this.gameStarted && this.gameActive) {
-      this.gameStarted = true;
+      // Only allow Enter key to start game in practice mode
+      if (this.config.isPracticeMode) {
+        this.gameStarted = true;
 
-      GameStore.setGameStarted(true);
+        GameStore.setGameStarted(true);
 
-      this.gameLoop();
+        this.gameLoop();
+      }
     }
 
     this.keysPressed[e.key] = true;
+    if (e.key === 'ArrowUp') {
+      this.sendWebSocketMessage({keydown: 'up'});
+    } else if (e.key === 'ArrowDown') {
+      this.sendWebSocketMessage({keydown: 'down'});
+    }
   }
 
   private handleKeyUp(e: KeyboardEvent): void {
     this.keysPressed[e.key] = false;
+    if (e.key === 'ArrowUp') {
+      this.sendWebSocketMessage({keyup: 'up'});
+    } else if (e.key === 'ArrowDown') {
+      this.sendWebSocketMessage({keyup: 'down'});
+    }
   }
 
   private initializeScores(): void {
@@ -243,7 +321,11 @@ export class PongGame {
     if (!this.gameActive) return;
 
     this.update();
-    this.draw();
+
+    if (!this.ws) {
+      this.draw();
+    }
+
     this.animationId = requestAnimationFrame(this.gameLoop.bind(this));
   }
 
@@ -256,11 +338,12 @@ export class PongGame {
       deltaTime = GameConstants.maxDeltaTime;
     }
 
-    this.gameEngine.updatePaddles(this.keysPressed, deltaTime);
+    this.gameEngine.updatePaddles(this.keysPressed, deltaTime, Boolean(this.config.aiEnabled), Boolean(this.config.isPracticeMode));
 
     if (!this.gameStarted) return;
 
-    const scoreResult = this.gameEngine.updateBall(deltaTime);
+    // Disable local updateBall in tournament games as server handles game state
+    const scoreResult = this.config.isPracticeMode ? this.gameEngine.updateBall(deltaTime) : null;
 
     if (scoreResult === 'left') {
       this.leftScore++;
@@ -293,17 +376,34 @@ export class PongGame {
     const leftPaddle = this.gameEngine.getLeftPaddle();
     const rightPaddle = this.gameEngine.getRightPaddle();
 
+    this.sendWebSocketMessage({ball, leftPaddle, rightPaddle});
+  }
+
+  updateStatus(status: string): void {
+    if (status === 'end') {
+      this.checkWinCondition();
+    }
+  }
+
+  updatePosition(positions: { ball: BallState, leftPaddle: PaddleState, rightPaddle: PaddleState }): void {
+    const { ball, leftPaddle, rightPaddle } = positions;
     GameStore.updateBallPosition(ball.x, ball.y, ball.speedX, ball.speedY);
     GameStore.updatePaddlePosition('left', leftPaddle.y);
     GameStore.updatePaddlePosition('right', rightPaddle.y);
+    this.gameEngine.setPositions(ball, leftPaddle, rightPaddle);
+  }
+
+  updateMessage(message: string): void {
+    this.gameEngine.setMessage(message);
   }
 
   private draw(): void {
     const ball = this.gameEngine.getBall();
     const leftPaddle = this.gameEngine.getLeftPaddle();
     const rightPaddle = this.gameEngine.getRightPaddle();
+    const message = this.gameEngine.getMessage();
 
-    this.gameRenderer.render(ball, leftPaddle, rightPaddle, this.gameStarted, this.gameActive);
+    this.gameRenderer.render(ball, leftPaddle, rightPaddle, true, true, message);
   }
 
   private async handleScoreUpdate(playerId?: number, newScore?: number): Promise<void> {

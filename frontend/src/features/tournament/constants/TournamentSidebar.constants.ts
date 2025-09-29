@@ -8,13 +8,19 @@ export const TournamentSidebarText = {
   registerPlayer: 'Register Player',
   roundPrefix: 'Round: ',
   notStarted: 'Not started',
+  joinTournament: 'トーナメントに参加',
+  yourName: 'あなたの名前',
+  joinButton: '参加する',
+  alreadyJoined: '参加済み',
+  loginRequired: 'ログインして参加',
+  loginButton: 'ログイン'
 };
 
 export const TournamentSidebarClassnames = {
   sidebar: 'w-80 bg-[#232946] bg-opacity-90 border-r border-gray-200 p-6 overflow-y-auto text-gray-100',
   backButton: 'mb-4 text-white hover:text-blue-300 flex items-center',
   tournamentCard: 'mb-6 p-4 bg-white rounded-lg border border-gray-200 text-gray-800 shadow-md',
-  tournamentTitle: 'text-xl font-bold mb-2',
+  tournamentTitle: 'text-xl font-bold mb-2 break-words overflow-wrap-anywhere word-break-break-all',
   statusRow: 'flex items-center gap-2 mb-2',
   statusBadge: 'px-2 py-1 rounded-full text-xs font-medium',
   roundText: 'text-gray-600 text-sm',

@@ -19,6 +19,7 @@ export interface TournamentInfo {
   id: number;
   name: string;
   status: string;
+  ownerId?: number;
   currentRound: number;
   winnerId?: number;
   createdAt: string;

@@ -13,6 +13,7 @@ dev-debug.log
 # Dependency directories
 # Environment variables
 .env
+client_secret*
 # Editor directories and files
 .idea
 .vscode
@@ -46,6 +47,9 @@ frontend/dist/
 backend/database/*.sqlite
 # Prisma generated files
 backend/src/generated/
+pingpong-service/src/generated/
+user-service/src/generated/
+livechat-service/src/generated/
 *.sqlite
 *.sqlite3
 *.db
@@ -69,3 +73,9 @@ scripts/
 .gemini/
 elk/elasticsearch/certs/
 .gemini/
+
+# Kiro AI assistant files
+.kiro/
+
+# Branch separation planning documents
+BRANCH_SEPARATION_PLAN*.md

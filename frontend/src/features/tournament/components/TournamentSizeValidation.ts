@@ -3,7 +3,7 @@ import {
   TournamentSizeValidationClassnames,
   TournamentSizeValidationText,
 } from '../constants/TournamentSizeValidation.constants.js';
-import { Container, Text, Button } from '@shared/components/index.js';
+import { Container, Text, Button, Card } from '@shared/components/index.js';
 
 interface TournamentSizeValidationProps {
   playerCount: number;
@@ -15,7 +15,8 @@ export function TournamentSizeValidation({
   playerCount,
   tournamentStatus,
   onTournamentStart,
-}: TournamentSizeValidationProps): HTMLElement {
+  isOwner = false,
+}: TournamentSizeValidationProps & { isOwner?: boolean }): HTMLElement {
   const validTournamentSizes = TournamentSidebarConfig.validTournamentSizes;
   const isValid = validTournamentSizes.includes(playerCount as (typeof validTournamentSizes)[number]);
   const nextSize = validTournamentSizes.find(size => size > playerCount) || null;
@@ -35,6 +36,11 @@ export function TournamentSizeValidation({
     messageClass += ` ${TournamentSizeValidationClassnames.messageInvalid}`;
   }
 
+  // Add owner-only message if not owner
+  if (!isOwner && isValid && tournamentStatus === 'registration') {
+    message += '\n(トーナメントオーナーのみが開始できます)';
+  }
+
   const validationMessage = Text({
     as: 'div',
     className: messageClass,
@@ -49,12 +55,33 @@ export function TournamentSizeValidation({
   const children = [infoSection];
 
   if (tournamentStatus === 'registration') {
-    const startButton = Button({
-      className: TournamentSizeValidationClassnames.startButton,
-      text: TournamentSizeValidationText.startButton(playerCount),
-      onClick: onTournamentStart,
-    });
-    children.push(startButton);
+    if (isOwner) {
+      const startButton = Button({
+        className: TournamentSizeValidationClassnames.startButton,
+        text: TournamentSizeValidationText.startButton(playerCount),
+        onClick: onTournamentStart,
+      });
+      children.push(startButton);
+    } else {
+      // オーナー以外は「待機中」表示
+      const waitingText = Text({
+        as: 'div',
+        className: 'text-gray-800 text-center font-semibold mb-2',
+        children: '待機中',
+      });
+      const waitingDesc = Text({
+        as: 'p',
+        className: 'text-sm text-gray-600 mb-3',
+        children: 'トーナメントオーナーが開始するまでお待ちください'
+      });
+      const waitingCard = Card({
+        className: 'join-section bg-white rounded-lg border border-gray-200 p-4 mt-4',
+        content: Container({
+          children: [waitingText, waitingDesc]
+        })
+      });
+      children.push(waitingCard);
+    }
   }
 
   return Container({

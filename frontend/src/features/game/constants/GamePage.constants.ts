@@ -19,8 +19,8 @@ export const GamePageConfig = {
     canvasHeight: 400,
     paddleSpeed: 400,
     ballSpeed: 250,
-    player1Name: 'Player 1',
-    player2Name: 'Player 2',
+    player1Name: 'AI',
+    player2Name: 'Player',
     player1Color: 'white',
     player2Color: 'white',
     winningScore: 99,
@@ -28,5 +28,7 @@ export const GamePageConfig = {
     showResetButton: true,
     player1Id: 1,
     player2Id: 2,
+    aiEnabled: true,
+    isPracticeMode: true,
   }
 } as const;

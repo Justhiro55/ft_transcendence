@@ -2,9 +2,14 @@ import { HomePage } from './pages/HomePage.js';
 import { LoginPage } from '@features/auth/pages/LoginPage.js';
 import { RegisterPage } from '@features/auth/pages/RegisterPage.js';
 import { GamePage } from '@features/game/pages/GamePage.js';
+import { InviteGamePage } from '@features/game/pages/InviteGamePage.js';
 import { TournamentListPage } from '@features/tournament/pages/TournamentListPage.js';
 import { TournamentDetailPage } from '@features/tournament/pages/TournamentDetailPage.js';
 import { ProfilePage } from '@features/user/pages/ProfilePage.js';
+import { ProfileViewPage } from '@features/user/pages/ProfileViewPage.js';
+import { ChatPage } from '@features/chat/pages/ChatPage.js';
+import { StatsPage } from '@features/stats/pages/StatsPage.js';
+import { MatchHistoryPage } from '@features/stats/pages/MatchHistoryPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 import { ErrorPage } from './pages/ErrorPage.js';
 import { UserStore } from '@features/user/store/UserStore.js';
@@ -30,6 +35,12 @@ export class Router {
     { path: '/tournaments', component: TournamentListPage, requiresAuth: false },
     { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
+    { path: '/profile/:id', component: ProfileViewPage, requiresAuth: true },
+    { path: '/stats', component: StatsPage, requiresAuth: true },
+    { path: '/stats/:id', component: StatsPage, requiresAuth: true },
+    { path: '/match-history', component: MatchHistoryPage, requiresAuth: true },
+    { path: '/chat', component: ChatPage, requiresAuth: true },
+    { path: '/game/invite/:token', component: InviteGamePage, requiresAuth: false },
   ];
   private currentComponent: BasePage | null = null;
   private isNavigating: boolean = false;
@@ -171,7 +182,20 @@ export class Router {
       if (!appElement) {
         throw new Error("Root element '#app' not found");
       }
-      this.currentComponent = new route.component(route.params);
+      
+      // Special handling for ChatPage to pass global ChatStore
+      if (route.component === ChatPage) {
+        const bootstrap = (window as any).bootstrap;
+        const chatStore = bootstrap ? bootstrap.getChatStore() : null;
+        this.currentComponent = new ChatPage(chatStore);
+        // Pass route params if needed
+        if (route.params) {
+          (this.currentComponent as any).params = route.params;
+        }
+      } else {
+        this.currentComponent = new route.component(route.params);
+      }
+      
       this.currentComponent.mount(appElement);
 
       this.navigationProgress.complete();
@@ -224,3 +248,4 @@ export class Router {
     document.removeEventListener('click', this.handleLinkClick.bind(this));
   }
 }
+
