@@ -60,7 +60,7 @@ export class TournamentSidebar {
       this.isUserParticipating = false;
       return;
     }
-    
+
     // Check if current user has already joined the tournament
     this.isUserParticipating = !!currentUser.id && this.tournament.players.some(
       player => player.userId === parseInt(currentUser.id as string, 10)
@@ -113,7 +113,7 @@ export class TournamentSidebar {
 
   render(): HTMLElement {
     this.checkUserParticipation();
-    
+
     const backButton = Button({
       text: TournamentSidebarText.backToTournaments,
       className: TournamentSidebarClassnames.backButton,
@@ -243,7 +243,7 @@ export class TournamentSidebar {
     if (this.tournament?.status === 'registration') {
       children.push(this.renderTournamentSizeValidation(players.length));
     }
-  
+
     const section = Card({
       className: TournamentSidebarClassnames.playersSection,
       content: Container({
@@ -286,7 +286,7 @@ export class TournamentSidebar {
 
   private renderJoinTournamentSection(): HTMLElement {
     const currentUser = UserStore.getCurrentUser();
-    
+
     // If user is not authenticated, show login prompt
     if (!currentUser) {
       return Card({

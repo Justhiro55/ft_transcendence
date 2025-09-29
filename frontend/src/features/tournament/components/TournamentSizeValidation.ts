@@ -22,7 +22,6 @@ export function TournamentSizeValidation({
   const nextSize = validTournamentSizes.find(size => size > playerCount) || null;
 
 
-  // 툴팁 메시지만 버튼에 표시하고, 인라인 메시지는 제거
   const children = [];
 
   if (tournamentStatus === 'registration') {

@@ -64,7 +64,6 @@ export function PlayerCard({
     children
   });
 
-  // 왕관을 카드 레벨에서 추가
   if (isOwner) {
     const crown = document.createElement('span');
     crown.className = TournamentSidebarClassnames.playerCrown;
