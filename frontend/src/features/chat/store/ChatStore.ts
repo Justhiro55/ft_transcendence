@@ -36,7 +36,7 @@ export class ChatStore extends Store<ChatState> {
 		}
 
 		const wsUrl = `${import.meta.env.VITE_LIVECHAT_WEBSOCKET_URL}/ws?userId=${userId}`;
-		this.wsConnection = new WebSocket(wsUrl);
+		this.wsConnection = new WebSocket(wsUrl, 'wss');
 
 		this.wsConnection.onopen = () => {
 			this.reconnectAttempts = 0;

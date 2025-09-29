@@ -100,7 +100,7 @@ export class Api {
   private baseUrl: string;
 
   private constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
+    this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost`;
   }
 
   public static getInstance(): Api {
@@ -190,7 +190,7 @@ export class Api {
     const token = UserStore.getToken();
     const uri = path + '?token=' + token;
     const headers: Record<string, string> = {};
-    const ws = new WebSocket(uri);
+    const ws = new WebSocket(uri, 'wss');
     return ws;
   }
 
