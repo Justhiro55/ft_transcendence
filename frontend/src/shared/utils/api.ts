@@ -97,11 +97,8 @@ export enum ServiceUrl {
 
 export class Api {
   private static instance: Api;
-  private baseUrl: string;
 
-  private constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost`;
-  }
+  private constructor() {}
 
   public static getInstance(): Api {
     if (!Api.instance) {
@@ -151,7 +148,7 @@ export class Api {
     }
 
     try {
-      const response = await fetch(`${this.baseUrl}${fullEndpoint}`, {
+      const response = await fetch(`${fullEndpoint}`, {
         ...options,
         headers,
       });

@@ -12,7 +12,6 @@ COPY ./certs/server.crt /app/certs/server.crtL
 ARG NODE_ENV
 ARG CHOKIDAR_USEPOLLING
 ARG VITE_GOOGLE_CLIENT_ID
-ARG VITE_API_URL
 ARG VITE_LIVECHAT_WEBSOCKET_URL
 ARG VITE_PONG_WEBSOCKET_URL
 RUN npm pkg set scripts.build="tsc --noEmit || true && vite build"

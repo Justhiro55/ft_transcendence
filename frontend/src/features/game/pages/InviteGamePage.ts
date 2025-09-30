@@ -41,7 +41,7 @@ export class InviteGamePage extends BasePage {
     console.log('InviteGamePage token:', token, 'props:', this.token);
     const jwt = UserStore.getToken();
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/game-invite/${token}`, {
+      const res = await fetch(`/livechat/api/chat/game-invite/${token}`, {
         headers: {
           Authorization: `Bearer ${jwt}`,
         },
@@ -139,7 +139,7 @@ export class InviteGamePage extends BasePage {
     try {
       const jwt = UserStore.getToken();
       const tournamentId = this.inviteInfo?.debugInviteRes?.gameInvite?.props?.tournamentId ?? '';
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/game-invite/accept`, {
+      const res = await fetch(`/livechat/api/chat/game-invite/accept`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

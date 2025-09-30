@@ -92,7 +92,7 @@ export class InvitePlayerDialog {
       const token = UserStore.getToken();
       if (!token) throw new Error('認証が必要です');
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/users?limit=100`, {
+      const response = await fetch(`/auth/api/users?limit=100`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
@@ -190,7 +190,7 @@ export class InvitePlayerDialog {
     let errorMsg = '';
     try {
       const token = UserStore.getToken();
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/game-invite`, {
+      const res = await fetch(`/livechat/api/chat/game-invite`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

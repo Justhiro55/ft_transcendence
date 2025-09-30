@@ -101,7 +101,6 @@ services:
         - NODE_ENV=development
         - CHOKIDAR_USEPOLLING=true
         - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
-        - VITE_API_URL=https://localhost
         - VITE_LIVECHAT_WEBSOCKET_URL=/websocket/chat/
         - VITE_PONG_WEBSOCKET_URL=/websocket/pong/
     ports:
@@ -120,7 +119,6 @@ services:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
-      - VITE_API_URL=https://localhost
       - VITE_LIVECHAT_WEBSOCKET_URL=/websocket/chat/
       - VITE_PONG_WEBSOCKET_URL=/websocket/pong/
     networks:
