@@ -1,13 +1,10 @@
 export const schema = {
   type: 'object',
-  required: ['BACKEND_PORT', 'JWT_SECRET', 'DATABASE_PATH'],
+  required: ['BACKEND_PORT', 'JWT_SECRET'],
   properties: {
     BACKEND_PORT: {
       type: 'string',
       description: 'Do not use default value. Must be explicitly set.'
-    },
-    DATABASE_PATH: {
-      type: 'string'
     },
     JWT_SECRET: {
       type: 'string',

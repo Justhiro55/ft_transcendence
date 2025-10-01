@@ -32,7 +32,24 @@ export interface WebSocketMessage {
 	type: 'chat_message' | 'chat_message_sent' | 'chat_message_received' | 'user_status' | 'game_invite' | 'tournament_notification' | 'friend_request' | 'friend_request_accepted' | 'friend_removed' | 'user_blocked' | 'user_typing' | 'pong';
 	senderId?: number;
 	receiverId?: number;
-	data: any;
+	data: {
+		message?: Message;
+		partnerId?: number;
+		partnerInfo?: { email: string; displayName?: string; avatar?: string; isOnline?: boolean; lastSeen?: string };
+		conversationWith?: { email: string; displayName?: string; avatar?: string; isOnline?: boolean; lastSeen?: string };
+		direction?: string;
+		blockerId?: number;
+		userId?: number;
+		user?: User;
+		lastMessage?: Message;
+		conversations?: Array<{
+			userId: number;
+			user: User;
+			lastMessage?: Message;
+			messages: Message[];
+		}>;
+		error?: string;
+	};
 	timestamp: Date;
 }
 

@@ -4,6 +4,10 @@ import { Player, PlayerProps } from '../../domain/entities/Player.js';
 import bcrypt from 'bcrypt';
 
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
+  const tournamentCount = await prisma.tournament.count();
+  if (tournamentCount > 0) {
+    return;
+  }
 
   const tournament = await prisma.tournament.create({
     data: {
