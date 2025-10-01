@@ -84,10 +84,10 @@ export class PongGame {
 
   initalizeWebsocket() {
     try {
-      const baseurl = import.meta.env.VITE_API_URL || 'wss://localhost:3040';
+      const baseurl = import.meta.env.VITE_PONG_WEBSOCKET_URL || '/websocket/pong/';
       console.log(baseurl);
       console.log(this.config.gameId);
-      const wsUrl = baseurl + '/pingpong/api/games/' + this.config.gameId + '/websocket';
+      const wsUrl = baseurl + '/api/games/' + this.config.gameId + '/websocket';
 
       console.log(wsUrl);
 

@@ -63,7 +63,7 @@ class UserStoreImpl extends Store<UserState> {
         try {
           const token = this.getToken();
           if (token) {
-            fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/auth/api/users/me/online-status`, {
+            fetch(`/auth/api/users/me/online-status`, {
               method: 'PUT',
               headers: {
                 'Content-Type': 'application/json',

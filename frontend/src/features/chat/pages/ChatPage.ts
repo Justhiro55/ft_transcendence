@@ -25,10 +25,10 @@ export class ChatPage extends BasePage {
 	private currentTab: TabType = 'messages';
 	protected element: HTMLElement | null = null;
 
-	constructor(chatStore?: ChatStore) {
+  constructor() {
 		super();
 		// Use provided global ChatStore or create new one as fallback
-		this.chatStore = chatStore || new ChatStore();
+		this.chatStore = new ChatStore();
 		this.friendStore = new FriendStore();
 		this.conversationList = new ConversationList();
 		this.friendsList = new FriendsList();

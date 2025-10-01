@@ -36,7 +36,7 @@ export class ChatStore extends Store<ChatState> {
 		}
 
 		const wsUrl = `${import.meta.env.VITE_LIVECHAT_WEBSOCKET_URL}/ws?userId=${userId}`;
-		this.wsConnection = new WebSocket(wsUrl);
+		this.wsConnection = new WebSocket(wsUrl, 'wss');
 
 		this.wsConnection.onopen = () => {
 			this.reconnectAttempts = 0;
@@ -221,8 +221,8 @@ export class ChatStore extends Store<ChatState> {
 			if (!token) return;
 
 			// Get all messages for this conversation (API doesn't support 'since' parameter)
-			const url = `${import.meta.env.VITE_API_URL}/livechat/api/chat/messages/${userId}?limit=200`;
-
+			const url = `/livechat/api/chat/messages/${userId}?limit=200`;
+			
 			const response = await fetch(url, {
 				headers: {
 					'Authorization': `Bearer ${token}`
@@ -564,7 +564,7 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			// Send to backend API - no local optimistic update
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/messages`, {
+			const response = await fetch(`/livechat/api/chat/messages`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
@@ -623,7 +623,7 @@ export class ChatStore extends Store<ChatState> {
 			throw new Error('Authentication required');
 		}
 
-		const url = `${import.meta.env.VITE_API_URL}/livechat/api/chat/messages/${userId}?limit=${limit}&offset=${offset}`;
+		const url = `/livechat/api/chat/messages/${userId}?limit=${limit}&offset=${offset}`;
 
 		const response = await fetch(url, {
 			headers: {
@@ -713,7 +713,7 @@ export class ChatStore extends Store<ChatState> {
 				throw new Error('Authentication required');
 			}
 
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/conversations`, {
+			const response = await fetch(`/livechat/api/chat/conversations`, {
 				headers: {
 					'Authorization': `Bearer ${token}`
 				}
@@ -874,7 +874,7 @@ export class ChatStore extends Store<ChatState> {
 
 	public async sendGameInvite(inviteeId: number): Promise<boolean> {
 		try {
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/game-invite`, {
+			const response = await fetch(`/livechat/api/chat/game-invite`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

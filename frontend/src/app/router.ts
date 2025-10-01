@@ -185,9 +185,7 @@ export class Router {
       
       // Special handling for ChatPage to pass global ChatStore
       if (route.component === ChatPage) {
-        const bootstrap = (window as any).bootstrap;
-        const chatStore = bootstrap ? bootstrap.getChatStore() : null;
-        this.currentComponent = new ChatPage(chatStore);
+        this.currentComponent = new ChatPage();
         // Pass route params if needed
         if (route.params) {
           (this.currentComponent as any).params = route.params;
