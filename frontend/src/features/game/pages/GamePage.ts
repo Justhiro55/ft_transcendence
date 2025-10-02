@@ -101,7 +101,6 @@ export class GamePage extends BasePage {
 
     const gameConfig: PongGameConfig = {
       ...plainDefaultConfig,
-      gameId: `game-${Date.now()}`,
       onGameEnd: winnerId => {
         console.log(`Game ended. Winner: ${winnerId}`);
       },

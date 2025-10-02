@@ -7,6 +7,7 @@ import {
   getMatchStatusText,
 } from '../constants/index.js';
 import type { TournamentInfo, TournamentMatch, AnnouncementData } from '../types/index.js';
+import { UserStore } from '@features/user/store/UserStore.js';
 
 export class TournamentMatches {
   private tournament: TournamentInfo;
@@ -197,15 +198,29 @@ export class TournamentMatches {
       size: 'sm',
     });
 
+    const isOwner = this.isCurrentUserOwner();
+
     let actionElement: HTMLElement | null = null;
     if (match.status === 'ready' || match.status === 'pending' || match.status === 'announced') {
-      actionElement = Button({
+      const handleStart = () => {
+        if (!this.isCurrentUserOwner()) return;
+        void this.onStartGame(match, startButton);
+      };
+
+      const startButton = Button({
         text: TournamentMatchesText.startGame,
         className: TournamentMatchesClassnames.currentActionButton,
-        onClick: () => {
-          void this.onStartGame(match, actionElement as HTMLButtonElement);
-        },
+        onClick: handleStart,
       });
+
+      if (!isOwner) {
+        startButton.disabled = true;
+        startButton.textContent = TournamentMatchesText.ownerOnlyStart;
+        startButton.title = TournamentMatchesText.ownerOnlyTooltip;
+        startButton.className = `${TournamentMatchesClassnames.currentActionButton} opacity-60 cursor-not-allowed`;
+      }
+
+      actionElement = startButton;
     } else if (match.status === 'in_progress') {
       const gameId = (match.game as { id: string | undefined })?.id || match.gameId;
       if (gameId) {
@@ -246,5 +261,23 @@ export class TournamentMatches {
 
   destroy(): void {
 
+  }
+
+  private isCurrentUserOwner(): boolean {
+    if (!this.tournament?.ownerId) {
+      return false;
+    }
+
+    const currentUser = UserStore.getCurrentUser();
+    if (!currentUser?.id) {
+      return false;
+    }
+
+    const parsedUserId = parseInt(currentUser.id, 10);
+    if (Number.isNaN(parsedUserId)) {
+      return false;
+    }
+
+    return parsedUserId === this.tournament.ownerId;
   }
 }

@@ -6,7 +6,7 @@ export class TournamentController {
 
   async createTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
-      const { name } = request.body as { name: string };
+      const { name, ownerAlias } = request.body as { name: string; ownerAlias?: string };
       const ownerId = (request as any).user?.id;
 
       if (!name) {
@@ -19,7 +19,7 @@ export class TournamentController {
         return;
       }
 
-      const tournament = await this.tournamentService.createTournament(name, ownerId);
+      const tournament = await this.tournamentService.createTournament(name, ownerId, ownerAlias);
       reply.code(201).send(tournament);
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });

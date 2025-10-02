@@ -59,9 +59,6 @@ export function GoogleSignInButton(props: GoogleSiginButtonProps) {
     renderGoogleSigninButton();
   } else {
     window.addEventListener('load', renderGoogleSigninButton)
-    if (document.readyState === 'complete') {
-      renderGoogleSigninButton();
-    } 
   }
   return div;
 }

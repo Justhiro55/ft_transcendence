@@ -413,10 +413,14 @@ export class ChatService {
         return { success: false, error: "Game invite not found" };
       }
 
-      if (gameInvite.status !== "pending") {
+       if (gameInvite.status === "accepted") {
+        return { success: true, error: "Game invite already accepted" };
+       }
+
+       if (gameInvite.status !== "pending") {
         return {
           success: false,
-          error: `this game invited is fucked up.`,
+          error: `This game invite is no longer valid.`,
         };
       }
 
