@@ -289,7 +289,7 @@ export class ChatService {
 
       // Create invitation message
       const inviteMessage = new Message({
-        content: `${inviter.email} invited you to play Pong!\n${process.env.FRONTEND_BASE_URL}/game/invite/${savedGameInvite.token}`,
+        content: `${inviter.email} invited you to play Pong!\n\nClick the link below to join:\n${process.env.FRONTEND_BASE_URL}/game/invite/${savedGameInvite.token}`,
         senderId: input.inviterId,
         receiverId: input.inviteeId,
         type: "game_invite",
@@ -413,11 +413,11 @@ export class ChatService {
         return { success: false, error: "Game invite not found" };
       }
 
-       if (gameInvite.status === "accepted") {
+      if (gameInvite.status === "accepted") {
         return { success: true, error: "Game invite already accepted" };
-       }
+      }
 
-       if (gameInvite.status !== "pending") {
+      if (gameInvite.status !== "pending") {
         return {
           success: false,
           error: `This game invite is no longer valid.`,
@@ -466,13 +466,16 @@ export class ChatService {
     try {
       // Use provided system account ID or default
       const systemAccountId = input.systemAccountId;
-      
+
       // Verify system account exists
-      const systemAccount = await this.userRepository.findById(systemAccountId, jwt);
+      const systemAccount = await this.userRepository.findById(
+        systemAccountId,
+        jwt
+      );
       if (!systemAccount) {
         return {
           success: false,
-          error: `System account with ID ${systemAccountId} not found. Please ensure system account is created.`
+          error: `System account with ID ${systemAccountId} not found. Please ensure system account is created.`,
         };
       }
 
@@ -507,23 +510,26 @@ export class ChatService {
             sentCount++;
             details.push({
               recipientId,
-              success: true
+              success: true,
             });
           } else {
             failedCount++;
             details.push({
               recipientId,
               success: false,
-              error: result.error
+              error: result.error,
             });
           }
         } catch (error) {
-          console.error(`Failed to send notification to user ${recipientId}:`, error);
+          console.error(
+            `Failed to send notification to user ${recipientId}:`,
+            error
+          );
           failedCount++;
           details.push({
             recipientId,
             success: false,
-            error: String(error)
+            error: String(error),
           });
         }
       }
@@ -532,12 +538,12 @@ export class ChatService {
         success: true,
         sentCount,
         failedCount,
-        details
+        details,
       };
     } catch (error) {
       return {
         success: false,
-        error: `Failed to send tournament notifications: ${error}`
+        error: `Failed to send tournament notifications: ${error}`,
       };
     }
   }

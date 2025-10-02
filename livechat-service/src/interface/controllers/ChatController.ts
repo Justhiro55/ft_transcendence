@@ -196,7 +196,7 @@ export class ChatController {
 
   async sendNotification(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const { recipientIds, content, systemAccountId } = request.body as any;
+      const { recipientIds, content} = request.body as any;
 
       const userId = (request as any).user?.id;
 
@@ -222,7 +222,7 @@ export class ChatController {
         {
           recipientIds,
           content,
-          systemAccountId: systemAccountId || 1,
+          systemAccountId: userId,
         },
         jwt
       );

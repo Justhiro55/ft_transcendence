@@ -346,38 +346,31 @@ export class TournamentService {
         })
       );
 
-      // HTTP notification to livechat-service - synchronous execution for debugging
-      try {
-        console.log(`[DEBUG] Sending tournament start notification for tournament: ${tournament.name}`);
-        const players = await this.getTournamentPlayers(tournamentId);
-        const recipientIds = players
-          .map((player) => player.userId)
-          .filter((userId) => userId !== null);
+      // HTTP notification to livechat-service - non-blocking async execution
+      (async () => {
+        try {
+          const players = await this.getTournamentPlayers(tournamentId);
+          const recipientIds = players
+            .map((player) => player.userId)
+            .filter((userId) => userId !== null);
 
-        console.log(`[DEBUG] Tournament players:`, players);
-        console.log(`[DEBUG] Recipient IDs:`, recipientIds);
-
-        if (recipientIds.length > 0) {
-          const notificationResult = await this.httpMessageRepository.sendTournamentNotification({
-            recipientIds,
-            content: `🏆 トーナメント「${
-              tournament.name
-            }」が開始されました！\n\n🥇 最初の試合:\n${firstMatchPlayers.join(
-              " vs "
-            )}\n\n皆さん、頑張ってください！`,
-          });
-          console.log(`[DEBUG] Notification sent successfully:`, notificationResult);
-        } else {
-          console.log(`[DEBUG] No recipients with user IDs found for notification`);
+          if (recipientIds.length > 0) {
+            await this.httpMessageRepository.sendTournamentNotification({
+              recipientIds,
+              content: `🏆 トーナメント「${
+                tournament.name
+              }」が開始されました！\n\n🥇 最初の試合:\n${firstMatchPlayers.join(
+                " vs "
+              )}\n\n皆さん、頑張ってください！`,
+            });
+          }
+        } catch (error) {
+          console.error(
+            "[JWT] Failed to send HTTP notification for tournament start:",
+            error
+          );
         }
-      } catch (error) {
-        console.error(
-          "[ERROR] Failed to send HTTP notification for tournament start:",
-          error
-        );
-        // Re-throw error to make it visible in the response
-        throw new Error(`Tournament started but notification failed: ${error instanceof Error ? error.message : String(error)}`);
-      }
+      })();
     }
 
     return updatedTournament;
@@ -631,38 +624,32 @@ export class TournamentService {
           })
         );
 
-        // HTTP notification to livechat-service - synchronous execution for debugging
-        try {
-          console.log(`[DEBUG] Sending next match notification for tournament: ${tournament.name}`);
-          const players = await this.getTournamentPlayers(tournamentId);
-          const recipientIds = players
-            .map((player) => player.userId)
-            .filter((userId) => userId !== null);
+        // HTTP notification to livechat-service - non-blocking async execution
+        (async () => {
+          try {
+            const players = await this.getTournamentPlayers(tournamentId);
+            const recipientIds = players
+              .map((player) => player.userId)
+              .filter((userId) => userId !== null);
 
-          console.log(`[DEBUG] Next match players:`, nextPlayers);
-          console.log(`[DEBUG] Recipient IDs:`, recipientIds);
-
-          if (recipientIds.length > 0) {
-            const notificationResult = await this.httpMessageRepository.sendTournamentNotification({
-              recipientIds,
-              content: `🏆 トーナメント「${
-                tournament.name
-              }」\n⏭️ 次の試合が決定しました！\n\n${nextPlayers.join(
-                " vs "
-              )}\n\n準備を整えてお待ちください。`,
-            });
-            console.log(`[DEBUG] Next match notification sent successfully:`, notificationResult);
-          } else {
-            console.log(`[DEBUG] No recipients with user IDs found for next match notification`);
+            if (recipientIds.length > 0) {
+              await this.httpMessageRepository.sendTournamentNotification({
+                recipientIds,
+                content: `🏆 トーナメント「${
+                  tournament.name
+                }」\n⏭️ 次の試合が決定しました！\n\n${nextPlayers.join(
+                  " vs "
+                )}\n\n準備を整えてお待ちください。`,
+              });
+            } else {
+            }
+          } catch (error) {
+            console.error(
+              "[ERROR] Failed to send HTTP notification for next match:",
+              error
+            );
           }
-        } catch (error) {
-          console.error(
-            "[ERROR] Failed to send HTTP notification for next match:",
-            error
-          );
-          // Continue execution even if notification fails
-          console.warn(`[WARN] Match result was set but notification failed`);
-        }
+        })();
       }
     }
 

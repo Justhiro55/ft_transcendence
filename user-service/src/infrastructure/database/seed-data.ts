@@ -5,6 +5,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
   // Create system notification account
   const systemAccountEmail = process.env.SYSTEM_ACCOUNT_EMAIL || "system@pingpong.internal";
   const systemAccountPassword = process.env.SYSTEM_ACCOUNT_PASSWORD;
+  const systemAccountDisplayName = process.env.SYSTEM_ACCOURT_DISPLAYNAME || "🏆 Pingpong運営";
   
   if (!systemAccountPassword) {
     throw new Error("SYSTEM_ACCOUNT_PASSWORD environment variable is required");
@@ -15,17 +16,16 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
   });
 
   if (!existingSystemAccount) {
-    // Use the password from environment variables for login capability
     const passwordHash = await bcrypt.hash(systemAccountPassword, 10);
 
     await prisma.user.create({
       data: {
         email: systemAccountEmail,
         passwordHash: passwordHash,
-        displayName: "🏆 Pingpong運営",
-        avatar: "/images/system-avatar.png", // You can add a system avatar image
-        isOnline: true, // Always shown as online
-        isRegisteredPassword: true, // Enable password login for JWT authentication
+        displayName: systemAccountDisplayName,
+        avatar: "/images/system-avatar.png",
+        isOnline: true,
+        isRegisteredPassword: true,
         isConnectedWithGoogle: false,
       },
     });
@@ -40,13 +40,11 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         where: { email: systemAccountEmail },
         data: {
           passwordHash: passwordHash,
+          displayName: systemAccountDisplayName,
           isRegisteredPassword: true,
         },
       });
       
-      console.log("System notification account updated to enable password login");
-    } else {
-      console.log("System notification account already exists with login capability");
     }
   }
 

@@ -79,7 +79,6 @@ export class SystemJwtManager {
 
         // Wait before retry (exponential backoff)
         const delay = delayMs * Math.pow(2, attempt - 1);
-        console.log(`Retrying in ${delay}ms...`);
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
@@ -108,7 +107,6 @@ export class SystemJwtManager {
       }
 
       const data = (await response.json()) as any;
-      console.log(`[DEBUG] Login response data:`, data);
 
       // user-serviceは token フィールドを返すので、それに合わせる
       if (!data.token) {
@@ -126,10 +124,7 @@ export class SystemJwtManager {
 
       // Schedule automatic refresh before expiration
       this.scheduleTokenRefresh();
-
-      console.log("System JWT token refreshed successfully");
     } catch (error) {
-      console.error("Failed to refresh system JWT token:", error);
       this.cachedToken = null;
       throw error;
     }
@@ -165,7 +160,7 @@ export class SystemJwtManager {
         try {
           await this.refreshToken();
         } catch (error) {
-          console.error("Automatic token refresh failed:", error);
+          throw error;
         }
       }, refreshTime);
     }
@@ -192,9 +187,7 @@ export class SystemJwtManager {
   async initialize(): Promise<void> {
     try {
       await this.refreshToken();
-      console.log("SystemJwtManager initialized successfully");
     } catch (error) {
-      console.error("Failed to initialize SystemJwtManager:", error);
       throw error;
     }
   }
