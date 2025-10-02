@@ -198,6 +198,12 @@ export class ChatController {
     try {
       const { recipientIds, content, systemAccountId } = request.body as any;
 
+      const userId = (request as any).user?.id;
+
+      if (!userId) {
+        return reply.code(401).send({ error: "Unauthorized" });
+      }
+
       if (!recipientIds || !Array.isArray(recipientIds) || recipientIds.length === 0) {
         return reply.code(400).send({ error: "recipientIds array is required" });
       }

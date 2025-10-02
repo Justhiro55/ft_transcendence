@@ -18,7 +18,6 @@ import { HttpBlockRepository } from "../infrastructure/repositories/HttpBlockRep
 import { HttpUserRepository } from "../infrastructure/repositories/HttpUserRepository.js";
 import { HttpTournamentRepository } from "../infrastructure/repositories/HttpTournamentRepository.js";
 import { PrismaClient } from "../generated/prisma/index.js";
-import { MTLSServiceAuth } from "../infrastructure/auth/MTLSServiceAuth.js";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -114,21 +113,6 @@ export default fp(
         lifetime: Lifetime.SINGLETON,
         injectionMode: "CLASSIC",
       }),
-    });
-
-    // Authentication services
-    container.register({
-      mtlsAuth: asFunction(
-        () => {
-          return new MTLSServiceAuth({
-            allowedServices: ['pingpong-service', 'user-service', 'gateway'],
-            requireClientCert: true
-          });
-        },
-        {
-          lifetime: Lifetime.SINGLETON,
-        }
-      ),
     });
 
     fastify.decorate("diContainer", container);

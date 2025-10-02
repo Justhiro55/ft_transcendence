@@ -1,84 +1,82 @@
 import fetch from "node-fetch";
-import https from "https";
 import fs from "fs";
-import { MessageRepository } from "../../application/ports/MessageRepository.js";
+import https from "https";
+import { getSystemJwtManager } from "../services/SystemJwtManager.js";
 
-// mTLS用の証明書設定
 const caCert = fs.readFileSync("/app/certs/ca.crt");
-const clientCert = fs.readFileSync("/app/certs/server.crt"); // pingpong-serviceの証明書
-const clientKey = fs.readFileSync("/app/certs/server.key");   // pingpong-serviceの秘密鍵
-
-// mTLS対応のHTTPS agent
-const mtlsAgent = new https.Agent({
-  ca: caCert,                    // 相手のサーバー証明書を検証するためのCA証明書
-  cert: clientCert,              // 自分（pingpong-service）の身元を証明するクライアント証明書
-  key: clientKey,                // クライアント証明書に対応する秘密鍵
-  rejectUnauthorized: true,      // 無効な証明書を拒否
+const Agent = new https.Agent({
+  ca: caCert,
+  rejectUnauthorized: true,
 });
 
 const LIVECHAT_SERVICE_BASE_URL =
   process.env.LIVECHAT_SERVICE_BASE_URL || "https://livechat-service:3000";
 
-const secretKey =
-  process.env.SERVICE_SECRET_KEY ||
-  "development-secret-key-change-in-production";
-
-const serviceId = "pingpong-service";
-
-export interface IsBlockedApiResponseData {
-  success: boolean;
-  isBlocked: boolean;
-  error?: string;
+export interface NotificationData {
+  recipientIds: number[];
+  content: string;
 }
 
-export class HttpMessageRepository implements MessageRepository {
+export interface NotificationResult {
+  success: boolean;
+  message?: string;
+  error?: string;
+  successCount?: number;
+  failedCount?: number;
+}
+
+export class HttpMessageRepository {
   constructor() {}
 
-  async sendNotification(
-    recipientIds: number[],
-    content: string,
-    systemAccountId: number,
-    jwt: string
-  ): Promise<boolean> {
+  async sendTournamentNotification(
+    notificationData: NotificationData
+  ): Promise<NotificationResult> {
     try {
-      // mTLS認証では、証明書による認証を使用するため、従来のヘッダーベース認証は不要
+      // Get valid JWT token from SystemJwtManager
+      const jwtManager = getSystemJwtManager();
+      const token = await jwtManager.getValidToken();
+
       const response = await fetch(
         `${LIVECHAT_SERVICE_BASE_URL}/api/chat/notification`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${jwt}`,
             "Content-Type": "application/json",
-            // mTLS認証により、x-service-idとx-service-tokenは不要
+            Authorization: `Bearer ${token}`,
           },
-          agent: mtlsAgent, // mTLS対応のagentを使用
-          body: JSON.stringify({
-            recipientIds,
-            content,
-            systemAccountId,
-          }),
+          body: JSON.stringify(notificationData),
+          agent: Agent,
         }
       );
 
       if (!response.ok) {
-        console.error(
-          `Failed to send notification: ${response.status} ${response.statusText}`
+        const errorText = await response.text();
+        throw new Error(
+          `Notification failed: ${response.status} - ${errorText}`
         );
-        const errorBody = await response.text();
-        console.error("Error response:", errorBody);
-        return false;
       }
 
-      const data = (await response.json()) as any;
-      console.log(
-        `Notification sent successfully. Sent: ${
-          data.sentCount || 0
-        }, Failed: ${data.failedCount || 0}`
-      );
-      return data.success || false;
+      const result = (await response.json()) as NotificationResult;
+      console.log("Tournament notification sent successfully:", result);
+
+      return result;
     } catch (error) {
-      console.error("Failed to send notification:", error);
-      return false;
+      console.error("Failed to send tournament notification:", error);
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Unknown error occurred",
+      };
     }
   }
+}
+
+// Singleton instance
+let httpMessageRepositoryInstance: HttpMessageRepository | null = null;
+
+export function getHttpMessageRepository(): HttpMessageRepository {
+  if (!httpMessageRepositoryInstance) {
+    httpMessageRepositoryInstance = new HttpMessageRepository();
+  }
+  return httpMessageRepositoryInstance;
 }

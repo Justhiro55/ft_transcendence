@@ -9,6 +9,7 @@ import { MessageRepository } from "../ports/MessageRepository.js";
 import { GameService } from "./GameService.js";
 import { PlayerService } from "./PlayerService.js";
 import { v4 as uuidv4 } from "uuid";
+import { getHttpMessageRepository } from "../../infrastructure/repositories/HttpMessageRepository.js";
 
 interface MatchResponse {
   id: string;
@@ -41,6 +42,8 @@ interface GameResponse {
 }
 
 export class TournamentService {
+  private httpMessageRepository = getHttpMessageRepository();
+
   constructor(
     private tournamentRepository: TournamentRepository,
     private gameService: GameService,
@@ -220,20 +223,6 @@ export class TournamentService {
     tournament.updatedAt = new Date();
     await this.tournamentRepository.update(tournament);
 
-    this.notifyTournamentParticipants(tournamentId, {
-      type: "tournament_notification",
-      data: {
-        type: "player_registered",
-        tournamentId,
-        player: {
-          id: player.id,
-          alias: player.alias.getValue(),
-          userId: player.userId,
-        },
-        message: `${player.alias.getValue()} joined the tournament`,
-      },
-    });
-
     return {
       id: player.id,
       alias: player.alias.getValue(),
@@ -291,16 +280,6 @@ export class TournamentService {
       );
     }
 
-    this.notifyTournamentParticipants(tournamentId, {
-      type: "tournament_notification",
-      data: {
-        type: "player_left",
-        tournamentId,
-        playerId,
-        message: `${player.alias.getValue()} left the tournament`,
-      },
-    });
-
     return updatedTournament;
   }
 
@@ -334,29 +313,58 @@ export class TournamentService {
       tournament
     );
 
-    // Notify all tournament participants that tournament has started
-    this.notifyTournamentParticipants(tournamentId, {
-      type: "tournament_notification",
-      data: {
-        type: "tournament_started",
-        tournamentId,
-        message: `Tournament "${tournament.name}" has started!`,
-        nextMatch: tournament.getNextMatch(),
-      },
-    });
+    // Notify tournament participants about tournament start and first match
+    const firstMatch = tournament.getNextMatch();
+    if (firstMatch) {
+      const firstMatchPlayers = await Promise.all(
+        firstMatch.playerIds.map(async (playerId: number) => {
+          try {
+            const player = await this.playerService.getPlayerById(playerId);
+            return player.alias.getValue();
+          } catch (error) {
+            return `Player ${playerId}`;
+          }
+        })
+      );
 
-    // Send chat notification for tournament start
-    await this.sendChatNotification(
-      tournamentId,
-      `🏆 トーナメント「${tournament.name}」が開始されました！\n\n第1回戦の対戦が決定しました。\n頑張ってください！`
-    );
+      // HTTP notification to livechat-service - synchronous execution for debugging
+      try {
+        console.log(`[DEBUG] Sending tournament start notification for tournament: ${tournament.name}`);
+        const players = await this.getTournamentPlayers(tournamentId);
+        const recipientIds = players
+          .map((player) => player.userId)
+          .filter((userId) => userId !== null);
+
+        console.log(`[DEBUG] Tournament players:`, players);
+        console.log(`[DEBUG] Recipient IDs:`, recipientIds);
+
+        if (recipientIds.length > 0) {
+          const notificationResult = await this.httpMessageRepository.sendTournamentNotification({
+            recipientIds,
+            content: `🏆 トーナメント「${
+              tournament.name
+            }」が開始されました！\n\n🥇 最初の試合:\n${firstMatchPlayers.join(
+              " vs "
+            )}\n\n皆さん、頑張ってください！`,
+          });
+          console.log(`[DEBUG] Notification sent successfully:`, notificationResult);
+        } else {
+          console.log(`[DEBUG] No recipients with user IDs found for notification`);
+        }
+      } catch (error) {
+        console.error(
+          "[ERROR] Failed to send HTTP notification for tournament start:",
+          error
+        );
+        // Re-throw error to make it visible in the response
+        throw new Error(`Tournament started but notification failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
 
     return updatedTournament;
   }
 
-  async getCurrentRoundMatches(
-    tournamentId: number
-  ): Promise<{
+  async getCurrentRoundMatches(tournamentId: number): Promise<{
     matches: any[];
     round: number;
     totalRounds: number;
@@ -526,26 +534,6 @@ export class TournamentService {
       })
     );
 
-    // WebSocket notification (existing)
-    this.notifyTournamentParticipants(tournamentId, {
-      type: "tournament_notification",
-      data: {
-        type: "match_started",
-        tournamentId,
-        matchId,
-        gameId: game.id,
-        players: players,
-        message: `Match started: ${players.join(" vs ")}`,
-      },
-    });
-
-    // Chat notification (new) - send to all tournament participants
-    await this.sendChatNotification(
-      tournamentId,
-      `🎮 試合が始まります！\n${players.join(" vs ")}\n準備してください！`,
-      matchId
-    );
-
     return {
       match: {
         id: match.id,
@@ -607,40 +595,8 @@ export class TournamentService {
     const winner = await this.playerService.getPlayerById(winnerId);
     const winnerName = winner.alias.getValue();
 
-    this.notifyTournamentParticipants(tournamentId, {
-      type: "tournament_notification",
-      data: {
-        type: "match_completed",
-        tournamentId,
-        matchId,
-        winnerId,
-        winnerName,
-        message: `Match completed! Winner: ${winnerName}`,
-      },
-    });
-
     // Check if tournament is completed (status might have changed during setMatchResult)
     if (updatedTournament.status === TournamentStatus.COMPLETED) {
-      this.notifyTournamentParticipants(tournamentId, {
-        type: "tournament_notification",
-        data: {
-          type: "tournament_completed",
-          tournamentId,
-          winnerId: tournament.winnerId,
-          winnerName: tournament.winnerId
-            ? (
-                await this.playerService.getPlayerById(tournament.winnerId)
-              ).alias.getValue()
-            : null,
-          message: `Tournament completed! Champion: ${
-            tournament.winnerId
-              ? (
-                  await this.playerService.getPlayerById(tournament.winnerId)
-                ).alias.getValue()
-              : "Unknown"
-          }`,
-        },
-      });
     } else {
       // Announce next match
       const nextMatch = tournament.getNextMatch();
@@ -656,24 +612,38 @@ export class TournamentService {
           })
         );
 
-        this.notifyTournamentParticipants(tournamentId, {
-          type: "tournament_notification",
-          data: {
-            type: "next_match_announced",
-            tournamentId,
-            nextMatchId: nextMatch.id,
-            players: nextPlayers,
-            message: `Next match: ${nextPlayers.join(" vs ")}`,
-          },
-        });
+        // HTTP notification to livechat-service - synchronous execution for debugging
+        try {
+          console.log(`[DEBUG] Sending next match notification for tournament: ${tournament.name}`);
+          const players = await this.getTournamentPlayers(tournamentId);
+          const recipientIds = players
+            .map((player) => player.userId)
+            .filter((userId) => userId !== null);
 
-        // Send chat notification for next match
-        await this.sendChatNotification(
-          tournamentId,
-          `⏭️ 次の試合が決定しました！\n\n${nextPlayers.join(
-            " vs "
-          )}\n\n準備を整えてお待ちください。`
-        );
+          console.log(`[DEBUG] Next match players:`, nextPlayers);
+          console.log(`[DEBUG] Recipient IDs:`, recipientIds);
+
+          if (recipientIds.length > 0) {
+            const notificationResult = await this.httpMessageRepository.sendTournamentNotification({
+              recipientIds,
+              content: `🏆 トーナメント「${
+                tournament.name
+              }」\n⏭️ 次の試合が決定しました！\n\n${nextPlayers.join(
+                " vs "
+              )}\n\n準備を整えてお待ちください。`,
+            });
+            console.log(`[DEBUG] Next match notification sent successfully:`, notificationResult);
+          } else {
+            console.log(`[DEBUG] No recipients with user IDs found for next match notification`);
+          }
+        } catch (error) {
+          console.error(
+            "[ERROR] Failed to send HTTP notification for next match:",
+            error
+          );
+          // Continue execution even if notification fails
+          console.warn(`[WARN] Match result was set but notification failed`);
+        }
       }
     }
 
@@ -762,64 +732,5 @@ export class TournamentService {
 
   async deleteTournament(id: number): Promise<boolean> {
     return this.tournamentRepository.delete(id);
-  }
-
-  // Private method to notify tournament participants
-  private async notifyTournamentParticipants(
-    tournamentId: number,
-    message: any
-  ): Promise<void> {
-    if (!this.fastify?.wsManager) {
-      return; // WebSocket manager not available
-    }
-
-    try {
-      const players = await this.getTournamentPlayers(tournamentId);
-      const userIds = players
-        .map((player) => player.userId)
-        .filter((userId) => userId !== null);
-
-      this.fastify.wsManager.broadcastToUsers(userIds, message);
-    } catch (error) {
-      console.error("Failed to notify tournament participants:", error);
-    }
-  }
-
-  // Private method to send chat notifications via livechat-service
-  private async sendChatNotification(
-    tournamentId: number,
-    content: string,
-    matchId?: string
-  ): Promise<void> {
-    try {
-      const players = await this.getTournamentPlayers(tournamentId);
-      const recipientIds = players.map(player => player.userId).filter(userId => userId !== null);
-
-      if (recipientIds.length === 0) {
-        console.warn(`No valid user IDs found for tournament ${tournamentId}`);
-        return;
-      }
-
-      // System account ID for "🏆 Pingpong運営" (defined in user-service seed)
-      const systemAccountId = 1;
-
-      // Service token for authentication (should match the livechat-service auth)
-      const serviceToken = process.env.SERVICE_AUTH_TOKEN || 'development-service-token';
-
-      const success = await this.messageRepository.sendNotification(
-        recipientIds,
-        content,
-        systemAccountId,
-        serviceToken
-      );
-
-      if (success) {
-        console.log(`Chat notification sent successfully for tournament ${tournamentId}`);
-      } else {
-        console.error(`Failed to send chat notification for tournament ${tournamentId}`);
-      }
-    } catch (error) {
-      console.error('Failed to send chat notification:', error);
-    }
   }
 }

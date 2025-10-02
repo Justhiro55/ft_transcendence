@@ -3,17 +3,20 @@ import * as bcrypt from "bcrypt";
 
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
   // Create system notification account
-  const systemAccountEmail = "system@pingpong.internal";
+  const systemAccountEmail = process.env.SYSTEM_ACCOUNT_EMAIL || "system@pingpong.internal";
+  const systemAccountPassword = process.env.SYSTEM_ACCOUNT_PASSWORD;
+  
+  if (!systemAccountPassword) {
+    throw new Error("SYSTEM_ACCOUNT_PASSWORD environment variable is required");
+  }
+
   const existingSystemAccount = await prisma.user.findUnique({
     where: { email: systemAccountEmail },
   });
 
   if (!existingSystemAccount) {
-    // Generate a random complex password that won't be used for login
-    const randomPassword = Array.from({ length: 32 }, () =>
-      Math.random().toString(36).charAt(2)
-    ).join("");
-    const passwordHash = await bcrypt.hash(randomPassword, 10);
+    // Use the password from environment variables for login capability
+    const passwordHash = await bcrypt.hash(systemAccountPassword, 10);
 
     await prisma.user.create({
       data: {
@@ -22,14 +25,29 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         displayName: "🏆 Pingpong運営",
         avatar: "/images/system-avatar.png", // You can add a system avatar image
         isOnline: true, // Always shown as online
-        isRegisteredPassword: false, // Cannot login with password
+        isRegisteredPassword: true, // Enable password login for JWT authentication
         isConnectedWithGoogle: false,
       },
     });
 
-    console.log("System notification account created");
+    console.log("System notification account created with login capability");
   } else {
-    console.log("System notification account already exists");
+    // Update existing account to enable password login if needed
+    if (!existingSystemAccount.isRegisteredPassword) {
+      const passwordHash = await bcrypt.hash(systemAccountPassword, 10);
+      
+      await prisma.user.update({
+        where: { email: systemAccountEmail },
+        data: {
+          passwordHash: passwordHash,
+          isRegisteredPassword: true,
+        },
+      });
+      
+      console.log("System notification account updated to enable password login");
+    } else {
+      console.log("System notification account already exists with login capability");
+    }
   }
 
   console.log("Database initialized - ready for user registration");

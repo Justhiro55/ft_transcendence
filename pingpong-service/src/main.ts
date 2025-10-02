@@ -14,6 +14,7 @@ import fastifyCompress from "@fastify/compress";
 import fastifyRateLimit from "@fastify/rate-limit";
 import "./types/config.js";
 import getLoggerOptions from "./config/logger.config.js";
+import { getSystemJwtManager } from "./infrastructure/services/SystemJwtManager.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -128,6 +129,9 @@ const start = async () => {
     await app.register(websocket);
 
     await app.register(routes, { prefix: '/api' });
+
+    // System JWT Manager will be initialized lazily when first needed
+    app.log.info('System JWT Manager will be initialized on first use');
 
     await app.ready();
 

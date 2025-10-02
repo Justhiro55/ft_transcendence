@@ -31,4 +31,15 @@ export class HttpUserRepository implements UserRepository {
     const user = await res.json();
     return user as UserDTO;
   }
+
+  async isSystemAccout(userId: number, jwt: string): Promise<boolean> {
+    const user = await this.findById(userId, jwt);
+    if (!user)
+      return false;
+    
+    const systemAccountEmail = process.env.SYSTEM_ACCOUNT_EMAIL || 'system@pingpong.internal';
+    if (user.email === systemAccountEmail)
+      return true;
+    return false;
+  }
 }

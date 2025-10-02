@@ -6,7 +6,6 @@ import {
 } from "fastify";
 import { container } from "../../config/di.plugin.js";
 import { ChatController } from "../controllers/ChatController.js";
-import { MTLSServiceAuth } from "../../infrastructure/auth/MTLSServiceAuth.js";
 
 interface SendMessageBody {
   receiverId: number;
@@ -50,7 +49,6 @@ export default async function chatRoutes(
   options: FastifyPluginOptions
 ) {
   const chatController = container.resolve<ChatController>("chatController");
-  const mtlsAuth = container.resolve<MTLSServiceAuth>("mtlsAuth");
 
   // Send message
   fastify.post<{ Body: SendMessageBody }>(
@@ -314,16 +312,12 @@ export default async function chatRoutes(
     }
   );
 
-  // Send tournament notification (mTLS専用エンドポイント)
+  // Send tournament notification (JWT認証エンドポイント - mTLS廃止版)
   fastify.post<{ Body: SendNotificationBody }>(
     "/notification",
     {
-      // mTLS authentication for service-to-service communication
-      onRequest: [
-        async (request, reply) => {
-          await mtlsAuth.authenticate(request, reply);
-        }
-      ],
+      // JWT authentication for service-to-service communication
+      onRequest: [fastify.authenticate],
       schema: {
         body: {
           type: "object",
@@ -335,7 +329,6 @@ export default async function chatRoutes(
               minItems: 1
             },
             content: { type: "string", minLength: 1 },
-            systemAccountId: { type: "number", default: 1 }
           },
         },
       },
