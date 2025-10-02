@@ -1,26 +1,29 @@
 .invite-game-page {
-  background: linear-gradient(135deg, #222 60%, #444 100%);
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: linear-gradient(to bottom right, #1e1b4b, #7c3aed, #ec4899);
   font-family: 'Orbitron', 'Arial', sans-serif;
-  /* ページ全体中央寄せ */
 }
 
-.invite-game-section {
-  background: rgba(30, 30, 40, 0.95);
-  border-radius: 24px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+.invite-game-page-accepted {
+  min-height: 100vh;
+  background: linear-gradient(to bottom right, #1e1b4b, #7c3aed, #ec4899);
+  font-family: 'Orbitron', 'Arial', sans-serif;
+  position: relative;
+}
+
+.invite-game-content {
+  background: linear-gradient(to bottom right, #1e1b4b, #7c3aed, #ec4899);
+  border-radius: 0;
+  box-shadow: none;
   padding: 48px 40px;
-  max-width: 560px;
-  width: 90%;
+  width: 100%;
   text-align: center;
-  margin: auto;
-  min-height: 80vh;
+  margin: 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
 }
 
 .invite-title {
@@ -35,6 +38,7 @@
   font-size: 1.4rem;
   color: #ffd700;
   margin-bottom: 1.2rem;
+  text-align: center;
 }
 
 .invite-game-info {
@@ -74,19 +78,111 @@
 }
 
 .invite-accept-btn {
-  background: linear-gradient(90deg, #00ffcc 0%, #0077ff 100%);
-  color: #222;
+  background: #16a34a;
+  color: #fff;
   font-size: 1.3rem;
   font-weight: bold;
   border: none;
   border-radius: 12px;
   padding: 0.8rem 2.2rem;
-  margin-top: 1.5rem;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0,255,204,0.2);
+  box-shadow: 0 4px 16px rgba(22,163,74,0.2);
   transition: background 0.2s;
+  min-width: 120px;
 }
 .invite-accept-btn:hover {
-  background: linear-gradient(90deg, #0077ff 0%, #00ffcc 100%);
+  background: #15803d;
   color: #fff;
+}
+
+.invite-back-btn {
+  background: #6b7280;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 12px;
+  padding: 0.8rem 2.2rem;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  transition: background 0.2s;
+  min-width: 120px;
+}
+
+.invite-back-btn:hover {
+  background: #4b5563;
+}
+
+.invite-timer {
+  font-size: 1.2rem;
+  color: #ff6b6b;
+  font-weight: bold;
+  margin: 0.5rem 0;
+}
+
+.invite-timer.warning {
+  color: #ffd700;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.invite-status-error {
+  color: #ff6b6b;
+  font-weight: bold;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: rgba(255, 107, 107, 0.1);
+  border-radius: 8px;
+  border: 1px solid #ff6b6b;
+}
+
+.invite-buttons-container {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.invite-status-message {
+  color: #00ffcc;
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-top: 2rem;
+  text-align: center;
+  animation: pulse 2s infinite;
+}
+
+.invite-game-page-accepted .invite-game-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+.invite-loading-spinner {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.spinner-icon {
+  font-size: 3rem;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }

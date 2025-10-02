@@ -72,13 +72,22 @@ export class TournamentStore extends Store<TournamentState> implements Tournamen
     this.setState({ listLoading: true, listError: null });
 
     try {
-      const ownerId = UserStore.getCurrentUser()?.id;
+      const currentUser = UserStore.getCurrentUser();
+      const ownerId = currentUser?.id;
       if (!ownerId) {
         this.notificationStore.error('オーナーIDが取得できません');
         this.setState({ listLoading: false });
         return;
       }
-      await api.createTournament(name, ownerId);
+      const userState = UserStore.getState();
+      const resolvedAlias =
+        userState.profile?.displayName?.trim() ||
+        currentUser?.displayName?.trim() ||
+        currentUser?.name?.trim() ||
+        (currentUser?.email ? currentUser.email.split('@')[0] : null) ||
+        `User-${ownerId}`;
+
+      await api.createTournament(name, ownerId, resolvedAlias);
       this.setState({ success: `Tournament "${name}" created successfully!` });
       this.notificationStore.success(`Tournament "${name}" created successfully!`);
 

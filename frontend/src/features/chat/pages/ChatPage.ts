@@ -11,6 +11,8 @@ import { NewChatDialog } from '../components/NewChatDialog.js';
 import { TabNavigation, TabType } from '../components/TabNavigation.js';
 import { FriendsList } from '../components/FriendsList.js';
 import { Router } from '../../../app/router.js';
+import { Message } from '../types/chat.types.js';
+import { UserStore } from '../../user/store/UserStore.js';
 
 export class ChatPage extends BasePage {
 	private chatStore: ChatStore;
@@ -23,10 +25,10 @@ export class ChatPage extends BasePage {
 	private currentTab: TabType = 'messages';
 	protected element: HTMLElement | null = null;
 
-	constructor(chatStore?: ChatStore) {
+  constructor() {
 		super();
 		// Use provided global ChatStore or create new one as fallback
-		this.chatStore = chatStore || new ChatStore();
+		this.chatStore = new ChatStore();
 		this.friendStore = new FriendStore();
 		this.conversationList = new ConversationList();
 		this.friendsList = new FriendsList();
@@ -194,11 +196,11 @@ export class ChatPage extends BasePage {
 					displayName: friend.displayName
 				});
 			} else {
-				// Fallback - just set active conversation
-				this.chatStore.setActiveConversation(userId);
-			}
-			
-			// Switch to messages tab and load messages
+			// Fallback - just set active conversation
+			this.chatStore.setActiveConversation(userId);
+		}
+		
+		// Switch to messages tab and load messages
 			this.tabNavigation.setActiveTab('messages');
 			this.chatStore.loadMessages(userId);
 			this.chatWindow.focus();
@@ -291,39 +293,41 @@ export class ChatPage extends BasePage {
 		this.chatWindow.setBlockStateCallback(blockStateCallback);
 	}
 
-	private handleGameInvite(receiverId: number): void {
-
-		fetch('/api/chat/users/' + receiverId + '/game-invite', {
+	private handleGameInvite(receiverId: number, tournamentId?: number): void {
+		void fetch('/api/chat/users/' + receiverId + '/game-invite', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 			},
 			body: JSON.stringify({
-				expiresInMinutes: 5
+				expiresInMinutes: 5,
+				tournamentId: tournamentId || 1
 			})
 		})
 		.then(response => response.json())
-		.then(result => {
+		.then((result: { success: boolean; error?: string }) => {
 			if (result.success) {
 				SuccessToast.show('Game invite sent successfully!');
 			} else {
 				this.showError(result.error || 'Failed to send game invite');
 			}
 		})
-		.catch(error => {
+		.catch((error: unknown) => {
 			console.error('Error sending game invite:', error);
 			this.showError('Failed to send game invite');
 		});
 	}
 
-	private handleGameInviteResponse(data: { token: string; accept: boolean }): void {
-
-		fetch('/api/chat/game-invites/respond', {
+	private handleGameInviteResponse(data: { token: string; accept: boolean; tournamentId?: number }): void {
+		void fetch('/api/chat/game-invites/respond', {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify(data)
+			body: JSON.stringify({
+				token: data.token,
+				tournamentId: data.tournamentId || 1
+			})
 		})
 		.then(response => response.json())
 		.then(result => {
@@ -377,9 +381,9 @@ export class ChatPage extends BasePage {
 			if (!activeConversation || activeConversation.userId !== userId) {
 				throw new Error('User information not found');
 			}
-			
+
 			const dialog = new BlockUserDialog();
-			const confirmed = await dialog.show(activeConversation.user);
+			const { confirmed } = await dialog.show(activeConversation.user);
 			
 			if (confirmed) {
 				const result = await this.chatStore.blockUser(userId);
@@ -409,9 +413,9 @@ export class ChatPage extends BasePage {
 			if (!activeConversation || activeConversation.userId !== userId) {
 				throw new Error('User information not found');
 			}
-			
+
 			const dialog = new UnblockUserDialog();
-			const confirmed = await dialog.show(activeConversation.user);
+			const { confirmed } = await dialog.show(activeConversation.user);
 			
 			if (confirmed) {
 				const result = await this.chatStore.unblockUser(userId);

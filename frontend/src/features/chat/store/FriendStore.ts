@@ -127,7 +127,7 @@ export class FriendStore extends Store<FriendState> {
         return;
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/users?limit=100`, {
+      const response = await fetch(`/auth/api/users?limit=100`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

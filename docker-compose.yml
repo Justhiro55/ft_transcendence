@@ -94,8 +94,15 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: .
+      dockerfile: frontend/Dockerfile
       target: development
+      args:
+        - NODE_ENV=development
+        - CHOKIDAR_USEPOLLING=true
+        - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
+        - VITE_LIVECHAT_WEBSOCKET_URL=/websocket/chat/
+        - VITE_PONG_WEBSOCKET_URL=/websocket/pong/
     ports:
       - ${FRONTEND_PORT:-8080}:3000
     volumes:
@@ -112,9 +119,8 @@ services:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
-      - VITE_API_URL=https://localhost:8000
-      - VITE_LIVECHAT_WEBSOCKET_URL=wss://localhost:3050
-      - VITE_PONG_WEBSOCKET_URL=wss://localhost:3040
+      - VITE_LIVECHAT_WEBSOCKET_URL=/websocket/chat/
+      - VITE_PONG_WEBSOCKET_URL=/websocket/pong/
     networks:
       - frontend_network
       - backend_network
@@ -155,6 +161,22 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+
+  reverse-proxy:
+    build:
+      context: ./reverse-proxy/
+      dockerfile: Dockerfile
+    ports:
+      - 80:80
+      - 443:443
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - backend_network
+      - elk_network
+    # TODO
+    #healthcheck:
 
   elasticsearch:
     build: ./elk/elasticsearch

@@ -52,12 +52,27 @@ export class TournamentService {
     private fastify?: any
   ) {}
 
-  async createTournament(name: string, ownerId: number): Promise<Tournament> {
+  async createTournament(name: string, ownerId: number, ownerAlias?: string): Promise<Tournament> {
     const tournament = new TournamentEntity({
       name,
       ownerId,
     });
-    return this.tournamentRepository.create(tournament);
+
+    const createdTournament = await this.tournamentRepository.create(tournament);
+
+    try {
+      // Use provided alias or fallback to Owner-{id}
+      const alias = (ownerAlias ?? `Owner-${ownerId}`).trim();
+      const ownerPlayer = await this.playerService.createPlayerForTournament(alias, createdTournament.id, ownerId);
+      if (ownerPlayer.id && !createdTournament.players.includes(ownerPlayer.id)) {
+        createdTournament.players.push(ownerPlayer.id);
+      }
+    } catch (error) {
+      this.fastify?.log?.error('Failed to auto-register tournament owner as player:', error);
+    }
+
+    const reloadedTournament = await this.tournamentRepository.findById(createdTournament.id);
+    return reloadedTournament ?? createdTournament;
   }
 
   async getTournament(id: number): Promise<any | null> {
@@ -265,6 +280,10 @@ export class TournamentService {
       throw new Error(
         `Player with id ${playerId} is not registered for this tournament`
       );
+    }
+
+    if (tournament.ownerId && player.userId === tournament.ownerId) {
+      throw new Error('Tournament owner cannot be removed from the player list');
     }
 
     await this.playerService.deletePlayerFromTournament(playerId);

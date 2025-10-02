@@ -76,3 +76,6 @@ elk/elasticsearch/certs/
 
 # Kiro AI assistant files
 .kiro/
+
+# Branch separation planning documents
+BRANCH_SEPARATION_PLAN*.md

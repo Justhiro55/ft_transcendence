@@ -25,6 +25,7 @@ interface User {
   id: number;
   email: string;
   displayName?: string;
+  avatar?: string;
   isTwoFactorEnabled?: boolean;
   isOnline?: boolean;
   lastSeen?: string;
@@ -96,11 +97,8 @@ export enum ServiceUrl {
 
 export class Api {
   private static instance: Api;
-  private baseUrl: string;
 
-  private constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
-  }
+  private constructor() {}
 
   public static getInstance(): Api {
     if (!Api.instance) {
@@ -150,7 +148,7 @@ export class Api {
     }
 
     try {
-      const response = await fetch(`${this.baseUrl}${fullEndpoint}`, {
+      const response = await fetch(`${fullEndpoint}`, {
         ...options,
         headers,
       });
@@ -189,7 +187,7 @@ export class Api {
     const token = UserStore.getToken();
     const uri = path + '?token=' + token;
     const headers: Record<string, string> = {};
-    const ws = new WebSocket(uri);
+    const ws = new WebSocket(uri, 'wss');
     return ws;
   }
 
@@ -477,14 +475,14 @@ export class Api {
     }
   }
 
-  async createTournament(name: string, ownerId: string): Promise<Tournament | null> {
+  async createTournament(name: string, ownerId: string, ownerAlias?: string): Promise<Tournament | null> {
     try {
       return await this._request<Tournament>(
         ServiceUrl.Pingpong,
         '/tournaments',
         {
           method: 'POST',
-          body: JSON.stringify({ name, ownerId }),
+          body: JSON.stringify({ name, ownerId, ownerAlias }),
         }
       );
     } catch (error: unknown) {

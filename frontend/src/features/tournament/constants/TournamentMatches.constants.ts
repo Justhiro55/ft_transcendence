@@ -13,6 +13,8 @@ export const TournamentMatchesText = {
   startGame: 'Start Game',
   joinGame: 'Join Game',
   missingGameId: 'Game ID is missing for this match.',
+  ownerOnlyStart: 'Waiting for the owner to start',
+  ownerOnlyTooltip: 'Only the tournament owner can start the game.',
 } as const;
 
 export const TournamentMatchesClassnames = {

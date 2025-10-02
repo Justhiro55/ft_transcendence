@@ -105,11 +105,13 @@ class GameEngine {
     if (this.checkLeftPaddleCollision(previousBallX, previousBallY)) {
       this.ball.x = this.dimensions.paddleWidth + this.ball.radius;
       this.ball.speedX = Math.abs(this.ball.speedX);
+      this.adjustBallAngle(this.leftPaddle.y);
     }
 
     if (this.checkRightPaddleCollision(previousBallX, previousBallY)) {
       this.ball.x = this.dimensions.width - this.dimensions.paddleWidth - this.ball.radius;
       this.ball.speedX = -Math.abs(this.ball.speedX);
+      this.adjustBallAngle(this.rightPaddle.y);
     }
 
     if (this.ball.x < 0) {
@@ -146,6 +148,18 @@ class GameEngine {
       (ballY < paddleY && this.ball.y > paddleY + this.dimensions.paddleHeight) ||
       (ballY > paddleY + this.dimensions.paddleHeight && this.ball.y < paddleY)
     );
+  }
+
+  private adjustBallAngle(paddleY: number): void {
+    const paddleCenter = paddleY + this.dimensions.paddleHeight / 2;
+    const hitPosition = (this.ball.y - paddleCenter) / (this.dimensions.paddleHeight / 2);
+    const clampedHitPosition = Math.max(-1, Math.min(1, hitPosition));
+    const maxAngle = Math.PI / 4;
+    const angle = clampedHitPosition * maxAngle;
+    const currentSpeed = Math.sqrt(this.ball.speedX * this.ball.speedX + this.ball.speedY * this.ball.speedY);
+
+    this.ball.speedY = Math.sin(angle) * currentSpeed;
+    this.ball.speedX = Math.cos(angle) * currentSpeed * (this.ball.speedX > 0 ? 1 : -1);
   }
 
   resetBall(): void {
