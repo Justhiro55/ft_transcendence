@@ -466,16 +466,11 @@ export class ChatService {
     try {
       // Use provided system account ID or default
       const systemAccountId = input.systemAccountId;
-
-      // Verify system account exists
-      const systemAccount = await this.userRepository.findById(
-        systemAccountId,
-        jwt
-      );
+      const systemAccount = await this.userRepository.isSystemAccout(systemAccountId, jwt);
       if (!systemAccount) {
         return {
           success: false,
-          error: `System account with ID ${systemAccountId} not found. Please ensure system account is created.`,
+          error: `Authorization token is invalid`,
         };
       }
 

@@ -35,25 +35,25 @@ export class ChatController {
         const fastify = request.server as FastifyInstance;
         if (fastify.wsManager) {
           const wsMessage = {
-            type: 'chat_message_received' as const,
+            type: "chat_message_received" as const,
             data: {
               message: result.message,
               partnerId: senderId,
               partnerInfo: result.sender,
-              direction: 'incoming'
-            }
+              direction: "incoming",
+            },
           };
           fastify.wsManager.sendToUser(receiverId, wsMessage);
-          
+
           // Also send confirmation to sender
           const senderMessage = {
-            type: 'chat_message_sent' as const,
+            type: "chat_message_sent" as const,
             data: {
               message: result.message,
               partnerId: receiverId,
               partnerInfo: result.receiver,
-              direction: 'outgoing'
-            }
+              direction: "outgoing",
+            },
           };
           fastify.wsManager.sendToUser(senderId, senderMessage);
         }
@@ -163,15 +163,19 @@ export class ChatController {
   }
 
   async acceptGameInvite(request: FastifyRequest, reply: FastifyReply) {
-      const { token } = request.body as any;
-      const accepter = (request as any).user?.id;
-      const jwt =
-        (request.headers["authorization"] as string)?.replace(
-          /^Bearer\s+/i,
-          ""
-        ) ?? "";
-      const result = await this.chatService.acceptGameInvite(token, jwt, accepter);
-      reply.send(result);
+    const { token } = request.body as any;
+    const accepter = (request as any).user?.id;
+    const jwt =
+      (request.headers["authorization"] as string)?.replace(
+        /^Bearer\s+/i,
+        ""
+      ) ?? "";
+    const result = await this.chatService.acceptGameInvite(
+      token,
+      jwt,
+      accepter
+    );
+    reply.send(result);
   }
 
   async getConversations(request: FastifyRequest, reply: FastifyReply) {
@@ -196,7 +200,7 @@ export class ChatController {
 
   async sendNotification(request: FastifyRequest, reply: FastifyReply) {
     try {
-      const { recipientIds, content} = request.body as any;
+      const { recipientIds, content } = request.body as any;
 
       const userId = (request as any).user?.id;
 
@@ -204,8 +208,14 @@ export class ChatController {
         return reply.code(401).send({ error: "Unauthorized" });
       }
 
-      if (!recipientIds || !Array.isArray(recipientIds) || recipientIds.length === 0) {
-        return reply.code(400).send({ error: "recipientIds array is required" });
+      if (
+        !recipientIds ||
+        !Array.isArray(recipientIds) ||
+        recipientIds.length === 0
+      ) {
+        return reply
+          .code(400)
+          .send({ error: "recipientIds array is required" });
       }
 
       if (!content) {
