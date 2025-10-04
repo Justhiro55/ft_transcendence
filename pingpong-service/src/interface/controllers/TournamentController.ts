@@ -225,7 +225,7 @@ export class TournamentController {
       });
     } catch (error) {
       if (error && (error as Error).message && ((error as Error).message === 'tournamet is going' || (error as Error).message === "to delete tournament is able by owner")) {
-        reply.code(403).send({ error: (error as Error).message });
+        reply.code(404).send({ error: (error as Error).message });
       }
       reply.code(500).send({ error: (error as Error).message });
     }
