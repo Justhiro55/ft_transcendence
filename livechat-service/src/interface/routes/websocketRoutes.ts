@@ -26,17 +26,48 @@ async function websocketRoutes(
 
       const userIdNum = parseInt(userId);
 
-      // AuthorizationヘッダーからJWTを取得
-      let token: string | undefined = undefined;
-      const authHeader = request.headers["authorization"];
-      if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
-        token = authHeader.split(" ")[1];
+      // URLパラメータからJWTトークンを取得（WebSocketでは直接ヘッダー送信が制限される）
+      let token: string | undefined = url.searchParams.get("token") || undefined;
+
+      // フォールバック：Authorizationヘッダーからも試行
+      if (!token) {
+        const authHeader = request.headers["authorization"];
+        if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+          token = authHeader.split(" ")[1];
+        }
       }
 
-      // Add connection to manager
-      wsManager.addConnection(userIdNum, connection);
-      if (token) {
+      // JWT認証の実行
+      if (!token) {
+        fastify.log.warn(`WebSocket connection rejected: No JWT token provided for user ${userIdNum}`);
+        connection.close(1008, "Authentication required");
+        return;
+      }
+
+      try {
+        // JWTトークンを検証
+        const decoded = fastify.jwt.verify(token);
+        fastify.log.info(`JWT verification successful for user ${userIdNum}`);
+
+        // トークンからユーザーIDを取得し、URLパラメータと照合
+        const tokenUserId = (decoded as any).id;
+        if (tokenUserId !== userIdNum) {
+          fastify.log.warn(`WebSocket connection rejected: Token user ID ${tokenUserId} does not match URL parameter ${userIdNum}`);
+          connection.close(1008, "Invalid user credentials");
+          return;
+        }
+
+        // 認証成功 - 接続を追加
+        wsManager.addConnection(userIdNum, connection);
         wsManager.addJwt(userIdNum, token);
+        
+        fastify.log.info(`WebSocket connection authenticated successfully for user ${userIdNum}`);
+
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        fastify.log.warn(`WebSocket connection rejected: JWT verification failed for user ${userIdNum} - ${errorMessage}`);
+        connection.close(1008, "Invalid token");
+        return;
       }
       // Handle incoming messages
       connection.on("message", (message: any) => {
