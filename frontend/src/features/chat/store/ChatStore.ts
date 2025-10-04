@@ -12,6 +12,7 @@ export class ChatStore extends Store<ChatState> {
 	private reconnectDelay = 1000;
 	private heartbeatInterval: number | null = null;
 	private heartbeatTimeout: number | null = null;
+    private requireConnect: boolean = false;
 
 	// Mock block state management (phase 2 - UI only)
 	private blockedStateMap: Record<number, boolean> = {};
@@ -30,13 +31,15 @@ export class ChatStore extends Store<ChatState> {
 
 	// WebSocket connection management
 	public connectWebSocket(userId: number): void {
+		this.requireConnect = true;
 
-		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
+		if (this.wsConnection && (this.wsConnection.readyState === WebSocket.OPEN || this.wsConnection.readyState === WebSocket.CONNECTING)) {
 			return;
 		}
 
 		const wsUrl = `${import.meta.env.VITE_LIVECHAT_WEBSOCKET_URL}/ws?userId=${userId}`;
 		this.wsConnection = new WebSocket(wsUrl, 'wss');
+		console.log("connected:", this.wsConnection);
 
 		this.wsConnection.onopen = () => {
 			this.reconnectAttempts = 0;
@@ -77,6 +80,9 @@ export class ChatStore extends Store<ChatState> {
 	}
 
 	private attemptReconnect(userId: number): void {
+		if (this.requireConnect === false) {
+			return;
+		}
 		if (this.reconnectAttempts < this.maxReconnectAttempts) {
 			this.reconnectAttempts++;
 			setTimeout(() => {
@@ -87,6 +93,7 @@ export class ChatStore extends Store<ChatState> {
 
 	public disconnectWebSocket(): void {
 		this.stopHeartbeat();
+		this.requireConnect = false;
 
 		if (this.wsConnection) {
 			this.wsConnection.close();
