@@ -223,6 +223,9 @@ export class TournamentController {
         message: `Tournament with id ${id} deleted successfully`
       });
     } catch (error) {
+      if (error && (error as Error).message && (error as Error).message === 'tournamet is going') {
+        reply.code(403).send({ error: (error as Error).message });
+      }
       reply.code(500).send({ error: (error as Error).message });
     }
   }
