@@ -26,17 +26,35 @@ async function websocketRoutes(
 
       const userIdNum = parseInt(userId);
 
-      // AuthorizationヘッダーからJWTを取得
-      let token: string | undefined = undefined;
-      const authHeader = request.headers["authorization"];
-      if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
-        token = authHeader.split(" ")[1];
+      let token: string | undefined = url.searchParams.get("token") || undefined;
+
+      if (!token) {
+        fastify.log.warn(`WebSocket connection rejected: No JWT token provided for user ${userIdNum}`);
+        connection.close(1008, "Authentication required");
+        return;
       }
 
-      // Add connection to manager
-      wsManager.addConnection(userIdNum, connection);
-      if (token) {
+      try {
+        // JWTトークンを検証
+        const decoded = fastify.jwt.verify(token);
+
+        // トークンからユーザーIDを取得し、URLパラメータと照合
+        const tokenUserId = (decoded as any).id;
+        if (tokenUserId !== userIdNum) {
+          connection.close(1008, "Invalid user credentials");
+          return;
+        }
+
+        // 認証成功 - 接続を追加
+        wsManager.addConnection(userIdNum, connection);
         wsManager.addJwt(userIdNum, token);
+        
+
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        fastify.log.warn(`WebSocket connection rejected: JWT verification failed for user ${userIdNum} - ${errorMessage}`);
+        connection.close(1008, "Invalid token");
+        return;
       }
       // Handle incoming messages
       connection.on("message", (message: any) => {

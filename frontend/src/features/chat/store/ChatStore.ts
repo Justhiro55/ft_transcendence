@@ -1,6 +1,6 @@
 
 import { Store } from '../../../shared/store/Store.js';
-import { ChatState, ChatConversation, Message, WebSocketMessage } from '../types/index.js';
+import { ChatState, ChatConversation, Message, WebSocketMessage, User } from '../types/index.js';
 import { UserStore } from '../../user/store/UserStore.js';
 import { api } from '../../../shared/utils/api.js';
 import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
@@ -37,7 +37,12 @@ export class ChatStore extends Store<ChatState> {
 			return;
 		}
 
-		const wsUrl = `${import.meta.env.VITE_LIVECHAT_WEBSOCKET_URL}/ws?userId=${userId}`;
+		const token = UserStore.getToken();
+		if (!token)
+			return;
+			
+		const wsUrl = `${import.meta.env.VITE_LIVECHAT_WEBSOCKET_URL}/ws?userId=${userId}&token=${encodeURIComponent(token)}`;
+
 		this.wsConnection = new WebSocket(wsUrl, 'wss');
 		console.log("connected:", this.wsConnection);
 
