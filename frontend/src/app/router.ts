@@ -31,11 +31,11 @@ export class Router {
     { path: '/', component: HomePage },
     { path: '/auth/login', component: LoginPage },
     { path: '/auth/register', component: RegisterPage },
-    { path: '/game', component: GamePage, requiresAuth: false },
+    { path: '/game', component: GamePage, requiresAuth: true },
     {
       path: '/tournaments',
       component: TournamentListPage,
-      requiresAuth: false,
+      requiresAuth: true,
     },
     {
       path: '/tournament/:id',
@@ -51,7 +51,7 @@ export class Router {
     {
       path: '/game/invite/:token',
       component: InviteGamePage,
-      requiresAuth: false,
+      requiresAuth: true,
     },
   ];
   private currentComponent: BasePage | null = null;
