@@ -30,69 +30,14 @@ export class GameContainer {
       onClick: () => void this.onExitGame()
     });
 
-    const resetButton = Button({
-      text: GameContainerText.resetButton,
-      className: GameContainerClassnames.resetButton,
-      onClick: () => {
-        if (this.pongGame) {
-          this.pongGame.resetGame(true);
-          this.notificationStore.info(GameContainerText.resetNotification);
-
-          // Focus on the game canvas for immediate keyboard control
-          const canvas = document.querySelector('canvas');
-          if (canvas) {
-            canvas.focus();
-          }
-        }
-      }
-    });
-
-    const endButton = Button({
-      text: GameContainerText.endButton,
-      className: GameContainerClassnames.endButton,
-      onClick: () => {
-        if (this.pongGame) {
-          const scores = this.pongGame.getScores();
-          if (scores.left === scores.right) {
-            this.notificationStore.error(GameContainerText.tieErrorNotification);
-            return;
-          }
-        }
-        this.onConfirmEndGame();
-      }
-    });
-
-    const gameControlsContainer = Section({
-      className: GameContainerClassnames.controlsContainer,
-      children: [resetButton, endButton]
-    });
-
     const topButtonContainer = Section({
       className: GameContainerClassnames.topButtonContainer,
-      children: [backButton, gameControlsContainer]
+      children: [backButton]
     });
-
-    const updateEndButtonState = () => {
-      if (this.pongGame) {
-        const scores = this.pongGame.getScores();
-        const isTied = scores.left === scores.right;
-
-        endButton.disabled = isTied;
-        if (isTied) {
-          endButton.className = GameContainerClassnames.endButtonDisabled;
-          endButton.title = GameContainerText.endButtonDisabledTitle;
-        } else {
-          endButton.className = GameContainerClassnames.endButton;
-          endButton.title = GameContainerText.endButtonTitle;
-        }
-      }
-    };
 
     if (this.updateButtonStateInterval !== null) {
       clearInterval(this.updateButtonStateInterval);
     }
-    this.updateButtonStateInterval = setInterval(updateEndButtonState, GameContainerConfig.updateInterval);
-    updateEndButtonState();
 
     if (!this.pongGame) {
       return Container({
