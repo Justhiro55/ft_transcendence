@@ -362,7 +362,7 @@ export class GameEngineService {
     this.websocketBroadCaster.unregister(id.connectionId, id.gamePath);
     let game = this.games[id.gamePath];
     game.isJoinedTwoPlayer = false;
-    if (game.isStarted) {
+    if (game.isStarted && (game.player1?.userId === id.userId || game.player2?.userId === id.userId)) {
       game.didPlayerLeave = true;
     }
     if (id === game.player1) {
