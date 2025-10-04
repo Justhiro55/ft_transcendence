@@ -96,6 +96,15 @@ export interface SendTournamentNotificationOutput {
     success: boolean;
     error?: string;
   }>;
+  messages?: Array<{
+    id: string;
+    content: string;
+    senderId: number;
+    receiverId: number;
+    type: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }>;
 }
 
 export class ChatService {
@@ -481,6 +490,15 @@ export class ChatService {
         success: boolean;
         error?: string;
       }> = [];
+      const messages: Array<{
+        id: string;
+        content: string;
+        senderId: number;
+        receiverId: number;
+        type: string;
+        createdAt: Date;
+        updatedAt: Date;
+      }> = [];
 
       // Send notification to each recipient using sendMessage
       for (const recipientId of input.recipientIds) {
@@ -501,11 +519,21 @@ export class ChatService {
             jwt
           );
 
-          if (result.success) {
+          if (result.success && result.message) {
             sentCount++;
             details.push({
               recipientId,
               success: true,
+            });
+            // Add the message object to the messages array
+            messages.push({
+              id: result.message.id,
+              content: result.message.content,
+              senderId: result.message.senderId,
+              receiverId: result.message.receiverId,
+              type: result.message.type,
+              createdAt: result.message.createdAt,
+              updatedAt: result.message.updatedAt,
             });
           } else {
             failedCount++;
@@ -534,6 +562,7 @@ export class ChatService {
         sentCount,
         failedCount,
         details,
+        messages,
       };
     } catch (error) {
       return {

@@ -32,15 +32,27 @@ export class Router {
     { path: '/auth/login', component: LoginPage },
     { path: '/auth/register', component: RegisterPage },
     { path: '/game', component: GamePage, requiresAuth: false },
-    { path: '/tournaments', component: TournamentListPage, requiresAuth: false },
-    { path: '/tournament/:id', component: TournamentDetailPage, requiresAuth: true },
+    {
+      path: '/tournaments',
+      component: TournamentListPage,
+      requiresAuth: false,
+    },
+    {
+      path: '/tournament/:id',
+      component: TournamentDetailPage,
+      requiresAuth: true,
+    },
     { path: '/profile', component: ProfilePage, requiresAuth: true },
     { path: '/profile/:id', component: ProfileViewPage, requiresAuth: true },
     { path: '/stats', component: StatsPage, requiresAuth: true },
     { path: '/stats/:id', component: StatsPage, requiresAuth: true },
     { path: '/match-history', component: MatchHistoryPage, requiresAuth: true },
     { path: '/chat', component: ChatPage, requiresAuth: true },
-    { path: '/game/invite/:token', component: InviteGamePage, requiresAuth: false },
+    {
+      path: '/game/invite/:token',
+      component: InviteGamePage,
+      requiresAuth: false,
+    },
   ];
   private currentComponent: BasePage | null = null;
   private isNavigating: boolean = false;
@@ -51,7 +63,7 @@ export class Router {
     this.navigationProgress = new NavigationProgress();
     this.navigationProgress.mount();
 
-    this.unsubscribe = UserStore.subscribe((state) => {
+    this.unsubscribe = UserStore.subscribe(state => {
       const currentIsAuth = state.isAuthenticated;
       const path = window.location.pathname;
 
@@ -63,12 +75,13 @@ export class Router {
           console.log('Redirecting to home from auth page (now authenticated)');
         }
         this.redirectTo('/');
-      }
-      else if (!currentIsAuth) {
+      } else if (!currentIsAuth) {
         const route = this.matchRoute(path);
         if (route.requiresAuth) {
           if (import.meta.env.DEV) {
-            console.log('Redirecting to login (protected route, not authenticated)');
+            console.log(
+              'Redirecting to login (protected route, not authenticated)'
+            );
           }
           this.redirectTo('/auth/login');
         }
@@ -115,15 +128,22 @@ export class Router {
 
     if (route.requiresAuth && !UserStore.isAuthenticated()) {
       if (import.meta.env.DEV) {
-        console.log(`Route ${path} requires auth but user not authenticated, redirecting to login`);
+        console.log(
+          `Route ${path} requires auth but user not authenticated, redirecting to login`
+        );
       }
       this.redirectTo('/auth/login');
       return;
     }
 
-    if ((path === '/auth/login' || path === '/auth/register') && UserStore.isAuthenticated()) {
+    if (
+      (path === '/auth/login' || path === '/auth/register') &&
+      UserStore.isAuthenticated()
+    ) {
       if (import.meta.env.DEV) {
-        console.log('User already authenticated, redirecting from auth page to home');
+        console.log(
+          'User already authenticated, redirecting from auth page to home'
+        );
       }
       this.redirectTo('/');
       return;
@@ -182,7 +202,7 @@ export class Router {
       if (!appElement) {
         throw new Error("Root element '#app' not found");
       }
-      
+
       // Special handling for ChatPage to pass global ChatStore
       if (route.component === ChatPage) {
         this.currentComponent = new ChatPage();
@@ -193,7 +213,7 @@ export class Router {
       } else {
         this.currentComponent = new route.component(route.params);
       }
-      
+
       this.currentComponent.mount(appElement);
 
       this.navigationProgress.complete();
@@ -201,7 +221,9 @@ export class Router {
       console.error('Error rendering route:', error);
       this.navigationProgress.error();
 
-      const errorComponent = new ErrorPage({ error: error instanceof Error ? error.message : String(error) });
+      const errorComponent = new ErrorPage({
+        error: error instanceof Error ? error.message : String(error),
+      });
       const appElement = document.getElementById('app');
       if (appElement) {
         appElement.innerHTML = '';
@@ -246,4 +268,3 @@ export class Router {
     document.removeEventListener('click', this.handleLinkClick.bind(this));
   }
 }
-

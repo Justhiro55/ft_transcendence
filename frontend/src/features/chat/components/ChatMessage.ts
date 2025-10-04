@@ -1,5 +1,6 @@
 import { Message } from '../types/index.js';
 import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
+import { Router } from '../../../app/router.js';
 
 export class ChatMessage {
 	private element: HTMLElement;
@@ -60,8 +61,20 @@ export class ChatMessage {
 					const link = document.createElement('a');
 					link.href = safeUrl;
 					link.textContent = urlMatch[0];
-					link.target = "_self";
-					link.className = "text-blue-600 underline";
+					link.className = "text-blue-600 underline cursor-pointer";
+					
+					// Check if it's an internal link for SPA navigation
+					const url = new URL(safeUrl, window.location.origin);
+					if (url.origin === window.location.origin && url.pathname.startsWith('/game/invite/')) {
+						// Prevent default link behavior and use SPA navigation
+						link.addEventListener('click', (e) => {
+							e.preventDefault();
+							Router.getInstance().navigate(url.pathname);
+						});
+					} else {
+						link.target = "_self";
+					}
+					
 					contentP.appendChild(link);
 				} else {
 					contentP.appendChild(document.createTextNode(urlMatch[0]));

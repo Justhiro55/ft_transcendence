@@ -1,8 +1,12 @@
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { ChatService } from "../../application/services/ChatService.js";
+import { HttpUserRepository } from "../../infrastructure/repositories/HttpUserRepository.js";
 
 export class ChatController {
-  constructor(private chatService: ChatService) {}
+  constructor(
+    private chatService: ChatService,
+    private userRepository: HttpUserRepository
+  ) {}
 
   async sendMessage(request: FastifyRequest, reply: FastifyReply) {
     try {
@@ -125,6 +129,44 @@ export class ChatController {
         jwt
       );
 
+      // Send WebSocket notification for game invite
+      if (result.success && result.message) {
+        // Get user info for partnerInfo
+        const userInfo = await this.userRepository.findById(inviterId, jwt);
+        const partnerInfo = userInfo ? {
+          id: userInfo.id!,
+          email: userInfo.email,
+          displayName: userInfo.displayName || undefined,
+          avatar: userInfo.avatar || undefined,
+        } : null;
+
+        // Convert Message entity to plain object
+        const plainMessage = {
+          id: result.message.id,
+          content: result.message.content,
+          senderId: result.message.senderId,
+          receiverId: result.message.receiverId,
+          type: result.message.type,
+          gameInviteId: result.message.gameInviteId,
+          createdAt: result.message.createdAt,
+          updatedAt: result.message.updatedAt,
+        };
+
+        const fastify = request.server as FastifyInstance;
+        if (fastify.wsManager) {
+          const wsMessage = {
+            type: "chat_message_received" as const,
+            data: {
+              message: plainMessage,
+              partnerId: inviterId,
+              partnerInfo: partnerInfo,
+              direction: "incoming",
+            },
+          };
+          fastify.wsManager.sendToUser(inviteeId, wsMessage);
+        }
+      }
+
       reply.send(result);
     } catch (error) {
       reply.code(500).send({ error: "Internal server error" });
@@ -236,6 +278,34 @@ export class ChatController {
         },
         jwt
       );
+
+      // Get user info for partnerInfo
+      const userInfo = await this.userRepository.findById(userId, jwt);
+      const partnerInfo = userInfo
+        ? {
+            id: userInfo.id!,
+            email: userInfo.email,
+            displayName: userInfo.displayName || undefined,
+            avatar: userInfo.avatar || undefined,
+          }
+        : null;
+
+      const fastify = request.server as FastifyInstance;
+      if (fastify.wsManager && result.success && result.messages) {
+        // Send individual WebSocket messages using the returned message objects
+        for (const message of result.messages) {
+          const wsMessage = {
+            type: "chat_message_received" as const,
+            data: {
+              message: message,
+              partnerId: userId,
+              partnerInfo: partnerInfo,
+              direction: "incoming",
+            },
+          };
+          fastify.wsManager.sendToUser(message.receiverId, wsMessage);
+        }
+      }
 
       reply.send(result);
     } catch (error) {
