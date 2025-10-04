@@ -3,6 +3,7 @@ import { Container } from '@shared/components/layout/Container.js';
 import { Text } from '@shared/components/atoms/Text.js';
 import { BasePage } from '@app/pages/BasePage.js';
 import { UserStore } from '../../user/store/UserStore';
+import { Router } from '../../../app/router.js';
 
 import './InviteGamePage.css';
 
@@ -49,7 +50,7 @@ export class InviteGamePage extends BasePage {
       console.log(res);
 
       if (!res.ok) throw new Error('招待情報の取得に失敗しました');
-      const data = await res.json() as {
+      const data = (await res.json()) as {
         success: boolean;
         message?: string;
         error?: string;
@@ -93,17 +94,19 @@ export class InviteGamePage extends BasePage {
   private checkTournamentExists = async (tournamentId: number) => {
     try {
       const jwt = UserStore.getToken();
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/pingpong/api/tournaments/${tournamentId}`, {
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-        },
-      });
+      const res = await fetch(
+        `${import.meta.env.VITE_API_URL}/pingpong/api/tournaments/${tournamentId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+          },
+        }
+      );
       this.tournamentExists = res.ok;
     } catch {
       this.tournamentExists = false;
     }
   };
-
 
   private startTimer = () => {
     if (this.timerInterval) {
@@ -117,7 +120,10 @@ export class InviteGamePage extends BasePage {
   private formatTimeRemaining = (expiresAt: string): string => {
     const now = new Date();
     const expires = new Date(expiresAt);
-    const diffSec = Math.max(0, Math.floor((expires.getTime() - now.getTime()) / 1000));
+    const diffSec = Math.max(
+      0,
+      Math.floor((expires.getTime() - now.getTime()) / 1000)
+    );
 
     if (diffSec <= 0) return '0秒';
 
@@ -138,7 +144,8 @@ export class InviteGamePage extends BasePage {
     const token = this.token;
     try {
       const jwt = UserStore.getToken();
-      const tournamentId = this.inviteInfo?.debugInviteRes?.gameInvite?.props?.tournamentId ?? '';
+      const tournamentId =
+        this.inviteInfo?.debugInviteRes?.gameInvite?.props?.tournamentId ?? '';
       const res = await fetch(`/livechat/api/chat/game-invite/accept`, {
         method: 'POST',
         headers: {
@@ -157,9 +164,9 @@ export class InviteGamePage extends BasePage {
       // If already accepted, redirect to tournament immediately
       if (result.error?.includes('already accepted')) {
         if (tournamentId) {
-          window.location.href = `/tournament/${tournamentId}`;
+          Router.getInstance().navigate(`/tournament/${tournamentId}`);
         } else {
-          window.location.href = '/tournament';
+          Router.getInstance().navigate('/tournament');
         }
         return;
       }
@@ -170,9 +177,9 @@ export class InviteGamePage extends BasePage {
       // Navigate to tournament page after a short delay
       setTimeout(() => {
         if (tournamentId) {
-          window.location.href = `/tournament/${tournamentId}`;
+          Router.getInstance().navigate(`/tournament/${tournamentId}`);
         } else {
-          window.location.href = '/tournament';
+          Router.getInstance().navigate('/tournament');
         }
       }, 1500);
     } catch (err: unknown) {
@@ -195,18 +202,30 @@ export class InviteGamePage extends BasePage {
           Container({
             className: 'invite-game-content',
             children: [
-              Text({ as: 'h1', children: 'PONG TOURNAMENT', className: 'invite-title' }),
-              Text({ as: 'h2', children: '読み込み中...', className: 'invite-subtitle' }),
+              Text({
+                as: 'h1',
+                children: 'PONG TOURNAMENT',
+                className: 'invite-title',
+              }),
+              Text({
+                as: 'h2',
+                children: '読み込み中...',
+                className: 'invite-subtitle',
+              }),
               Container({
                 className: 'invite-loading-spinner',
                 children: [
-                  Text({ as: 'div', children: '⏳', className: 'spinner-icon' })
-                ]
-              })
+                  Text({
+                    as: 'div',
+                    children: '⏳',
+                    className: 'spinner-icon',
+                  }),
+                ],
+              }),
             ],
           }),
         ],
-        className: 'invite-game-page'
+        className: 'invite-game-page',
       });
     }
     if (this.error) {
@@ -215,9 +234,21 @@ export class InviteGamePage extends BasePage {
           Container({
             className: 'invite-game-content',
             children: [
-              Text({ as: 'h1', children: 'PONG TOURNAMENT', className: 'invite-title' }),
-              Text({ as: 'h2', children: 'エラーが発生しました', className: 'invite-subtitle' }),
-              Text({ as: 'p', children: this.error, className: 'invite-status-error' }),
+              Text({
+                as: 'h1',
+                children: 'PONG TOURNAMENT',
+                className: 'invite-title',
+              }),
+              Text({
+                as: 'h2',
+                children: 'エラーが発生しました',
+                className: 'invite-subtitle',
+              }),
+              Text({
+                as: 'p',
+                children: this.error,
+                className: 'invite-status-error',
+              }),
               Container({
                 className: 'invite-buttons-container',
                 children: [
@@ -228,13 +259,13 @@ export class InviteGamePage extends BasePage {
                     });
                     backBtn.addEventListener('click', this.handleBack);
                     return backBtn;
-                  })()
-                ]
-              })
+                  })(),
+                ],
+              }),
             ],
           }),
         ],
-        className: 'invite-game-page'
+        className: 'invite-game-page',
       });
     }
     if (this.accepted) {
@@ -243,91 +274,148 @@ export class InviteGamePage extends BasePage {
           Container({
             className: 'invite-game-content',
             children: [
-              Text({ as: 'h1', children: 'PONG TOURNAMENT', className: 'invite-title' }),
-              Text({ as: 'h2', children: '参加しました！', className: 'invite-subtitle' }),
-              Text({ as: 'p', children: 'ゲーム画面へ遷移します...', className: 'invite-status-message' })
+              Text({
+                as: 'h1',
+                children: 'PONG TOURNAMENT',
+                className: 'invite-title',
+              }),
+              Text({
+                as: 'h2',
+                children: '参加しました！',
+                className: 'invite-subtitle',
+              }),
+              Text({
+                as: 'p',
+                children: 'ゲーム画面へ遷移します...',
+                className: 'invite-status-message',
+              }),
             ],
           }),
         ],
-        className: 'invite-game-page-accepted'
+        className: 'invite-game-page-accepted',
       });
     }
     if (!this.inviteInfo) {
-      return Page({ children: [Text({ as: 'p', children: '招待が見つかりません' })], className: 'invite-game-page' });
+      return Page({
+        children: [Text({ as: 'p', children: '招待が見つかりません' })],
+        className: 'invite-game-page',
+      });
     }
     // Get props
     const props = this.inviteInfo?.debugInviteRes?.gameInvite?.props ?? {};
 
-            // Calculate remaining time (only if not accepted)
-            let expiresIn = '-';
-            let timerClass = 'invite-timer';
-            let isExpired = false;
-            if (props.status !== 'accepted' && props.expiresAt) {
-              expiresIn = this.formatTimeRemaining(props.expiresAt);
-              const now = new Date();
-              const expires = new Date(props.expiresAt);
-              const diffSec = Math.max(0, Math.floor((expires.getTime() - now.getTime()) / 1000));
-              isExpired = diffSec <= 0;
-              if (diffSec < 60 && !isExpired) {
-                timerClass += ' warning';
-              }
-            }
+    // Calculate remaining time (only if not accepted)
+    let expiresIn = '-';
+    let timerClass = 'invite-timer';
+    let isExpired = false;
+    if (props.status !== 'accepted' && props.expiresAt) {
+      expiresIn = this.formatTimeRemaining(props.expiresAt);
+      const now = new Date();
+      const expires = new Date(props.expiresAt);
+      const diffSec = Math.max(
+        0,
+        Math.floor((expires.getTime() - now.getTime()) / 1000)
+      );
+      isExpired = diffSec <= 0;
+      if (diffSec < 60 && !isExpired) {
+        timerClass += ' warning';
+      }
+    }
 
     return Page({
       children: [
         Container({
           className: 'invite-game-content',
           children: [
-            Text({ as: 'h1', children: 'PONG TOURNAMENT', className: 'invite-title' }),
+            Text({
+              as: 'h1',
+              children: 'PONG TOURNAMENT',
+              className: 'invite-title',
+            }),
             Container({
               className: 'invite-game-info',
               children: [
-                Text({ as: 'h2', children: 'ゲーム招待', className: 'invite-subtitle' }),
+                Text({
+                  as: 'h2',
+                  children: 'ゲーム招待',
+                  className: 'invite-subtitle',
+                }),
                 Text({ as: 'p', children: `招待者: ${this.inviterName}` }),
-                        Text({ as: 'p', children: `トーナメント: ${this.inviteInfo.tournamentName ?? props.tournamentId}` }),
-                Text({ as: 'p', children: `ステータス: ${props.status ?? '不明'}` }),
-                        // Show time only if not accepted
-                        ...(props.status !== 'accepted' ? [
-                          Text({ as: 'p', children: `残り時間: ${expiresIn}`, className: timerClass })
-                        ] : []),
+                Text({
+                  as: 'p',
+                  children: `トーナメント: ${this.inviteInfo.tournamentName ?? props.tournamentId}`,
+                }),
+                Text({
+                  as: 'p',
+                  children: `ステータス: ${props.status ?? '不明'}`,
+                }),
+                // Show time only if not accepted
+                ...(props.status !== 'accepted'
+                  ? [
+                      Text({
+                        as: 'p',
+                        children: `残り時間: ${expiresIn}`,
+                        className: timerClass,
+                      }),
+                    ]
+                  : []),
 
                 // Show status if tournament doesn't exist
-                ...(this.tournamentExists ? [] : [
-                  Text({ as: 'p', children: 'トーナメントが存在しません', className: 'invite-status-error' })
-                ]),
+                ...(this.tournamentExists
+                  ? []
+                  : [
+                      Text({
+                        as: 'p',
+                        children: 'トーナメントが存在しません',
+                        className: 'invite-status-error',
+                      }),
+                    ]),
               ],
             }),
 
-                    // Always show back button, show accept button only if tournament exists and not expired
-                    Container({
-                      className: 'invite-buttons-container',
-                      children: [
-                        (() => {
-                          const backBtn = Container({
-                            children: [Text({ as: 'span', children: '← 戻る' })],
-                            className: 'invite-back-btn',
-                          });
-                          backBtn.addEventListener('click', this.handleBack);
-                          return backBtn;
-                        })(),
-                        // Show accept button only if tournament exists and not expired
-                        ...(this.tournamentExists && !isExpired ? [
-                          (() => {
-                            const btn = Container({
-                              children: [Text({ as: 'span', children: '参加する' })],
-                              className: 'invite-accept-btn',
-                            });
-                            btn.addEventListener('click', () => void this.handleAccept());
-                            return btn;
-                          })()
-                        ] : []),
-                      ]
-                    }),
+            // Always show back button, show accept button only if tournament exists and not expired
+            Container({
+              className: 'invite-buttons-container',
+              children: [
+                (() => {
+                  const backBtn = Container({
+                    children: [Text({ as: 'span', children: '← 戻る' })],
+                    className: 'invite-back-btn',
+                  });
+                  backBtn.addEventListener('click', this.handleBack);
+                  return backBtn;
+                })(),
+                // Show accept button only if tournament exists and not expired
+                ...(this.tournamentExists && !isExpired
+                  ? [
+                      (() => {
+                        const btn = Container({
+                          children: [
+                            Text({ as: 'span', children: '参加する' }),
+                          ],
+                          className: 'invite-accept-btn',
+                        });
+                        btn.addEventListener(
+                          'click',
+                          () => void this.handleAccept()
+                        );
+                        return btn;
+                      })(),
+                    ]
+                  : []),
+              ],
+            }),
 
             // Show expired message if time is up
-            ...(isExpired ? [
-              Text({ as: 'p', children: '招待の有効期限が切れました', className: 'invite-status-error' })
-            ] : []),
+            ...(isExpired
+              ? [
+                  Text({
+                    as: 'p',
+                    children: '招待の有効期限が切れました',
+                    className: 'invite-status-error',
+                  }),
+                ]
+              : []),
           ],
         }),
       ],

@@ -1,5 +1,6 @@
 import { Message } from '../types/index.js';
 import { HtmlUtils } from '../../../shared/utils/htmlUtils.js';
+import { Router } from '../../../app/router.js';
 
 export class ChatMessage {
 	private element: HTMLElement;
@@ -16,11 +17,28 @@ export class ChatMessage {
 		messageDiv.className = `flex mb-4 ${this.isOwnMessage ? 'justify-end' : 'justify-start'}`;
 
 		const messageContent = document.createElement('div');
+		// Special styling for game invites
+		const isGameInvite = this.message.type === 'game_invite';
 		messageContent.className = `max-w-xs lg:max-w-md px-4 py-3 rounded-lg shadow-sm ${
-			this.isOwnMessage
+			isGameInvite
+				? 'bg-gradient-to-r from-green-50 to-blue-50 border-2 border-green-300 text-secondary-900'
+				: this.isOwnMessage
 				? 'bg-primary-500 text-white'
 				: 'bg-white border border-secondary-200 text-secondary-900'
 		}`;
+
+		// Game invite header with icon
+		if (this.message.type === 'game_invite') {
+			const gameInviteHeader = document.createElement('div');
+			gameInviteHeader.className = 'flex items-center gap-2 mb-2 pb-2 border-b border-green-200';
+			gameInviteHeader.innerHTML = `
+				<svg class="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+				</svg>
+				<span class="text-sm font-semibold text-green-700">🎮 ゲーム招待</span>
+			`;
+			messageContent.appendChild(gameInviteHeader);
+		}
 
 		// Message content
 		const contentP = document.createElement('p');
@@ -43,8 +61,20 @@ export class ChatMessage {
 					const link = document.createElement('a');
 					link.href = safeUrl;
 					link.textContent = urlMatch[0];
-					link.target = "_self";
-					link.className = "text-blue-600 underline";
+					link.className = "text-blue-600 underline cursor-pointer";
+					
+					// Check if it's an internal link for SPA navigation
+					const url = new URL(safeUrl, window.location.origin);
+					if (url.origin === window.location.origin && url.pathname.startsWith('/game/invite/')) {
+						// Prevent default link behavior and use SPA navigation
+						link.addEventListener('click', (e) => {
+							e.preventDefault();
+							Router.getInstance().navigate(url.pathname);
+						});
+					} else {
+						link.target = "_self";
+					}
+					
 					contentP.appendChild(link);
 				} else {
 					contentP.appendChild(document.createTextNode(urlMatch[0]));
@@ -88,63 +118,12 @@ export class ChatMessage {
 	}
 
 	private addGameInviteActions(container: HTMLElement): void {
-		const actionsDiv = document.createElement('div');
-		actionsDiv.className = 'mt-3 pt-3 border-t border-primary-400/20 flex gap-2';
-
-		if (!this.isOwnMessage) {
-			// Accept button
-			const acceptBtn = document.createElement('button');
-			acceptBtn.className = 'btn bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1 rounded-md transition-colors';
-			acceptBtn.innerHTML = `
-				<svg class="w-3 h-3 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-				</svg>
-				Accept
-			`;
-			acceptBtn.onclick = () => this.handleGameInvite('accept');
-
-			// Decline button
-			const declineBtn = document.createElement('button');
-			declineBtn.className = 'btn bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1 rounded-md transition-colors';
-			declineBtn.innerHTML = `
-				<svg class="w-3 h-3 mr-1 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-				</svg>
-				Decline
-			`;
-			declineBtn.onclick = () => this.handleGameInvite('decline');
-
-			actionsDiv.appendChild(acceptBtn);
-			actionsDiv.appendChild(declineBtn);
-		} else {
-			// Show status for sent invites
-			const statusDiv = document.createElement('div');
-			statusDiv.className = 'text-xs text-primary-100 flex items-center gap-1';
-			statusDiv.innerHTML = `
-				<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-				</svg>
-				<span>Game invite sent</span>
-			`;
-			actionsDiv.appendChild(statusDiv);
-		}
-
-		container.appendChild(actionsDiv);
+		// Game invite actions removed - links in messages are now sufficient
+		// Users can click the invitation link directly instead of using buttons
 	}
 
 	private handleGameInvite(action: 'accept' | 'decline'): void {
-		// This would typically interact with a game service
-		console.log(`Game invite ${action}ed:`, this.message.gameInviteId);
-
-		// Dispatch custom event for game invite response
-		const event = new CustomEvent('gameInviteResponse', {
-			detail: {
-				action,
-				inviteId: this.message.gameInviteId,
-				senderId: this.message.senderId
-			}
-		});
-		document.dispatchEvent(event);
+		// Method removed - no longer needed as we rely on URL links for game invites
 	}
 
 	private formatTime(date: Date): string {

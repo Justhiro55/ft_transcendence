@@ -38,6 +38,12 @@ interface AcceptGameInviteBody {
   tournamentId?: number;
 }
 
+interface SendNotificationBody {
+  recipientIds: number[];
+  content: string;
+  systemAccountId?: number;
+}
+
 export default async function chatRoutes(
   fastify: FastifyInstance,
   options: FastifyPluginOptions
@@ -303,6 +309,35 @@ export default async function chatRoutes(
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       await chatController.getConversations(request, reply);
+    }
+  );
+
+  // Send tournament notification (JWT認証エンドポイント - mTLS廃止版)
+  fastify.post<{ Body: SendNotificationBody }>(
+    "/notification",
+    {
+      // JWT authentication for service-to-service communication
+      onRequest: [fastify.authenticate],
+      schema: {
+        body: {
+          type: "object",
+          required: ["recipientIds", "content"],
+          properties: {
+            recipientIds: {
+              type: "array",
+              items: { type: "number" },
+              minItems: 1
+            },
+            content: { type: "string", minLength: 1 },
+          },
+        },
+      },
+    },
+    async (
+      request: FastifyRequest<{ Body: SendNotificationBody }>,
+      reply: FastifyReply
+    ) => {
+      await chatController.sendNotification(request, reply);
     }
   );
 }
