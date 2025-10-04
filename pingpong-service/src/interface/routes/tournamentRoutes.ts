@@ -98,12 +98,6 @@ export default async function tournamentRoutes(
     tournamentController.createGameForMatch.bind(tournamentController)
   );
 
-  fastify.post(
-    "/:id/matches/:matchId/result",
-    { onRequest: [fastify.authenticate], schema: setMatchResultSchema },
-    tournamentController.setMatchResult.bind(tournamentController)
-  );
-
   fastify.get(
     "/:id/announce",
     { onRequest: [fastify.authenticate], schema: announceTournamentMatchesSchema },

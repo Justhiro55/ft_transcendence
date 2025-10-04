@@ -64,42 +64,6 @@ export default async function gameRoutes(
     gameController.getActiveGamesByPlayerId.bind(gameController)
   );
 
-  fastify.put(
-    "/:id/state",
-    {
-      onRequest: [fastify.authenticate],
-      schema: updateGameStateSchema
-    },
-    gameController.updateGameState.bind(gameController)
-  );
-
-  fastify.put(
-    "/:id/end",
-    {
-      onRequest: [fastify.authenticate],
-      schema: endGameSchema
-    },
-    gameController.endGame.bind(gameController)
-  );
-
-  fastify.post(
-    "/:id/finish",
-    {
-      onRequest: [fastify.authenticate],
-      schema: finishGameSchema
-    },
-    gameController.endGame.bind(gameController)
-  );
-
-  fastify.delete(
-    "/:id",
-    {
-      onRequest: [fastify.authenticate],
-      schema: deleteGameSchema
-    },
-    gameController.deleteGame.bind(gameController)
-  );
-
   fastify.post(
     "/:id/start",
     {
