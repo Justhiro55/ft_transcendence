@@ -164,9 +164,9 @@ export class InviteGamePage extends BasePage {
       // If already accepted, redirect to tournament immediately
       if (result.error?.includes('already accepted')) {
         if (tournamentId) {
-          window.location.href = `/tournament/${tournamentId}`;
+          Router.getInstance().navigate(`/tournament/${tournamentId}`);
         } else {
-          window.location.href = '/tournament';
+          Router.getInstance().navigate('/tournament');
         }
         return;
       }
@@ -177,9 +177,9 @@ export class InviteGamePage extends BasePage {
       // Navigate to tournament page after a short delay
       setTimeout(() => {
         if (tournamentId) {
-          window.location.href = `/tournament/${tournamentId}`;
+          Router.getInstance().navigate(`/tournament/${tournamentId}`);
         } else {
-          window.location.href = '/tournament';
+          Router.getInstance().navigate('/tournament');
         }
       }, 1500);
     } catch (err: unknown) {
