@@ -736,7 +736,17 @@ export class TournamentService {
     };
   }
 
-  async deleteTournament(id: number): Promise<boolean> {
+  async deleteTournament(id: number, userId: number): Promise<boolean> {
+    const tournament = await this.tournamentRepository.findById(id);
+    if (!tournament) {
+        return false;
+    }
+    if (tournament.ownerId !== userId) {
+        throw new Error("to delete tournament is able by owner");
+    }
+    if (tournament.status === TournamentStatus.ONGOING) {
+        throw new Error("tournament is going");
+    }
     return this.tournamentRepository.delete(id);
   }
 }
