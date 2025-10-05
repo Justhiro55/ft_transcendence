@@ -39,7 +39,6 @@ export class InviteGamePage extends BasePage {
     target.appendChild(this.element);
 
     const token = this.token;
-    console.log('InviteGamePage token:', token, 'props:', this.token);
     const jwt = UserStore.getToken();
     try {
       const res = await fetch(`/livechat/api/chat/game-invite/${token}`, {
@@ -47,7 +46,6 @@ export class InviteGamePage extends BasePage {
           Authorization: `Bearer ${jwt}`,
         },
       });
-      console.log(res);
 
       if (!res.ok) throw new Error('招待情報の取得に失敗しました');
       const data = (await res.json()) as {
@@ -68,7 +66,6 @@ export class InviteGamePage extends BasePage {
           };
         };
       };
-      console.log(data);
       this.inviteInfo = data as unknown as typeof this.inviteInfo;
       this.loading = false;
 
@@ -155,9 +152,7 @@ export class InviteGamePage extends BasePage {
         },
         body: JSON.stringify({ token, tournamentId }),
       });
-      console.log('accept response:', res);
       const result = await res.json();
-      console.log('accept result:', result);
       if (!res.ok || result.success === false) {
         throw new Error(result.error || '参加に失敗しました');
       }

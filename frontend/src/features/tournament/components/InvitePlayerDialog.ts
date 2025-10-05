@@ -203,7 +203,6 @@ export class InvitePlayerDialog {
         })
       });
       const resText = await res.text();
-      console.log('招待APIレスポンス:', res.status, resText);
       if (!res.ok) {
         errorMsg = `招待送信に失敗しました: ${res.status} ${resText}`;
         this.showError(errorMsg);

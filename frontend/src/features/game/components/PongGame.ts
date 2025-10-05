@@ -85,11 +85,7 @@ export class PongGame {
   initalizeWebsocket() {
     try {
       const baseurl = import.meta.env.VITE_PONG_WEBSOCKET_URL || '/websocket/pong/';
-      console.log(baseurl);
-      console.log(this.config.gameId);
       const wsUrl = baseurl + '/api/games/' + this.config.gameId + '/websocket';
-
-      console.log(wsUrl);
 
       this.ws = api.connectWebsocket(wsUrl);
 
@@ -116,8 +112,7 @@ export class PongGame {
         }
       }
 
-      this.ws.onclose = (event) => {
-        console.log('WebSocket closed:', event);
+      this.ws.onclose = () => {
         this.ws = null;
       }
 

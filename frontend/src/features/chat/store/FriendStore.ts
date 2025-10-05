@@ -19,7 +19,7 @@ export interface FriendState {
 
 export class FriendStore extends Store<FriendState> {
   private allUsers: Friend[] = [];
-  
+
   constructor() {
     super({
       friends: [],
@@ -57,15 +57,12 @@ export class FriendStore extends Store<FriendState> {
   // Immediate friend add (no request/accept flow needed)
   public async addFriend(friendId: number): Promise<boolean> {
     try {
-      console.log(`[FriendStore] addFriend called for friendId: ${friendId}`);
-      
       // Check if already friend before making API call
       const isAlreadyFriend = this.isFriend(friendId);
       if (isAlreadyFriend) {
-        console.log(`[FriendStore] User ${friendId} is already a friend, skipping API call`);
-        return true; // Return true since they're already friends
+        return true;
       }
-      
+
       this.setState(state => ({ ...state, isLoading: true, error: null }));
 
       const result = await api.addFriend(friendId);
@@ -198,14 +195,7 @@ export class FriendStore extends Store<FriendState> {
   public isFriend(userId: number): boolean {
     const state = this.getState();
     const friends = state.friends;
-    const isFriendResult = friends.some(friend => friend.id === userId);
-    
-    console.log(`[FriendStore] isFriend check for userId ${userId}:`);
-    console.log(`[FriendStore] Current friends count: ${friends.length}`);
-    console.log(`[FriendStore] Friend IDs: [${friends.map(f => f.id).join(', ')}]`);
-    console.log(`[FriendStore] Is friend result: ${isFriendResult}`);
-    
-    return isFriendResult;
+    return friends.some(friend => friend.id === userId);
   }
 
   public getFriendIds(): number[] {

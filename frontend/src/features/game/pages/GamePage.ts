@@ -101,9 +101,7 @@ export class GamePage extends BasePage {
 
     const gameConfig: PongGameConfig = {
       ...plainDefaultConfig,
-      onGameEnd: winnerId => {
-        console.log(`Game ended. Winner: ${winnerId}`);
-      },
+      onGameEnd: () => {},
       onScoreChange: (leftScore: number, rightScore: number) => {
         GameStore.updateScore(plainDefaultConfig.player1Id, leftScore);
         GameStore.updateScore(plainDefaultConfig.player2Id, rightScore);
