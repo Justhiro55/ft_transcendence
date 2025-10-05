@@ -8,7 +8,7 @@ COPY ./frontend/ .
 # Production build stage
 FROM base AS build
 COPY ./certs/server.key /app/certs/server.key
-COPY ./certs/server.crt /app/certs/server.crtL
+COPY ./certs/server.crt /app/certs/server.crt
 ARG NODE_ENV
 ARG CHOKIDAR_USEPOLLING
 ARG VITE_GOOGLE_CLIENT_ID
@@ -33,5 +33,4 @@ COPY --from=build /app/dist ./dist
 RUN npm install -g serve
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 EXPOSE 3000
-USER node
-CMD ["serve", "-s", "dist", "-l", "3000", "--single"]
+CMD ["serve", "-s", "dist", "-l", "3000", "--single", "--ssl-cert", "/app/certs/server.crt", "--ssl-key", "/app/certs/server.key"]
