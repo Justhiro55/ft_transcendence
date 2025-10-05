@@ -289,7 +289,6 @@ export class ChatStore extends Store<ChatState> {
 						const msgIndex = conversation.messages.indexOf(msg);
 						if (msgIndex !== -1) {
 							conversation.messages[msgIndex] = { ...actualMessage, _replacedOptimistic: true };
-							console.debug('✅ Replaced optimistic message with server message (normalized content match)');
 							return true; // Skip adding as duplicate
 						}
 					}
@@ -408,7 +407,6 @@ export class ChatStore extends Store<ChatState> {
 			const conversation = conversations.get(userId);
 
 			if (!conversation) {
-				console.warn('DEBUG: Skipping addMessageToConversation for non-existent conversation with user:', userId);
 				return state;
 			}
 
