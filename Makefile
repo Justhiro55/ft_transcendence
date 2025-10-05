@@ -20,7 +20,6 @@ clean:
 	@-docker volume rm `docker volume ls -q`
 	@-docker network rm `docker network ls -q`
 	@docker volume prune -f
-	@-docker system prune -f
 	@echo "clean finished"
 	@rm -rf certs elk/*/certs/
 

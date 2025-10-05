@@ -11,9 +11,9 @@ COPY elk/logstash/certs/ /usr/share/logstash/certs/
 RUN chown -R logstash:logstash /usr/share/logstash/certs && \
     chmod 644 /usr/share/logstash/certs/*.crt && \
     chmod 600 /usr/share/logstash/certs/*.key
-
+COPY elk/logstash/logstash.conf /usr/share/logstash/config/logstash.conf
+RUN chmod 755 /usr/share/logstash/config/logstash.conf
 USER logstash
 
-COPY elk/logstash/logstash.conf /usr/share/logstash/pipeline/logstash.conf
 EXPOSE 5044 9600
 HEALTHCHECK --interval=30s --timeout=5s CMD curl -f http://localhost:9600/_node/stats || exit 1
