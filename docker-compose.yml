@@ -195,7 +195,6 @@ services:
       start_period: 5s
       retries: 10
     volumes:
-      - ./elk/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
       - es-data:/usr/share/elasticsearch/data
       - es-snapshots:/usr/share/elasticsearch/snapshots
       - ./elk/elasticsearch/entrypoint.sh:/usr/local/bin/custom-entrypoint.sh
