@@ -359,33 +359,37 @@ export class GameEngineService {
   }
 
   disconnect(id: ConnectionId): void {
-    this.websocketBroadCaster.unregister(id.connectionId, id.gamePath);
-    let game = this.games[id.gamePath];
-    game.isJoinedTwoPlayer = false;
-    if (game.isStarted && (game.player1?.userId === id.userId || game.player2?.userId === id.userId)) {
-      game.didPlayerLeave = true;
-    }
-    if (id === game.player1) {
-      game.player1 = null;
-    } else if (id === game.player2) {
-      game.player2 = null;
-    } else {
-      return;
-    }
-    if (!this.games[id.gamePath]) {
-      return;
-    }
-    const wsMessageObj = this.createWSMessage(this.games[id.gamePath]);
-    this.websocketBroadCaster.broadcast(id.gamePath, JSON.stringify(wsMessageObj));
-    if (!game.player1 && !game.player2 && game.isStarted) {
-      game.gameEngine.reset();
-      game.isStarted = false;
-      this.plaingGame--;
-      delete this.games[id.gamePath];
-    }
-    if (this.plaingGame === 0 && this.intervalId != undefined) {
-      clearTimeout(this.intervalId);
-      this.intervalId = null;
+    try {
+
+      this.websocketBroadCaster.unregister(id.connectionId, id.gamePath);
+      let game = this.games[id.gamePath];
+      game.isJoinedTwoPlayer = false;
+      if (game.isStarted && (game.player1?.userId === id.userId || game.player2?.userId === id.userId)) {
+        game.didPlayerLeave = true;
+      }
+      if (id === game.player1) {
+        game.player1 = null;
+      } else if (id === game.player2) {
+        game.player2 = null;
+      } else {
+        return;
+      }
+      if (!this.games[id.gamePath]) {
+        return;
+      }
+      const wsMessageObj = this.createWSMessage(this.games[id.gamePath]);
+      this.websocketBroadCaster.broadcast(id.gamePath, JSON.stringify(wsMessageObj));
+      if (!game.player1 && !game.player2 && game.isStarted) {
+        game.gameEngine.reset();
+        game.isStarted = false;
+        this.plaingGame--;
+        delete this.games[id.gamePath];
+      }
+      if (this.plaingGame === 0 && this.intervalId != undefined) {
+        clearTimeout(this.intervalId);
+        this.intervalId = null;
+      }
+    } catch (error: any) {
     }
   }
 
