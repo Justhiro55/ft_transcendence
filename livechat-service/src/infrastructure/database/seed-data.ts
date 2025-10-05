@@ -1,7 +1,6 @@
 import { PrismaClient } from '../../generated/prisma/index.js';
-import { Alias } from '../../domain/value-objects/Alias.js';
 
-export async function seedDatabase(prisma: PrismaClient): Promise<void> {
+export async function seedDatabase(_prisma: PrismaClient): Promise<void> {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

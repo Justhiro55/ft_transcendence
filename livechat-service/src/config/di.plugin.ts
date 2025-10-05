@@ -8,7 +8,6 @@ import {
   createContainer,
   asClass,
   asFunction,
-  asValue,
   Lifetime,
   AwilixContainer,
 } from "awilix";

@@ -23,10 +23,6 @@ interface GetMessagesQuerystring {
   offset?: string;
 }
 
-interface BlockUserBody {
-  blockedId: number;
-}
-
 interface SendGameInviteBody {
   inviteeId: number;
   tournamentId?: number;
@@ -46,7 +42,7 @@ interface SendNotificationBody {
 
 export default async function chatRoutes(
   fastify: FastifyInstance,
-  options: FastifyPluginOptions
+  _options: FastifyPluginOptions
 ) {
   const chatController = container.resolve<ChatController>("chatController");
 
@@ -73,7 +69,7 @@ export default async function chatRoutes(
       reply: FastifyReply
     ) => {
       try {
-        const { receiverId, content, type, gameInviteId } = request.body;
+        const { receiverId, content: _content, type: _type, gameInviteId: _gameInviteId } = request.body;
         const senderId = (request as any).user?.id;
 
         if (!senderId) {

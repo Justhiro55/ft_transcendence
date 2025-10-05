@@ -71,7 +71,7 @@ export class WebSocketManager {
   }
 
   public broadcastToAll(message: WebSocketMessage): void {
-    this.connections.forEach((connection, userId) => {
+    this.connections.forEach((_connection, userId) => {
       this.sendToUser(userId, message);
     });
   }

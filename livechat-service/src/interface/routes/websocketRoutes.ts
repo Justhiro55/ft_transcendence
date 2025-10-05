@@ -4,7 +4,7 @@ import { WebSocketManager } from "../../infrastructure/services/WebSocketManager
 
 async function websocketRoutes(
   fastify: FastifyInstance,
-  options: FastifyPluginOptions
+  _options: FastifyPluginOptions
 ) {
   // Create WebSocket manager
   const wsManager = new WebSocketManager(fastify);
@@ -73,7 +73,7 @@ function handleWebSocketMessage(
   userId: number,
   message: any,
   wsManager: WebSocketManager,
-  fastify: FastifyInstance
+  _fastify: FastifyInstance
 ) {
   switch (message.type) {
     case "ping":
