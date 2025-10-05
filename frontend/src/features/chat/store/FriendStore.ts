@@ -172,7 +172,7 @@ export class FriendStore extends Store<FriendState> {
   }
 
   // WebSocket event handlers
-  public handleFriendAdded(friendship: any): void {
+  public handleFriendAdded(_friendship: any): void {
     // Reload friends list to get updated friend
     this.loadFriends();
   }

@@ -186,7 +186,6 @@ export class Api {
   connectWebsocket(path: string) {
     const token = UserStore.getToken();
     const uri = path + '?token=' + token;
-    const headers: Record<string, string> = {};
     const ws = new WebSocket(uri, 'wss');
     return ws;
   }
@@ -734,7 +733,7 @@ export class Api {
     }
   }
 
-  async searchUsers(query: string, limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
+  async searchUsers(query: string, _limit = 50, _offset = 0): Promise<{ success: boolean; users: User[] }> {
     try {
       const users = await this._request<User[]>(ServiceUrl.Auth, `/users/search?q=${encodeURIComponent(query)}`);
       return { success: true, users };
@@ -917,7 +916,7 @@ export class Api {
   // Online status methods
   async updateOnlineStatus(isOnline: boolean): Promise<{ success: boolean; error?: string }> {
     try {
-      const result = await this._request<{ message: string; isOnline: boolean }>(
+      await this._request<{ message: string; isOnline: boolean }>(
         ServiceUrl.Auth,
         '/users/me/online-status',
         {
@@ -947,7 +946,7 @@ export class Api {
 
   async sendHeartbeat(): Promise<{ success: boolean; error?: string }> {
     try {
-      const result = await this._request<{ message: string; timestamp: string }>(
+      await this._request<{ message: string; timestamp: string }>(
         ServiceUrl.Auth,
         '/users/me/heartbeat',
         {

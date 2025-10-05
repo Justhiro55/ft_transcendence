@@ -101,7 +101,7 @@ export class InvitePlayerDialog {
       const responseText = await response.text();
       this.allUsers = JSON.parse(responseText);
       this.renderUserList('');
-    } catch (error) {
+    } catch {
       this.renderErrorState();
     } finally {
       this.isLoading = false;
@@ -177,7 +177,7 @@ export class InvitePlayerDialog {
 
         container.appendChild(userItem);
       });
-    } catch (error) {
+    } catch {
       container.innerHTML = `
         <div class="p-6 text-center text-red-500">
           <p class="text-sm">ユーザーの読み込みに失敗しました</p>

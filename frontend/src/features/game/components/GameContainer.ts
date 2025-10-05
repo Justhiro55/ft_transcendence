@@ -1,7 +1,7 @@
 import { PongGame } from './PongGame.js';
 import { Button, Card, Section, Container } from '@shared/components/index.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
-import { GameContainerText, GameContainerClassnames, GameContainerConfig } from '../constants/index.js';
+import { GameContainerText, GameContainerClassnames } from '../constants/index.js';
 
 export class GameContainer {
   private pongGame: PongGame | null = null;

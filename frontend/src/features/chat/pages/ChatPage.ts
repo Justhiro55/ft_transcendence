@@ -11,8 +11,6 @@ import { NewChatDialog } from '../components/NewChatDialog.js';
 import { TabNavigation, TabType } from '../components/TabNavigation.js';
 import { FriendsList } from '../components/FriendsList.js';
 import { Router } from '../../../app/router.js';
-import { Message } from '../types/chat.types.js';
-import { UserStore } from '../../user/store/UserStore.js';
 
 export class ChatPage extends BasePage {
   private chatStore: ChatStore;
@@ -422,7 +420,7 @@ export class ChatPage extends BasePage {
     this.tabNavigation.setActiveTab('friends');
   }
 
-  private updateConnectionStatus(isConnected: boolean): void {
+  private updateConnectionStatus(_isConnected: boolean): void {
     // Could add connection status indicator to UI
   }
 
@@ -469,7 +467,7 @@ export class ChatPage extends BasePage {
     }
   }
 
-  update(data?: unknown): void {
+  update(_data?: unknown): void {
     // Implementation can be added if needed
   }
 

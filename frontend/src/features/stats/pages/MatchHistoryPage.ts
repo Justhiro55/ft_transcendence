@@ -9,7 +9,7 @@ export class MatchHistoryPage extends BasePage {
     this.router = Router.getInstance();
   }
 
-  mount(target: HTMLElement): void {
+  mount(_target: HTMLElement): void {
     // MatchHistoryPageは統合されたStatsPageにリダイレクト
     this.router.navigate('/stats');
   }
