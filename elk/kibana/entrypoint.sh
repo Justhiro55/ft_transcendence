@@ -31,6 +31,12 @@ if [ -f /usr/share/kibana/.env ]; then
   set +a
 fi
 
+if [ -f /tmp/kibana.env ]; then
+  set -a
+  . /tmp/kibana.env
+  set +a
+fi
+
 AUX_HEADERS=()
 if [ -n "${ELASTIC_TOKEN}" ]; then
   AUX_HEADERS=(-H "Authorization: Bearer ${ELASTIC_TOKEN}")
@@ -46,7 +52,7 @@ if [ "$STATUS" != "200" ]; then
     "https://elasticsearch:9200/_security/service/elastic/kibana/credential/token/kibanatoken" || true
   NEW_TOKEN=$(curl -s -X POST -u elastic:"${ELASTIC_PASSWORD}" --cacert /usr/share/kibana/config/certs/ca.crt \
     "https://elasticsearch:9200/_security/service/elastic/kibana/credential/token/kibanatoken?pretty" | jq -r .token.value)
-  ENV_FILE="/usr/share/kibana/.env"
+  ENV_FILE="/tmp/kibana.env"
   mkdir -p "$(dirname "${ENV_FILE}")"
   touch "${ENV_FILE}"
   KEY="ELASTIC_TOKEN"
@@ -64,6 +70,12 @@ fi
 set -a
 . /usr/share/kibana/.env
 set +a
+
+if [ -f /tmp/kibana.env ]; then
+  set -a
+  . /tmp/kibana.env
+  set +a
+fi
 
 echo "Starting Kibana in background"
 /usr/share/kibana/bin/kibana &

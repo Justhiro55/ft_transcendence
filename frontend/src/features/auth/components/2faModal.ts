@@ -6,11 +6,10 @@ export class twoFAModal {
   private base: HTMLElement;
   constructor() {
     this.base = document.createElement('div');
-    this.base.className = twoFAModalConstants.base.className; 
+    this.base.className = twoFAModalConstants.base.className;
   }
 
   close(): void {
-    console.log('close called');
     while (this.base.firstChild) {
       this.base.removeChild(this.base.firstChild);
     }
@@ -39,13 +38,13 @@ export class twoFAModal {
         confirmButton.click();
       }
     }
-    
+
     const modal = Modal({
       title: twoFAModalConstants.prompt.text.title,
       className: twoFAModalConstants.prompt.cssClasses.title,
       children: [input, buttonContainer],
     })
-    
+
     const promise = new Promise<string>((resolve, reject) => {
       confirmButton.onclick = () => {
         const totpCode = input.value;
@@ -67,10 +66,8 @@ export class twoFAModal {
 
     return new Promise<string>((resolve, reject) => {
       this.renderPrompt().then((totpCode: string) => {
-        console.log("resolve: ", totpCode);
         resolve(totpCode);
       }).catch(() => {
-        console.log('reject');
         reject();
       })
     });

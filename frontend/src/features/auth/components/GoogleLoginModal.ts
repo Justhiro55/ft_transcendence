@@ -117,7 +117,7 @@ export class ConnectGoogleAccountModel {
       await this.renderConfirm();
       const email = await this.renderPrompt();
       return email
-    } catch (error) {
+    } catch {
       throw undefined;
     }
   }

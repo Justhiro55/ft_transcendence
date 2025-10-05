@@ -198,8 +198,8 @@ export class ChatWindow {
 		const statusSection = isBlocked ? `
 			<div class="mb-4 px-3 py-2 bg-red-50 border border-red-200 rounded-lg">
 				<div class="flex items-center gap-2">
-					<svg class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+					<svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+						<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.41 0 8 3.59 8 8 0 1.85-.63 3.55-1.69 4.9z"/>
 					</svg>
 					<span class="text-sm font-medium text-red-700">ブロック中</span>
 				</div>
@@ -216,8 +216,8 @@ export class ChatWindow {
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
 			</svg>
 		` : `
-			<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+			<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+				<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.41 0 8 3.59 8 8 0 1.85-.63 3.55-1.69 4.9z"/>
 			</svg>
 		`;
 
@@ -308,21 +308,6 @@ export class ChatWindow {
 		const actionsContainer = document.createElement('div');
 		actionsContainer.className = 'flex items-center gap-2';
 		
-		// Game invite button
-		const inviteButton = document.createElement('button');
-		inviteButton.className = `p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors ${isBlocked ? 'opacity-50 cursor-not-allowed' : ''}`;
-		inviteButton.title = 'Invite to Game';
-		inviteButton.disabled = isBlocked;
-		inviteButton.innerHTML = `
-			<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M17 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-			</svg>
-		`;
-		inviteButton.addEventListener('click', () => {
-			const event = new CustomEvent('sendGameInvite', { detail: { receiverId: user.id }, bubbles: true });
-			inviteButton.dispatchEvent(event);
-		});
-		
 		// View profile button
 		const profileButton = document.createElement('button');
 		profileButton.className = 'p-2 text-secondary-500 hover:text-secondary-700 hover:bg-secondary-100 rounded-lg transition-colors';
@@ -348,7 +333,6 @@ export class ChatWindow {
 			blockButton.dispatchEvent(event);
 		});
 		
-		actionsContainer.appendChild(inviteButton);
 		actionsContainer.appendChild(profileButton);
 		actionsContainer.appendChild(blockButton);
 		
@@ -394,8 +378,8 @@ export class ChatWindow {
 			blockedState.innerHTML = `
 				<div class="text-center max-w-md mx-auto px-6 py-8">
 					<div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
-						<svg class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636" />
+						<svg class="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+							<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.41 0 8 3.59 8 8 0 1.85-.63 3.55-1.69 4.9z"/>
 						</svg>
 					</div>
 					<h3 class="text-lg font-medium text-secondary-900 mb-2">ユーザーをブロック中</h3>

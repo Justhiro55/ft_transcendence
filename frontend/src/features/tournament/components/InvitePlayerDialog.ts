@@ -92,7 +92,7 @@ export class InvitePlayerDialog {
       const token = UserStore.getToken();
       if (!token) throw new Error('認証が必要です');
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/users?limit=100`, {
+      const response = await fetch(`/auth/api/users?limit=100`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
@@ -101,7 +101,7 @@ export class InvitePlayerDialog {
       const responseText = await response.text();
       this.allUsers = JSON.parse(responseText);
       this.renderUserList('');
-    } catch (error) {
+    } catch {
       this.renderErrorState();
     } finally {
       this.isLoading = false;
@@ -177,7 +177,7 @@ export class InvitePlayerDialog {
 
         container.appendChild(userItem);
       });
-    } catch (error) {
+    } catch {
       container.innerHTML = `
         <div class="p-6 text-center text-red-500">
           <p class="text-sm">ユーザーの読み込みに失敗しました</p>
@@ -190,7 +190,7 @@ export class InvitePlayerDialog {
     let errorMsg = '';
     try {
       const token = UserStore.getToken();
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/livechat/api/chat/game-invite`, {
+      const res = await fetch(`/livechat/api/chat/game-invite`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -203,7 +203,6 @@ export class InvitePlayerDialog {
         })
       });
       const resText = await res.text();
-      console.log('招待APIレスポンス:', res.status, resText);
       if (!res.ok) {
         errorMsg = `招待送信に失敗しました: ${res.status} ${resText}`;
         this.showError(errorMsg);

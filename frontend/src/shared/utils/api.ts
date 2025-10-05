@@ -25,6 +25,7 @@ interface User {
   id: number;
   email: string;
   displayName?: string;
+  avatar?: string;
   isTwoFactorEnabled?: boolean;
   isOnline?: boolean;
   lastSeen?: string;
@@ -96,11 +97,8 @@ export enum ServiceUrl {
 
 export class Api {
   private static instance: Api;
-  private baseUrl: string;
 
-  private constructor() {
-    this.baseUrl = import.meta.env.VITE_API_URL || `https://localhost:${import.meta.env.VITE_BACKEND_PORT || 8000}`;
-  }
+  private constructor() {}
 
   public static getInstance(): Api {
     if (!Api.instance) {
@@ -150,7 +148,7 @@ export class Api {
     }
 
     try {
-      const response = await fetch(`${this.baseUrl}${fullEndpoint}`, {
+      const response = await fetch(`${fullEndpoint}`, {
         ...options,
         headers,
       });
@@ -188,8 +186,7 @@ export class Api {
   connectWebsocket(path: string) {
     const token = UserStore.getToken();
     const uri = path + '?token=' + token;
-    const headers: Record<string, string> = {};
-    const ws = new WebSocket(uri);
+    const ws = new WebSocket(uri, 'wss');
     return ws;
   }
 
@@ -250,7 +247,6 @@ export class Api {
             method: 'POST',
             body: JSON.stringify({ 'credential': credential }),
           });
-          console.log(data);
         } catch (error: any) {
           if (error.status !== 409) {
             throw error;
@@ -265,7 +261,6 @@ export class Api {
         throw new Error('unknown type');
       }
 
-      console.log(data);
       if (data.message === "2FA authentication required") {
         if (typeof credential === 'object') {
           data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
@@ -477,14 +472,14 @@ export class Api {
     }
   }
 
-  async createTournament(name: string, ownerId: string): Promise<Tournament | null> {
+  async createTournament(name: string, ownerId: string, ownerAlias?: string): Promise<Tournament | null> {
     try {
       return await this._request<Tournament>(
         ServiceUrl.Pingpong,
         '/tournaments',
         {
           method: 'POST',
-          body: JSON.stringify({ name, ownerId }),
+          body: JSON.stringify({ name, ownerId, ownerAlias }),
         }
       );
     } catch (error: unknown) {
@@ -736,7 +731,7 @@ export class Api {
     }
   }
 
-  async searchUsers(query: string, limit = 50, offset = 0): Promise<{ success: boolean; users: User[] }> {
+  async searchUsers(query: string, _limit = 50, _offset = 0): Promise<{ success: boolean; users: User[] }> {
     try {
       const users = await this._request<User[]>(ServiceUrl.Auth, `/users/search?q=${encodeURIComponent(query)}`);
       return { success: true, users };
@@ -919,7 +914,7 @@ export class Api {
   // Online status methods
   async updateOnlineStatus(isOnline: boolean): Promise<{ success: boolean; error?: string }> {
     try {
-      const result = await this._request<{ message: string; isOnline: boolean }>(
+      await this._request<{ message: string; isOnline: boolean }>(
         ServiceUrl.Auth,
         '/users/me/online-status',
         {
@@ -949,7 +944,7 @@ export class Api {
 
   async sendHeartbeat(): Promise<{ success: boolean; error?: string }> {
     try {
-      const result = await this._request<{ message: string; timestamp: string }>(
+      await this._request<{ message: string; timestamp: string }>(
         ServiceUrl.Auth,
         '/users/me/heartbeat',
         {

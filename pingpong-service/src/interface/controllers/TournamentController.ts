@@ -6,7 +6,7 @@ export class TournamentController {
 
   async createTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
-      const { name } = request.body as { name: string };
+      const { name, ownerAlias } = request.body as { name: string; ownerAlias?: string };
       const ownerId = (request as any).user?.id;
 
       if (!name) {
@@ -19,7 +19,7 @@ export class TournamentController {
         return;
       }
 
-      const tournament = await this.tournamentService.createTournament(name, ownerId);
+      const tournament = await this.tournamentService.createTournament(name, ownerId, ownerAlias);
       reply.code(201).send(tournament);
     } catch (error) {
       reply.code(500).send({ error: (error as Error).message });
@@ -211,7 +211,8 @@ export class TournamentController {
   async deleteTournament(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     try {
       const { id } = request.params as { id: string };
-      const result = await this.tournamentService.deleteTournament(parseInt(id, 10));
+      const userId = (request as any).user?.id;
+      const result = await this.tournamentService.deleteTournament(parseInt(id, 10), userId);
 
       if (!result) {
         reply.code(404).send({ error: `Tournament with id ${id} not found` });
@@ -223,6 +224,9 @@ export class TournamentController {
         message: `Tournament with id ${id} deleted successfully`
       });
     } catch (error) {
+      if (error && (error as Error).message && ((error as Error).message === 'tournamet is going' || (error as Error).message === "to delete tournament is able by owner")) {
+        reply.code(404).send({ error: (error as Error).message });
+      }
       reply.code(500).send({ error: (error as Error).message });
     }
   }

@@ -6,11 +6,9 @@ import "./types/config.js";
 import getLoggerOptions from "./config/logger.config.js";
 import fs from "fs";
 
-const loggerOptions = getLoggerOptions();
-
 const httpsOptions = {
-  key: fs.readFileSync('/app/certs/server.key'),
-  cert: fs.readFileSync('/app/certs/server.crt')
+  key: fs.readFileSync("/app/certs/server.key"),
+  cert: fs.readFileSync("/app/certs/server.crt"),
 };
 
 const app = fastify({

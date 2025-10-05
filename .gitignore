@@ -60,7 +60,9 @@ livechat-service/src/generated/
 .cursor/
 .idea/
 .vscode/
-scripts/
+# scripts/ (commented out to allow scripts directory)
+# !scripts/generate-certs.sh
+# !scripts/*.conf.template
 
 .env.example
 .roo/
@@ -71,11 +73,18 @@ scripts/
 .cursorignore
 .taskmaster/
 .gemini/
-elk/elasticsearch/certs/
-.gemini/
 
 # Kiro AI assistant files
 .kiro/
 
 # Branch separation planning documents
 BRANCH_SEPARATION_PLAN*.md
+
+# SSL Certificates and Keys
+certs/
+elk/*/certs/
+*.crt
+*.key
+*.pem
+*.csr
+*.srl

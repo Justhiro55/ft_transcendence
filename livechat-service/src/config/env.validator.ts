@@ -3,7 +3,6 @@ import { FastifyInstance } from 'fastify';
 interface ConfigSchema {
   BACKEND_PORT: string;
   JWT_SECRET: string;
-  DATABASE_PATH: string;
   NODE_ENV: string;
   JWT_EXPIRES_IN?: string;
   ELASTICSEARCH_URL?: string;
@@ -32,8 +31,7 @@ export function getEnv(fastify: FastifyInstance, key: string): string {
 export function validateRequiredEnv(fastify: FastifyInstance): void {
   const requiredEnvVars = [
     'BACKEND_PORT',
-    'JWT_SECRET',
-    'DATABASE_PATH'
+    'JWT_SECRET'
   ];
 
   const missingVars = requiredEnvVars.filter(varName => {

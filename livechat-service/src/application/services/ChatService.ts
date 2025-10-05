@@ -80,6 +80,33 @@ export interface GetUserConversationsOutput {
   error?: string;
 }
 
+export interface SendNotificationInput {
+  recipientIds: number[];
+  content: string;
+  systemAccountId: number;
+}
+
+export interface SendTournamentNotificationOutput {
+  success: boolean;
+  sentCount?: number;
+  failedCount?: number;
+  error?: string;
+  details?: Array<{
+    recipientId: number;
+    success: boolean;
+    error?: string;
+  }>;
+  messages?: Array<{
+    id: string;
+    content: string;
+    senderId: number;
+    receiverId: number;
+    type: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }>;
+}
+
 export class ChatService {
   constructor(
     private messageRepository: MessageRepository,
@@ -271,7 +298,7 @@ export class ChatService {
 
       // Create invitation message
       const inviteMessage = new Message({
-        content: `${inviter.email} invited you to play Pong!\n${process.env.FRONTEND_BASE_URL}/game/invite/${savedGameInvite.token}`,
+        content: `${inviter.email} invited you to play Pong!\n\nClick the link below to join:\n${process.env.FRONTEND_BASE_URL}/game/invite/${savedGameInvite.token}`,
         senderId: input.inviterId,
         receiverId: input.inviteeId,
         type: "game_invite",
@@ -395,12 +422,16 @@ export class ChatService {
         return { success: false, error: "Game invite not found" };
       }
 
-       if (gameInvite.status !== "pending") {
+      if (gameInvite.status === "accepted") {
+        return { success: true, error: "Game invite already accepted" };
+      }
+
+      if (gameInvite.status !== "pending") {
         return {
           success: false,
-          error: `this game invited is fucked up.`,
+          error: `This game invite is no longer valid.`,
         };
-       }
+      }
 
       if (gameInvite.inviteeId != accepterId) {
         return {
@@ -426,13 +457,117 @@ export class ChatService {
         jwt
       );
 
-      this.gameInviteRepository.updateStatusById(gameInvite.id, "accepted")
+      this.gameInviteRepository.updateStatusById(gameInvite.id, "accepted");
 
       return { success: true, gameInvite };
     } catch (error) {
       return {
         success: false,
         error: `Failed to accept game invite: ${error}`,
+      };
+    }
+  }
+
+  async sendNotification(
+    input: SendNotificationInput,
+    jwt: string
+  ): Promise<SendTournamentNotificationOutput> {
+    try {
+      // Use provided system account ID or default
+      const systemAccountId = input.systemAccountId;
+      const systemAccount = await this.userRepository.isSystemAccout(systemAccountId, jwt);
+      if (!systemAccount) {
+        return {
+          success: false,
+          error: `Authorization token is invalid`,
+        };
+      }
+
+      let sentCount = 0;
+      let failedCount = 0;
+      const details: Array<{
+        recipientId: number;
+        success: boolean;
+        error?: string;
+      }> = [];
+      const messages: Array<{
+        id: string;
+        content: string;
+        senderId: number;
+        receiverId: number;
+        type: string;
+        createdAt: Date;
+        updatedAt: Date;
+      }> = [];
+
+      // Send notification to each recipient using sendMessage
+      for (const recipientId of input.recipientIds) {
+        try {
+          // Skip if recipient is the system account itself
+          if (recipientId === systemAccountId) {
+            continue;
+          }
+
+          // Use existing sendMessage method which handles all checks
+          const result = await this.sendMessage(
+            {
+              senderId: systemAccountId,
+              receiverId: recipientId,
+              content: input.content,
+              type: "tournament_notification",
+            },
+            jwt
+          );
+
+          if (result.success && result.message) {
+            sentCount++;
+            details.push({
+              recipientId,
+              success: true,
+            });
+            // Add the message object to the messages array
+            messages.push({
+              id: result.message.id,
+              content: result.message.content,
+              senderId: result.message.senderId,
+              receiverId: result.message.receiverId,
+              type: result.message.type,
+              createdAt: result.message.createdAt,
+              updatedAt: result.message.updatedAt,
+            });
+          } else {
+            failedCount++;
+            details.push({
+              recipientId,
+              success: false,
+              error: result.error,
+            });
+          }
+        } catch (error) {
+          console.error(
+            `Failed to send notification to user ${recipientId}:`,
+            error
+          );
+          failedCount++;
+          details.push({
+            recipientId,
+            success: false,
+            error: String(error),
+          });
+        }
+      }
+
+      return {
+        success: true,
+        sentCount,
+        failedCount,
+        details,
+        messages,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: `Failed to send tournament notifications: ${error}`,
       };
     }
   }

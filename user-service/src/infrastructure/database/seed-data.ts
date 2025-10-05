@@ -1,50 +1,54 @@
-import { PrismaClient } from '../../generated/prisma/index.js';
-import { Alias } from '../../domain/value-objects/Alias.js';
-import { Player, PlayerProps } from '../../domain/entities/Player.js';
-import { User, UserProps } from '../../domain/entities/User.js';
-import bcrypt from 'bcrypt';
+import { PrismaClient } from "../../generated/prisma/index.js";
+import * as bcrypt from "bcrypt";
 
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
-  const userCount = await prisma.user.count();
-  if (userCount > 0) {
-    return;
+  // Create system notification account
+  const systemAccountEmail = process.env.SYSTEM_ACCOUNT_EMAIL || "system@pingpong.internal";
+  const systemAccountPassword = process.env.SYSTEM_ACCOUNT_PASSWORD;
+  const systemAccountDisplayName = process.env.SYSTEM_ACCOURT_DISPLAYNAME || "🏆 Pingpong運営";
+  
+  if (!systemAccountPassword) {
+    throw new Error("SYSTEM_ACCOUNT_PASSWORD environment variable is required");
   }
 
-  const passwordHash = await bcrypt.hash('password', 10);
+  const existingSystemAccount = await prisma.user.findUnique({
+    where: { email: systemAccountEmail },
+  });
 
-  const users: UserProps[] = [
-    {
-      email: 'user1@example.com',
-      passwordHash,
-      isTwoFactorEnabled: false,
-      isRegisteredPassword: true,
-      isConnectedWithGoogle: false,
-    },
-    {
-      email: 'user2@example.com',
-      passwordHash,
-      isTwoFactorEnabled: false,
-      isRegisteredPassword: true,
-      isConnectedWithGoogle: false,
-    }
-  ];
+  if (!existingSystemAccount) {
+    const passwordHash = await bcrypt.hash(systemAccountPassword, 10);
 
-  const createdUsers = [];
-  for (const userProps of users) {
-    const user = new User(userProps);
-
-    const createdUser = await prisma.user.create({
+    await prisma.user.create({
       data: {
-        email: user.email,
-        passwordHash: user.passwordHash,
-        isTwoFactorEnabled: user.isTwoFactorEnabled,
-        twoFactorSecret: user.twoFactorSecret || null,
-      }
+        email: systemAccountEmail,
+        passwordHash: passwordHash,
+        displayName: systemAccountDisplayName,
+        avatar: "/images/system-avatar.png",
+        isOnline: true,
+        isRegisteredPassword: true,
+        isConnectedWithGoogle: false,
+      },
     });
 
-    createdUsers.push(createdUser);
+    console.log("System notification account created with login capability");
+  } else {
+    // Update existing account to enable password login if needed
+    if (!existingSystemAccount.isRegisteredPassword) {
+      const passwordHash = await bcrypt.hash(systemAccountPassword, 10);
+      
+      await prisma.user.update({
+        where: { email: systemAccountEmail },
+        data: {
+          passwordHash: passwordHash,
+          displayName: systemAccountDisplayName,
+          isRegisteredPassword: true,
+        },
+      });
+      
+    }
   }
 
+  console.log("Database initialized - ready for user registration");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -52,7 +56,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   seedDatabase(prisma)
     .catch((e) => {
-      console.error('Error seeding database:', e);
+      console.error("Error seeding database:", e);
       process.exit(1);
     })
     .finally(async () => {

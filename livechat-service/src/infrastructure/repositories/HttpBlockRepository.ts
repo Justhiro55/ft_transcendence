@@ -16,15 +16,15 @@ export interface IsBlockedApiResponseData {
 	error?: string;
 }
 
-export class HttpBlockRepository implements BlockRepository {
-  private userServiceUrl: string;
+const USER_SERVICE_BASE_URL = process.env.USER_SERVICE_BASE_URL || "https://user-service:3000";
 
-  constructor(userServiceUrl: string) {
-	this.userServiceUrl = userServiceUrl;
+export class HttpBlockRepository implements BlockRepository {
+
+  constructor() {
   }
 
 	async isBlocked(blockerId: number, blockedId: number, jwt: string): Promise<boolean> {
-		const res = await fetch(`${this.userServiceUrl}/users/block/is-blocked?blockerId=${blockerId}&blockedId=${blockedId}`, {
+		const res = await fetch(`${USER_SERVICE_BASE_URL}/users/block/is-blocked?blockerId=${blockerId}&blockedId=${blockedId}`, {
 		headers: {
 			Authorization: `Bearer ${jwt}`,
 		},

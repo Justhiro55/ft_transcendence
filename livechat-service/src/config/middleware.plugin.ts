@@ -81,7 +81,7 @@ async function middleware(app: FastifyInstance) {
     done();
   });
 
-  app.setErrorHandler((error, request, reply) => {
+  app.setErrorHandler((error, _request, reply) => {
     if (error.validation) {
       return reply.status(400).send({
         error: "Validation Failed",

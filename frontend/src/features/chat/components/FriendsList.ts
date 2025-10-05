@@ -82,8 +82,9 @@ export class FriendsList {
       emptyState.className = 'text-center py-8 text-secondary-500';
       emptyState.innerHTML = `
         <div class="text-center">
-          <svg class="mx-auto h-12 w-12 text-secondary-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-2.239" />
+          <svg class="mx-auto h-12 w-12 text-secondary-400 mb-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"/>
+            <path d="M12 14c-4.42 0-8 1.79-8 4v2h16v-2c0-2.21-3.58-4-8-4z"/>
           </svg>
           <p class="text-sm font-medium text-secondary-900">No friends yet</p>
           <p class="text-xs text-secondary-500 mt-1">Start adding friends to chat with them!</p>
@@ -196,7 +197,6 @@ export class FriendsList {
 
 
   private handleStartChat(friendId: number): void {
-    console.log('Mock: Start chat with friend', friendId);
     if (this.onStartChat) {
       this.onStartChat(friendId);
     }
@@ -206,9 +206,7 @@ export class FriendsList {
     if (confirm('Are you sure you want to remove this friend?')) {
       if (this.friendStore) {
         const success = await this.friendStore.removeFriend(friendId);
-        if (success) {
-          console.log('Friend removed successfully');
-        } else {
+        if (!success) {
           ErrorToast.show('Failed to remove friend. Please try again.');
         }
       } else {

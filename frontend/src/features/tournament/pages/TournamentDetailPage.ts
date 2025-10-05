@@ -208,7 +208,7 @@ export class TournamentDetailPage extends BasePage {
     tournamentStore.startGame(gameId, match);
 
     this.gameManager.createGame(match, gameId, {
-      onGameEnd: async (winnerId: number) => {
+      onGameEnd: async (_winnerId: number) => {
         //try {
         //  await tournamentStore.setMatchResult(match.id, winnerId);
         //} catch (error) {

@@ -116,6 +116,14 @@ export class UserService {
     return user;
   }
 
+  async getUserByDisplayName(displayName: string): Promise<User> {
+    const user = await this.userRepository.findByDisplayName(displayName);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    return user;
+  }
+
   async isExistByEmail(email: string): Promise<boolean> {
     return await this.userRepository.isExistByEmail(email);
   }

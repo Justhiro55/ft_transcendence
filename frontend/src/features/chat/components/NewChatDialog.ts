@@ -111,39 +111,30 @@ export class NewChatDialog {
 			this.renderLoadingState();
 
 			const token = UserStore.getToken();
-			console.log('UserStore token:', token ? 'exists' : 'null');
-			console.log('UserStore isAuthenticated:', UserStore.isAuthenticated());
 
 			if (!token) {
 				throw new Error('認証が必要です');
 			}
 
-			const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/api/users?limit=100`, {
+			const response = await fetch(`/auth/api/users?limit=100`, {
 				headers: {
 					'Authorization': `Bearer ${token}`
 				}
 			});
 
-			console.log('Response status:', response.status);
-			console.log('Response ok:', response.ok);
-
 			if (!response.ok) {
 				const errorText = await response.text();
-				console.log('Error response:', errorText);
 				throw new Error(`Failed to fetch users: ${response.status} - ${errorText}`);
 			}
 
 			const responseText = await response.text();
-			console.log('Response text preview:', responseText.substring(0, 200));
 
 			try {
 				this.allUsers = JSON.parse(responseText);
 			} catch (parseError) {
 				console.error('JSON parse error:', parseError);
-				console.log('Full response:', responseText);
 				throw new Error('APIレスポンスが無効なJSONです');
 			}
-			console.log('Loaded users:', this.allUsers.length);
 			this.renderUserList('');
 		} catch (error) {
 			console.error('Error loading users:', error);
@@ -216,7 +207,6 @@ export class NewChatDialog {
 
 				// Check if user is already a friend
 				const isFriend = this.friendStore?.isFriend(user.id) || false;
-				console.log(`[NewChatDialog] User ${user.id} (${user.displayName || user.email}) - isFriend: ${isFriend}`);
 
 				// Generate appropriate button based on friend status
 				const friendButton = isFriend
@@ -232,10 +222,10 @@ export class NewChatDialog {
 
 				const itemContainer = document.createElement('div');
 				itemContainer.className = 'flex items-center justify-between';
-				
+
 				const userInfoContainer = document.createElement('div');
 				userInfoContainer.className = 'flex items-center gap-3';
-				
+
 				if (user.avatar) {
 					const avatarImg = document.createElement('img');
 					avatarImg.src = user.avatar;
@@ -248,26 +238,26 @@ export class NewChatDialog {
 					avatarDiv.textContent = (user.displayName || user.email).charAt(0).toUpperCase();
 					userInfoContainer.appendChild(avatarDiv);
 				}
-				
+
 				const textInfo = document.createElement('div');
-				
+
 				const nameDiv = document.createElement('div');
 				nameDiv.className = 'font-medium text-secondary-900';
 				nameDiv.textContent = user.displayName || user.email;
 				textInfo.appendChild(nameDiv);
-				
+
 				const emailDiv = document.createElement('div');
 				emailDiv.className = 'text-sm text-secondary-500';
 				emailDiv.textContent = user.email;
 				textInfo.appendChild(emailDiv);
-				
+
 				userInfoContainer.appendChild(textInfo);
 				itemContainer.appendChild(userInfoContainer);
-				
+
 				const buttonContainer = document.createElement('div');
 				buttonContainer.innerHTML = friendButton;
 				itemContainer.appendChild(buttonContainer);
-				
+
 				userItem.appendChild(itemContainer);
 
 				// Add event listener for add friend button only if not already friends
@@ -306,17 +296,11 @@ export class NewChatDialog {
 
 		// Find user details for logging
 		const user = this.allUsers.find(u => u.id === userId);
-		const userEmail = user?.email || 'unknown';
-
-		console.log(`[NewChatDialog] handleAddFriend called for userId: ${userId}, email: ${userEmail}`);
-		console.log(`[NewChatDialog] User details:`, user);
 
 		// Check if already friend before attempting to add
 		const isAlreadyFriend = this.friendStore.isFriend(userId);
-		console.log(`[NewChatDialog] Pre-add friend check - isAlreadyFriend: ${isAlreadyFriend}`);
 
 		if (isAlreadyFriend) {
-			console.log(`[NewChatDialog] User ${userId} (${userEmail}) is already a friend, skipping add request`);
 			button.textContent = '✓ フレンド';
 			button.className = 'px-3 py-1 text-xs bg-green-600 text-white rounded cursor-not-allowed';
 			button.disabled = true;
@@ -328,7 +312,6 @@ export class NewChatDialog {
 		button.textContent = '追加中...';
 
 		try {
-			console.log(`[NewChatDialog] Calling friendStore.addFriend for userId: ${userId} (${userEmail})`);
 			const success = await this.friendStore.addFriend(userId);
 
 			if (success) {
@@ -345,25 +328,17 @@ export class NewChatDialog {
 				throw new Error('フレンドの追加に失敗しました');
 			}
 		} catch (error) {
-			console.error(`[NewChatDialog] Error adding friend userId: ${userId} (${userEmail})`, error);
-			console.error(`[NewChatDialog] Error details:`, {
-				name: error instanceof Error ? error.name : 'Unknown',
-				message: error instanceof Error ? error.message : String(error),
-				stack: error instanceof Error ? error.stack : 'No stack trace'
-			});
+			console.error('Error adding friend:', error);
 
 			// Handle specific error messages
 			const errorMessage = error instanceof Error ? error.message : 'フレンドの追加に失敗しました';
 
 			if (errorMessage.includes('already friends')) {
-				console.log(`[NewChatDialog] Already friends error for userId: ${userId} (${userEmail})`);
 				ErrorToast.show('このユーザーは既にフレンドです。');
-				// Change button to show friend status
 				button.textContent = '✓ フレンド';
 				button.className = 'px-3 py-1 text-xs bg-green-600 text-white rounded cursor-not-allowed';
 				button.disabled = true;
 			} else {
-				console.log(`[NewChatDialog] Other error for userId: ${userId} (${userEmail}): ${errorMessage}`);
 				ErrorToast.show(`フレンドの追加に失敗しました: ${errorMessage}`);
 				// Reset button state
 				button.disabled = false;
@@ -402,8 +377,6 @@ export class NewChatDialog {
 		try {
 			const user = this.allUsers.find(u => u.id === userId);
 			if (user) {
-				console.log('Mock: Adding friend instantly', user);
-
 				// Create mock friend addition event
 				const friendAddedEvent = new CustomEvent('friendAdded', {
 					detail: {

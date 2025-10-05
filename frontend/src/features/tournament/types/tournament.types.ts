@@ -6,6 +6,8 @@ export interface Player {
   id: number;
   alias: string;
   userId?: number;
+  avatar?: string | null;
+  displayName?: string | null;
   game?: {
     id: string;
     status: string;

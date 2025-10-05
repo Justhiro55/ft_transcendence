@@ -23,10 +23,6 @@ interface GetMessagesQuerystring {
   offset?: string;
 }
 
-interface BlockUserBody {
-  blockedId: number;
-}
-
 interface SendGameInviteBody {
   inviteeId: number;
   tournamentId?: number;
@@ -38,9 +34,15 @@ interface AcceptGameInviteBody {
   tournamentId?: number;
 }
 
+interface SendNotificationBody {
+  recipientIds: number[];
+  content: string;
+  systemAccountId?: number;
+}
+
 export default async function chatRoutes(
   fastify: FastifyInstance,
-  options: FastifyPluginOptions
+  _options: FastifyPluginOptions
 ) {
   const chatController = container.resolve<ChatController>("chatController");
 
@@ -67,7 +69,7 @@ export default async function chatRoutes(
       reply: FastifyReply
     ) => {
       try {
-        const { receiverId, content, type, gameInviteId } = request.body;
+        const { receiverId, content: _content, type: _type, gameInviteId: _gameInviteId } = request.body;
         const senderId = (request as any).user?.id;
 
         if (!senderId) {
@@ -78,19 +80,6 @@ export default async function chatRoutes(
 
         // Handle WebSocket real-time notification
         if (result && result.success && result.message && fastify.wsManager) {
-          console.log(
-            "DEBUG: WebSocketManager available in routes:",
-            !!fastify.wsManager
-          );
-
-          // 互換性のため、従来のchat_messageタイプも送信（リアルタイム性維持）
-          console.log(
-            "DEBUG: Sending legacy chat_message to sender:",
-            senderId,
-            "partner:",
-            receiverId,
-            result.receiver?.email
-          );
           const legacySenderResult = fastify.wsManager.sendToUser(senderId, {
             type: "chat_message",
             data: {
@@ -110,13 +99,6 @@ export default async function chatRoutes(
             },
           });
 
-          console.log(
-            "DEBUG: Sending legacy chat_message to receiver:",
-            receiverId,
-            "partner:",
-            senderId,
-            result.sender?.email
-          );
           const legacyReceiverResult = fastify.wsManager.sendToUser(
             receiverId,
             {
@@ -139,8 +121,6 @@ export default async function chatRoutes(
             }
           );
 
-          // 新しい詳細な通知も送信（将来の拡張用）
-          console.log("DEBUG: Sending detailed message to sender:", senderId);
           const detailedSenderResult = fastify.wsManager.sendToUser(senderId, {
             type: "chat_message_sent",
             data: {
@@ -154,10 +134,6 @@ export default async function chatRoutes(
             },
           });
 
-          console.log(
-            "DEBUG: Sending detailed message to receiver:",
-            receiverId
-          );
           const detailedReceiverResult = fastify.wsManager.sendToUser(
             receiverId,
             {
@@ -174,23 +150,9 @@ export default async function chatRoutes(
             }
           );
 
-          console.log(
-            "DEBUG: Legacy sender result:",
-            legacySenderResult,
-            "Detailed sender result:",
-            detailedSenderResult
-          );
-          console.log(
-            "DEBUG: Legacy receiver result:",
-            legacyReceiverResult,
-            "Detailed receiver result:",
-            detailedReceiverResult
-          );
-        } else if (!fastify.wsManager) {
-          console.log("DEBUG: WebSocketManager not available in routes");
         }
       } catch (error) {
-        console.error("Error in chat message route:", error);
+        fastify.log.error(error, "Error in chat message route");
       }
     }
   );
@@ -303,6 +265,35 @@ export default async function chatRoutes(
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       await chatController.getConversations(request, reply);
+    }
+  );
+
+  // Send tournament notification (JWT認証エンドポイント - mTLS廃止版)
+  fastify.post<{ Body: SendNotificationBody }>(
+    "/notification",
+    {
+      // JWT authentication for service-to-service communication
+      onRequest: [fastify.authenticate],
+      schema: {
+        body: {
+          type: "object",
+          required: ["recipientIds", "content"],
+          properties: {
+            recipientIds: {
+              type: "array",
+              items: { type: "number" },
+              minItems: 1
+            },
+            content: { type: "string", minLength: 1 },
+          },
+        },
+      },
+    },
+    async (
+      request: FastifyRequest<{ Body: SendNotificationBody }>,
+      reply: FastifyReply
+    ) => {
+      await chatController.sendNotification(request, reply);
     }
   );
 }

@@ -28,21 +28,11 @@ import {
   getTournamentPlayersSchema,
 } from "../schemas/tournamentSchemas.js";
 
-const tournamentRepository = new PrismaTournamentRepository(prisma);
-const playerRepository = new PrismaPlayerRepository(prisma);
-const gameRepository = new PrismaGameRepository(prisma);
-const playerService = new PlayerService(playerRepository);
-const gameService = new GameService(gameRepository);
-const tournamentService = new TournamentService(
-  tournamentRepository,
-  gameService,
-  playerService
-);
-const tournamentController = new TournamentController(tournamentService);
-
 export default async function tournamentRoutes(
   fastify: FastifyInstance
 ): Promise<void> {
+  const tournamentService = fastify.diContainer.resolve('tournamentService');
+  const tournamentController = new TournamentController(tournamentService);
   fastify.post(
     "/",
     { onRequest: [fastify.authenticate], schema: createTournamentSchema },
@@ -106,12 +96,6 @@ export default async function tournamentRoutes(
     "/:id/matches/:matchId/game",
     { onRequest: [fastify.authenticate], schema: createGameForMatchSchema },
     tournamentController.createGameForMatch.bind(tournamentController)
-  );
-
-  fastify.post(
-    "/:id/matches/:matchId/result",
-    { onRequest: [fastify.authenticate], schema: setMatchResultSchema },
-    tournamentController.setMatchResult.bind(tournamentController)
   );
 
   fastify.get(

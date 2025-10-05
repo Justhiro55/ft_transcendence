@@ -21,45 +21,24 @@ export function TournamentSizeValidation({
   const isValid = validTournamentSizes.includes(playerCount as (typeof validTournamentSizes)[number]);
   const nextSize = validTournamentSizes.find(size => size > playerCount) || null;
 
-  let message = '';
-  let messageClass = TournamentSizeValidationClassnames.messageBase;
 
-  if (playerCount === 0) {
-    message = TournamentSizeValidationText.validSizes(validTournamentSizes);
-    messageClass += ` ${TournamentSizeValidationClassnames.messageDefault}`;
-  } else if (isValid) {
-    message = TournamentSizeValidationText.readyToStart(playerCount);
-    messageClass += ` ${TournamentSizeValidationClassnames.messageValid}`;
-  } else {
-    const remaining = nextSize ? nextSize - playerCount : 0;
-    message = TournamentSizeValidationText.needsMorePlayers(remaining, nextSize);
-    messageClass += ` ${TournamentSizeValidationClassnames.messageInvalid}`;
-  }
-
-  // Add owner-only message if not owner
-  if (!isOwner && isValid && tournamentStatus === 'registration') {
-    message += '\n(トーナメントオーナーのみが開始できます)';
-  }
-
-  const validationMessage = Text({
-    as: 'div',
-    className: messageClass,
-    children: message,
-  });
-
-  const infoSection = Container({
-    className: TournamentSizeValidationClassnames.infoSection,
-    children: [validationMessage],
-  });
-
-  const children = [infoSection];
+  const children = [];
 
   if (tournamentStatus === 'registration') {
     if (isOwner) {
       const startButton = Button({
-        className: TournamentSizeValidationClassnames.startButton,
+        className: `${TournamentSizeValidationClassnames.startButton} ${!isValid ? 'opacity-50 cursor-not-allowed' : ''}`,
         text: TournamentSizeValidationText.startButton(playerCount),
         onClick: onTournamentStart,
+        disabled: !isValid,
+        title: !isValid ? TournamentSizeValidationText.needsMorePlayers(
+          nextSize ? nextSize - playerCount : 0,
+          nextSize
+        ) : undefined,
+        ariaLabel: !isValid ? TournamentSizeValidationText.needsMorePlayers(
+          nextSize ? nextSize - playerCount : 0,
+          nextSize
+        ) : undefined,
       });
       children.push(startButton);
     } else {
@@ -71,7 +50,7 @@ export function TournamentSizeValidation({
       });
       const waitingDesc = Text({
         as: 'p',
-        className: 'text-sm text-gray-600 mb-3',
+        className: 'text-sm text-gray-600 mb-3 text-center',
         children: 'トーナメントオーナーが開始するまでお待ちください'
       });
       const waitingCard = Card({
