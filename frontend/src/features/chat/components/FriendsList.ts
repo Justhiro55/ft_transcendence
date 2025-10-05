@@ -197,7 +197,6 @@ export class FriendsList {
 
 
   private handleStartChat(friendId: number): void {
-    console.log('Mock: Start chat with friend', friendId);
     if (this.onStartChat) {
       this.onStartChat(friendId);
     }
@@ -207,9 +206,7 @@ export class FriendsList {
     if (confirm('Are you sure you want to remove this friend?')) {
       if (this.friendStore) {
         const success = await this.friendStore.removeFriend(friendId);
-        if (success) {
-          console.log('Friend removed successfully');
-        } else {
+        if (!success) {
           ErrorToast.show('Failed to remove friend. Please try again.');
         }
       } else {
