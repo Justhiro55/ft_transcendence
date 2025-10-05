@@ -25,6 +25,7 @@ import {
   AvatarUploadConfig,
 } from '../constants/ProfilePage.constants.js';
 import { toCanvas } from 'qrcode'
+import defaultAvatarIcon from '../../../assets/icons/person.svg'
 
 export class ProfilePage extends BasePage {
   private toastContainer: ToastContainer;
@@ -289,9 +290,8 @@ export class ProfilePage extends BasePage {
     });
 
 
-    // 画像プレビュー
     const avatarImg = document.createElement('img');
-    avatarImg.src = profile.avatar || '/src/assets/icons/person.svg';
+    avatarImg.src = profile.avatar || defaultAvatarIcon;
     avatarImg.alt = 'Avatar Preview';
     avatarImg.style.maxWidth = '128px';
     avatarImg.style.maxHeight = '128px';
@@ -306,7 +306,7 @@ export class ProfilePage extends BasePage {
     deleteButton.style.display = profile.avatar ? 'block' : 'none';
     deleteButton.addEventListener('click', () => {
       avatarInput.value = '';
-      avatarImg.src = '/src/assets/icons/person.svg';
+      avatarImg.src = defaultAvatarIcon;
       deleteButton.style.display = 'none';
     });
 
