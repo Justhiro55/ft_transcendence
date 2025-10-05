@@ -24,4 +24,4 @@ clean:
 	@echo "clean finished"
 	@rm -rf certs elk/*/certs/
 
-.PHONY: up down clean re
+.PHONY: up down clean re certs
