@@ -160,16 +160,13 @@ export class ChatStore extends Store<ChatState> {
 		}
 	}
 
-	// Polling functionality as temporary WebSocket replacement
-	private pollingInterval: number | null = null;
-	private lastMessageCheck: { [conversationId: number]: string } = {};
 	// User information cache to avoid repeated API calls
 	private userCache = new Map<number, User>();
 
 	private async fetchUserInfo(userId: number): Promise<User | null> {
 		// Check cache first
 		if (this.userCache.has(userId)) {
-			return this.userCache.get(userId);
+			return this.userCache.get(userId) ?? null;
 		}
 
 		try {
@@ -196,93 +193,12 @@ export class ChatStore extends Store<ChatState> {
 		return null;
 	}
 
-	private startPolling(userId: number): void {
-
-		// Stop any existing polling
-		this.stopPolling();
-
-		// Poll every 2 seconds
-		this.pollingInterval = window.setInterval(() => {
-			this.pollForNewMessages();
-		}, 2000);
-	}
-
-	private stopPolling(): void {
-		if (this.pollingInterval) {
-			clearInterval(this.pollingInterval);
-			this.pollingInterval = null;
-		}
-	}
-
-	private async pollForNewMessages(): Promise<void> {
-		try {
-			const conversations = this.getAllConversations();
-
-			// Check each conversation for new messages
-			for (const conversation of conversations) {
-				await this.checkForNewMessagesInConversation(conversation.userId);
-			}
-		} catch (error) {
-			console.error('Error polling for new messages:', error);
-		}
-	}
-
-	private async checkForNewMessagesInConversation(userId: number): Promise<void> {
-		try {
-			const token = UserStore.getToken();
-			if (!token) return;
-
-			// Get all messages for this conversation (API doesn't support 'since' parameter)
-			const url = `/livechat/api/chat/messages/${userId}?limit=200`;
-			
-			const response = await fetch(url, {
-				headers: {
-					'Authorization': `Bearer ${token}`
-				}
-			});
-
-			if (!response.ok) return;
-
-			const result = await response.json();
-
-			if (result.success && Array.isArray(result.messages)) {
-
-				// Update conversation with all messages from database (complete refresh)
-				this.setState(state => {
-					const conversations = new Map(state.conversations);
-					let conversation = conversations.get(userId);
-
-					if (!conversation) {
-						// Skip creating conversation if we can't find real user info
-						console.warn('DEBUG: Skipping message for non-existent conversation with user:', userId);
-						return state;
-					}
-
-					// Replace all messages with the complete set from database
-					conversation.messages = [...result.messages];
-
-					// Update lastMessage
-					if (result.messages.length > 0) {
-						conversation.lastMessage = JSON.parse(JSON.stringify(result.messages[result.messages.length - 1]));
-					}
-
-					conversations.set(userId, conversation);
-
-					return { ...state, conversations };
-				});
-			}
-		} catch (error) {
-			console.error('Error checking for new messages in conversation:', userId, error);
-		}
-	}
-
 	private async handleIncomingMessage(messageData: any): Promise<void> {
 
 		// Extract the actual message and partner info from WebSocket data
 		const actualMessage = messageData.message || messageData;
 		const partnerId = messageData.partnerId;
 		const partnerInfo = messageData.partnerInfo || messageData.conversationWith;
-		const direction = messageData.direction;
 
 
 		// Use the partner ID to identify which conversation this message belongs to
@@ -422,18 +338,18 @@ export class ChatStore extends Store<ChatState> {
 		this.setState(state => ({ ...state }));
 	}
 
-	private handleTournamentNotification(notificationData: any): void {
+	private handleTournamentNotification(_notificationData: any): void {
 	}
 
-	private handleFriendRequest(data: any): void {
+	private handleFriendRequest(_data: any): void {
 		// TODO: Show notification to user
 	}
 
-	private handleFriendRequestAccepted(data: any): void {
+	private handleFriendRequestAccepted(_data: any): void {
 		// TODO: Show notification to user
 	}
 
-	private handleFriendRemoved(data: any): void {
+	private handleFriendRemoved(_data: any): void {
 		// TODO: Update friends list
 	}
 
@@ -442,11 +358,11 @@ export class ChatStore extends Store<ChatState> {
 		this.blockUserLegacy(data.blockerId);
 	}
 
-	private handleUserTyping(data: any): void {
+	private handleUserTyping(_data: any): void {
 		// TODO: Show typing indicator
 	}
 
-	private handleUserStatusChange(data: any): void {
+	private handleUserStatusChange(_data: any): void {
 		// TODO: Update user online status in friends list
 	}
 
@@ -484,31 +400,6 @@ export class ChatStore extends Store<ChatState> {
 
 		// Load message history for this conversation
 		this.loadMessages(userId);
-	}
-
-	public async addMessage(message: Message): Promise<void> {
-		const targetUserId = message.senderId === this.getCurrentUserId() ? message.receiverId : message.senderId;
-
-		this.setState(state => {
-			const conversations = new Map(state.conversations);
-			let conversation = conversations.get(targetUserId);
-
-			if (!conversation) {
-				// Skip adding message if conversation doesn't exist
-				// Messages should only be added to existing conversations with real user info
-				console.warn('DEBUG: Skipping addMessage for non-existent conversation with user:', targetUserId);
-				return state;
-			}
-
-			conversation.messages.push(message);
-			conversation.lastMessage = message;
-			conversations.set(targetUserId, conversation);
-
-			return {
-				...state,
-				conversations
-			};
-		});
 	}
 
 	public addMessageToConversation(userId: number, message: Message): void {
@@ -745,7 +636,7 @@ export class ChatStore extends Store<ChatState> {
 					const conversations = new Map(state.conversations);
 
 					// Add loaded conversations
-					result.conversations.forEach((conv: any, index: number) => {
+					result.conversations.forEach((conv: any) => {
 
 						// Skip conversation with current user (don't show yourself in chat list)
 						if (conv.userId === currentUserId) {
@@ -796,40 +687,6 @@ export class ChatStore extends Store<ChatState> {
 		}
 	}
 
-	// Start new conversation
-	public startNewConversation(user: any): void {
-		this.setState(state => {
-			const conversations = new Map(state.conversations);
-
-			// Check if conversation already exists
-			if (conversations.has(user.id)) {
-				// If conversation exists, just activate it
-				return {
-					...state,
-					activeConversationId: user.id
-				};
-			}
-
-			// Create new conversation
-			const newConversation = {
-				userId: user.id,
-				user: user,
-				messages: []
-			};
-
-			conversations.set(user.id, newConversation);
-
-			return {
-				...state,
-				conversations,
-				activeConversationId: user.id
-			};
-		});
-
-		// Load message history for this conversation
-		this.loadMessages(user.id);
-	}
-
 	// Helper methods
 	public getCurrentUserId(): number {
 		try {
@@ -864,50 +721,6 @@ export class ChatStore extends Store<ChatState> {
 			});
 	}
 
-	// Typing indicator methods
-	public startTyping(receiverId: number): void {
-		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
-			this.wsConnection.send(JSON.stringify({
-				type: 'typing_start',
-				data: { receiverId }
-			}));
-		}
-	}
-
-	public stopTyping(receiverId: number): void {
-		if (this.wsConnection && this.wsConnection.readyState === WebSocket.OPEN) {
-			this.wsConnection.send(JSON.stringify({
-				type: 'typing_stop',
-				data: { receiverId }
-			}));
-		}
-	}
-
-
-	public async sendGameInvite(inviteeId: number): Promise<boolean> {
-		try {
-			const response = await fetch(`/livechat/api/chat/game-invite`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${UserStore.getToken()}`
-				},
-				body: JSON.stringify({ inviteeId })
-			});
-
-			const result = await response.json();
-
-			if (result.success) {
-				return true;
-			} else {
-				throw new Error(result.error || 'Failed to send game invite');
-			}
-		} catch (error) {
-			console.error('Error sending game invite:', error);
-			return false;
-		}
-	}
-
 	// Block state management methods (Phase 3 - Real API integration)
 	public isUserBlockedMock(userId: number): boolean {
 		const isBlocked = this.blockedStateMap[userId] || false;
@@ -916,10 +729,7 @@ export class ChatStore extends Store<ChatState> {
 
 
 	public async getBlockState(userId: number): Promise<{ success: boolean; isBlocked: boolean; error?: string }> {
-		const requestId = `getBlockState_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-		const startTime = Date.now();
 		const currentUserId = this.getCurrentUserId();
-		const prevBlocked = this.blockedStateMap[userId] || false;
 
 		if (!currentUserId) {
 			console.error('[ChatStore] No current user ID available for block state check');
@@ -928,7 +738,6 @@ export class ChatStore extends Store<ChatState> {
 
 		try {
 			const result = await api.isUserBlocked(currentUserId, userId);
-			const durationMs = Date.now() - startTime;
 
 			if (result.success) {
 				this.blockedStateMap[userId] = result.isBlocked;
@@ -937,20 +746,14 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			return result;
-		} catch (error) {
-			const durationMs = Date.now() - startTime;
+		} catch {
 			return { success: false, isBlocked: false, error: 'Network error' };
 		}
 	}
 
 	public async blockUser(userId: number): Promise<{ success: boolean; error?: string }> {
-		const requestId = `blockUser_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-		const startTime = Date.now();
-		const prevBlocked = this.blockedStateMap[userId] || false;
-
 		try {
 			const result = await api.blockUser(userId);
-			const durationMs = Date.now() - startTime;
 
 			if (result.success) {
 				// After successful block, refresh block state
@@ -958,20 +761,14 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			return result;
-		} catch (error) {
-			const durationMs = Date.now() - startTime;
+		} catch {
 			return { success: false, error: 'Network error' };
 		}
 	}
 
 	public async unblockUser(userId: number): Promise<{ success: boolean; error?: string }> {
-		const requestId = `unblockUser_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-		const startTime = Date.now();
-		const prevBlocked = this.blockedStateMap[userId] || false;
-
 		try {
 			const result = await api.unblockUser(userId);
-			const durationMs = Date.now() - startTime;
 
 			if (result.success) {
 				// After successful unblock, refresh block state
@@ -979,16 +776,12 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			return result;
-		} catch (error) {
-			const durationMs = Date.now() - startTime;
+		} catch {
 			return { success: false, error: 'Network error' };
 		}
 	}
 
 	public async refreshBlockStates(optionalUserIds?: number[]): Promise<{ success: boolean; error?: string }> {
-		const requestId = `refreshBlockStates_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-		const startTime = Date.now();
-
 		try {
 			let userIds = optionalUserIds;
 			if (!userIds) {
@@ -1003,7 +796,6 @@ export class ChatStore extends Store<ChatState> {
 
 
 			const result = await api.checkMultipleBlockStatus(userIds);
-			const durationMs = Date.now() - startTime;
 
 			if (result.success && result.blockStatuses) {
 
@@ -1019,27 +811,9 @@ export class ChatStore extends Store<ChatState> {
 			}
 
 			return { success: result.success, error: result.error };
-		} catch (error) {
-			const durationMs = Date.now() - startTime;
+		} catch {
 			return { success: false, error: 'Network error' };
 		}
-	}
-
-	// Legacy mock methods for backward compatibility (will be removed)
-	public blockUserMock(userId: number): void {
-		console.warn('[ChatStore] blockUserMock is deprecated, use blockUser() instead');
-		this.blockUser(userId);
-	}
-
-	public unblockUserMock(userId: number): void {
-		console.warn('[ChatStore] unblockUserMock is deprecated, use unblockUser() instead');
-		this.unblockUser(userId);
-	}
-
-	public getAllBlockedUsersMock(): number[] {
-		return Object.keys(this.blockedStateMap)
-			.map(Number)
-			.filter(userId => this.blockedStateMap[userId]);
 	}
 
 	// Connection management methods for ChatPage compatibility

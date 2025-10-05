@@ -35,7 +35,7 @@ export class GameEngine {
     };
   }
 
-  updatePaddles(keysPressed: Record<string, boolean>, deltaTime: number, aiEnabled: boolean = false, isPracticeMode: boolean = false): void {
+  updatePaddles(keysPressed: Record<string, boolean>, deltaTime: number, aiEnabled: boolean = false, _isPracticeMode: boolean = false): void {
     const paddleMovement = this.leftPaddle.speed * deltaTime;
 
     if (aiEnabled) {

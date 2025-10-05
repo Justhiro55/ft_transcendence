@@ -109,21 +109,8 @@ export class ChatMessage {
 
 		messageContent.appendChild(metaContainer);
 
-		if (this.message.type === 'game_invite') {
-			this.addGameInviteActions(messageContent);
-		}
-
 		messageDiv.appendChild(messageContent);
 		return messageDiv;
-	}
-
-	private addGameInviteActions(container: HTMLElement): void {
-		// Game invite actions removed - links in messages are now sufficient
-		// Users can click the invitation link directly instead of using buttons
-	}
-
-	private handleGameInvite(action: 'accept' | 'decline'): void {
-		// Method removed - no longer needed as we rely on URL links for game invites
 	}
 
 	private formatTime(date: Date): string {

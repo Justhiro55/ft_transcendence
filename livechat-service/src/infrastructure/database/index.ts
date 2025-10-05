@@ -1,4 +1,3 @@
-import fp from 'fastify-plugin';
 import { FastifyPluginAsync } from 'fastify';
 import prisma from './prisma/index.js';
 import { seedDatabase } from './seed-data.js';

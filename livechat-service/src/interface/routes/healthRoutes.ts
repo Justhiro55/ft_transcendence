@@ -4,10 +4,10 @@ import { healthCheckSchema, livenessSchema, readinessSchema } from '../schemas/h
 
 export const autoPrefix = '/health';
 
-export default async function (fastify: FastifyInstance, options: any) {
+export default async function (fastify: FastifyInstance, _options: any) {
   fastify.log.info('Registering health check routes...');
 
-  fastify.get('/', { schema: healthCheckSchema }, async (request, reply) => {
+  fastify.get('/', { schema: healthCheckSchema }, async (_request, reply) => {
     try {
       const healthService = fastify.diContainer.resolve<HealthService>('healthService');
       const healthResult = await healthService.checkHealth();
@@ -34,7 +34,7 @@ export default async function (fastify: FastifyInstance, options: any) {
     return { status: 'ok' };
   });
 
-  fastify.get('/readiness', { schema: readinessSchema }, async (request, reply) => {
+  fastify.get('/readiness', { schema: readinessSchema }, async (_request, reply) => {
     try {
       const healthService = fastify.diContainer.resolve<HealthService>('healthService');
       const healthResult = await healthService.checkHealth();

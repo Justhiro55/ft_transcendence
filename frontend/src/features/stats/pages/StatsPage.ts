@@ -4,7 +4,6 @@ import { UserStore } from '@features/user/store/UserStore.js';
 import { StatsStore } from '../store/StatsStore.js';
 import { NotificationStore } from '@shared/store/NotificationStore.js';
 import { Page } from '@shared/components/layout/Page.js';
-import { Text } from '@shared/components/atoms/Text.js';
 import type { StatsState } from '../types/stats.types.js';
 
 export class StatsPage extends BasePage {
@@ -365,7 +364,7 @@ export class StatsPage extends BasePage {
     this.updateMainArea();
   }
 
-  private handleStatsUpdate(state: StatsState): void {
+  private handleStatsUpdate(_state: StatsState): void {
     // 現在のビューを更新
     this.updateMainArea();
   }
