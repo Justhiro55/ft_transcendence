@@ -71,8 +71,6 @@ scripts/
 .cursorignore
 .taskmaster/
 .gemini/
-elk/elasticsearch/certs/
-.gemini/
 
 # Kiro AI assistant files
 .kiro/
