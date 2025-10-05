@@ -157,15 +157,12 @@ export class ProfilePage extends BasePage {
       className: ProfilePageClassnames.emailLabel,
       children: ProfilePageText.emailLabel,
     });
-    const emailInput = Input({
-      type: 'email',
-      name: ProfilePageConfig.formInputs.email,
-      className: ProfilePageClassnames.emailInput,
-      value: profile.email,
+    const emailValue = Text({
+      as: 'div',
+      className: 'px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700',
+      children: profile.email,
     });
-    if ('htmlFor' in emailLabel)
-      (emailLabel as HTMLLabelElement).htmlFor = ProfilePageConfig.formInputs.email;
-    const emailGroup = FormGroup({ label: emailLabel, input: emailInput });
+    const emailGroup = FormGroup({ label: emailLabel, input: emailValue });
 
     // displayName input
     const displayNameLabel = Text({
@@ -323,7 +320,6 @@ export class ProfilePage extends BasePage {
         e.preventDefault();
 
         const newProfileData = {
-          email: emailInput.value,
           displayName: displayNameInput.value,
           avatar: avatarInput.value,
           isTwoFactorEnabled: twoFactorCheckbox.checked,
