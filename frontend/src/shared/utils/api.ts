@@ -248,7 +248,6 @@ export class Api {
             method: 'POST',
             body: JSON.stringify({ 'credential': credential }),
           });
-          console.log(data);
         } catch (error: any) {
           if (error.status !== 409) {
             throw error;
@@ -263,7 +262,6 @@ export class Api {
         throw new Error('unknown type');
       }
 
-      console.log(data);
       if (data.message === "2FA authentication required") {
         if (typeof credential === 'object') {
           data = await this.auth2FA({email: credential.email, sessionJwt: data.sessionJwt as string});
