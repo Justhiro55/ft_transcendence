@@ -183,7 +183,9 @@ services:
       start_period: 10s
 
   elasticsearch:
-    build: ./elk/elasticsearch
+    build:
+      context: .
+      dockerfile: ./elk/elasticsearch/Dockerfile
     env_file:
       - .env
     healthcheck:
@@ -194,8 +196,6 @@ services:
       retries: 10
     volumes:
       - ./elk/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
-      - ./certs/ca.crt:/usr/share/elasticsearch/config/certs/ca.crt
-      - ./elk/elasticsearch/certs:/usr/share/elasticsearch/config/certs
       - es-data:/usr/share/elasticsearch/data
       - es-snapshots:/usr/share/elasticsearch/snapshots
       - ./elk/elasticsearch/entrypoint.sh:/usr/local/bin/custom-entrypoint.sh
@@ -209,15 +209,13 @@ services:
 
   kibana:
     build:
-      context: ./elk/kibana
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./elk/kibana/Dockerfile
     env_file:
       - .env
     ports:
       - "5601:5601"
     volumes:
-      - ./certs/ca.crt:/usr/share/kibana/config/certs/ca.crt
-      - ./elk/kibana/certs:/usr/share/kibana/config/certs
       - ./.env:/usr/share/kibana/.env
     entrypoint: /usr/local/bin/entrypoint.sh
     depends_on:
@@ -233,7 +231,9 @@ services:
       start_period: 10s
 
   logstash:
-    build: ./elk/logstash
+    build:
+      context: .
+      dockerfile: ./elk/logstash/Dockerfile
     ports:
       - "5044:5044"
       - "9600:9600"
@@ -241,9 +241,6 @@ services:
       - .env
     volumes:
       - ./elk/logstash/config:/usr/share/logstash/config
-      - ./certs/ca.crt:/usr/share/logstash/certs/ca.crt
-      - ./elk/logstash/certs:/usr/share/logstash/certs
-      - ./elk/logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf
     depends_on:
       elasticsearch:
         condition: service_healthy
