@@ -84,19 +84,6 @@ export default async function chatRoutes(
 
         // Handle WebSocket real-time notification
         if (result && result.success && result.message && fastify.wsManager) {
-          console.log(
-            "DEBUG: WebSocketManager available in routes:",
-            !!fastify.wsManager
-          );
-
-          // 互換性のため、従来のchat_messageタイプも送信（リアルタイム性維持）
-          console.log(
-            "DEBUG: Sending legacy chat_message to sender:",
-            senderId,
-            "partner:",
-            receiverId,
-            result.receiver?.email
-          );
           const legacySenderResult = fastify.wsManager.sendToUser(senderId, {
             type: "chat_message",
             data: {
@@ -116,13 +103,6 @@ export default async function chatRoutes(
             },
           });
 
-          console.log(
-            "DEBUG: Sending legacy chat_message to receiver:",
-            receiverId,
-            "partner:",
-            senderId,
-            result.sender?.email
-          );
           const legacyReceiverResult = fastify.wsManager.sendToUser(
             receiverId,
             {
@@ -145,8 +125,6 @@ export default async function chatRoutes(
             }
           );
 
-          // 新しい詳細な通知も送信（将来の拡張用）
-          console.log("DEBUG: Sending detailed message to sender:", senderId);
           const detailedSenderResult = fastify.wsManager.sendToUser(senderId, {
             type: "chat_message_sent",
             data: {
@@ -160,10 +138,6 @@ export default async function chatRoutes(
             },
           });
 
-          console.log(
-            "DEBUG: Sending detailed message to receiver:",
-            receiverId
-          );
           const detailedReceiverResult = fastify.wsManager.sendToUser(
             receiverId,
             {
@@ -180,23 +154,9 @@ export default async function chatRoutes(
             }
           );
 
-          console.log(
-            "DEBUG: Legacy sender result:",
-            legacySenderResult,
-            "Detailed sender result:",
-            detailedSenderResult
-          );
-          console.log(
-            "DEBUG: Legacy receiver result:",
-            legacyReceiverResult,
-            "Detailed receiver result:",
-            detailedReceiverResult
-          );
-        } else if (!fastify.wsManager) {
-          console.log("DEBUG: WebSocketManager not available in routes");
         }
       } catch (error) {
-        console.error("Error in chat message route:", error);
+        fastify.log.error(error, "Error in chat message route");
       }
     }
   );
