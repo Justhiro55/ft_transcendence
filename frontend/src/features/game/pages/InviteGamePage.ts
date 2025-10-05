@@ -54,6 +54,7 @@ export class InviteGamePage extends BasePage {
         success: boolean;
         message?: string;
         error?: string;
+        inviterName?: string;
         debugInviteRes?: {
           gameInvite?: {
             props?: {
@@ -95,7 +96,7 @@ export class InviteGamePage extends BasePage {
     try {
       const jwt = UserStore.getToken();
       const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/pingpong/api/tournaments/${tournamentId}`,
+        `/pingpong/api/tournaments/${tournamentId}`,
         {
           headers: {
             Authorization: `Bearer ${jwt}`,

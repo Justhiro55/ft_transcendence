@@ -96,9 +96,9 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-      target: development
+      target: production
       args:
-        - NODE_ENV=development
+        - NODE_ENV=production
         - CHOKIDAR_USEPOLLING=true
         - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
         - VITE_LIVECHAT_WEBSOCKET_URL=/websocket/chat/
@@ -116,7 +116,7 @@ services:
       - frontend_assets:/app/public/assets
       - ./frontend/.env:/app/.env
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - CHOKIDAR_USEPOLLING=true
       - VITE_GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
       - VITE_LIVECHAT_WEBSOCKET_URL=/websocket/chat/
