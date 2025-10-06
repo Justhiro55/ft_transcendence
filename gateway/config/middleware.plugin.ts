@@ -69,12 +69,24 @@ async function middleware(app: FastifyInstance) {
   });
 
   app.addHook("onResponse", (request, reply, done) => {
+    const rawBody = (request.body as unknown) ?? null;
+    let safeBody: unknown = null;
+    if (rawBody && typeof rawBody === "object") {
+      try {
+        safeBody = JSON.parse(JSON.stringify(rawBody));
+      } catch {
+        safeBody = "[unserializable]";
+      }
+    } else {
+      safeBody = rawBody;
+    }
+
     request.log.info(
       {
         method: request.method,
         url: request.url,
         headers: request.headers,
-        body: request.body ?? null,
+        body: safeBody,
         statusCode: reply.statusCode,
       },
       "request completed"
