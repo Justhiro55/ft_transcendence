@@ -1,99 +1,172 @@
-# Pong プロジェクト
+# ft_transcendence
 
-このリポジトリには、Pong ゲームのバックエンドとフロントエンドのコードが含まれています。
+A full-stack real-time multiplayer Pong game with AI opponents, tournaments, live chat, and user management system.
 
-## デプロイガイド
+## About
 
-このプロジェクトは Docker Compose を使用してデプロイできます。
+ft_transcendence is the final project of the 42 School Common Core curriculum. This project requires building a comprehensive web application using unfamiliar technologies, focusing on adaptability and problem-solving.
 
-### Docker Compose を使用したデプロイ
+This implementation features:
+- Server-side Pong game with authoritative game logic
+- Microservices architecture (user-service, pingpong-service, livechat-service)
+- Real-time multiplayer via WebSockets
+- AI opponent with prediction algorithms
+- Tournament system with bracket management
+- Live chat with game invitations
+- OAuth 2.0 authentication (Google)
+- Two-Factor Authentication (2FA)
+- ELK Stack for logging (Elasticsearch, Logstash, Kibana)
 
-プロジェクトのルートディレクトリで以下のコマンドを実行してください。
-- .envファイルが存在しない場合、Docker Composeを正しく実行できません。必要な方はjongykimまでご連絡ください。
+## Tech Stack
+
+Frontend: TypeScript, Tailwind CSS, Vite
+Backend: Node.js, Fastify, Prisma, SQLite
+Infrastructure: Docker, Nginx, WebSocket, JWT
+
+## Getting Started
+
+### Prerequisites
+
+- Docker (20.10+)
+- Docker Compose (v2.0+)
+- Make
+
+### Setup
+
+1. Clone the repository
+   ```bash
+   git clone https://github.com/your-username/fttranscendence.git
+   cd fttranscendence
+   ```
+
+2. Create `.env` file
+
+   A `.env` file is required in the project root. This file contains environment variables including:
+   - Application ports
+   - JWT secrets
+   - Google OAuth credentials (required for OAuth login)
+   - Database paths
+   - ELK Stack passwords
+
+   Note: The `.env` file is not included in the repository for security reasons. You must create it manually.
+
+3. Start the application
+   ```bash
+   make up
+   ```
+
+   This will:
+   - Generate SSL certificates
+   - Build Docker containers
+   - Start all microservices
+   - Initialize databases
+
+4. Access the application
+   - Frontend: https://localhost:3000
+   - Kibana (Logs): http://localhost:5601
+
+### Commands
 
 ```bash
-docker-compose up --build -d
+make up      # Start all services
+make down    # Stop all services
+make re      # Restart all services
+make clean   # Remove all Docker resources
 ```
 
-これにより、バックエンドとフロントエンドの両方のサービスがビルドされ、バックグラウンドで実行されます。
+## Architecture
 
-### 個別のデプロイ
+```
+Nginx (Reverse Proxy)
+  │
+  ├── Frontend (SPA)
+  │
+  └── API Gateway
+        ├── User Service (Authentication, Profiles, Friends)
+        ├── PingPong Service (Game Engine, Tournaments, AI)
+        └── LiveChat Service (Messaging, Invitations)
+```
 
-Docker Compose がうまく機能しない場合や、個別にデプロイしたい場合は、以下の手順に従ってください。
+Each service has its own SQLite database. All services communicate via HTTPS and are monitored by the ELK Stack.
 
-#### バックエンドのデプロイ
+## Features
 
-1. `backend` ディレクトリに移動します。
-   ```bash
-   cd backend
-   ```
-2. 依存関係をインストールします。
-   ```bash
-   npm install
-   ```
-3. アプリケーションをビルドします。
-   ```bash
-   npm run build
-   ```
-4. アプリケーションを起動します。
-   ```bash
-   npm start
-   ```
+### User Management
+- User registration and login
+- Google OAuth 2.0 authentication
+- Two-Factor Authentication (2FA) with TOTP
+- User profiles with avatars
+- Friend system with online status
+- Match history and statistics
 
-#### フロントエンドのデプロイ
+### Game
+- Real-time multiplayer Pong via WebSocket
+- Server-side game logic (anti-cheat)
+- AI opponent with adjustable difficulty
+- Local multiplayer (same keyboard)
 
-1. `frontend` ディレクトリに移動します。
-   ```bash
-   cd frontend
-   ```
-2. 依存関係をインストールします。
-   ```bash
-   npm install
-   ```
-3. アプリケーションをビルドします。
-   ```bash
-   npm run build
-   ```
-4. ビルドされたファイルをホスティングします（例: `dist` ディレクトリの内容を静的ファイルサーバーで提供）。
-   ```bash
-   # 例: serve コマンドを使用する場合 (別途インストールが必要: npm install -g serve)
-   serve dist
-   ```
+### Tournaments
+- Create tournaments with 4, 8, or 16 players
+- Automatic bracket generation
+- Real-time match notifications
+- Tournament statistics
 
-## 開発ガイド
+### Chat
+- Direct messaging between users
+- Game invitations via chat
+- Block/unblock users
+- Online status indicators
 
-### Gitflow に従う
+## Implemented Modules
 
-機能開発を行う際は、必ず `develop` ブランチからフィーチャーブランチを作成してください。これは Gitflow ワークフローに従うことを意味します。
+This project implements 11 major module equivalents (7 required for completion):
 
-1. `develop` ブランチに切り替えて、最新の状態に更新します。
-   ```bash
-   git checkout develop
-   git pull origin develop
-   ```
-2. 新しいフィーチャーブランチを作成します。
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. 開発が完了したら、フィーチャーブランチを `develop` ブランチにマージするためのプルリクエストを作成します。
+Major Modules (10):
+1. Backend Framework (Fastify + Node.js)
+2. Standard User Management
+3. Remote Authentication (OAuth 2.0)
+4. Remote Players (WebSocket)
+5. Live Chat
+6. Two-Factor Authentication + JWT
+7. ELK Stack Integration
+8. Microservices Architecture
+9. Server-Side Pong with API
+10. AI Opponent
 
+Minor Modules (2 = 1 Major):
+- Frontend Framework (Tailwind CSS)
+- Database (SQLite + Prisma)
 
-### テストの実行 (未完成)
+## Project Structure
 
-- **バックエンドのテスト**: `backend/tests/` ディレクトリを参照してください。
-- **フロントエンドのテスト**: `frontend/tests/` ディレクトリを参照してください。
+```
+ft_transcendence/
+├── frontend/              # TypeScript SPA with Tailwind CSS
+├── user-service/          # User management microservice
+├── pingpong-service/      # Game engine microservice
+├── livechat-service/      # Chat microservice
+├── gateway/               # API Gateway
+├── reverse-proxy/         # Nginx configuration
+├── elk/                   # ELK Stack setup
+│   ├── elasticsearch/
+│   ├── kibana/
+│   └── logstash/
+├── docker-compose.yml
+├── Makefile
+└── .env                   # Required (not in repository)
+```
 
-### チームモジュール割り当て
+## Security
 
-| 番号 | モジュール名                                                         | 種別   | 担当者                |
-|------|---------------------------------------------------------------------|--------|-----------------------|
-| 1    | Web – バックエンドにフレームワークを使用                            | Major  | jongykim              |
-| 2    | Web – フロントエンドをフレームワーク/ツールキットで構築            | Minor  | jongykim              |
-| 3    | Web – バックエンドでデータベースを使用                              | Minor  | jongykim              |
-| 4    | User Management – 標準的なユーザー管理・認証・トーナメント内ユーザー処理 | Major  | hhagiwar, risasada    |
-| 5    | User Management – リモート認証の実装                                | Major  | nyousuke              |
-| 6    | Cybersecurity – 2FA および JWT の実装                               | Major  | nyousuke, risasada    |
-| 7    | Cybersecurity – WAF/ModSecurity + Vault の構成                      | Major  | (余裕次第)             |
-| 8    | Gameplay & UX – ライブチャット                                      | Major  | hhagiwar, (nyousuke)    |
-| 9    | DevOps – ELK（Elasticsearch, Logstash, Kibana）によるログ管理基盤     | Major  | jongykim              |
-| 10   | DevOps – バックエンドのマイクロサービス設計                        | Major  | risasada              |
+- HTTPS with TLS encryption
+- Password hashing with bcrypt
+- JWT authentication (RS256)
+- Two-Factor Authentication (2FA)
+- SQL injection prevention
+- XSS protection
+- Rate limiting
+- CORS configuration
+
+## License
+
+This project is part of the 42 School curriculum.
