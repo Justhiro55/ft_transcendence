@@ -20,7 +20,9 @@ This implementation features:
 ## Tech Stack
 
 Frontend: TypeScript, Tailwind CSS, Vite
+
 Backend: Node.js, Fastify, Prisma, SQLite
+
 Infrastructure: Docker, Nginx, WebSocket, JWT
 
 ## Getting Started
